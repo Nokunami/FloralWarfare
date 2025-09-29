@@ -1,0 +1,67 @@
+package nokunami.floral_warfare.data.provider;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.tags.DamageTypeTagsProvider;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.concurrent.CompletableFuture;
+
+public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
+    public FWDamageTypesTagGen(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId, @Nullable ExistingFileHelper helper) {
+        super(output, lookupProvider, modId, helper);
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider provider) {
+        tag(DamageTypeTags.BYPASSES_COOLDOWN)
+                .addOptionalTag(FWDamageTypes.FILA.location())
+                .addOptionalTag(FWDamageTypes.REINFORCE.location())
+                .addOptionalTag(FWDamageTypes.BOMBARD.location())
+                .addOptionalTag(FWDamageTypes.ARMA.location())
+                .addOptionalTag(FWDamageTypes.CONTAIN.location())
+                .addOptionalTag(FWDamageTypes.SPEAR.location())
+                .addOptionalTag(FWDamageTypes.PEPPER.location())
+                .addOptionalTag(FWDamageTypes.ENCHANT.location())
+                .addOptionalTag(FWDamageTypes.WINTER.location())
+                .addOptionalTag(FWDamageTypes.APPEASE.location())
+                .addOptionalTag(FWDamageTypes.SPORE.location())
+                .addOptionalTag(FWDamageTypes.FUME.location())
+                .addOptionalTag(FWDamageTypes.AIL.location())
+                .addOptionalTag(FWDamageTypes.ENFORCE.location())
+                .addOptionalTag(FWDamageTypes.CONCEAL.location())
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location());
+
+        tag(DamageTypeTags.BYPASSES_ARMOR)
+                .addOptionalTag(FWDamageTypes.AIL.location());
+
+        tag(DamageTypeTags.BYPASSES_SHIELD)
+                .addOptionalTag(FWDamageTypes.FUME.location())
+                .addOptionalTag(FWDamageTypes.AIL.location())
+        ;
+
+        tag(FWTags.PLANT_WEAK)
+                .addOptionalTag(DamageTypeTags.IS_FIRE.location())
+                .addOptionalTag(FWDamageTypes.SMASH.location())
+        ;
+
+        tag(FWTags.BOMBARD_MINT_RESIST)
+                .addOptionalTag(DamageTypeTags.IS_EXPLOSION.location());
+        tag(FWTags.ENCHANT_MINT_RESIST)
+                .addOptionalTag(DamageTypeTags.WITCH_RESISTANT_TO.location());
+
+        tag(FWTags.PEPPER_MINT_IMMUNE)
+                .addOptionalTag(DamageTypeTags.IS_LIGHTNING.location());
+        tag(FWTags.PEPPER_MINT_IMMUNE)
+                .addOptionalTag(DamageTypeTags.IS_FIRE.location());
+        tag(FWTags.WINTER_MINT_IMMUNE)
+                .addOptionalTag(DamageTypeTags.IS_FREEZING);
+
+        tag(DamageTypeTags.IS_FREEZING).addOptional(FWDamageTypes.WINTER.location());
+        tag(DamageTypeTags.IS_FIRE).addOptional(FWDamageTypes.PEPPER.location());
+    }
+}

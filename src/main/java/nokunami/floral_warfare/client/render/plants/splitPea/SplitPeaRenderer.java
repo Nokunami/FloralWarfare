@@ -1,0 +1,40 @@
+package nokunami.floral_warfare.client.render.plants.splitPea;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import nokunami.floral_warfare.client.model.geom.FWModelLayers;
+import nokunami.floral_warfare.client.model.plants.SplitPeaModel;
+import nokunami.floral_warfare.client.render.FWTextureUtils;
+import nokunami.floral_warfare.client.render.entity.PlantRenderer;
+import nokunami.floral_warfare.common.entity.living.plants.appease.SplitPea;
+import org.jetbrains.annotations.NotNull;
+
+@OnlyIn(Dist.CLIENT)
+public class SplitPeaRenderer<T extends SplitPea> extends PlantRenderer<T, SplitPeaModel<T>> {
+
+    public SplitPeaRenderer(EntityRendererProvider.Context context) {
+        super(context, new SplitPeaModel<>(context.bakeLayer(FWModelLayers.SPLIT_PEA)), 0.5F);
+    }
+
+    @Override
+    public void render(T entity, float pEntityYaw, float partialTicks, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight) {
+
+        float lF = Mth.rotLerp(partialTicks, entity.syBodyRotO(), entity.syBodyRot());
+        float lF1 = Mth.rotLerp(partialTicks, entity.syHeadRotO(), entity.syHeadRot());
+        float netHeadYaw = lF1 - lF;
+        float headPitch = Mth.lerp(partialTicks, entity.sxRotO(), entity.getsxRot());
+
+        this.model.getHeadRotations(netHeadYaw, headPitch);
+        super.render(entity, pEntityYaw, partialTicks, pPoseStack, pBuffer, pPackedLight);
+    }
+
+    @Override
+    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+        return FWTextureUtils.SPLIT_PEA;
+    }
+}

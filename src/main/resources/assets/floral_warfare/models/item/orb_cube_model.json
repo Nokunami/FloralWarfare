@@ -1,0 +1,36 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"particle": "floral_warfare:item/sun_model",
+		"layer0": "floral_warfare:item/sun_model"
+	},
+	"elements": [
+		{
+			"from": [10.5, 4.5, 10.5],
+			"to": [5.5, -0.5, 5.5],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [8, 4, 12, 8], "texture": "#layer0"},
+				"east": {"uv": [12, 4, 16, 8], "texture": "#layer0"},
+				"south": {"uv": [8, 8, 12, 12], "texture": "#layer0"},
+				"west": {"uv": [12, 8, 16, 12], "texture": "#layer0"},
+				"up": {"uv": [8, 0, 12, 4], "texture": "#layer0"},
+				"down": {"uv": [12, 0, 16, 4], "texture": "#layer0"}
+			}
+		},
+		{
+			"from": [6, 0, 6],
+			"to": [10, 4, 10],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [0, 4, 4, 8], "texture": "#layer0"},
+				"east": {"uv": [4, 4, 8, 8], "texture": "#layer0"},
+				"south": {"uv": [0, 8, 4, 12], "texture": "#layer0"},
+				"west": {"uv": [4, 8, 8, 12], "texture": "#layer0"},
+				"up": {"uv": [0, 0, 4, 4], "texture": "#layer0"},
+				"down": {"uv": [4, 0, 8, 4], "texture": "#layer0"}
+			}
+		}
+	]
+}

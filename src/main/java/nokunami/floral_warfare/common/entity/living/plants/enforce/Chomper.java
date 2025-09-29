@@ -1,0 +1,141 @@
+package nokunami.floral_warfare.common.entity.living.plants.enforce;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.IChomper;
+import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChomperChompGoal;
+import nokunami.floral_warfare.common.registries.FWSounds;
+import org.jetbrains.annotations.NotNull;
+
+public class Chomper extends EnforcemintPlant implements IChomper {
+    protected static final EntityDataAccessor<Boolean> IS_CHOMPING = SynchedEntityData.defineId(Chomper.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Boolean> CHEWING = SynchedEntityData.defineId(Chomper.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Integer> CHEWING_TIME = SynchedEntityData.defineId(Chomper.class, EntityDataSerializers.INT);
+    public boolean chomping = false;
+
+    public Chomper(EntityType<? extends EnforcemintPlant> type, Level level) {
+        super(type, level);
+        setSunCost(PlantSunCost.chomper);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(0, new ChomperChompGoal<>(this));
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 10)
+                .add(Attributes.ATTACK_DAMAGE, 20)
+                .add(Attributes.ATTACK_SPEED, 1)
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
+                ;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(IS_CHOMPING, false);
+        this.entityData.define(CHEWING, false);
+        this.entityData.define(CHEWING_TIME, 0);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("IsChomping", this.isChomping());
+        tag.putBoolean("IsChewing", this.isChewing());
+        tag.putInt("ChewingTime", this.getChewingTime());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setChomp(tag.getBoolean("IsChomping"));
+        this.shouldChew(tag.getBoolean("IsChewing"));
+        this.setChewingTime(tag.getInt("ChewingTime"));
+    }
+
+    @Override
+    public boolean isChomping() {
+        return this.entityData.get(IS_CHOMPING);
+    }
+
+    @Override
+    public void setChomp(boolean chomp) {
+        this.entityData.set(IS_CHOMPING, chomp);
+    }
+
+    public void shouldChomp(boolean chomping) {
+        this.chomping = chomping;
+    }
+
+    @Override
+    public boolean isChewing() {
+        return this.entityData.get(CHEWING);
+    }
+
+    @Override
+    public void shouldChew(boolean chomp) {
+        this.entityData.set(CHEWING, chomp);
+    }
+
+    public int getChewingTime() {
+        return this.entityData.get(CHEWING_TIME);
+    }
+
+    public void setChewingTime(int chewingTime) {
+        this.entityData.set(CHEWING_TIME, chewingTime);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        this.tickCHewingTime(this.canPerformActions());
+    }
+
+    @Override
+    public void animationTick() {
+        super.animationTick();
+        if (this.getChewingTime() <= 25 && this.isChewing()) actionAnim2.stop();
+        actionAnim3.animateWhen(this.getChewingTime() <= 25, tickCount);
+    }
+
+    @Override
+    protected void tickDeath() {
+        ++this.deathTime;
+        if (this.deathTime >= 38 && !this.level().isClientSide() && !this.isRemoved()) {
+            super.tickDeath();
+        }
+    }
+
+    @Override
+    public void chomp(Entity entity) {
+        this.playSound(FWSounds.CHOMPER_CHOMP.get());
+        if (entity instanceof LivingEntity living) {
+            MobUtil.customHurt(living, damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            if (!((entity.getBbWidth() > 1.6 || entity.getBbHeight() > 2) && !entity.getType().is(FWTags.UNCHOMPABLE))) {
+                living.die(this.level().damageSources().mobAttack(this));
+                if (!(living instanceof Player)) living.discard();
+                living.setHealth(0);
+                this.shouldChew(true);
+                this.setChewingTime(200);
+                this.sendAnimEvent(2, false);
+            }
+        }
+    }
+}
