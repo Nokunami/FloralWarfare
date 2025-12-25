@@ -1,32 +1,34 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants;
 
-import net.minecraft.world.entity.Mob;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
 public class StrafeFromDangerGoal extends Goal {
-    AbstractPlant plant;
+    BasePlant plant;
+    double distToStrafe;
 
-    public StrafeFromDangerGoal(AbstractPlant plant) {
+    public StrafeFromDangerGoal(BasePlant plant, double dist) {
         this.plant = plant;
+        distToStrafe = dist;
     }
 
     @Override
     public boolean canUse() {
-        return plant.isPlantAlive() && plant.getTarget() != null && plant.canMove();
+        return plant.canPerformActions() && plant.getTarget() != null && plant.closerThan(plant.getTarget(), distToStrafe) && !plant.isRooted();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return !plant.isPlantSleeping() && super.canContinueToUse();
+        return (!plant.isPlantSleeping() || plant.getMoveControl().hasWanted()) && super.canContinueToUse();
     }
 
     @Override
     public void tick() {
-        if (plant.getTarget() instanceof Mob mob) {
-            if (mob.distanceTo(plant) < 5) {
-//                plant.moveRelative(3);
-            }
-        }
+        LivingEntity target = plant.getTarget();
+        float speed = target != null && plant.closerThan(target, distToStrafe) ? (float) (distToStrafe / Math.max(target.distanceTo(plant), 1)) : 0;
+        plant.getMoveControl().strafe(-Mth.clamp(speed, 1, 20), 0);
+        plant.setYRot(Mth.rotateIfNecessary(plant.getYRot(), plant.yHeadRot, 0.0F));
     }
 }

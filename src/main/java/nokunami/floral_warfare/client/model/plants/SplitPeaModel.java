@@ -8,8 +8,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.model.ModelHelper;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.appease.SplitPea;
+import org.jetbrains.annotations.NotNull;
 
 public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T> {
 	private final ModelPart backHead;
@@ -45,7 +46,7 @@ public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 	}
 
@@ -53,11 +54,11 @@ public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T
     public void resetPosRot() {
         super.resetPosRot();
 //        ModelHelper.setDefaults(backHead, 0, -2, 4);
-        ModelHelper.setDefaults(eyeBrows, 0, -0.5, 6);
-        ModelHelper.setDefaults(leftBrow, 2.5, 0, 0);
-        ModelHelper.setDefaults(rightBrow, -2.5, 0, 0);
-        ModelHelper.setDefaults(backBarrel, 0, 0.75, 5.5);
-        ModelHelper.setDefaults(backBarrelTrim, 0.5, 0.5, 2.5);
+        FWModelUtils.defaultPos(eyeBrows, 0, -0.5, 6);
+        FWModelUtils.defaultPos(leftBrow, 2.5, 0, 0);
+        FWModelUtils.defaultPos(rightBrow, -2.5, 0, 0);
+        FWModelUtils.defaultPos(backBarrel, 0, 0.75, 5.5);
+        FWModelUtils.defaultPos(backBarrelTrim, 0.5, 0.5, 2.5);
     }
 
     public void getHeadRotations(float netHeadYaw, float headPitch) {
@@ -66,7 +67,7 @@ public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T
     }
 
     @Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 }

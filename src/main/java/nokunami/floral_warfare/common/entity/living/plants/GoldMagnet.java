@@ -5,9 +5,9 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.IUpgradePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
-public class GoldMagnet extends AbstractPlant implements IUpgradePlant {
+public class GoldMagnet extends BasePlant implements IUpgradePlant {
 
-    public GoldMagnet(EntityType<? extends AbstractPlant> type, Level level) {
+    public GoldMagnet(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
     }
 

@@ -22,7 +22,7 @@ public class SplitPeaRenderer<T extends SplitPea> extends PlantRenderer<T, Split
     }
 
     @Override
-    public void render(T entity, float pEntityYaw, float partialTicks, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight) {
+    public void render(@NotNull T entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
 
         float lF = Mth.rotLerp(partialTicks, entity.syBodyRotO(), entity.syBodyRot());
         float lF1 = Mth.rotLerp(partialTicks, entity.syHeadRotO(), entity.syHeadRot());
@@ -30,7 +30,7 @@ public class SplitPeaRenderer<T extends SplitPea> extends PlantRenderer<T, Split
         float headPitch = Mth.lerp(partialTicks, entity.sxRotO(), entity.getsxRot());
 
         this.model.getHeadRotations(netHeadYaw, headPitch);
-        super.render(entity, pEntityYaw, partialTicks, pPoseStack, pBuffer, pPackedLight);
+        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 
     @Override

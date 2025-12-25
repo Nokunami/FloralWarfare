@@ -8,23 +8,24 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
 import java.util.EnumSet;
 
 public class PlantFollowOwnerGoal extends Goal {
     public static final int TELEPORT_DISTANCE = 12;
-    private static final int MIN_HORIZONTAL_DISTANCE_TELEPORTING = 2;
-    private static final int MAX_HORIZONTAL_DISTANCE_TELEPORTING = 3;
-    private static final int MAX_VERTICAL_DISTANCE_TELEPORTING = 1;
-    private final AbstractPlant tamable;
+    private static final int MIN_HORIZONTAL_DIST_TELEPORT = 1;
+    private static final int MAX_HORIZONTAL_DIST_TELEPORT = 3;
+    private static final int MAX_VERTICAL_DIST_TELEPORT = 1;
+    private final BasePlant plant;
     private LivingEntity owner;
     private final LevelReader level;
-    private final double speedModifier;
+    private double speedModifier;
     private final PathNavigation navigation;
     private int timeToRecalcPath;
     private final float stopDistance;
@@ -32,99 +33,90 @@ public class PlantFollowOwnerGoal extends Goal {
     private float oldWaterCost;
     private final boolean canFly;
 
-    public PlantFollowOwnerGoal(AbstractPlant pTamable, double pSpeedModifier, float pStartDistance, float pStopDistance, boolean pCanFly) {
-        this.tamable = pTamable;
-        this.level = pTamable.level();
-        this.speedModifier = pSpeedModifier;
-        this.navigation = pTamable.getNavigation();
-        this.startDistance = pStartDistance;
-        this.stopDistance = pStopDistance;
-        this.canFly = pCanFly;
-        this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+    public PlantFollowOwnerGoal(BasePlant pTamable, double pSpeedModifier, float pStartDistance, float pStopDistance, boolean pCanFly) {
+        plant = pTamable;
+        level = pTamable.level();
+        speedModifier = pSpeedModifier;
+//        if (pTamable.getAttribute(Attributes.MOVEMENT_SPEED) != null)
+//            speedModifier = pTamable.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        navigation = pTamable.getNavigation();
+        startDistance = pStartDistance;
+        stopDistance = pStopDistance;
+        canFly = pCanFly;
+        setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         if (!(pTamable.getNavigation() instanceof GroundPathNavigation) && !(pTamable.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
         }
     }
 
-    /**
-     * Returns whether execution should begin. You can also read and cache any state necessary for execution in this
-     * method as well.
-     */
     public boolean canUse() {
-        LivingEntity livingentity = this.tamable.getOwner();
-        if (livingentity == null) {
-            return false;
-        } else if (livingentity.isSpectator()) {
-            return false;
-        } else if (this.unableToMove()) {
-            return false;
-        } else if (this.tamable.distanceToSqr(livingentity) < (double)(this.startDistance * this.startDistance)) {
+        LivingEntity livingentity = plant.getOwner();
+        if (livingentity == null || livingentity.isSpectator() || unableToMove() || plant.distanceToSqr(livingentity) < Mth.square(startDistance)) {
             return false;
         } else {
-            this.owner = livingentity;
+            owner = livingentity;
             return true;
         }
     }
 
-    /**
-     * Returns whether an in-progress EntityAIBase should continue executing
-     */
     public boolean canContinueToUse() {
-        if (this.navigation.isDone()) {
+        if (navigation.isDone()) {
             return false;
-        } else if (this.unableToMove()) {
+        } else if (unableToMove()) {
             return false;
         } else {
-            return !(this.tamable.distanceToSqr(this.owner) <= (double)(this.stopDistance * this.stopDistance));
+            return !(plant.distanceToSqr(owner) <= (double)(stopDistance * stopDistance));
         }
     }
 
     private boolean unableToMove() {
-        return this.tamable.isOrderedToSit() || this.tamable.isPassenger() || this.tamable.isLeashed();
+        return plant.isOrderedToSit() || plant.isPassenger() || plant.isLeashed();
     }
 
     /**
      * Execute a one shot task or start executing a continuous task
      */
     public void start() {
-        this.timeToRecalcPath = 0;
-        this.oldWaterCost = this.tamable.getPathfindingMalus(BlockPathTypes.WATER);
-        this.tamable.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
+        timeToRecalcPath = 0;
+        oldWaterCost = plant.getPathfindingMalus(BlockPathTypes.WATER);
+        plant.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
     }
 
     /**
      * Reset the task's internal state. Called when this task is interrupted by another one
      */
     public void stop() {
-        this.owner = null;
-        this.navigation.stop();
-        this.tamable.setPathfindingMalus(BlockPathTypes.WATER, this.oldWaterCost);
+        owner = null;
+        navigation.stop();
+        plant.setPathfindingMalus(BlockPathTypes.WATER, oldWaterCost);
+        if (plant.isSprinting()) plant.setSprinting(false);
     }
 
     /**
      * Keep ticking a continuous task that has already been started
      */
     public void tick() {
-        this.tamable.getLookControl().setLookAt(this.owner, 10.0F, (float)this.tamable.getMaxHeadXRot());
-        if (--this.timeToRecalcPath <= 0) {
-            this.timeToRecalcPath = this.adjustedTickDelay(10);
-            if (this.tamable.distanceToSqr(this.owner) >= Mth.square(TELEPORT_DISTANCE)) {
-                this.teleportToOwner();
+        plant.getLookControl().setLookAt(owner, 10.0F, plant.getMaxHeadXRot());
+        if (--timeToRecalcPath <= 0) {
+            timeToRecalcPath = adjustedTickDelay(10);
+            if (plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE)) {
+                teleportToOwner();
             } else {
-                this.navigation.moveTo(this.owner, this.speedModifier);
+                if (plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2)) plant.setSprinting(true);
+                navigation.moveTo(owner, speedModifier);
             }
 
         }
     }
 
     private void teleportToOwner() {
-        BlockPos blockpos = this.owner.blockPosition();
+        BlockPos blockpos = owner.blockPosition();
 
         for(int i = 0; i < 10; ++i) {
-            int j = this.randomIntInclusive(-MAX_HORIZONTAL_DISTANCE_TELEPORTING, MAX_HORIZONTAL_DISTANCE_TELEPORTING);
-            int k = this.randomIntInclusive(-MAX_VERTICAL_DISTANCE_TELEPORTING, MAX_VERTICAL_DISTANCE_TELEPORTING);
-            int l = this.randomIntInclusive(-MAX_HORIZONTAL_DISTANCE_TELEPORTING, MAX_HORIZONTAL_DISTANCE_TELEPORTING);
-            boolean flag = this.maybeTeleportTo(blockpos.getX() + j, blockpos.getY() + k, blockpos.getZ() + l);
+            int j = randomIntInclusive(-MAX_HORIZONTAL_DIST_TELEPORT, MAX_HORIZONTAL_DIST_TELEPORT);
+            int k = randomIntInclusive(-MAX_VERTICAL_DIST_TELEPORT, MAX_VERTICAL_DIST_TELEPORT);
+            int l = randomIntInclusive(-MAX_HORIZONTAL_DIST_TELEPORT, MAX_HORIZONTAL_DIST_TELEPORT);
+            boolean flag = maybeTeleportTo(blockpos.getX() + j, blockpos.getY() + k, blockpos.getZ() + l);
             if (flag) {
                 return;
             }
@@ -133,33 +125,46 @@ public class PlantFollowOwnerGoal extends Goal {
     }
 
     private boolean maybeTeleportTo(int pX, int pY, int pZ) {
-        if (Math.abs((double)pX - this.owner.getX()) < MIN_HORIZONTAL_DISTANCE_TELEPORTING && Math.abs((double)pZ - this.owner.getZ()) < MIN_HORIZONTAL_DISTANCE_TELEPORTING) {
+        if (Math.abs((double)pX - owner.getX()) < MIN_HORIZONTAL_DIST_TELEPORT && Math.abs((double)pZ - owner.getZ()) < MIN_HORIZONTAL_DIST_TELEPORT) {
             return false;
-        } else if (!this.canTeleportTo(new BlockPos(pX, pY, pZ))) {
+        } else if (!canTeleportTo(new BlockPos(pX, pY, pZ))) {
             return false;
         } else {
-            this.tamable.moveTo((double)pX + 0.5D, pY, (double)pZ + 0.5D, this.tamable.getYRot(), this.tamable.getXRot());
-            this.navigation.stop();
+            plant.moveTo((double)pX + 0.5D, pY, (double)pZ + 0.5D, plant.getYRot(), plant.getXRot());
+            navigation.stop();
             return true;
         }
     }
 
     private boolean canTeleportTo(BlockPos pPos) {
-        BlockPathTypes blockpathtypes = WalkNodeEvaluator.getBlockPathTypeStatic(this.level, pPos.mutable());
-        if (blockpathtypes != BlockPathTypes.WALKABLE) {
-            return false;
-        } else {
-            BlockState blockstate = this.level.getBlockState(pPos.below());
-            if (!this.canFly && blockstate.getBlock() instanceof LeavesBlock) {
-                return false;
-            } else {
-                BlockPos blockpos = pPos.subtract(this.tamable.blockPosition());
-                return this.level.noCollision(this.tamable, this.tamable.getBoundingBox().move(blockpos));
-            }
+        BlockPathTypes blockpathtypes = WalkNodeEvaluator.getBlockPathTypeStatic(level, pPos.mutable());
+        BlockPos blockpos = pPos.subtract(plant.blockPosition());
+        boolean noCollision = level.noCollision(plant, plant.getBoundingBox().move(blockpos));
+
+        if (blockpathtypes.equals(BlockPathTypes.WALKABLE))
+            return noCollision;
+        else {
+            BlockState blockState = level.getBlockState(pPos.below());
+            FluidState fluidState = level.getFluidState(pPos.below());
+            return (level.containsAnyLiquid(plant.getBoundingBox().move(blockpos)) &&
+                    !(blockState.is(FWTags.BLOCK_PLANT_TELEPORT_BLACKLIST)) || fluidState.is(FWTags.FLUID_PLANT_TELEPORT_BLOCKLIST))
+                    && noCollision;
         }
+
+//        if (blockpathtypes != BlockPathTypes.WALKABLE) {
+//            return false;
+//        } else {
+//            BlockState blockstate = level.getBlockState(pPos.below());
+//            if (!canFly && blockstate.getBlock() instanceof LeavesBlock) {
+//                return false;
+//            } else {
+//                BlockPos blockpos = pPos.subtract(tamable.blockPosition());
+//                return level.noCollision(tamable, tamable.getBoundingBox().move(blockpos));
+//            }
+//        }
     }
 
     private int randomIntInclusive(int pMin, int pMax) {
-        return this.tamable.getRandom().nextInt(pMax - pMin + 1) + pMin;
+        return plant.getRandom().nextInt(pMax - pMin + 1) + pMin;
     }
 }

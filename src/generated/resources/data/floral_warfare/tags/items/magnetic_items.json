@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#floral_warfare:zombie/buckets",
+    {
+      "id": "#alexscaves:ferromagnetic_items",
+      "required": false
+    }
+  ]
+}

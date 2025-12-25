@@ -7,13 +7,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.IConcealMint;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
-public class MoonFlower extends AbstractPlant implements IConcealMint {
+public class MoonFlower extends BasePlant implements IConcealMint {
     private static final EntityDataAccessor<Boolean> CONCEAL_MINT_POWER = SynchedEntityData.defineId(MoonFlower.class, EntityDataSerializers.BOOLEAN);
 
-    public MoonFlower(EntityType<? extends AbstractPlant> type, Level level) {
+    public MoonFlower(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
     }
 

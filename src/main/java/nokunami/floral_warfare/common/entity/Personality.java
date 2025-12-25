@@ -2,64 +2,83 @@ package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.RandomSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.RegistryManager;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWPersonality;
 
-import java.util.ArrayList;
-import java.util.IdentityHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collector;
-import java.util.stream.Collectors;
+import java.util.*;
 
 import static nokunami.floral_warfare.common.registries.FWPersonality.PERSONALITY_KEY;
 
 public class Personality {
     public static final List<Personality> PERSONALITIES = new ArrayList<>();
     public static final Map<String, Personality> PERSONALITY_MAP = new IdentityHashMap<>();
-    public final String id;
-    public PersonalityTraits traits;
-    private String descriptionId;
+    String id;
+    private final double posInMul;
+    private final double posExMul;
+    private final double negInMul;
+    private final double negExMul;
+    private final double posInCombatMul;
+    private final double posExCombatMul;
+    private final double negInCombatMul;
+    private final double negExCombatMul;
+    private final boolean cheerful;
 
-    public Personality(String id, PersonalityTraits traits) {
-        this.id = id;
-        this.traits = traits;
+    public Personality(Traits builder) {
+        posInMul = builder.posInMul;
+        posExMul = builder.posExMul;
+        negInMul = builder.negInMul;
+        negExMul = builder.negExMul;
+        posInCombatMul = builder.posInCombatMul;
+        posExCombatMul = builder.posExCombatMul;
+        negInCombatMul = builder.negInCombatMul;
+        negExCombatMul = builder.negExCombatMul;
+        cheerful = builder.cheerful;
         PERSONALITIES.add(this);
     }
 
-    public Personality(String id) {
-        this(id, new PersonalityTraits.Builder().build());
+    public String getId() { return id; }
+
+    public double getPosI() { return posInMul; }
+    public double getPosE() { return posExMul; }
+
+    public double getNegI() { return negInMul; }
+    public double getNegE() { return negExMul; }
+
+    public double getPosCombatI() { return posInCombatMul; }
+    public double getPosCombatE() { return posExCombatMul; }
+
+    public double getNegCombatI() { return negInCombatMul; }
+    public double getNegCombatE() { return negExCombatMul; }
+
+    public boolean isCheerful() {
+        return cheerful;
     }
 
-    public static String randomId(RandomSource randomSource) {
-        var personality = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
-        if (personality.stream().findAny().isPresent() && personality.stream().noneMatch(p -> p.getValue().traits.isExclusive()))
-            return personality.stream().toList().get(randomSource.nextIntBetweenInclusive(0, personality.size())).getKey().location().toString();
-        return FWPersonality.MOOD.getKey().location().toString();
+    public double additionalConditions(BasePlant plant) {
+        return 0;
     }
 
-    public static Personality randomIdr(RandomSource randomSource) {
-        var personality = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
-        if (personality.stream().findAny().isPresent() && personality.stream().noneMatch(p -> p.getValue().traits.isExclusive()))
-            return personality.stream().toList().get(randomSource.nextIntBetweenInclusive(0, personality.size()-1)).getValue();
-        return FWPersonality.MOOD.get();
+    public boolean interaction(BasePlant plant) {
+        return false;
     }
 
-    public static Personality getPersonality(String id) {
-        var personality = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
-        if (personality.stream().findFirst().filter(p -> p.getValue().id.equals(id)).isPresent())
-            return personality.stream().findFirst().filter(p -> p.getValue().id.equals(id)).get().getValue();
-        return FWPersonality.MOOD.get();
+    public boolean getOverall(int type) {
+        double pos = (getPosI() + getPosE() + getPosCombatI() + getPosCombatE()) / 4;
+        double neg = (getNegI() + getNegE() + getNegCombatI() + getNegCombatE()) / 4;
+        return type == 1 ? pos > neg : pos < neg;
     }
 
-    public static <T>Collector<T, ? , T> collector() {
-        return Collectors.collectingAndThen(Collectors.toList(), l -> {
-            if (l.size() != 1) {
-                throw new IllegalStateException();
-            }
-            return l.get(0);
-        });
+    public boolean getOverallPositive() {
+        double pos = (getPosI() + getPosE() + getPosCombatI() + getPosCombatE()) / 4;
+        double neg = (getNegI() + getNegE() + getNegCombatI() + getNegCombatE()) / 4;
+        return pos >= neg;
+    }
+    public boolean getOverallNegative() {
+        double pos = (getPosI() + getPosE() + getPosCombatI() + getPosCombatE()) / 4;
+        double neg = (getNegI() + getNegE() + getNegCombatI() + getNegCombatE()) / 4;
+        return pos <= neg;
     }
 
     public Component getDescription() {
@@ -70,102 +89,104 @@ public class Personality {
         return RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this).getPath();
     }
 
-    protected String getOrCreateDescriptionId() {
-        if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("personality", RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this));
+    public String get() {
+        return RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this).getPath();
+    }
+    public String getWithNamespace() {
+        ResourceLocation rl = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this);
+        return rl.getNamespace() != null ? rl.getNamespace() : "test" + "." + rl.getPath();
+    }
+
+    public String getOrCreateDescriptionId() {
+        if (this.id == null) {
+            this.id = Util.makeDescriptionId("personality", RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this));
         }
 
-        return this.descriptionId;
+        return this.id;
     }
 
     public String getDescriptionId() {
         return this.getOrCreateDescriptionId();
     }
 
-    public String getDescriptionId(Personality personality) {
-        return this.getDescriptionId();
+    public static void setRandom(BasePlant plant) {
+        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries().stream().toList();
+        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1));
     }
 
-    public static class PersonalityTraits {
-        float positiveModifier;
-        float negativeModifier;
-        float positiveOverride;
-        float negativeOverride;
-//        boolean positiveOverride;
-//        boolean negativeOverride;
-        boolean exclusive;
+    public static void setRandomPositive(BasePlant plant) {
+        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries().stream().filter(p -> p.getValue().getOverallPositive()).toList();
+        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.stream().toList().size() - 1));
+    }
 
-        public PersonalityTraits(Builder builder) {
-            positiveModifier = builder.positiveModifier;
-            negativeModifier = builder.negativeModifier;
-            positiveOverride = builder.positiveOverride;
-            negativeOverride = builder.negativeOverride;
-            exclusive = builder.exclusive;
+    public static void setRandomNegative(BasePlant plant) {
+        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries().stream().toList();
+        var l = i.stream().filter(p -> p.getValue().getOverallNegative()).findAny();
+        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, l.stream().toList().size() - 1));
+    }
+
+    public static void setPersonality(BasePlant plant, int value) {
+        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
+        var l = i.stream().toList();
+        plant.setPersonality(l.get(Math.min(value, l.size() - 1)).getValue().getOrCreateDescriptionId());
+    }
+
+    public static Personality getPersonality(BasePlant plant) {
+        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
+        var e = i.stream().filter(p -> Objects.equals(p.getValue().getOrCreateDescriptionId(), plant.getPersonality())).findAny();
+        if (e.isPresent()) return e.get().getValue();
+        return FWPersonality.MOOD.get();
+    }
+
+    public static Personality getPersonality(String personalityString) {
+        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
+        var e = i.stream().filter(p -> Objects.equals(p.getValue().getOrCreateDescriptionId(), personalityString)).findAny();
+        if (e.isPresent()) return e.get().getValue();
+        return FWPersonality.MOOD.get();
+    }
+
+    public static class Traits {
+        private double posInMul = 1;
+        private double posExMul = 1;
+        private double negInMul = 1;
+        private double negExMul = 1;
+        private double posInCombatMul = 1;
+        private double posExCombatMul = 1;
+        private double negInCombatMul = 1;
+        private double negExCombatMul = 1;
+        private boolean cheerful = false;
+
+        public Traits pos(double posIn, double posEx) {
+            posInMul = posIn;
+            posExMul = posEx;
+            return this;
         }
 
-        public float getPositiveModifier() {
-            return positiveModifier;
+        public Traits posCombat(double combatPosIn, double combatPosEx) {
+            posInCombatMul = combatPosIn;
+            posExCombatMul = combatPosEx;
+            return this;
         }
 
-        public float getNegativeModifier() {
-            return negativeModifier;
+        public Traits neg(double negIn, double negEx) {
+            negInMul = negIn;
+            negExMul = negEx;
+            return this;
         }
 
-        public float getPositiveOverride() {
-            return positiveOverride;
+        public Traits negCombat(double combatNegIn, double combatNegEx) {
+            negInCombatMul = combatNegIn;
+            negExCombatMul = combatNegEx;
+            return this;
         }
 
-        public float getNegativeOverride() {
-            return negativeOverride;
+        public Traits cheerful() {
+            cheerful = true;
+            return this;
         }
 
-//        public boolean getPositiveOverride() {
-//            return positiveOverride;
+//        public TestPersonality build() {
+//            return new TestPersonality(this);
 //        }
-//
-//        public boolean getNegativeOverride() {
-//            return negativeOverride;
-//        }
-
-        public boolean isExclusive() {
-            return exclusive;
-        }
-
-        public static class Builder {
-            float positiveModifier = 1;
-            float negativeModifier = 1;
-            float positiveOverride;
-            float negativeOverride;
-            boolean exclusive;
-
-            public Builder positiveModifier(float value) {
-                positiveModifier = value;
-                return this;
-            }
-
-            public Builder negativeModifier(float value) {
-                negativeModifier = value;
-                return this;
-            }
-
-            public Builder positiveOverride(float value) {
-                positiveOverride = value;
-                return this;
-            }
-
-            public Builder negativeOverride(float value) {
-                negativeOverride = value;
-                return this;
-            }
-
-            public Builder exclusive() {
-                exclusive = true;
-                return this;
-            }
-
-            public PersonalityTraits build() {
-                return new PersonalityTraits(this);
-            }
-        }
     }
 }

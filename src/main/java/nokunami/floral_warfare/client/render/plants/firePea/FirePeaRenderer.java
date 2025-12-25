@@ -21,7 +21,7 @@ public class FirePeaRenderer<T extends FirePea> extends PlantRenderer<T, FirePea
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull T pea) {
-        return FWTextureUtils.FIREPEA;
+    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+        return entity.isWet() ? FWTextureUtils.PEASHOOTER : FWTextureUtils.FIREPEA;
     }
 }

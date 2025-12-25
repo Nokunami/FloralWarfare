@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.targeting.TertiaryTargeting;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -38,24 +38,24 @@ public class Threepeater extends AbstractPeashooter implements TertiaryTargeting
     protected static final EntityDataAccessor<Float> RXRotO = SynchedEntityData.defineId(Threepeater.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> RYBody = SynchedEntityData.defineId(Threepeater.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> RYBodyO = SynchedEntityData.defineId(Threepeater.class, EntityDataSerializers.FLOAT);
-    public static float[] leftHeadRot = {0, 0, 0, 0, 0, 0};
 
-//    public final ThreepeaterHead leftHead = new ThreepeaterHead(FWEntityTypes.THREEPEATER_HEAD.get(), this, 0);
+    @Override
+    protected float tickHeadTurn(float pYRot, float pAnimStep) {
+        return super.tickHeadTurn(pYRot, pAnimStep);
+    }
+
     public ThreepeaterHead leftHead;
-//    public final ThreepeaterHead rightHead = new ThreepeaterHead(FWEntityTypes.THREEPEATER_HEAD.get(), this, 1);
     public ThreepeaterHead rightHead;
 
 
-    public Threepeater(EntityType<? extends AbstractPlant> type, Level level) {
+    public Threepeater(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.threepeater);
     }
 
     @Override
-    public @NotNull SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor spawn, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType reason, @Nullable SpawnGroupData groupData, @Nullable CompoundTag tag) {
-//        spawn.addFreshEntity(this.leftHead);
-//        spawn.addFreshEntity(this.rightHead);
-        return super.finalizeSpawn(spawn, difficulty, reason, groupData, tag);
+    public @NotNull SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+        return super.finalizeSpawn(level, difficulty, type, data, tag);
     }
 
     @Override

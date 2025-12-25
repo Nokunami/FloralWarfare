@@ -2,12 +2,11 @@ package nokunami.floral_warfare.data.provider;
 
 import net.minecraft.data.PackOutput;
 import net.minecraftforge.common.data.LanguageProvider;
+import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.jade.JadeIdentifier;
-
-import static nokunami.floral_warfare.FloralWarfare.FWID;
+import nokunami.floral_warfare.compat.jade.JadeIdentifier;
 
 public class FWLangGen extends LanguageProvider {
     public FWLangGen(PackOutput output, String modid, String locale) {
@@ -16,7 +15,14 @@ public class FWLangGen extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
-        add("desc.floral_warfare.seed_packet_sun_cost", "Sun Cost: %s");
+        add("desc.floral_warfare.packet.sun_cost", "Sun Cost: %s");
+        add("desc.floral_warfare.packet.gardener", "Grown by %s");
+        add("desc.floral_warfare.packet.gardener_uuid", "GardenerUUID: %s");
+        add("desc.floral_warfare.packet.owner", "Owned by %s");
+        add("desc.floral_warfare.packet.owner_uuid", "OwnerUUID: %s");
+        add("desc.floral_warfare.packet.caffeinated", "Caffeinated");
+        add("desc.floral_warfare.packet.morale", "Morale: %s");
+        add("desc.floral_warfare.packet.personality", "Personality: %s");
         add("itemGroup.floral_warfare", "Floral Warfare");
 
         add("item.floral_warfare.insufficient_sun", "Not enough sun");
@@ -25,6 +31,14 @@ public class FWLangGen extends LanguageProvider {
         add("item.floral_warfare.gardening_shovel_desc_1", "Lets you dig up a plant to make room for another plant.");
         add("item.floral_warfare.gardening_shovel_desc_2", "Does not work on busy or tamed plants.");
         add("item.floral_warafre.zombie_armo_desc", "When zombies wear this, they think it protects them... probably won't work on you though.");
+        add("item.floral_warfare.sun_pouch.sun_count_desc", "Sun: %s");
+        add("entity.floral_warfare.plant_sit_desc", "Waiting");
+        add("entity.floral_warfare.plant_unsit_desc", "Following");
+        add("entity.floral_warfare.plant_fallen", "%s has Fallen");
+        add("entity.floral_warfare.plant_aggro_true_desc", "Aggressive");
+        add("entity.floral_warfare.plant_aggro_false_desc", "Neutral");
+
+        add("particle.floral_warfare.potato_mine_spudow", "SPUDOW!");
 
         jade();
         sound();
@@ -33,6 +47,7 @@ public class FWLangGen extends LanguageProvider {
         mobEffects();
         plantEntities();
         personalityNames();
+        damageTypes();
     }
 
     private void jade() {
@@ -41,9 +56,14 @@ public class FWLangGen extends LanguageProvider {
         add("config.jade.plugin_" + JadeIdentifier.FW_SUN_INFO.toLanguageKey(), "Sun Info");
         add("jade.floral_warfare.plant_morale", "Plant Morale: %s");
         add("jade.floral_warfare.temp_morale", "+%s");
-        add("jade.floral_warfare.solar_bank", "Solar Bank: %s");
+        add("jade.floral_warfare.solar_bank", "Solar Bank: %s / %s");
         add("jade.floral_warfare.sun_delay", "Next Sun: %s");
         add("jade.floral_warfare.sun_delay_can_produce_sun", "Next Sun: %s (Paused)");
+        add("jade.floral_warfare.mending_sunflower_heal_delay", "Heal Cooldown: %s");
+        add("jade.floral_warfare.personality", "%s");
+        add("jade.floral_warfare.personality_shift", "%s | pId: %s");
+        add("jade.floral_warfare.personality_pos", "Positive In: %s Ex: %s | Combat In: %s Ex: %s");
+        add("jade.floral_warfare.personality_neg", "Negative In: %s Ex: %s | Combat In: %s Ex: %s");
     }
 
     private void sound() {
@@ -56,6 +76,7 @@ public class FWLangGen extends LanguageProvider {
         addSoundSubtitles("generic_splat", "Splat");
         addSoundSubtitles("collect_sun", "Sun Collected");
         addSoundSubtitles("throw", "Throw");
+        addSoundSubtitles("produce_sun", "Sun Produced");
         addSoundSubtitles("limb_pop", "Limb Pop");
 
         addSoundSubtitles("dirt_rise", "Rising Dirt");
@@ -85,94 +106,129 @@ public class FWLangGen extends LanguageProvider {
         addSoundSubtitles("melon_impact", "Melon Impact");
     }
 
+    private void damageTypes() {
+        addDamage(FWDamageTypes.FILA.location().toLanguageKey(), "%1$s was electrocuted", "%1$s was electrocuted by %2$s", "");
+        addDamage(FWDamageTypes.REINFORCE.location().toLanguageKey(), "%1$s was killed", "%1$s was killed by %2$s", "");
+        addDamage(FWDamageTypes.BOMBARD.location().toLanguageKey(), "%1$s blew up", "%1$s was in the blast radius of %2$s", "");
+        addDamage(FWDamageTypes.ARMA.location().toLanguageKey(), "%1$s was killed", "%1$s was killed by %2$s", "");
+        addDamage(FWDamageTypes.CONTAIN.location().toLanguageKey(), "%1$s was contained", "%1$s was contained by %2$s", "");
+        addDamage(FWDamageTypes.SPEAR.location().toLanguageKey(), "%1$s was impaled", "%1$s was impaled by %2$s", "");
+        addDamage(FWDamageTypes.PEPPER.location().toLanguageKey(), "%1$s couldn't handle the heat", "%1$s was burnt to a crisp by %2$s", "");
+        addDamage(FWDamageTypes.ENCHANT.location().toLanguageKey(), "%1$s was killed with magic", "%1$s was killed by %2$s using magic", "");
+        addDamage(FWDamageTypes.WINTER.location().toLanguageKey(), "%1$s froze up", "%1$s was frozen by %2$s", "");
+        addDamage(FWDamageTypes.APPEASE.location().toLanguageKey(), "%1$s could not handle peas", "%1$s shot to death with peas by %2$s", "");
+        addDamage(FWDamageTypes.SPORE.location().toLanguageKey(), "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
+        addDamage(FWDamageTypes.FUME.location().toLanguageKey(), "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
+        addDamage(FWDamageTypes.AIL.location().toLanguageKey(), "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
+        addDamage(FWDamageTypes.ENFORCE.location().toLanguageKey(), "%1$s was killed", "%1$s was killed by %2$s", "");
+        addDamage(FWDamageTypes.CONCEAL.location().toLanguageKey(), "%1$s was consumed by darkness", "%1$s was killed by %2$s using darkness", "");
+        addDamage(FWDamageTypes.ENLIGHTEN.location().toLanguageKey(), "%1$s was enlightened", "%1$s was enlightened by %2$s", "");
+
+        addDamage(FWDamageTypes.EAT.location().toLanguageKey(), "%1$s was eaten", "%1$s was eaten by %2$s", "");
+        addDamage(FWDamageTypes.CRASH.location().toLanguageKey(), "%1$s was crushed", "%1$s was crushed by %2$s", "");
+        addDamage(FWDamageTypes.SMASH.location().toLanguageKey(), "%1$s was smashed", "%1$s was smashed by %2$s", "");
+    }
     private void tagNames() {
-        add("tag.entity_type." + FWID + ".fila_mint_plants", "Fila-mint");
-        add("tag.entity_type." + FWID + ".reinforce_mint_plants", "Reinforce-mint");
-        add("tag.entity_type." + FWID + ".bombard_mint_plants", "Bombard-mint");
-        add("tag.entity_type." + FWID + ".arma_mint_plants", "Arma-mint");
-        add("tag.entity_type." + FWID + ".contain_mint_plants", "Contain-mint");
-        add("tag.entity_type." + FWID + ".spear_mint_plants", "Spear-mint");
-        add("tag.entity_type." + FWID + ".pepper_mint_plants", "Pepper-mint");
-        add("tag.entity_type." + FWID + ".enchant_mint_plants", "Enchant-mint");
-        add("tag.entity_type." + FWID + ".winter_mint_plants", "Winter-mint");
-        add("tag.entity_type." + FWID + ".appease_mint_plants", "Appease-mint");
-        add("tag.entity_type." + FWID + ".ail_mint_plants", "Ail-mint");
-        add("tag.entity_type." + FWID + ".enforce_mint_plants", "Enforce-mint");
-        add("tag.entity_type." + FWID + ".conceal_mint_plants", "Conceal-mint");
-        add("tag.entity_type." + FWID + ".enlighten_mint_plants", "Enlighten-mint");
+        add("tag.entity_type.floral_warfare.fila_mint_plants", "Fila-mint");
+        add("tag.entity_type.floral_warfare.reinforce_mint_plants", "Reinforce-mint");
+        add("tag.entity_type.floral_warfare.bombard_mint_plants", "Bombard-mint");
+        add("tag.entity_type.floral_warfare.arma_mint_plants", "Arma-mint");
+        add("tag.entity_type.floral_warfare.contain_mint_plants", "Contain-mint");
+        add("tag.entity_type.floral_warfare.spear_mint_plants", "Spear-mint");
+        add("tag.entity_type.floral_warfare.pepper_mint_plants", "Pepper-mint");
+        add("tag.entity_type.floral_warfare.enchant_mint_plants", "Enchant-mint");
+        add("tag.entity_type.floral_warfare.winter_mint_plants", "Winter-mint");
+        add("tag.entity_type.floral_warfare.appease_mint_plants", "Appease-mint");
+        add("tag.entity_type.floral_warfare.ail_mint_plants", "Ail-mint");
+        add("tag.entity_type.floral_warfare.enforce_mint_plants", "Enforce-mint");
+        add("tag.entity_type.floral_warfare.conceal_mint_plants", "Conceal-mint");
+        add("tag.entity_type.floral_warfare.enlighten_mint_plants", "Enlighten-mint");
     }
     private void itemNames() {
         add(FWItems.PEA_SEED.get(), "Pea Seed");
         add(FWItems.SPORE.get(), "Spore");
-        add(FWItems.FROSTED_PEA_SEED.get(), "Frosted Pea Seed");
+        add(FWItems.CHILLED_PEA_SEED.get(), "Chilled Pea Seed");
         add(FWItems.BLAZING_PEA_SEED.get(), "Blazing Pea Seed");
         add(FWItems.CHARRED_PEA_SEED.get(), "Charred Pea Seed");
         add(FWItems.SUN.get(), "Sun");
         add(FWItems.RADIANT_SUN.get(), "Radiant Sun");
         add(FWItems.GARDENING_SHOVEL.get(), "Gardening Shovel");
+        add(FWItems.WATERING_CAN.get(), "Watering Can");
+        add(FWItems.GOLDEN_WATERING_CAN.get(), "Golden Watering Can");
+        add(FWItems.SUN_POUCH.get(), "Sun Pouch");
 
         add(FWItems.ZombieItems.SAFETY_CONE.get(), "Safety Cone");
         add(FWItems.ZombieItems.STAINED_BUCKET.get(), "Stained Bucket");
 
         add(FWItems.SEED_PACKET.get(), "Empty Seed Packet");
-        add(FWItems.PEASHOOTER_SEED_PACKET.get(), "Peashooter Seed Packet");
-        add(FWItems.SUNFLOWER_SEED_PACKET.get(), "Sunflower Seed Packet");
-        add(FWItems.CHERRY_BOMB_SEED_PACKET.get(), "Cherry Bomb Seed Packet");
-        add(FWItems.WALL_NUT_SEED_PACKET.get(), "Wall-nut Seed Packet");
-        add(FWItems.POTATO_MINE_SEED_PACKET.get(), "Potato Mine Seed Packet");
-        add(FWItems.SNOWPEA_SEED_PACKET.get(), "Snowpea Seed Packet");
-        add(FWItems.CHOMPER_SEED_PACKET.get(), "Chomper Seed Packet");
-        add(FWItems.REPEATER_SEED_PACKET.get(), "Repeater Seed Packet");
 
-        add(FWItems.PUFF_SHROOM_SEED_PACKET.get(), "Puff Shroom Seed Packet");
-        add(FWItems.SUN_SHROOM_SEED_PACKET.get(), "Sun Shroom Seed Packet");
-        add(FWItems.FUME_SHROOM_SEED_PACKET.get(), "Fume Shroom Seed Packet");
-        add(FWItems.GRAVE_BUSTER_SEED_PACKET.get(), "Grave Buster Seed Packet");
-        add(FWItems.HYPNO_SHROOM_SEED_PACKET.get(), "Hypno Shroom Seed Packet");
-        add(FWItems.SCAREDY_SHROOM_SEED_PACKET.get(), "Scaredy Shroom Seed Packet");
-        add(FWItems.ICE_SHROOM_SEED_PACKET.get(), "Ice Shroom Seed Packet");
-        add(FWItems.DOOM_SHROOM_SEED_PACKET.get(), "Doom Shroom Seed Packet");
+        add(FWItems.SPROUT.get(), "Sprout");
+        add(FWItems.PEA_SPROUT.get(), "Pea Sprout");
+        add(FWItems.SUN_SPROUT.get(), "Sun Sprout");
+        add(FWItems.LATENT_SPROUT.get(), "Latent Sprout");
+        add(FWItems.SHROOM_SPROUT.get(), "Shroom Sprout");
 
-        add(FWItems.LILY_PAD_SEED_PACKET.get(), "Lily Pad Seed Packet");
-        add(FWItems.SQUASH_SEED_PACKET.get(), "Squash Seed Packet");
-        add(FWItems.THREEPEATER_SEED_PACKET.get(), "Threepeater Seed Packet");
-        add(FWItems.TANGLE_KELP_SEED_PACKET.get(), "Tangle Kelp Seed Packet");
-        add(FWItems.JALAPENO_SEED_PACKET.get(), "Jalapeno Seed Packet");
-        add(FWItems.SPIKEWEED_SEED_PACKET.get(), "Spikeweed Seed Packet");
-        add(FWItems.TORCHWOOD_SEED_PACKET.get(), "Torchwood Seed Packet");
-        add(FWItems.TALL_NUT_SEED_PACKET.get(), "Tall-nut Seed Packet");
+        add(FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET.get(), "Peashooter Seed Packet");
+        add(FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET.get(), "Sunflower Seed Packet");
+        add(FWItems.PlantSeedPackets.CHERRY_BOMB_SEED_PACKET.get(), "Cherry Bomb Seed Packet");
+        add(FWItems.PlantSeedPackets.WALL_NUT_SEED_PACKET.get(), "Wall-nut Seed Packet");
+        add(FWItems.PlantSeedPackets.POTATO_MINE_SEED_PACKET.get(), "Potato Mine Seed Packet");
+        add(FWItems.PlantSeedPackets.SNOWPEA_SEED_PACKET.get(), "Snowpea Seed Packet");
+        add(FWItems.PlantSeedPackets.CHOMPER_SEED_PACKET.get(), "Chomper Seed Packet");
+        add(FWItems.PlantSeedPackets.REPEATER_SEED_PACKET.get(), "Repeater Seed Packet");
 
-        add(FWItems.SEA_SHROOM_SEED_PACKET.get(), "Sea Shroom Packet");
-        add(FWItems.PLANTERN_SEED_PACKET.get(), "Planter Seed Packet");
-        add(FWItems.CACTUS_SEED_PACKET.get(), "Cactus Seed Packet");
-        add(FWItems.BLOVER_SEED_PACKET.get(), "Blover Seed Packet");
-        add(FWItems.SPLIT_PEA_SEED_PACKET.get(), "Split Pea Seed Packet");
-        add(FWItems.STARFRUIT_SEED_PACKET.get(), "Starfruit Seed Packet");
-        add(FWItems.PUMPKIN_SEED_PACKET.get(), "Pumpkin Seed Packet");
-        add(FWItems.MAGNET_SHROOM_SEED_PACKET.get(), "Magnet Shroom Seed Packet");
+        add(FWItems.PlantSeedPackets.PUFF_SHROOM_SEED_PACKET.get(), "Puff Shroom Seed Packet");
+        add(FWItems.PlantSeedPackets.SUN_SHROOM_SEED_PACKET.get(), "Sun Shroom Seed Packet");
+        add(FWItems.PlantSeedPackets.FUME_SHROOM_SEED_PACKET.get(), "Fume Shroom Seed Packet");
+//        add(FWItems.PlantSeedPackets.GRAVE_BUSTER_SEED_PACKET.get(), "Grave Buster Seed Packet");
+//        add(FWItems.PlantSeedPackets.HYPNO_SHROOM_SEED_PACKET.get(), "Hypno Shroom Seed Packet");
+        add(FWItems.PlantSeedPackets.SCAREDY_SHROOM_SEED_PACKET.get(), "Scaredy Shroom Seed Packet");
+        add(FWItems.PlantSeedPackets.ICE_SHROOM_SEED_PACKET.get(), "Ice Shroom Seed Packet");
+        add(FWItems.PlantSeedPackets.DOOM_SHROOM_SEED_PACKET.get(), "Doom Shroom Seed Packet");
 
-        add(FWItems.CABBAGE_PULT_SEED_PACKET.get(), "Cabbage Pult Seed Packet");
-        add(FWItems.FLOWER_POT_SEED_PACKET.get(), "Flower Pot Seed Packet");
-        add(FWItems.KERNEL_PULT_SEED_PACKET.get(), "Kernel Pult Seed Packet");
+        add(FWItems.PlantSeedPackets.LILY_PAD_SEED_PACKET.get(), "Lily Pad Seed Packet");
+//        add(FWItems.SQUASH_SEED_PACKET.get(), "Squash Seed Packet");
+        add(FWItems.PlantSeedPackets.THREEPEATER_SEED_PACKET.get(), "Threepeater Seed Packet");
+//        add(FWItems.TANGLE_KELP_SEED_PACKET.get(), "Tangle Kelp Seed Packet");
+//        add(FWItems.JALAPENO_SEED_PACKET.get(), "Jalapeno Seed Packet");
+//        add(FWItems.SPIKEWEED_SEED_PACKET.get(), "Spikeweed Seed Packet");
+//        add(FWItems.TORCHWOOD_SEED_PACKET.get(), "Torchwood Seed Packet");
+        add(FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET.get(), "Tall-nut Seed Packet");
+
+//        add(FWItems.SEA_SHROOM_SEED_PACKET.get(), "Sea Shroom Packet");
+        add(FWItems.PlantSeedPackets.PLANTERN_SEED_PACKET.get(), "Planter Seed Packet");
+//        add(FWItems.CACTUS_SEED_PACKET.get(), "Cactus Seed Packet");
+//        add(FWItems.BLOVER_SEED_PACKET.get(), "Blover Seed Packet");
+        add(FWItems.PlantSeedPackets.SPLIT_PEA_SEED_PACKET.get(), "Split Pea Seed Packet");
+//        add(FWItems.STARFRUIT_SEED_PACKET.get(), "Starfruit Seed Packet");
+        add(FWItems.PlantSeedPackets.PUMPKIN_SEED_PACKET.get(), "Pumpkin Seed Packet");
+//        add(FWItems.MAGNET_SHROOM_SEED_PACKET.get(), "Magnet Shroom Seed Packet");
+
+        add(FWItems.PlantSeedPackets.CABBAGE_PULT_SEED_PACKET.get(), "Cabbage Pult Seed Packet");
+//        add(FWItems.FLOWER_POT_SEED_PACKET.get(), "Flower Pot Seed Packet");
+//        add(FWItems.KERNEL_PULT_SEED_PACKET.get(), "Kernel Pult Seed Packet");
 //        add(FWItems.COFFEE_BEAN_SEED_PACKET.get(), "Coffee Bean Seed Packet");
 //        add(FWItems.GARLIC_SEED_PACKET.get(), "Garlic Seed Packet");
 //        add(FWItems.UMBRELLA_SEED_PACKET.get(), "Umbrella Seed Packet");
 //        add(FWItems.MARIGOLD_SEED_PACKET.get(), "Marigold Seed Packet");
-        add(FWItems.MELON_PULT_SEED_PACKET.get(), "Melon Pult Seed Packet");
+//        add(FWItems.MELON_PULT_SEED_PACKET.get(), "Melon Pult Seed Packet");
 
-        add(FWItems.GATLING_PEA_SEED_PACKET.get(), "Gatling Pea Seed Packet");
+        add(FWItems.PlantSeedPackets.GATLING_PEA_SEED_PACKET.get(), "Gatling Pea Seed Packet");
 //        add(FWItems.TWIN_SUNFLOWER_SEED_PACKET.get(), "Twin Sunflower Seed Packet");
 //        add(FWItems.GLOOM_SHROOM_SEED_PACKET.get(), "Gloom Shroom Seed Packet");
-        add(FWItems.CATTAIL_SEED_PACKET.get(), "Cattail Seed Packet");
+        add(FWItems.PlantSeedPackets.CATTAIL_SEED_PACKET.get(), "Cattail Seed Packet");
 //        add(FWItems.WINTER_MELON_SEED_PACKET.get(), "Winter Melon Seed Packet");
 //        add(FWItems.GOLD_MAGNET_SEED_PACKET.get(), "Gold Magnet Seed Packet");
 //        add(FWItems.SPIKEROCK_SEED_PACKET.get(), "Spikerock Seed Packet");
 //        add(FWItems.COB_CANNON_SEED_PACKET.get(), "Cob Cannon Seed Packet");
 
-        add(FWItems.EXPLODE_O_NUT_SEED_PACKET.get(), "Explode-O-Nut Seed Packet");
+        add(FWItems.PlantSeedPackets.EXPLODE_O_NUT_SEED_PACKET.get(), "Explode-O-Nut Seed Packet");
 
-        add(FWItems.FIRE_PEA_SEED_PACKET.get(), "Firepea Seed Packet");
-        add(FWItems.ELECTRO_PEA_SEED_PACKET.get(), "Electro Pea Seed Packet");
+        add(FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET.get(), "Firepea Seed Packet");
+        add(FWItems.PlantSeedPackets.ELECTRO_PEA_SEED_PACKET.get(), "Electro Pea Seed Packet");
+
+        add(FWItems.PlantSeedPackets.SCATTER_TAIL_SEED_PACKET.get(), "Scatter-Tail Seed Packet");
+        add(FWItems.PlantSeedPackets.CURENDULA_SEED_PACKET.get(), "Curendula Seed Packet");
     }
     private void mobEffects() {
         addEffect(FWEffects.CHILLED_EFFECT, "Chilled");
@@ -183,6 +239,13 @@ public class FWLangGen extends LanguageProvider {
         add(FWEntityTypes.SPORE.get(), "Spore");
         add(FWEntityTypes.FUME.get(), "Fume");
         add(FWEntityTypes.SUN.get(), "Sun");
+        add(FWEntityTypes.HEALING_SUN.get(), "Healing Sun");
+
+        add(FWEntityTypes.SPROUT.get(), "Sprout");
+        add(FWEntityTypes.PEA_SPROUT.get(), "Pea Sprout");
+        add(FWEntityTypes.SUN_SPROUT.get(), "Sun Sprout");
+        add(FWEntityTypes.LATENT_SPROUT.get(), "Latent Sprout");
+        add(FWEntityTypes.SHROOM_SPROUT.get(), "Shroom Sprout");
 
         add(FWEntityTypes.PEASHOOTER.get(), "Peashooter");
         add(FWEntityTypes.SUNFLOWER.get(), "Sunflower");
@@ -242,6 +305,11 @@ public class FWLangGen extends LanguageProvider {
 
         add(FWEntityTypes.FIRE_PEA.get(), "Fire Pea");
         add(FWEntityTypes.ELECTRO_PEA.get(), "Electro Pea");
+
+        add(FWEntityTypes.SCATTER_TAIL.get(), "Scatter-Tail");
+        add(FWEntityTypes.CURENDULA.get(), "Curendula");
+
+        add(FWEntityTypes.FROST_PEA.get(), "Frost Pea");
     }
     private void personalityNames() {
         add("jade.floral_warfare.plant_personality.mood", "Mood");
@@ -252,9 +320,25 @@ public class FWLangGen extends LanguageProvider {
         add("jade.floral_warfare.plant_personality.narcissistic", "Narcissistic");
         add("jade.floral_warfare.plant_personality.neurotic", "Neurotic");
         add("jade.floral_warfare.plant_personality.sage", "Sage");
+
+        add("personality.floral_warfare.mood", "Mood");
+        add("personality.floral_warfare.cheerful", "Cheerful");
+        add("personality.floral_warfare.courageous", "Courageous");
+        add("personality.floral_warfare.determined", "Determined");
+        add("personality.floral_warfare.insecure", "Insecure");
+        add("personality.floral_warfare.narcissistic", "Narcissistic");
+        add("personality.floral_warfare.neurotic", "Neurotic");
     }
 
     public void addSoundSubtitles(String sub, String name) {
-        add("subtitle.entity." + FWID + "." + sub, name);
+        add("subtitle.entity.floral_warfare." + sub, name);
+    }
+    public void addDamage(String sub, String type1, String type2, String type3) {
+        if (!type1.isEmpty())
+            add("death.attack." + sub, type1);
+        if (!type2.isEmpty())
+            add("death.attack." + sub + ".player", type2);
+        if (!type3.isEmpty())
+            add("death.attack." + sub + ".player.item", type3);
     }
 }

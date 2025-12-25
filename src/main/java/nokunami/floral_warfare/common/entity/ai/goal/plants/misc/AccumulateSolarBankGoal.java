@@ -2,29 +2,39 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.ISolarBank;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.api.ISolarPower;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
-public class AccumulateSolarBankGoal<T extends AbstractPlant & ISolarBank> extends Goal {
+public class AccumulateSolarBankGoal<T extends BasePlant & ISolarPower> extends Goal {
     private final T plant;
-    private final Level level;
+    private final int defaultTick;
 
     public AccumulateSolarBankGoal(T plant) {
+        this(plant, 1200);
+    }
+
+    public AccumulateSolarBankGoal(T plant, int tick) {
         this.plant = plant;
-        this.level = plant.level();
+        defaultTick = tick;
     }
 
     @Override
     public boolean canUse() {
-        return plant.level().isDay() && plant.isPlantAlive();
+        boolean use = plant.level().isDay() && plant.isPlantAlive() && plant.getSolarBank() < plant.getMaxSolarBank();
+//        if (plant instanceof ISunProducer sun) return use && sun.isProducingSun();
+//        return use && (!(plant instanceof ISunProducer sun) || (sun.isProducingSun() || sun.pauseSunProduction()));
+        return use && !plant.pauseSolarGeneration();
     }
 
     @Override
     public void tick() {
-        if (level.isDay() && !level.isRaining() && !level.isThundering() && plant.tickCount % 1200 == 0) {
-            plant.setSolarBank(plant.getSolarBank() + 1);
-            plant.sendParticlesEvent();
+        Level level = plant.level();
+        if (level.isDay() && !level.isRaining() && !level.isThundering()) {
+            if (plant.getAccumulateTick() <= 0) {
+                plant.setSolarBank(plant.getSolarBank() + 1);
+                plant.sendParticlesEvent();
+            }
+            plant.setAccumulateTick(plant.getAccumulateTick() < 0 ? defaultTick : plant.getAccumulateTick() - 1);
         }
-//            plant.canSleep(solarBank.getSolarBank() <= 0);
     }
 }

@@ -8,8 +8,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.common.entity.projectile.straight.StingerProjectile;
+import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
 
 public class StingerProjectileModel<T extends StingerProjectile> extends EntityModel<T> {
 	private final ModelPart bone;
@@ -22,18 +28,20 @@ public class StingerProjectileModel<T extends StingerProjectile> extends EntityM
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create().texOffs(8, 28).addBox(-1.0F, 9.0F, -6.0F, 2.0F, 1.0F, 2.0F, new CubeDeformation(-0.035F))
-		.texOffs(10, 29).addBox(-0.5F, 7.09F, -5.5F, 1.0F, 2.0F, 1.0F, new CubeDeformation(-0.035F)), PartPose.offset(0.0F, 14.0F, 5.0F));
+        partdefinition.addOrReplaceChild("bone", CubeListBuilder.create()
+                .texOffs(0, -1).addBox(0, -3, -2, 0, 3, 4, noDeform)
+                .texOffs(0, 0).addBox(-2, -3, 0, 4, 3, 0, noDeform)
+                .texOffs(0, 6).addBox(-0.5F, -3, -0.5F, 1, 2, 1, noDeform), PartPose.offset(0, 0, 0));
 
-		return LayerDefinition.create(meshdefinition, 32, 32);
+		return LayerDefinition.create(meshdefinition, 16, 16);
 	}
 
 	@Override
-	public void setupAnim(StingerProjectile entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 }

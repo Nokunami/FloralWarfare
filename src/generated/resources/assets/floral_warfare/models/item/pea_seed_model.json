@@ -1,0 +1,6 @@
+{
+  "parent": "floral_warfare:item/orb_cube_model",
+  "textures": {
+    "layer0": "floral_warfare:item/pea_seed_model"
+  }
+}

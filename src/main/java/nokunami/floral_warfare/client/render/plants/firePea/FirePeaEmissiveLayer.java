@@ -18,7 +18,7 @@ public class FirePeaEmissiveLayer<T extends FirePea> extends RenderLayer<T, Fire
 
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!entity.isInvisible()) {
+        if (!(entity.isInvisible() || entity.isWet())) {
             renderColoredCutoutModel(this.getParentModel(), FWTextureUtils.FIREPEA_EMISSIVE, poseStack, buffer, LightTexture.FULL_BRIGHT, entity, 1, 1, 1);
         }
     }

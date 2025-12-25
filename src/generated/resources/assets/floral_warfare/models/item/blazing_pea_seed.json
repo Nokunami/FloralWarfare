@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "base": {
+    "parent": "floral_warfare:item/blazing_pea_seed_gui"
+  },
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "head": {
+      "parent": "floral_warfare:item/blazing_pea_seed_model"
+    }
+  }
+}

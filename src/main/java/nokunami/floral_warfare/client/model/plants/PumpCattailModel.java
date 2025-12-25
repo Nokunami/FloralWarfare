@@ -10,10 +10,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.PumpCattailAnimation;
-import nokunami.floral_warfare.client.model.ModelHelper;
-import nokunami.floral_warfare.common.entity.living.plants.special.PumpCattail;
+import nokunami.floral_warfare.client.model.FWModelUtils;
+import nokunami.floral_warfare.common.entity.living.plants.special.ScatterTail;
 
-public class PumpCattailModel<T extends PumpCattail> extends HierarchicalModel<T> {
+public class PumpCattailModel<T extends ScatterTail> extends HierarchicalModel<T> {
 	private final ModelPart bone;
 	private final ModelPart stemBase;
 	private final ModelPart head;
@@ -117,22 +117,22 @@ public class PumpCattailModel<T extends PumpCattail> extends HierarchicalModel<T
 	}
 
     private void resetPosRot() {
-        ModelHelper.setDefaults(this.bone, 0, 24, 0);
-        ModelHelper.setDefaults(this.stemBase);
-        ModelHelper.setDefaults(this.head, 0, -2, 0);
-        ModelHelper.setDefaults(this.hat, 0, -1.75, 4.5, -0.3054, 0, 0);
-        ModelHelper.setDefaults(this.leftEar, 1.5, -5, -4.75, 0, 0, 0.1745);
-        ModelHelper.setDefaults(this.rightEar, -1.5, -5, -4.75, 0, 0, -0.1745);
-        ModelHelper.setDefaults(this.eyeBrows, 0, -5, -3.5);
-        ModelHelper.setDefaults(this.leftBrow, 2.5, 1, 0);
-        ModelHelper.setDefaults(this.rightBrow, -2.5, 1, 0);
-        ModelHelper.setDefaults(this.tail, 0, 0, 3.5, -0.7854, 0, 0);
-        ModelHelper.setDefaults(this.tailSeg, 0, -8, 0.5, 1.3963, 0, 0);
-        ModelHelper.setDefaults(this.stringer);
-        ModelHelper.setDefaults(this.leaf1, 0, 0, 0, -0.1745, 0, 0.1745);
-        ModelHelper.setDefaults(this.leaf2, 0, 0, 0, -0.1745, 0, -0.1745);
-        ModelHelper.setDefaults(this.leaf3, 0, 0, 0, 0.1745, 0, 0.1745);
-        ModelHelper.setDefaults(this.leaf4, 0, 0, 0, 0.1745, 0, -0.1745);
+        FWModelUtils.defaultPos(this.bone, 0, 24, 0);
+        FWModelUtils.setDefaults(this.stemBase);
+        FWModelUtils.defaultPos(this.head, 0, -2, 0);
+        FWModelUtils.setDefaults(this.hat, 0, -1.75, 4.5, -0.3054, 0, 0);
+        FWModelUtils.setDefaults(this.leftEar, 1.5, -5, -4.75, 0, 0, 0.1745);
+        FWModelUtils.setDefaults(this.rightEar, -1.5, -5, -4.75, 0, 0, -0.1745);
+        FWModelUtils.defaultPos(this.eyeBrows, 0, -5, -3.5);
+        FWModelUtils.defaultPos(this.leftBrow, 2.5, 1, 0);
+        FWModelUtils.defaultPos(this.rightBrow, -2.5, 1, 0);
+        FWModelUtils.setDefaults(this.tail, 0, 0, 3.5, -0.7854, 0, 0);
+        FWModelUtils.setDefaults(this.tailSeg, 0, -8, 0.5, 1.3963, 0, 0);
+        FWModelUtils.setDefaults(this.stringer);
+        FWModelUtils.setDefaults(this.leaf1, 0, 0, 0, -0.1745, 0, 0.1745);
+        FWModelUtils.setDefaults(this.leaf2, 0, 0, 0, -0.1745, 0, -0.1745);
+        FWModelUtils.setDefaults(this.leaf3, 0, 0, 0, 0.1745, 0, 0.1745);
+        FWModelUtils.setDefaults(this.leaf4, 0, 0, 0, 0.1745, 0, -0.1745);
     }
 
 	@Override

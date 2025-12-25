@@ -6,18 +6,20 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 4.12
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HierarchicalModel;
-import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.PumpkinAnimation;
-import nokunami.floral_warfare.client.model.ModelHelper;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.reinforce.Pumpkin;
 
+import static nokunami.floral_warfare.client.model.FWModelUtils.deformCube;
+import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+
 public class PumpkinModel<T extends Pumpkin> extends HierarchicalModel<T> {
-	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation("modid", "pumpkinmodel"), "main");
 	private final ModelPart bone;
 	private final ModelPart head;
 
@@ -30,18 +32,20 @@ public class PumpkinModel<T extends Pumpkin> extends HierarchicalModel<T> {
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+		PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0, 24, 0));
 
-		PartDefinition head = bone.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-9.0F, -12.0F, -9.0F, 18.0F, 12.0F, 18.0F, new CubeDeformation(0.0F))
-		.texOffs(1, 30).addBox(-8.0F, -11.0F, -8.0F, 16.0F, 10.0F, 16.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        bone.addOrReplaceChild("head", CubeListBuilder.create()
+                        .texOffs(0, 0).addBox(-9, -12, -9, 18, 12, 18, noDeform)
+                        .texOffs(0, 30).addBox(-9, -12, -9, 18, 12, 18, deformCube(-0.5)),
+                PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 
 	@Override
 	public void setupAnim(Pumpkin entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        ModelHelper.setDefaults(bone, 0, 24, 0);
-        ModelHelper.setDefaults(head);
+        FWModelUtils.defaultBone(bone);
+        FWModelUtils.setDefaults(head);
 
         animate(entity.idleAnim, PumpkinAnimation.idle, ageInTicks);
 	}

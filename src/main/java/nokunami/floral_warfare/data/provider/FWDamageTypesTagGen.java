@@ -36,6 +36,24 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
                 .addOptionalTag(FWDamageTypes.CONCEAL.location())
                 .addOptionalTag(FWDamageTypes.ENLIGHTEN.location());
 
+        tag(DamageTypeTags.NO_IMPACT)
+                .addOptionalTag(FWDamageTypes.FILA.location())
+                .addOptionalTag(FWDamageTypes.REINFORCE.location())
+                .addOptionalTag(FWDamageTypes.BOMBARD.location())
+                .addOptionalTag(FWDamageTypes.ARMA.location())
+                .addOptionalTag(FWDamageTypes.CONTAIN.location())
+                .addOptionalTag(FWDamageTypes.SPEAR.location())
+                .addOptionalTag(FWDamageTypes.PEPPER.location())
+                .addOptionalTag(FWDamageTypes.ENCHANT.location())
+                .addOptionalTag(FWDamageTypes.WINTER.location())
+                .addOptionalTag(FWDamageTypes.APPEASE.location())
+                .addOptionalTag(FWDamageTypes.SPORE.location())
+                .addOptionalTag(FWDamageTypes.FUME.location())
+                .addOptionalTag(FWDamageTypes.AIL.location())
+                .addOptionalTag(FWDamageTypes.ENFORCE.location())
+                .addOptionalTag(FWDamageTypes.CONCEAL.location())
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location());
+
         tag(DamageTypeTags.BYPASSES_ARMOR)
                 .addOptionalTag(FWDamageTypes.AIL.location());
 
@@ -63,5 +81,6 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
 
         tag(DamageTypeTags.IS_FREEZING).addOptional(FWDamageTypes.WINTER.location());
         tag(DamageTypeTags.IS_FIRE).addOptional(FWDamageTypes.PEPPER.location());
+        tag(DamageTypeTags.IS_EXPLOSION).addOptional(FWDamageTypes.BOMBARD.location());
     }
 }

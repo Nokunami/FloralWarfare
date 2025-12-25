@@ -56,7 +56,7 @@ public class MelonProjectile extends BaseLobbingProjectile {
             this.setDamageSource(FWDamageTypes.WINTER);
         if (type >= 1)
             this.setDamageSource(FWDamageTypes.PEPPER);
-        this.setSoundEvent(FWSounds.MELON_IMPACT.get());
+        this.setImpactSound(FWSounds.MELON_IMPACT.get());
     }
 
     public int getMelonType() {

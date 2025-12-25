@@ -36,7 +36,7 @@ public class FlameSparksParticle extends TextureSheetParticle {
     public record Provider(SpriteSet sprite) implements ParticleProvider<SimpleParticleType> {
 
         public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-            FlameSparksParticle particle = new FlameSparksParticle(level, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
+            DoomCloudParticle particle = new DoomCloudParticle(level, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
             particle.pickSprite(this.sprite);
             particle.scale(0.25F);
             return particle;

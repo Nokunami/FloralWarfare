@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 public class HypnotizedEffect extends MobEffect {
@@ -19,14 +19,15 @@ public class HypnotizedEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(@NotNull LivingEntity entity, int amp) {
-        if (entity instanceof Mob mob && (mob.getTarget() instanceof Player || mob.getTarget() instanceof AbstractPlant)) {
-            mob.setTarget(null);
+        if (entity instanceof Mob mob && (mob.getTarget() instanceof Player || mob.getTarget() instanceof BasePlant)) {
             mob.goalSelector.addGoal(0, new NearestAttackableTargetGoal<>(mob, Mob.class, false, c -> c instanceof Enemy));
-            if (duration == 1) {
-                mob.goalSelector.removeGoal(new NearestAttackableTargetGoal<>(mob, Mob.class, false, c -> c instanceof Enemy && !(c instanceof AbstractPlant)));
+            if (duration == 0) {
+                mob.goalSelector.removeGoal(new NearestAttackableTargetGoal<>(mob, Mob.class, false, c -> c instanceof Enemy && !(c instanceof BasePlant)));
             }
         }
     }
+
+
 
     @Override
     public boolean isDurationEffectTick(int duration, int amp) {

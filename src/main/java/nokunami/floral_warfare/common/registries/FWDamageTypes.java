@@ -25,6 +25,15 @@ public class FWDamageTypes {
     public static final ResourceKey<DamageType> ENFORCE = register("enforce_damage");
     public static final ResourceKey<DamageType> CONCEAL = register("conceal_damage");
     public static final ResourceKey<DamageType> ENLIGHTEN = register("enlighten_damage");
+    
+    public static final ResourceKey<DamageType> PLANT_NORMAL = register("plant_normal");
+    public static final ResourceKey<DamageType> PLANT_BLAST = register("plant_blast");
+    public static final ResourceKey<DamageType> PLANT_SMITE = register("plant_smite");
+    public static final ResourceKey<DamageType> PLANT_FREEZE = register("plant_freeze");
+    public static final ResourceKey<DamageType> PLANT_BRUN = register("plant_burn");
+    public static final ResourceKey<DamageType> PLANT_PIERCE = register("plant_pierce");
+    public static final ResourceKey<DamageType> PLANT_FUME = register("plant_fume");
+    public static final ResourceKey<DamageType> PLANT_AILMENT = register("plant_ailment");
 
     public static final ResourceKey<DamageType> EAT = register("eat");
     public static final ResourceKey<DamageType> CRASH = register("crash");

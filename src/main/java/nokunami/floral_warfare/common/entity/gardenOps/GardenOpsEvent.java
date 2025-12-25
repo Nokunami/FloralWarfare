@@ -41,6 +41,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.living.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.mixin.accessor.ServerLevelAccessor;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -56,7 +58,7 @@ public class GardenOpsEvent {
     private static final int RAID_TIMEOUT_TICKS = 48000;
     private static final int NUM_SPAWN_ATTEMPTS = 3;
     private static final String OMINOUS_BANNER_PATTERN_NAME = "block.minecraft.ominous_banner";
-    private static final String RAIDERS_REMAINING = "event.minecraft.raid.raiders_remaining";
+    private static final String RAIDERS_REMAINING = "event.floral_warfare.garden_invasion.zombies_remaining";
     public static final int VILLAGE_RADIUS_BUFFER = 16;
     private static final int POST_RAID_TICK_LIMIT = 40;
     private static final int DEFAULT_PRE_RAID_TICKS = 300;
@@ -75,7 +77,7 @@ public class GardenOpsEvent {
     public static final int VALID_RAID_RADIUS_SQR = 9216;
     public static final int RAID_REMOVAL_THRESHOLD_SQR = 12544;
     private final Map<Integer, AbstractBrainMuncher> groupToLeaderMap = Maps.newHashMap();
-    private final Map<Integer, Set<AbstractBrainMuncher>> groupRaiderMap = Maps.newHashMap();
+    private final Map<Integer, Set<AbstractBrainMuncher>> groupZombieMap = Maps.newHashMap();
     private final Set<UUID> heroesOfTheVillage = Sets.newHashSet();
     private long ticksActive;
     private BlockPos center;
@@ -87,82 +89,82 @@ public class GardenOpsEvent {
     private boolean active;
     private int groupsSpawned;
     private final ServerBossEvent raidEvent = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-    private int postRaidTicks;
-    private int raidCooldownTicks;
+    private int postInvasionTicks;
+    private int invasionCooldownTicks;
     private final RandomSource random = RandomSource.create();
     private final int numGroups;
-    private GardenOpsEvent.RaidStatus status;
+    private Status status;
     private int celebrationTicks;
     private Optional<BlockPos> waveSpawnPos = Optional.empty();
 
-    public GardenOpsEvent(int pId, ServerLevel pLevel, BlockPos pCenter) {
-        this.id = pId;
-        this.level = pLevel;
-        this.active = true;
-        this.raidCooldownTicks = 300;
-        this.raidEvent.setProgress(0.0F);
-        this.center = pCenter;
-        this.numGroups = this.getNumGroups(pLevel.getDifficulty());
-        this.status = GardenOpsEvent.RaidStatus.ONGOING;
+    public GardenOpsEvent(int id, ServerLevel level, BlockPos pos) {
+        this.id = id;
+        this.level = level;
+        active = true;
+        invasionCooldownTicks = 300;
+        raidEvent.setProgress(0.0F);
+        center = pos;
+        numGroups = this.getNumGroups(level.getDifficulty());
+        status = Status.ONGOING;
     }
 
-    public GardenOpsEvent(ServerLevel pLevel, CompoundTag pCompound) {
-        this.level = pLevel;
-        this.id = pCompound.getInt("Id");
-        this.started = pCompound.getBoolean("Started");
-        this.active = pCompound.getBoolean("Active");
-        this.ticksActive = pCompound.getLong("TicksActive");
-        this.badOmenLevel = pCompound.getInt("BadOmenLevel");
-        this.groupsSpawned = pCompound.getInt("GroupsSpawned");
-        this.raidCooldownTicks = pCompound.getInt("PreRaidTicks");
-        this.postRaidTicks = pCompound.getInt("PostRaidTicks");
-        this.totalHealth = pCompound.getFloat("TotalHealth");
-        this.center = new BlockPos(pCompound.getInt("CX"), pCompound.getInt("CY"), pCompound.getInt("CZ"));
-        this.numGroups = pCompound.getInt("NumGroups");
-        this.status = GardenOpsEvent.RaidStatus.getByName(pCompound.getString("Status"));
-        this.heroesOfTheVillage.clear();
-        if (pCompound.contains("HeroesOfTheVillage", 9)) {
-            ListTag listtag = pCompound.getList("HeroesOfTheVillage", 11);
+    public GardenOpsEvent(ServerLevel level, CompoundTag tag) {
+        this.level = level;
+        id = tag.getInt("Id");
+        started = tag.getBoolean("Started");
+        active = tag.getBoolean("Active");
+        ticksActive = tag.getLong("TicksActive");
+        badOmenLevel = tag.getInt("BadOmenLevel");
+        groupsSpawned = tag.getInt("GroupsSpawned");
+        invasionCooldownTicks = tag.getInt("PreInvasionTicks");
+        postInvasionTicks = tag.getInt("PostInvasionTicks");
+        totalHealth = tag.getFloat("TotalHealth");
+        center = new BlockPos(tag.getInt("CX"), tag.getInt("CY"), tag.getInt("CZ"));
+        numGroups = tag.getInt("NumGroups");
+        status = Status.getByName(tag.getString("Status"));
+        heroesOfTheVillage.clear();
+        if (tag.contains("HeroesOfTheVillage", 9)) {
+            ListTag listtag = tag.getList("HeroesOfTheVillage", 11);
 
             for(int i = 0; i < listtag.size(); ++i) {
-                this.heroesOfTheVillage.add(NbtUtils.loadUUID(listtag.get(i)));
+                heroesOfTheVillage.add(NbtUtils.loadUUID(listtag.get(i)));
             }
         }
 
     }
 
     public boolean isOver() {
-        return this.isVictory() || this.isLoss();
+        return isVictory() || isLoss();
     }
 
     public boolean isBetweenWaves() {
-        return this.hasFirstWaveSpawned() && this.getTotalRaidersAlive() == 0 && this.raidCooldownTicks > 0;
+        return hasFirstWaveSpawned() && getTotalZombiesAlive() == 0 && invasionCooldownTicks > 0;
     }
 
     public boolean hasFirstWaveSpawned() {
-        return this.groupsSpawned > 0;
+        return groupsSpawned > 0;
     }
 
     public boolean isStopped() {
-        return this.status == GardenOpsEvent.RaidStatus.STOPPED;
+        return status == Status.STOPPED;
     }
 
     public boolean isVictory() {
-        return this.status == GardenOpsEvent.RaidStatus.VICTORY;
+        return status == Status.VICTORY;
     }
 
     public boolean isLoss() {
-        return this.status == GardenOpsEvent.RaidStatus.LOSS;
+        return status == Status.LOSS;
     }
 
     public float getTotalHealth() {
-        return this.totalHealth;
+        return totalHealth;
     }
 
-    public Set<AbstractBrainMuncher> getAllRaiders() {
+    public Set<AbstractBrainMuncher> getAllZombies() {
         Set<AbstractBrainMuncher> set = Sets.newHashSet();
 
-        for(Set<AbstractBrainMuncher> set1 : this.groupRaiderMap.values()) {
+        for(Set<AbstractBrainMuncher> set1 : groupZombieMap.values()) {
             set.addAll(set1);
         }
 
@@ -170,38 +172,38 @@ public class GardenOpsEvent {
     }
 
     public Level getLevel() {
-        return this.level;
+        return level;
     }
 
     public boolean isStarted() {
-        return this.started;
+        return started;
     }
 
     public int getGroupsSpawned() {
-        return this.groupsSpawned;
+        return groupsSpawned;
     }
 
     private Predicate<ServerPlayer> validPlayer() {
         return (p_289493_) -> {
             BlockPos blockpos = p_289493_.blockPosition();
-//            return p_289493_.isAlive() && this.level.getRaidAt(blockpos) == this;
-            return p_289493_.isAlive();
+//            return p_289493_.isAlive() && level.getRaidAt(blockpos) == this;
+            return p_289493_.isAlive() && ((ServerLevelAccessor) level).floralWarfare$isGardenInvaded(blockpos);
         };
     }
 
     private void updatePlayers() {
-        Set<ServerPlayer> set = Sets.newHashSet(this.raidEvent.getPlayers());
-        List<ServerPlayer> list = this.level.getPlayers(this.validPlayer());
+        Set<ServerPlayer> set = Sets.newHashSet(raidEvent.getPlayers());
+        List<ServerPlayer> list = level.getPlayers(validPlayer());
 
         for(ServerPlayer serverplayer : list) {
             if (!set.contains(serverplayer)) {
-                this.raidEvent.addPlayer(serverplayer);
+                raidEvent.addPlayer(serverplayer);
             }
         }
 
         for(ServerPlayer serverplayer1 : set) {
             if (!list.contains(serverplayer1)) {
-                this.raidEvent.removePlayer(serverplayer1);
+                raidEvent.removePlayer(serverplayer1);
             }
         }
 
@@ -212,17 +214,17 @@ public class GardenOpsEvent {
     }
 
     public int getBadOmenLevel() {
-        return this.badOmenLevel;
+        return badOmenLevel;
     }
 
     public void setBadOmenLevel(int pBadOmenLevel) {
-        this.badOmenLevel = pBadOmenLevel;
+        badOmenLevel = pBadOmenLevel;
     }
 
     public void absorbBadOmen(Player pPlayer) {
         if (pPlayer.hasEffect(MobEffects.BAD_OMEN)) {
-            this.badOmenLevel += pPlayer.getEffect(MobEffects.BAD_OMEN).getAmplifier() + 1;
-            this.badOmenLevel = Mth.clamp(this.badOmenLevel, 0, this.getMaxBadOmenLevel());
+            badOmenLevel += pPlayer.getEffect(MobEffects.BAD_OMEN).getAmplifier() + 1;
+            badOmenLevel = Mth.clamp(badOmenLevel, 0, getMaxBadOmenLevel());
         }
 
         pPlayer.removeEffect(MobEffects.BAD_OMEN);
@@ -231,12 +233,12 @@ public class GardenOpsEvent {
     public void stop() {
         this.active = false;
         this.raidEvent.removeAllPlayers();
-        this.status = GardenOpsEvent.RaidStatus.STOPPED;
+        this.status = Status.STOPPED;
     }
 
     public void tick() {
         if (!this.isStopped()) {
-            if (this.status == GardenOpsEvent.RaidStatus.ONGOING) {
+            if (this.status == Status.ONGOING) {
                 boolean flag = this.active;
                 this.active = this.level.hasChunkAt(this.center);
                 if (this.level.getDifficulty() == Difficulty.PEACEFUL) {
@@ -258,7 +260,7 @@ public class GardenOpsEvent {
 
                 if (!this.level.isVillage(this.center)) {
                     if (this.groupsSpawned > 0) {
-                        this.status = GardenOpsEvent.RaidStatus.LOSS;
+                        this.status = Status.LOSS;
                     } else {
                         this.stop();
                     }
@@ -270,38 +272,38 @@ public class GardenOpsEvent {
                     return;
                 }
 
-                int i = this.getTotalRaidersAlive();
+                int i = this.getTotalZombiesAlive();
                 if (i == 0 && this.hasMoreWaves()) {
-                    if (this.raidCooldownTicks <= 0) {
-                        if (this.raidCooldownTicks == 0 && this.groupsSpawned > 0) {
-                            this.raidCooldownTicks = 300;
+                    if (this.invasionCooldownTicks <= 0) {
+                        if (this.invasionCooldownTicks == 0 && this.groupsSpawned > 0) {
+                            this.invasionCooldownTicks = 300;
                             this.raidEvent.setName(RAID_NAME_COMPONENT);
                             return;
                         }
                     } else {
                         boolean flag1 = this.waveSpawnPos.isPresent();
-                        boolean flag2 = !flag1 && this.raidCooldownTicks % 5 == 0;
+                        boolean flag2 = !flag1 && this.invasionCooldownTicks % 5 == 0;
                         if (flag1 && !this.level.isPositionEntityTicking(this.waveSpawnPos.get())) {
                             flag2 = true;
                         }
 
                         if (flag2) {
                             int j = 0;
-                            if (this.raidCooldownTicks < 100) {
+                            if (this.invasionCooldownTicks < 100) {
                                 j = 1;
-                            } else if (this.raidCooldownTicks < POST_RAID_TICK_LIMIT) {
+                            } else if (this.invasionCooldownTicks < POST_RAID_TICK_LIMIT) {
                                 j = 2;
                             }
 
                             this.waveSpawnPos = this.getValidSpawnPos(j);
                         }
 
-                        if (this.raidCooldownTicks == 300 || this.raidCooldownTicks % 20 == 0) {
+                        if (this.invasionCooldownTicks == 300 || this.invasionCooldownTicks % 20 == 0) {
                             this.updatePlayers();
                         }
 
-                        --this.raidCooldownTicks;
-                        this.raidEvent.setProgress(Mth.clamp((float)(300 - this.raidCooldownTicks) / 300.0F, 0.0F, 1.0F));
+                        --this.invasionCooldownTicks;
+                        this.raidEvent.setProgress(Mth.clamp((float)(300 - this.invasionCooldownTicks) / 300.0F, 0.0F, 1.0F));
                     }
                 }
 
@@ -342,10 +344,10 @@ public class GardenOpsEvent {
                 }
 
                 if (this.isStarted() && !this.hasMoreWaves() && i == 0) {
-                    if (this.postRaidTicks < 40) {
-                        ++this.postRaidTicks;
+                    if (this.postInvasionTicks < 40) {
+                        ++this.postInvasionTicks;
                     } else {
-                        this.status = GardenOpsEvent.RaidStatus.VICTORY;
+                        this.status = Status.VICTORY;
 
                         for(UUID uuid : this.heroesOfTheVillage) {
                             Entity entity = this.level.getEntity(uuid);
@@ -422,11 +424,11 @@ public class GardenOpsEvent {
     }
 
     private boolean shouldSpawnBonusGroup() {
-        return this.isFinalWave() && this.getTotalRaidersAlive() == 0 && this.hasBonusWave();
+        return this.isFinalWave() && this.getTotalZombiesAlive() == 0 && this.hasBonusWave();
     }
 
     private void updateRaiders() {
-        Iterator<Set<AbstractBrainMuncher>> iterator = this.groupRaiderMap.values().iterator();
+        Iterator<Set<AbstractBrainMuncher>> iterator = this.groupZombieMap.values().iterator();
         Set<AbstractBrainMuncher> set = Sets.newHashSet();
 
         while(iterator.hasNext()) {
@@ -556,7 +558,7 @@ public class GardenOpsEvent {
     public float getHealthOfLivingRaiders() {
         float f = 0.0F;
 
-        for(Set<AbstractBrainMuncher> set : this.groupRaiderMap.values()) {
+        for(Set<AbstractBrainMuncher> set : this.groupZombieMap.values()) {
             for(AbstractBrainMuncher raider : set) {
                 f += raider.getHealth();
             }
@@ -566,15 +568,15 @@ public class GardenOpsEvent {
     }
 
     private boolean shouldSpawnGroup() {
-        return this.raidCooldownTicks == 0 && (this.groupsSpawned < this.numGroups || this.shouldSpawnBonusGroup()) && this.getTotalRaidersAlive() == 0;
+        return this.invasionCooldownTicks == 0 && (this.groupsSpawned < this.numGroups || this.shouldSpawnBonusGroup()) && this.getTotalZombiesAlive() == 0;
     }
 
-    public int getTotalRaidersAlive() {
-        return this.groupRaiderMap.values().stream().mapToInt(Set::size).sum();
+    public int getTotalZombiesAlive() {
+        return this.groupZombieMap.values().stream().mapToInt(Set::size).sum();
     }
 
     public void removeFromRaid(AbstractBrainMuncher pRaider, boolean pWanderedOutOfRaid) {
-        Set<AbstractBrainMuncher> set = this.groupRaiderMap.get(pRaider.getWave());
+        Set<AbstractBrainMuncher> set = this.groupZombieMap.get(pRaider.getWave());
         if (set != null) {
             boolean flag = set.remove(pRaider);
             if (flag) {
@@ -637,10 +639,10 @@ public class GardenOpsEvent {
     }
 
     public boolean addWaveMob(int pWave, AbstractBrainMuncher pRaider, boolean pIsRecruited) {
-        this.groupRaiderMap.computeIfAbsent(pWave, (p_37746_) -> {
+        this.groupZombieMap.computeIfAbsent(pWave, (p_37746_) -> {
             return Sets.newHashSet();
         });
-        Set<AbstractBrainMuncher> set = this.groupRaiderMap.get(pWave);
+        Set<AbstractBrainMuncher> set = this.groupZombieMap.get(pWave);
         AbstractBrainMuncher raider = null;
 
         for(AbstractBrainMuncher raider1 : set) {
@@ -665,10 +667,12 @@ public class GardenOpsEvent {
         return true;
     }
 
-    public void setLeader(int pWave, AbstractBrainMuncher pRaider) {
-        this.groupToLeaderMap.put(pWave, pRaider);
-        pRaider.setItemSlot(EquipmentSlot.HEAD, getLeaderBannerInstance());
-        pRaider.setDropChance(EquipmentSlot.HEAD, 2.0F);
+    public void setLeader(int wave, AbstractBrainMuncher zombie) {
+        this.groupToLeaderMap.put(wave, zombie);
+//        zombie.setItemSlot(EquipmentSlot.HEAD, getLeaderBannerInstance());
+//        zombie.setDropChance(EquipmentSlot.HEAD, 2.0F);
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(FWItems.ZombieItems.BRAIN_FLAG.get()));
+        zombie.setDropChance(EquipmentSlot.HEAD, 2.0F);
     }
 
     public void removeLeader(int pWave) {
@@ -735,8 +739,8 @@ public class GardenOpsEvent {
         pCompound.putLong("TicksActive", this.ticksActive);
         pCompound.putInt("BadOmenLevel", this.badOmenLevel);
         pCompound.putInt("GroupsSpawned", this.groupsSpawned);
-        pCompound.putInt("PreRaidTicks", this.raidCooldownTicks);
-        pCompound.putInt("PostRaidTicks", this.postRaidTicks);
+        pCompound.putInt("PreRaidTicks", this.invasionCooldownTicks);
+        pCompound.putInt("PostRaidTicks", this.postInvasionTicks);
         pCompound.putFloat("TotalHealth", this.totalHealth);
         pCompound.putInt("NumGroups", this.numGroups);
         pCompound.putString("Status", this.status.getName());
@@ -779,16 +783,16 @@ public class GardenOpsEvent {
         this.heroesOfTheVillage.add(pPlayer.getUUID());
     }
 
-    static enum RaidStatus {
+    static enum Status {
         ONGOING,
         VICTORY,
         LOSS,
         STOPPED;
 
-        private static final GardenOpsEvent.RaidStatus[] VALUES = values();
+        private static final Status[] VALUES = values();
 
-        static GardenOpsEvent.RaidStatus getByName(String pName) {
-            for(GardenOpsEvent.RaidStatus raid$raidstatus : VALUES) {
+        static Status getByName(String pName) {
+            for(Status raid$raidstatus : VALUES) {
                 if (pName.equalsIgnoreCase(raid$raidstatus.name())) {
                     return raid$raidstatus;
                 }

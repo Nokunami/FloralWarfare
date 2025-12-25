@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,16 +19,16 @@ import java.util.Optional;
 import java.util.UUID;
 
 /// Referenced from Dungeon Now Loading's FairkeeperBossPartEntity.java
-public class PlantPartEntity extends AbstractPlant {
+public class PlantPartEntity extends BasePlant {
     protected static final EntityDataAccessor<Optional<UUID>> PARENT_UUID = SynchedEntityData.defineId(PlantPartEntity.class, EntityDataSerializers.OPTIONAL_UUID);
 
-    public PlantPartEntity(EntityType<? extends AbstractPlant> type, LivingEntity parent) {
+    public PlantPartEntity(EntityType<? extends BasePlant> type, LivingEntity parent) {
         super(type, parent.level());
         this.setParent(parent);
         this.setPersistenceRequired();
     }
 
-    public PlantPartEntity(EntityType<? extends AbstractPlant> type, Level level) {
+    public PlantPartEntity(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
     }
 
@@ -59,14 +60,14 @@ public class PlantPartEntity extends AbstractPlant {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
+    public boolean doHurtTarget(@NotNull Entity entity) {
         if (this.getParent() != null && this.getParent() instanceof LivingEntity parent)
             return parent.doHurtTarget(entity);
         else return super.doHurtTarget(entity);
     }
 
     @Override
-    public void setLastHurtMob(Entity entity) {
+    public void setLastHurtMob(@NotNull Entity entity) {
         if (this.getParent() != null && this.getParent() instanceof LivingEntity parent)
             parent.setLastHurtMob(entity);
         else super.setLastHurtMob(entity);
@@ -110,7 +111,7 @@ public class PlantPartEntity extends AbstractPlant {
     }
 
     @Override
-    public boolean isPushedByFluid() {
+    public boolean isPushedByFluid(FluidType type) {
         return false;
     }
 
@@ -140,7 +141,6 @@ public class PlantPartEntity extends AbstractPlant {
     public UUID getParentUUID() {
         return this.entityData.get(PARENT_UUID).orElse(null);
     }
-
     public void setParentUUID(@Nullable UUID uuid) {
         this.entityData.set(PARENT_UUID, Optional.ofNullable(uuid));
     }
@@ -152,7 +152,6 @@ public class PlantPartEntity extends AbstractPlant {
         }
         return null;
     }
-
     public void setParent(Entity entity) {
         this.setParentUUID(entity.getUUID());
     }

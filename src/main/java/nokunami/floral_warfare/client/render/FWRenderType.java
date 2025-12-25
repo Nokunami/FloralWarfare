@@ -1,0 +1,100 @@
+package nokunami.floral_warfare.client.render;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.Util;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+public class FWRenderType extends RenderType {
+
+    public FWRenderType(String pName, VertexFormat pFormat, VertexFormat.Mode pMode, int pBufferSize, boolean pAffectsCrumbling, boolean pSortOnUpload, Runnable pSetupState, Runnable pClearState) {
+        super(pName, pFormat, pMode, pBufferSize, pAffectsCrumbling, pSortOnUpload, pSetupState, pClearState);
+    }
+
+    public static RenderType outlineTest(ResourceLocation location) {
+        return TestRenderTypes.OUTLINE.apply(location);
+    }
+
+    public static RenderType entityTranslucentEmissive(ResourceLocation pLocation, boolean pOutline) {
+        return TestRenderTypes.ENTITY_TRANSLUCENT_EMISSIVE_OUTLINE.apply(pLocation, pOutline);
+    }
+    public static RenderType entityEmissive(ResourceLocation pLocation, boolean pOutline) {
+        return TestRenderTypes.ENTITY_EMISSIV.apply(pLocation, pOutline);
+    }
+
+    // Credits: Bosses Unleashed https://github.com/min2222/Bosses-Unleashed/blob/main/src/main/java/com/min01/unleashed/misc/UnleashedRenderType.java
+    public static RenderType eyesNoAlpha(ResourceLocation p_110489_) {
+        RenderStateShard.TextureStateShard renderstateshard$texturestateshard = new RenderStateShard.TextureStateShard(p_110489_, false, false);
+        return create("eyes_no_alpha", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true,
+                RenderType.CompositeState.builder().setShaderState(RENDERTYPE_EYES_SHADER)
+                        .setTextureState(renderstateshard$texturestateshard)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE).createCompositeState(false));
+    }
+
+    private static class TestRenderTypes {
+
+        private static ShaderInstance testOutline;
+
+        private static final ShaderStateShard FWRENDERTYPE_OUTLINE = new ShaderStateShard(() -> testOutline);
+        private static final ShaderStateShard FWRENDERTYPE_TEST = new ShaderStateShard(() -> testOutline);
+
+
+        private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_TRANSLUCENT_EMISSIVE_OUTLINE = Util.memoize((resLoc, outline) -> {
+            RenderType.CompositeState rendertype$compositestate = RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(resLoc, false, false))
+//                    .setCullState(NO_CULL)
+                    .setOverlayState(RenderStateShard.OVERLAY)
+                    .setLayeringState(RenderStateShard.NO_LAYERING)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                    .createCompositeState(outline);
+            return create("translucent_emissive_outline", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, rendertype$compositestate);
+        });
+
+        private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_EMISSIV = Util.memoize((resLoc, outline) -> {
+            RenderType.CompositeState rendertype$compositestate = RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(resLoc, false, false))
+//                    .setCullState(NO_CULL)
+                    .setOverlayState(RenderStateShard.OVERLAY)
+                    .setLayeringState(RenderStateShard.POLYGON_OFFSET_LAYERING)
+                    .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
+                    .setDepthTestState(RenderStateShard.EQUAL_DEPTH_TEST)
+                    .createCompositeState(outline);
+            return create("transparent_outline", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, rendertype$compositestate);
+        });
+
+        public static Function<ResourceLocation, RenderType> OUTLINE = Util.memoize(TestRenderTypes::testOutlineRender);
+
+        private static RenderType testOutlineRender(ResourceLocation location) {
+            RenderType.CompositeState rendertype$state = RenderType.CompositeState.builder()
+                    .setShaderState(FWRENDERTYPE_OUTLINE)
+                    .setTextureState(new RenderStateShard.TextureStateShard(location, false, false))
+                    .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+                    .setLightmapState(RenderStateShard.NO_LIGHTMAP)
+                    .setOverlayState(RenderStateShard.NO_OVERLAY)
+                    .createCompositeState(true);
+            return create("test_outline", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$state);
+        }
+
+        private static RenderType invertedHull(ResourceLocation location) {
+            RenderType.CompositeState rendertype$state = RenderType.CompositeState.builder()
+                    .setShaderState(FWRENDERTYPE_OUTLINE)
+                    .setTextureState(new RenderStateShard.TextureStateShard(location, false, false))
+                    .setTransparencyState(RenderStateShard.NO_TRANSPARENCY)
+                    .setLightmapState(RenderStateShard.NO_LIGHTMAP)
+                    .setOverlayState(RenderStateShard.NO_OVERLAY)
+                    .createCompositeState(true);
+            return create("test_outline", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$state);
+        }
+    }
+}

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
@@ -22,28 +21,19 @@ public class ThreepeaterRenderer<T extends Threepeater> extends PlantRenderer<T,
     }
 
     @Override
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+    public void render(@NotNull T entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
+//        float lF = Mth.lerp(partialTicks, entity.lyBodyRotO(), entity.lyBodyRot());
+//        float lF1 = Mth.lerp(partialTicks, entity.lyHeadRotO(), entity.lyHeadRot());
+//        float lNetHeadYaw = lF1 - lF;
+//        float lHeadPitch = Mth.lerp(partialTicks, entity.lxRotO(), entity.getlxRot());
+//        this.model.setLeftHead(lNetHeadYaw, lHeadPitch);
+//
+//        float rF = Mth.lerp(partialTicks, entity.ryBodyRotO(), entity.ryBodyRot());
+//        float rF1 = Mth.lerp(partialTicks, entity.ryHeadRotO(), entity.ryHeadRot());
+//        float rNetHeadYaw = rF1 - rF;
+//        float rHeadPitch = Mth.lerp(partialTicks, entity.rxRotO(), entity.getrxRot());
+//        this.model.setRightHead(rNetHeadYaw, rHeadPitch);
 
-//        float f = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-//        float f1 = Mth.rotLerp(partialTicks, entity.yHeadRotO, entity.yHeadRot);
-//        float netHeadYaw = f1 - f;
-//        float headPitch = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
-        
-        float lF = Mth.rotLerp(partialTicks, entity.lyBodyRotO(), entity.lyBodyRot());
-
-        float lF1 = Mth.rotLerp(partialTicks, entity.lyHeadRotO(), entity.lyHeadRot());
-//        float lF1 = Mth.rotLerp(partialTicks, entity.leftHead.yHeadRotO, entity.leftHead.yHeadRot);
-        float lNetHeadYaw = lF1 - lF;
-        float lHeadPitch = Mth.lerp(partialTicks, entity.lxRotO(), entity.getlxRot());
-//        float lHeadPitch = Mth.lerp(partialTicks, entity.leftHead.xRotO, entity.leftHead.getXRot());
-        this.model.setLeftHead(lNetHeadYaw, lHeadPitch);
-
-        float rF = Mth.rotLerp(partialTicks, entity.ryBodyRotO(), entity.ryBodyRot());
-        float rF1 = Mth.rotLerp(partialTicks, entity.ryHeadRotO(), entity.ryHeadRot());
-        float rNetHeadYaw = rF1 - rF;
-        float rHeadPitch = Mth.lerp(partialTicks, entity.rxRotO(), entity.getrxRot());
-        this.model.setRightHead(rNetHeadYaw, rHeadPitch);
-//        this.model.getHeadRotations(entity, partialTicks);
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
     }
 

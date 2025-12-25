@@ -22,6 +22,7 @@ public class FWNetHandler {
 
     public static void setup() {
         INSTANCE = NetworkRegistry.newSimpleChannel(new ResourceLocation(FWID, "channel"), () -> "1.0", s -> true, s -> true);
+//        INSTANCE.registerMessage(id(), SpudowParticleTextPacket.class, SpudowParticleTextPacket::encode, SpudowParticleTextPacket::decode, SpudowParticleTextPacket::consume);
 //        INSTANCE.registerMessage(id(), AnthektiteChargeBladeSlashPacket.class, AnthektiteChargeBladeSlashPacket::encode, AnthektiteChargeBladeSlashPacket::decode, AnthektiteChargeBladeSlashPacket::consume);
 //        INSTANCE.registerMessage(id(), ChargeBladeAbilityPacket.class, ChargeBladeAbilityPacket::encode, ChargeBladeAbilityPacket::decode, ChargeBladeAbilityPacket::consume);
 //        INSTANCE.registerMessage(id(), SteelGolemInventoryPacket.class, SteelGolemInventoryPacket::encode, SteelGolemInventoryPacket::decode, SteelGolemInventoryPacket::consume);

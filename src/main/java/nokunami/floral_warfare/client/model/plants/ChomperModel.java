@@ -9,9 +9,11 @@ import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.ChomperAnimation;
-import nokunami.floral_warfare.client.model.ModelHelper;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.enforce.Chomper;
+import org.joml.Vector3f;
 
 public class ChomperModel<T extends Chomper> extends HierarchicalModel<T> {
 	private final ModelPart bone;
@@ -115,40 +117,64 @@ public class ChomperModel<T extends Chomper> extends HierarchicalModel<T> {
 
 	@Override
 	public void setupAnim(Chomper entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        boolean flag = entity.getFallFlyingTicks() > 4;
+        float f = 1.5F;
+        if (flag) {
+            f = (float)entity.getDeltaMovement().lengthSqr();
+            f /= 0.25F;
+            f *= f * f;
+        }
         resetPosRot();
 
-        if (!entity.isChewing())
-            animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks);
-        animate(entity.idleAnim, ChomperAnimation.leafIdle, ageInTicks);
+        animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks);
         animate(entity.actionAnim1, ChomperAnimation.chomp, ageInTicks);
         animate(entity.actionAnim2, ChomperAnimation.chewing, ageInTicks);
         animate(entity.actionAnim3, ChomperAnimation.finishedChewing, ageInTicks);
         animate(entity.dyingAnim, ChomperAnimation.deadOrDown, ageInTicks);
-	}
+        if (entity.walkAnimation.speed() > 0.01) {
+            float rot1 = 0.1F;
+            float rot2 = 0.25F;
+            float swingM1 = 1F;
+            float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / f;
+            float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / f;
+            float cosRot1 = (Math.max(0, Mth.cos(limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / f;
+            float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / f;
+
+            if (!entity.isChomping()) {
+                stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+                head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+            }
+            leaf1.offsetRotation(new Vector3f(sinRot2, cosRot1, sinRot1));
+            leaf2.offsetRotation(new Vector3f(sinRot1, cosRot1, -sinRot2));
+            leaf3.offsetRotation(new Vector3f(sinRot2, cosRot2, -sinRot1));
+            leaf4.offsetRotation(new Vector3f(sinRot1, cosRot2, sinRot2));
+        }
+        animate(entity.idleAnim, ChomperAnimation.leafIdle, ageInTicks);
+    }
 
     private void resetPosRot() {
-        ModelHelper.setDefaults(bone, 0, 24, 0);
-        ModelHelper.setDefaults(stemBase);
-        ModelHelper.setDefaults(stem, 0, -2, 0, -0.5672, 0, 0);
-        ModelHelper.setDefaults(stem2, 0, -11, 1, 1.4399, 0, 0);
-        ModelHelper.setDefaults(head, 0, -7, -1, -0.7418, 0, 0);
-        ModelHelper.setDefaults(neckLeaves, 0, 0, 1, 0.3054, 0, 0);
-        ModelHelper.setDefaults(neckLeaf1, 0, 0, 0, -0.1745, 0.1745, 0);
-        ModelHelper.setDefaults(neckLeaf2, 0, 0, 0, -0.1745, -0.1745, 0);
-        ModelHelper.setDefaults(neckLeaf3, 0, 0, 0, -0.2182, 0.3491, 0);
-        ModelHelper.setDefaults(neckLeaf4, 0, 0, 0, -0.2182, -0.3491, 0);
-        ModelHelper.setDefaults(spikes, 0, -6, -6);
-        ModelHelper.setDefaults(jaw, 0, 0, 0, 0.3491, 0, 0);
+        FWModelUtils.defaultPos(bone, 0, 24, 0);
+        FWModelUtils.setDefaults(stemBase);
+        FWModelUtils.setDefaults(stem, 0, -2, 0, -0.5672, 0, 0);
+        FWModelUtils.setDefaults(stem2, 0, -11, 1, 1.4399, 0, 0);
+        FWModelUtils.setDefaults(head, 0, -7, -1, -0.7418, 0, 0);
+        FWModelUtils.setDefaults(neckLeaves, 0, 0, 1, 0.3054, 0, 0);
+        FWModelUtils.setDefaults(neckLeaf1, 0, 0, 0, -0.1745, 0.1745, 0);
+        FWModelUtils.setDefaults(neckLeaf2, 0, 0, 0, -0.1745, -0.1745, 0);
+        FWModelUtils.setDefaults(neckLeaf3, 0, 0, 0, -0.2182, 0.3491, 0);
+        FWModelUtils.setDefaults(neckLeaf4, 0, 0, 0, -0.2182, -0.3491, 0);
+        FWModelUtils.defaultPos(spikes, 0, -6, -6);
+        FWModelUtils.setDefaults(jaw, 0, 0, 0, 0.3491, 0, 0);
 //        ModelHelper.setDefaults(tougue, 0, 0, -1);
-        ModelHelper.setDefaults(tougue, 0, 0, -1, 0.5672, 0, 0);
-        ModelHelper.setDefaults(leaf1, 0, 0, 0, -0.3491, 0.7854, 0);
-        ModelHelper.setDefaults(leaf11, 0, 1, -6.5, 0.6109, 0, 0);
-        ModelHelper.setDefaults(leaf2, 0, 0, 0, -0.3491, -0.7854, 0);
-        ModelHelper.setDefaults(leaf21, 0, 1, -6.5, 0.6109, 0, 0);
-        ModelHelper.setDefaults(leaf3, 0, 0, 0, -0.3491, 2.3562, 0);
-        ModelHelper.setDefaults(leaf31, 0, 1, -6.5, 0.6109, 0, 0);
-        ModelHelper.setDefaults(leaf4, 0, 0, 0, -0.3491, -2.3562, 0);
-        ModelHelper.setDefaults(leaf41, 0, 1, -6.5, 0.6109, 0, 0);
+        FWModelUtils.setDefaults(tougue, 0, 0, -1, 0.5672, 0, 0);
+        FWModelUtils.setDefaults(leaf1, 0, 0, 0, -0.3491, 0.7854, 0);
+        FWModelUtils.setDefaults(leaf11, 0, 1, -6.5, 0.6109, 0, 0);
+        FWModelUtils.setDefaults(leaf2, 0, 0, 0, -0.3491, -0.7854, 0);
+        FWModelUtils.setDefaults(leaf21, 0, 1, -6.5, 0.6109, 0, 0);
+        FWModelUtils.setDefaults(leaf3, 0, 0, 0, -0.3491, 2.3562, 0);
+        FWModelUtils.setDefaults(leaf31, 0, 1, -6.5, 0.6109, 0, 0);
+        FWModelUtils.setDefaults(leaf4, 0, 0, 0, -0.3491, -2.3562, 0);
+        FWModelUtils.setDefaults(leaf41, 0, 1, -6.5, 0.6109, 0, 0);
     }
 
 	@Override

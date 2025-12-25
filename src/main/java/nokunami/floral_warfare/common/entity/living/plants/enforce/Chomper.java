@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.IChomper;
+import nokunami.floral_warfare.api.plantTypes.IChomper;
 import nokunami.floral_warfare.common.FWTags;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.MobUtil;
@@ -24,7 +24,6 @@ public class Chomper extends EnforcemintPlant implements IChomper {
     protected static final EntityDataAccessor<Boolean> IS_CHOMPING = SynchedEntityData.defineId(Chomper.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Boolean> CHEWING = SynchedEntityData.defineId(Chomper.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Integer> CHEWING_TIME = SynchedEntityData.defineId(Chomper.class, EntityDataSerializers.INT);
-    public boolean chomping = false;
 
     public Chomper(EntityType<? extends EnforcemintPlant> type, Level level) {
         super(type, level);
@@ -34,7 +33,7 @@ public class Chomper extends EnforcemintPlant implements IChomper {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        this.goalSelector.addGoal(0, new ChomperChompGoal<>(this));
+        this.goalSelector.addGoal(0, new ChomperChompGoal<>(this, 1.25, true));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -71,48 +70,34 @@ public class Chomper extends EnforcemintPlant implements IChomper {
     }
 
     @Override
-    public boolean isChomping() {
-        return this.entityData.get(IS_CHOMPING);
-    }
+    public boolean isChomping() { return this.entityData.get(IS_CHOMPING); }
+    @Override
+    public void setChomp(boolean chomp) { this.entityData.set(IS_CHOMPING, chomp); }
 
     @Override
-    public void setChomp(boolean chomp) {
-        this.entityData.set(IS_CHOMPING, chomp);
-    }
-
-    public void shouldChomp(boolean chomping) {
-        this.chomping = chomping;
-    }
-
+    public boolean isChewing() { return this.entityData.get(CHEWING); }
     @Override
-    public boolean isChewing() {
-        return this.entityData.get(CHEWING);
-    }
+    public void shouldChew(boolean chomp) { this.entityData.set(CHEWING, chomp); }
 
-    @Override
-    public void shouldChew(boolean chomp) {
-        this.entityData.set(CHEWING, chomp);
-    }
-
-    public int getChewingTime() {
-        return this.entityData.get(CHEWING_TIME);
-    }
-
-    public void setChewingTime(int chewingTime) {
-        this.entityData.set(CHEWING_TIME, chewingTime);
-    }
+    public int getChewingTime() { return this.entityData.get(CHEWING_TIME); }
+    public void setChewingTime(int chewingTime) { this.entityData.set(CHEWING_TIME, chewingTime); }
 
     @Override
     public void tick() {
         super.tick();
-        this.tickCHewingTime(this.canPerformActions());
+        tickCHewingTime(getChewingTime() > 0);
     }
 
     @Override
     public void animationTick() {
         super.animationTick();
-        if (this.getChewingTime() <= 25 && this.isChewing()) actionAnim2.stop();
-        actionAnim3.animateWhen(this.getChewingTime() <= 25, tickCount);
+        actionAnim2.animateWhen(getChewingTime() >= 25 && getChewingTime() < 190 && isChewing(), tickCount);
+        actionAnim3.animateWhen(getChewingTime() <= 25 && !isChomping(), tickCount);
+    }
+
+    @Override
+    public boolean playIdleAnim() {
+        return !(getChewingTime() >= 25 && getChewingTime() < 190) && !isChomping() && !isChewing() && super.playIdleAnim();
     }
 
     @Override
@@ -124,17 +109,21 @@ public class Chomper extends EnforcemintPlant implements IChomper {
     }
 
     @Override
+    public void playAttackSound() {
+        playSound(FWSounds.CHOMPER_CHOMP.get());
+    }
+
+    @Override
     public void chomp(Entity entity) {
-        this.playSound(FWSounds.CHOMPER_CHOMP.get());
         if (entity instanceof LivingEntity living) {
-            MobUtil.customHurt(living, damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
-            if (!((entity.getBbWidth() > 1.6 || entity.getBbHeight() > 2) && !entity.getType().is(FWTags.UNCHOMPABLE))) {
+            if (!(MobUtil.isSmallerThan(entity, 1.6, 2) && !entity.getType().is(FWTags.UNCHOMPABLE)) && !MobUtil.targetHasLineOfSight(this, entity)) {
                 living.die(this.level().damageSources().mobAttack(this));
+                MobUtil.customHurt(living, damageSources().mobAttack(this), Float.MAX_VALUE);
                 if (!(living instanceof Player)) living.discard();
                 living.setHealth(0);
-                this.shouldChew(true);
-                this.setChewingTime(200);
-                this.sendAnimEvent(2, false);
+                setChewingTime(200);
+            } else {
+                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
             }
         }
     }

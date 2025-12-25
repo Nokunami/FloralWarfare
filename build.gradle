@@ -30,19 +30,6 @@ java {
 }
 
 minecraft {
-    // The mappings can be changed at any time and must be in the following format.
-    // Channel:   Version:
-    // official   MCVersion             Official field/method names from Mojang mapping files
-    // parchment  YYYY.MM.DD-MCVersion  Open community-sourced parameter names and javadocs layered on top of official
-    //
-    // You must be aware of the Mojang license when using the 'official' or 'parchment' mappings.
-    // See more information here: https://github.com/MinecraftForge/MCPConfig/blob/master/Mojang.md
-    //
-    // Parchment is an unofficial project maintained by ParchmentMC, separate from MinecraftForge
-    // Additional setup is needed to use their mappings: https://parchmentmc.org/docs/getting-started
-    //
-    // Use non-default mappings at your own risk. They may not always work.
-    // Simply re-run your setup task after changing the mappings to update your workspace.
     mappings channel: mapping_channel, version: mapping_version
 
     // When true, this property will have all Eclipse/IntelliJ IDEA run configurations run the "prepareX" task for the given run configuration before launching the game.
@@ -126,7 +113,6 @@ minecraft {
 
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
-
     config "${mod_id}.mixins.json"
 }
 
@@ -155,6 +141,14 @@ repositories {
 //        }
 //    }
     maven { url = "https://api.modrinth.com/maven" }
+    maven {
+        name = 'GeckoLib'
+        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroupByRegex("software\\.bernie.*")
+            includeGroup("com.eliotlash.mclib")
+        }
+    }
 }
 
 dependencies {
@@ -182,8 +176,33 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
+    implementation fg.deobf("maven.modrinth:modernfix:${modernfix_version}")
     implementation fg.deobf("maven.modrinth:jade:${jade_version}")
     implementation fg.deobf("maven.modrinth:smartbrainlib:${smartbrainlib_version}")
+    implementation fg.deobf("maven.modrinth:obsidianui:${obsidianui_version}")
+    implementation fg.deobf("maven.modrinth:elysium-api:${elysium_version}")
+    implementation fg.deobf("maven.modrinth:villainous-horde-manager:${villainous_horde_manager_version}")
+    implementation fg.deobf("maven.modrinth:neruina:${neruina_version}")
+    implementation fg.deobf("maven.modrinth:observable:${observable_version}")
+
+    compileOnly fg.deobf("maven.modrinth:ryoamiclights:${ryoamiclights_version}")
+    compileOnly fg.deobf("maven.modrinth:jadens-nether-expansion:${jadens_nether_expansion_version}")
+    compileOnly fg.deobf("maven.modrinth:fungal-infectionspore:${spore_version}")
+    compileOnly fg.deobf("maven.modrinth:sculk-horde:${sculk_horde_version}")
+    compileOnly fg.deobf("maven.modrinth:kotlin-for-forge:${kotlin_version}")
+    compileOnly fg.deobf("maven.modrinth:architectury-api:${architectury_version}")
+    compileOnly fg.deobf("maven.modrinth:effortless-building:${effortless_building_version}")
+
+    runtimeOnly fg.deobf("maven.modrinth:ryoamiclights:${ryoamiclights_version}")
+    runtimeOnly fg.deobf("maven.modrinth:jadens-nether-expansion:${jadens_nether_expansion_version}")
+    runtimeOnly fg.deobf("maven.modrinth:fungal-infectionspore:${spore_version}")
+    runtimeOnly fg.deobf("maven.modrinth:sculk-horde:${sculk_horde_version}")
+    runtimeOnly fg.deobf("maven.modrinth:kotlin-for-forge:${kotlin_version}")
+    runtimeOnly fg.deobf("maven.modrinth:architectury-api:${architectury_version}")
+    runtimeOnly fg.deobf("maven.modrinth:effortless-building:${effortless_building_version}")
+
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    implementation("com.eliotlash.mclib:mclib:20")
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

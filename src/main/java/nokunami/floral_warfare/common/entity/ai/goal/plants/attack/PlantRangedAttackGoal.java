@@ -6,56 +6,47 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.api.IRangedAttacker;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.api.plantTypes.IRangedAttacker;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
 import java.util.EnumSet;
 
-public class PlantRangedAttackGoal<T extends AbstractPlant & IRangedAttacker> extends Goal {
+public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal {
     public int attackTime;
-    public int minAttackTime;
-    public int maxAttackTime;
-    public int timeToStartAnim;
     public boolean postAttackRandomDelay;
-    public boolean anim;
+    public boolean isAnimStarted;
     public double verticalOffset;
     public boolean aimAtLocInstead;
+    public double verticalRange;
     public final T plant;
 
     // Default behaviour
     public PlantRangedAttackGoal(T plant) {
-        this(plant, 15, 24, true, 30, false);
+        this(plant, true, 180, false);
     }
 
     public PlantRangedAttackGoal(T plant, boolean aimAtLocInstead) {
-        this(plant, 15, 24, true, 30, aimAtLocInstead);
+        this(plant, true, 180, aimAtLocInstead);
     }
 
     public PlantRangedAttackGoal(T plant, boolean postAttackRandomDelay, double verticalOffset) {
-        this(plant, 15, 24, postAttackRandomDelay, verticalOffset, false);
+        this(plant, postAttackRandomDelay, verticalOffset, false);
     }
 
-    public PlantRangedAttackGoal(T plant, int minAttackTime, int maxAttackTime) {
-        this(plant, minAttackTime, maxAttackTime, true, 30, false);
-    }
-
-    public PlantRangedAttackGoal(T plant, int minAttackTime, int maxAttackTime, boolean postAttackRandomDelay, double verticalOffset, boolean aimAtLocInstead) {
-        this.setFlags(EnumSet.of(Flag.LOOK));
-        this.plant = plant;
-        this.minAttackTime = minAttackTime;
-        this.maxAttackTime = maxAttackTime;
+    public PlantRangedAttackGoal(T abstractPlant, boolean postAttackRandomDelay, double verticalOffset, boolean altAim) {
+        setFlags(EnumSet.of(Flag.LOOK));
+        plant = abstractPlant;
         this.postAttackRandomDelay = postAttackRandomDelay;
         this.verticalOffset = verticalOffset;
-        this.aimAtLocInstead = aimAtLocInstead;
+        aimAtLocInstead = altAim;
     }
 
     public boolean canUse() {
         LivingEntity livingentity = plant.getTarget();
-        if (livingentity != null && livingentity.isAlive() && !plant.isPlantSleeping()) {
-            return plant.level().getDifficulty() != Difficulty.PEACEFUL;
-        } else {
-            return false;
-        }
+//        if (livingentity != null && livingentity.isAlive() && plant.isPlantAlive()) {
+//            return plant.level().getDifficulty() != Difficulty.PEACEFUL;
+//        } else return false;
+        return livingentity != null && livingentity.isAlive() && plant.isPlantAlive() && plant.level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
@@ -65,44 +56,75 @@ public class PlantRangedAttackGoal<T extends AbstractPlant & IRangedAttacker> ex
 
     public void start() {
         double baseValue = plant.getAttributeValue(Attributes.ATTACK_SPEED);
-        this.attackTime = (int) Math.max(Mth.randomBetweenInclusive(RandomSource.create(plant.getRandom().nextInt()), minAttackTime, maxAttackTime)/baseValue, 2);
-        plant.setShotAmount(plant.getDefaultShotAmount());
-        timeToStartAnim = plant.getAnimationDelay();
-        anim = false;
+        if (!plant.getChamberPersistence()) plant.setShotAmount(plant.getDefaultShotAmount());
+        plant.setActTick((int) Math.max(Mth.randomBetweenInclusive(RandomSource.create(plant.getRandom().nextInt()), plant.getMinActionDelay(), plant.getMaxActionDelay())/baseValue, 2));
+        isAnimStarted = false;
+        plant.setAggressive(true);
+    }
+
+    @Override
+    public void stop() {
+        plant.setAct(false);
+        plant.setLastActTick(0);
+        plant.setAggressive(false);
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return plant.getTarget() != null;
     }
 
     public void tick() {
-        --this.attackTime;
-        LivingEntity livingentity = plant.getTarget();
-        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
-        if (livingentity != null) {
-            setLookAtEntity(livingentity, aimAtLocInstead);
-            double d0 = plant.distanceToSqr(livingentity);
-            if (d0 < (double)400.0F) {
-                if (this.timeToStartAnim > 0 && this.attackTime == this.timeToStartAnim && !anim) {
-//                    plant.startActionAnim1Event(false);
-                    plant.sendAnimEvent(1, false);
-                    anim = true;
-                } else if (this.attackTime <= 0) {
-                    if (plant.getShotAmount() > 0) {
-                        plant.setShotAmount(plant.getShotAmount() - 1);
-                        this.attackTime = (int) Math.max(plant.getShootingInterval()/attackSpeed, 0);
-//                        if (this.timeToStartAnim <= 0) plant.startActionAnim1Event(false);
-                        if (this.timeToStartAnim <= 0) plant.sendAnimEvent(1, false);
-                        plant.performRangedAttack();
-                    } else {
-                        anim = false;
-                        plant.setShotAmount(plant.getDefaultShotAmount());
-                        this.attackTime = (int) Math.max((minAttackTime + (postAttackRandomDelay ? plant.getRandom().nextInt(5) : 0))/attackSpeed, 1);
-                    }
-                }
-            } else plant.setTarget(null);
+        plant.setActTick(plant.getActTick() - 1);
+        LivingEntity target = plant.getTarget();
+        if (target != null) {
+            setLookAtEntity(target, aimAtLocInstead);
+            double d0 = plant.distanceToSqr(target);
+            checkAndPerformActions(d0);
         }
     }
 
+    public void checkAndPerformActions(double distance) {
+        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
+        if (distance < Mth.square(plant.getAttributeValue(Attributes.FOLLOW_RANGE))) {
+            if (isTimeToStartAnim()) {
+                plant.setAct(plant.actConfig().actionState());
+                plant.sendAnimEvent(1, false);
+                isAnimStarted = true;
+            }
+            if (isTimeToStartShooting()) {
+                if (isAnimStarted) {
+                    plant.setLastActTick(plant.getLastActTick() + 1);
+                }
+                if (plant.getShotAmount() > 0) {
+                    plant.setShotAmount(plant.getShotAmount() - 1);
+                    float attackInterval = (float) Math.max(plant.getActInterval()/attackSpeed, 0);
+//                    plant.setActTick((float) Math.max(plant.getActInterval()/attackSpeed, 0));
+                    plant.setActTick(attackInterval);
+                    if (plant.getAnimDelay() <= 0 && plant.repeatActionAnim()) plant.sendAnimEvent(1, false);
+                    plant.playAttackSound();
+                    plant.performRangedAttack(plant.getAttackDamage());
+                } else {
+                    plant.setAct(false);
+                    isAnimStarted = false;
+                    plant.setShotAmount(plant.getDefaultShotAmount());
+                    plant.setActTick((float) Math.max((plant.getMinActionDelay() + (postAttackRandomDelay ? plant.getRandom().nextInt(5) : 0))/attackSpeed, 1));
+                }
+            }
+        } else {
+            plant.setAct(false);
+            plant.setTarget(null);
+        }
+    }
+
+    public boolean isTimeToStartShooting() { return plant.getActTick() <= 0; }
+
+    public boolean isTimeToStartAnim() {
+        return plant.getAnimDelay() > 0 && plant.getActTick() == plant.getAnimDelay() && !isAnimStarted;
+    }
+
     public void setLookAtEntity(LivingEntity entity, boolean aimAtLocInstead) {
-//        if (aimAtLocInstead) plant.getLookControl().setLookAt(entity);
-//        else plant.getLookControl().setLookAt(entity, 180, (float) verticalOffset);
-        plant.getLookControl().setLookAt(entity, 180, (float) verticalOffset);
+        if (aimAtLocInstead) plant.getLookControl().setLookAt(entity);
+        else plant.getLookControl().setLookAt(entity, 180, (float) verticalOffset);
     }
 }

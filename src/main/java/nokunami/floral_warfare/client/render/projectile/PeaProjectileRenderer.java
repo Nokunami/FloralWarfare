@@ -40,7 +40,7 @@ public class PeaProjectileRenderer  extends EntityRenderer<PeaProjectile> {
                 itemStack = new ItemStack(FWItems.CHARRED_PEA_SEED.get());
                 packedLight = LightTexture.FULL_BRIGHT;
             } else if (entity.getPeaType() <= -1) {
-                itemStack = new ItemStack(FWItems.FROSTED_PEA_SEED.get());
+                itemStack = new ItemStack(FWItems.CHILLED_PEA_SEED.get());
             }
             itemRenderer.renderStatic(itemStack, ItemDisplayContext.HEAD, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
             poseStack.popPose();

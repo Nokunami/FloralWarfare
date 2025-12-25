@@ -1,0 +1,68 @@
+{
+  "values": [
+    {
+      "id": "#floral_warfare:fila_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:reinforce_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:bombard_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:arma_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:contain_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:spear_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:pepper_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:enchant_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:winter_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:appease_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:spore",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:fume",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:ail_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:enforce_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:conceal_damage",
+      "required": false
+    },
+    {
+      "id": "#floral_warfare:enlighten_damage",
+      "required": false
+    }
+  ]
+}

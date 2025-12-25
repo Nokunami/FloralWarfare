@@ -9,21 +9,20 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.IRangedAttacker;
-import nokunami.floral_warfare.api.IStinger;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.projectile.straight.StingerProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-public class Cactus extends AbstractPlant implements IRangedAttacker, IStinger {
+public class Cactus extends AbstractRangedPlant {
     public static final EntityDataAccessor<Integer> SHOOTING_INTERVAL = SynchedEntityData.defineId(Cactus.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> STINGER_AMOUNT = SynchedEntityData.defineId(Cactus.class, EntityDataSerializers.INT);
 
-    public Cactus(EntityType<? extends AbstractPlant> type, Level level) {
+    public Cactus(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.cactus);
     }
@@ -54,7 +53,7 @@ public class Cactus extends AbstractPlant implements IRangedAttacker, IStinger {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("ShootingInterval", this.getShootingInterval());
+        tag.putInt("ShootingInterval", this.getActInterval());
         tag.putInt("StingerAmount", this.getShotAmount());
     }
 
@@ -69,12 +68,7 @@ public class Cactus extends AbstractPlant implements IRangedAttacker, IStinger {
     }
 
     @Override
-    public int getAnimationDelay() {
-        return 0;
-    }
-
-    @Override
-    public int getShootingInterval() {
+    public int getActInterval() {
         return this.entityData.get(SHOOTING_INTERVAL);
     }
 
@@ -98,12 +92,16 @@ public class Cactus extends AbstractPlant implements IRangedAttacker, IStinger {
     }
 
     @Override
-    public void performRangedAttack() {
+    public void performRangedAttack(double damage) {
         StingerProjectile stinger = new StingerProjectile(FWEntityTypes.STINGER.get(), this, this.level());
         stinger.setKnockback(0);
         stinger.setPierceLevel((byte) 0);
-        stinger.shootStinger(this, this.getStringerType(), 1.5F, this.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        this.level().addFreshEntity(stinger);
-        this.playSound(FWSounds.THROW.get(), 2.0F, (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.2F + 1.0F);
+        stinger.shootStinger(this, false, 1.5F, damage);
+        level().addFreshEntity(stinger);
+    }
+
+    @Override
+    public void playAttackSound() {
+        playSound(FWSounds.THROW.get(), 2.0F, (getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + 1.0F);
     }
 }

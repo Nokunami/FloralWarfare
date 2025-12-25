@@ -1,0 +1,25 @@
+package nokunami.floral_warfare.client.render.plants.sprout;
+
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import nokunami.floral_warfare.client.model.geom.FWModelLayers;
+import nokunami.floral_warfare.client.model.plants.SproutModel;
+import nokunami.floral_warfare.client.render.FWTextureUtils;
+import nokunami.floral_warfare.client.render.entity.PlantRenderer;
+import nokunami.floral_warfare.common.entity.living.plants.sprout.Sprout;
+import org.jetbrains.annotations.NotNull;
+
+@OnlyIn(Dist.CLIENT)
+public class PeaSproutRenderer<T extends Sprout> extends PlantRenderer<T, SproutModel<T>> {
+
+    public PeaSproutRenderer(EntityRendererProvider.Context context) {
+        super(context, new SproutModel<>(context.bakeLayer(FWModelLayers.SPROUT)), 0.25F);
+    }
+
+    @Override
+    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+        return FWTextureUtils.PEA_SPROUT;
+    }
+}

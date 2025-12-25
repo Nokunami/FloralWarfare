@@ -8,14 +8,14 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.PumpCattailModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.special.PumpCattail;
+import nokunami.floral_warfare.common.entity.living.plants.special.ScatterTail;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
-public class PumpCattailRenderer<T extends PumpCattail> extends PlantRenderer<T, PumpCattailModel<T>> {
+public class PumpCattailRenderer<T extends ScatterTail> extends PlantRenderer<T, PumpCattailModel<T>> {
 
     public PumpCattailRenderer(EntityRendererProvider.Context context) {
-        super(context, new PumpCattailModel<>(context.bakeLayer(FWModelLayers.PUMP_CATTAIL)), 0.5F);
+        super(context, new PumpCattailModel<>(context.bakeLayer(FWModelLayers.SCATTER_TAIL)), 0.5F);
     }
 
     @Override

@@ -12,12 +12,14 @@ import org.jetbrains.annotations.NotNull;
 public class FumeShroomRenderer<T extends FumeShroom> extends PlantRenderer<T, FumeShroomModel<T>> {
 
     public FumeShroomRenderer(EntityRendererProvider.Context context) {
-        super(context, new FumeShroomModel<>(context.bakeLayer(FWModelLayers.FUME_SHROOM)), 0.25F);
+        super(context, new FumeShroomModel<>(context.bakeLayer(FWModelLayers.FUME_SHROOM)), 0.5F);
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = entity.isPlantSleeping() ? 1 : 0;
+        boolean attacking = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5)) && entity.isAggressive();
+        int i = entity.isPlantSleeping() || attacking ? 1 : 0;
+        if (entity.getSporeType() > 0) return FWTextureUtils.FUME_SHROOM_AIL[i];
         return FWTextureUtils.FUME_SHROOM[i];
     }
 }

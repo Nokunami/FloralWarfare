@@ -5,8 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.common.entity.gardenOps.GardenInvasions;
 import nokunami.floral_warfare.common.entity.gardenOps.GardenOpsEvent;
-import nokunami.floral_warfare.common.entity.gardenOps.GardenRaids;
 import nokunami.floral_warfare.common.entity.living.zombies.AbstractBrainMuncher;
 
 import java.util.EnumSet;
@@ -64,7 +64,7 @@ public class PathfindToGardenRaidGoal <T extends AbstractBrainMuncher> extends G
         if (pRaid.isActive()) {
             Set<AbstractBrainMuncher> set = Sets.newHashSet();
             List<AbstractBrainMuncher> list = this.mob.level().getEntitiesOfClass(AbstractBrainMuncher.class, this.mob.getBoundingBox().inflate(16.0D), (p_25712_)
-                    -> !p_25712_.hasActiveRaid() && GardenRaids.canJoinRaid(p_25712_, pRaid));
+                    -> !p_25712_.hasActiveRaid() && GardenInvasions.canJoinRaid(p_25712_, pRaid));
             set.addAll(list);
 
             for(AbstractBrainMuncher raider : set) {

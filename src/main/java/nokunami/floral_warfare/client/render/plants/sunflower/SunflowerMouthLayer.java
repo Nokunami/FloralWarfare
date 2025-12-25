@@ -18,7 +18,7 @@ import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 @OnlyIn(Dist.CLIENT)
 public class SunflowerMouthLayer<T extends Sunflower> extends RenderLayer<T, SunflowerModel<T>> {
     public static ResourceLocation mouth(int value) {
-        String base = value == 4 ? "_frown" :  value == 3 ? "_sleep_1" :  value == 2 ? "_sleep_0" : value == 1 ? "_sad" : "_base";
+        String base = value == 6 ? "_open_1" : value == 5 ? "_open_0" : value == 4 ? "_frown" :  value == 3 ? "_sleep_1" :  value == 2 ? "_sleep_0" : value == 1 ? "_sad" : "_base";
         return FWResLoc("textures/entity/plants/sunflower/sunflower_mouth" + base + ".png");
     }
 
@@ -29,7 +29,8 @@ public class SunflowerMouthLayer<T extends Sunflower> extends RenderLayer<T, Sun
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            int i = !entity.isPlantAlive() ? 4 : entity.isPlantSleeping() ? (entity.blink ? 3 : 2) : entity.getMood(IS_DEPRESSED) ? 4 : entity.getMood(IS_SAD) ? 1 : 0;
+            boolean producingSun = entity.getSunDelay() > entity.getDefaultSunDelay() - (entity.getSunAnim() + 5) && entity.isProducingSun();
+            int i = !entity.isPlantAlive() ? (entity.deathTime < 10 ? 6 : 4) : entity.isPlantSleeping() ? (entity.blink ? 3 : 2) : entity.getMood(IS_DEPRESSED) ? 4 : entity.getMood(IS_SAD) ? 1 : producingSun ? 5 : 0;
             renderColoredCutoutModel(this.getParentModel(), mouth(i), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }
     }

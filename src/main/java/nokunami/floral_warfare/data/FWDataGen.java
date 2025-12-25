@@ -7,6 +7,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import nokunami.floral_warfare.data.loot.FWGlobalLootModifier;
 import nokunami.floral_warfare.data.provider.*;
 
 import java.util.Set;
@@ -30,8 +31,11 @@ public class FWDataGen {
         gen.addProvider(event.includeClient(), new FWLangGen(packOutput, modId, "en_us"));
         gen.addProvider(event.includeClient(), new FWSoundsGen(packOutput, modId, helper));
 
+        gen.addProvider(event.includeServer(), new FWGlobalLootModifier(packOutput, modId));
+        gen.addProvider(event.includeServer(), new FWRecipeGen(packOutput));
         FWBlockTagsGen blockTagGenerator = gen.addProvider(event.includeServer(), new FWBlockTagsGen(packOutput, lookupProvider, modId, helper));
         gen.addProvider(event.includeServer(), new FWItemTagsGen(packOutput, lookupProvider, blockTagGenerator.contentsGetter(), modId, helper));
+        gen.addProvider(event.includeServer(), new FWFluidTagsGen(packOutput, lookupProvider, FWID, helper));
         gen.addProvider(event.includeServer(), new FWEntityTypeTagsGen(packOutput, lookupProvider, modId, helper));
         gen.addProvider(event.includeServer(), new FWDamageTypesTagGen(packOutput, lookupProvider, modId, helper));
 

@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.targeting.SplitTargeting;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +29,7 @@ public class SplitPea extends AbstractPeashooter implements SplitTargeting {
 
     public SplitPeaHead split;
 
-    public SplitPea(EntityType<? extends AbstractPlant> type, Level level) {
+    public SplitPea(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.splitPea);
     }

@@ -12,7 +12,7 @@ public class MovcadiaPultAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return pult.isPlantAlive() && !pult.isPlantSleeping();
+        return pult.canPerformActions();
     }
 
     @Override

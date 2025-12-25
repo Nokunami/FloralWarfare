@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
@@ -38,7 +38,7 @@ public class ShodowPeaProjectile extends BasePlantProjectile {
         this.setOwner(pShooter);
     }
 
-    public void shootPea(AbstractPlant pShooter, int type, float velocity, double damage) {
+    public void shootPea(BasePlant pShooter, int type, float velocity, double damage) {
         this.setBaseDamage(damage);
         this.setup(type);
         this.shootStraightProjectile(pShooter, velocity, -0.2);

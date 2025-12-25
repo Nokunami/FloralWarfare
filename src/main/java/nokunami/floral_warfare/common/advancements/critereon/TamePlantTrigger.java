@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.loot.LootContext;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 public class TamePlantTrigger  extends SimpleCriterionTrigger<TamePlantTrigger.TriggerInstance> {

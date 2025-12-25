@@ -27,7 +27,7 @@ public class FWItemModelGen extends ItemModelProvider {
     @Override
     protected void registerModels() {
         peaItem(FWItems.PEA_SEED);
-        peaItem(FWItems.FROSTED_PEA_SEED);
+        peaItem(FWItems.CHILLED_PEA_SEED);
         peaItem(FWItems.BLAZING_PEA_SEED);
         peaItem(FWItems.CHARRED_PEA_SEED);
         peaItem(FWItems.SPORE);
@@ -35,69 +35,89 @@ public class FWItemModelGen extends ItemModelProvider {
         generatedItem(FWItems.RADIANT_SUN);
         handheldItem(FWItems.GARDENING_SHOVEL);
 
+        handheldItem(FWItems.WATERING_CAN);
+        handheldItem(FWItems.GOLDEN_WATERING_CAN);
+
+        generatedItem(FWItems.SUN_POUCH);
+
         generatedItem(FWItems.SEED_PACKET);
-        generatedItem(FWItems.PEASHOOTER_SEED_PACKET);
-        generatedItem(FWItems.SUNFLOWER_SEED_PACKET);
-        generatedItem(FWItems.CHERRY_BOMB_SEED_PACKET);
-        generatedItem(FWItems.WALL_NUT_SEED_PACKET);
-        generatedItem(FWItems.POTATO_MINE_SEED_PACKET);
-        generatedItem(FWItems.SNOWPEA_SEED_PACKET);
-        generatedItem(FWItems.CHOMPER_SEED_PACKET);
-        generatedItem(FWItems.REPEATER_SEED_PACKET);
 
-        generatedItem(FWItems.PUFF_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.SUN_SHROOM_SEED_PACKET);
-        generatedItem(FWItems.FUME_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.GRAVE_BUSTER_SEED_PACKET);
-//        generatedItem(FWItems.HYPNO_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.SCAREDY_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.ICE_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.DOOM_SHROOM_SEED_PACKET);
+        generatedItem(FWItems.SPROUT);
+        generatedItem(FWItems.PEA_SPROUT);
+        generatedItem(FWItems.SUN_SPROUT);
+        generatedItem(FWItems.LATENT_SPROUT);
+        generatedItem(FWItems.SHROOM_SPROUT);
 
-//        generatedItem(FWItems.LILY_PAD_SEED_PACKET);
-//        generatedItem(FWItems.SQUASH_SEED_PACKET);
-//        generatedItem(FWItems.THREEPEATER_SEED_PACKET);
-//        generatedItem(FWItems.TANGLE_KELP_SEED_PACKET);
-//        generatedItem(FWItems.JALAPENO_SEED_PACKET);
-//        generatedItem(FWItems.SPIKEWEED_SEED_PACKET);
-//        generatedItem(FWItems.TORCHWOOD_SEED_PACKET);
-//        generatedItem(FWItems.TALL_NUT_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.CHERRY_BOMB_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.WALL_NUT_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.POTATO_MINE_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.SNOWPEA_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.CHOMPER_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.REPEATER_SEED_PACKET);
 
-//        generatedItem(FWItems.SEA_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.PLANTERN_SEED_PACKET);
-//        generatedItem(FWItems.CACTUS_SEED_PACKET);
-//        generatedItem(FWItems.BLOVER_SEED_PACKET);
-//        generatedItem(FWItems.SPLIT_PEA_SEED_PACKET);
-//        generatedItem(FWItems.STARFRUIT_SEED_PACKET);
-        generatedItem(FWItems.PUMPKIN_SEED_PACKET);
-//        generatedItem(FWItems.MAGNET_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.PUFF_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.SUN_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.FUME_SHROOM_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.GRAVE_BUSTER_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.HYPNO_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.SCAREDY_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.ICE_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.DOOM_SHROOM_SEED_PACKET);
 
-//        generatedItem(FWItems.CABBAGE_PULT_SEED_PACKET);
-//        generatedItem(FWItems.FLOWER_POT_SEED_PACKET);
-//        generatedItem(FWItems.KERNEL_PULT_SEED_PACKET);
-//        generatedItem(FWItems.COFFEE_BEAN_SEED_PACKET);
-//        generatedItem(FWItems.GARLIC_SEED_PACKET);
-//        generatedItem(FWItems.UMBRELLA_SEED_PACKET);
-//        generatedItem(FWItems.MARIGOLD_SEED_PACKET);
-//        generatedItem(FWItems.MELON_PULT_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.LILY_PAD_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.SQUASH_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.THREEPEATER_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.TANGLE_KELP_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.JALAPENO_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.SPIKEWEED_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.TORCHWOOD_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
 
-        generatedItem(FWItems.GATLING_PEA_SEED_PACKET);
-//        generatedItem(FWItems.TWIN_SUNFLOWER_SEED_PACKET);
-//        generatedItem(FWItems.GLOOM_SHROOM_SEED_PACKET);
-//        generatedItem(FWItems.CATTAIL_SEED_PACKET);
-//        generatedItem(FWItems.WINTER_MELON_SEED_PACKET);
-//        generatedItem(FWItems.GOLD_MAGNET_SEED_PACKET);
-//        generatedItem(FWItems.SPIKEROCK_SEED_PACKET);
-//        generatedItem(FWItems.COB_CANNON_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.SEA_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.PLANTERN_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.CACTUS_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.BLOVER_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.SPLIT_PEA_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.STARFRUIT_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.PUMPKIN_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.MAGNET_SHROOM_SEED_PACKET);
 
-        generatedItem(FWItems.EXPLODE_O_NUT_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.CABBAGE_PULT_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.FLOWER_POT_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.KERNEL_PULT_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.COFFEE_BEAN_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.GARLIC_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.UMBRELLA_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.MARIGOLD_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.MELON_PULT_SEED_PACKET);
 
-        generatedItem(FWItems.FIRE_PEA_SEED_PACKET);
-//        generatedItem(FWItems.ELECTRO_PEA_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.GATLING_PEA_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.GLOOM_SHROOM_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.CATTAIL_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.WINTER_MELON_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.GOLD_MAGNET_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.SPIKEROCK_SEED_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.COB_CANNON_SEED_PACKET);
+
+        seedPacket(FWItems.PlantSeedPackets.EXPLODE_O_NUT_SEED_PACKET);
+
+        seedPacket(FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.ELECTRO_PEA_SEED_PACKET);
+
+        seedPacket(FWItems.PlantSeedPackets.CURENDULA_SEED_PACKET);
+
+        seedPacket(FWItems.PlantSeedPackets.FROST_PEA_SEED_PACKET);
     }
 
     private String name(Supplier<Item> item) {
         return "item/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath();
+    }
+
+    private String name(Supplier<Item> item, String loc) {
+        return "item/" + loc + "/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath();
     }
 
     public void peaItem(Supplier<Item> item) {
@@ -127,6 +147,10 @@ public class FWItemModelGen extends ItemModelProvider {
 
     public ItemModelBuilder handheldItem(Supplier<Item> item) {
         return customModel(item, "", handheldModel, name(item));
+    }
+
+    public void seedPacket(Supplier<Item> item) {
+        customModel(item, "", genModel, name(item, "packet"));
     }
 
     public ItemModelBuilder customModel(Supplier<Item> item, String suffix, String modelLoc, String layer0) {

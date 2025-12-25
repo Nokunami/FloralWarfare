@@ -1,5 +1,6 @@
 package nokunami.floral_warfare.common.entity.living.zombies;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,6 +19,8 @@ import javax.annotation.Nullable;
 
 public abstract class AbstractBrainMuncher extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Boolean> LIMB = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Boolean> HEAD = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
     private boolean decayHealth = false;
     public GardenOpsEvent raid;
     private int wave;
@@ -39,9 +42,21 @@ public abstract class AbstractBrainMuncher extends PatrollingMonster {
     }
 
     @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("IsDecaying", decayHealth);
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        decayHealth = tag.getBoolean("IsDecaying");
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        if (this.isDecaying() && tickCount % 10 == 0) {
+        if (isDecaying() && tickCount % 10 == 0) {
             DamageSource source = getLastDamageSource() != null ? getLastDamageSource() : this.damageSources().generic();
             hurt(source, 1);
         }
@@ -136,7 +151,6 @@ public abstract class AbstractBrainMuncher extends PatrollingMonster {
 //        if (!headArmor.isEmpty())
 //        return super.hurt(source, amount);
 //    }
-
 
     @Override
     protected float getDamageAfterArmorAbsorb(@NotNull DamageSource source, float amount) {

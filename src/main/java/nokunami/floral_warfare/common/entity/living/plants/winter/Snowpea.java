@@ -9,6 +9,7 @@ public class Snowpea extends AbstractPeashooter {
     public Snowpea(EntityType<? extends Snowpea> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.snowPea);
+        setFrostWalker(2);
         setPeaType(-1);
     }
 }

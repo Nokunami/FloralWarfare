@@ -16,12 +16,15 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.entity.gardenOps.GardenRaids;
+import nokunami.floral_warfare.common.entity.gardenOps.GardenInvasions;
 import nokunami.floral_warfare.common.network.FWNetHandler;
 import nokunami.floral_warfare.common.registries.*;
+import nokunami.floral_warfare.data.FWLootModifiers;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import static nokunami.floral_warfare.common.entity.Personality.PERSONALITIES;
+import static nokunami.floral_warfare.common.entity.Personality.PERSONALITY_MAP;
 import static nokunami.floral_warfare.common.item.GravePacketItem.GRAVE_PACKET;
 import static nokunami.floral_warfare.common.item.GravePacketItem.ZOMBIE_TYPE_MAP;
 import static nokunami.floral_warfare.common.item.SeedPacketItem.PLANT_TYPE_MAP;
@@ -44,39 +47,32 @@ public class FloralWarfare {
 
         FWEntityTypes.register(modEventBus);
         FWEffects.register(modEventBus);
+        FWBlocks.register(modEventBus);
         FWItems.register(modEventBus);
         FWSounds.register(modEventBus);
         FWParticles.register(modEventBus);
         TAB.register(modEventBus);
-//        FWPersonality.register(modEventBus);
+        FWPersonality.register(modEventBus);
         FWPoiTypes.register(modEventBus);
-        FWBlocks.register(modEventBus);
+        FWLootModifiers.register(modEventBus);
+
         FWNetHandler.setup();
 
         MinecraftForge.EVENT_BUS.register(this);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, FWClientConfig.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
-        // Some common setup code
-//        LOGGER.info("HELLO FROM COMMON SETUP");
-//        LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
-//
-//        if (Config.logDirtBlock) LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
-//
-//        LOGGER.info(Config.magicNumberIntroduction + Config.magicNumber);
-//
-//        Config.items.forEach((item) -> LOGGER.info("ITEM >> {}", item.toString()));
-
         FWCriteriaTriggers.register();
         SEED_PACKET.forEach(seedPacket -> PLANT_TYPE_MAP.put(seedPacket.defaultType.get(), seedPacket));
         GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_TYPE_MAP.put(gravePacket.defaultType.get(), gravePacket));
-//        PERSONALITIES.forEach(test -> PERSONALITY_MAP.put(test.id, test));
+        PERSONALITIES.forEach(personality -> PERSONALITY_MAP.put(personality.getId(), personality));
     }
 
     @SubscribeEvent
     public void onServerStart(ServerStartingEvent event) {
-        new GardenRaids(event.getServer().overworld());
+        new GardenInvasions(event.getServer().overworld());
     }
 
     public static final DeferredRegister<CreativeModeTab> TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FWID);

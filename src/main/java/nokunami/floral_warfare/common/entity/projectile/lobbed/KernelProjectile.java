@@ -58,7 +58,7 @@ public class KernelProjectile extends BaseLobbingProjectile {
     public void projectileSetup(int type) {
         this.setButterAmount(type);
 
-        this.setSoundEvent(FWSounds.KERNEL_IMPACT.get());
+        this.setImpactSound(FWSounds.KERNEL_IMPACT.get());
         this.setDamageSource(FWDamageTypes.ARMA);
         this.setSplashRadius(0.25 * this.getButterAmount() + 1);
 //        if (getButterAmount() > 0)
@@ -93,7 +93,7 @@ public class KernelProjectile extends BaseLobbingProjectile {
         for (Mob mob : list)
             if (this.getButterAmount() > 0) {
                 mob.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 100 * this.getButterAmount(), 0, true, false));
-                this.setSoundEvent(FWSounds.BUZZER.get());
+                this.setImpactSound(FWSounds.BUZZER.get());
             }
 
         super.onHitEntity(result);

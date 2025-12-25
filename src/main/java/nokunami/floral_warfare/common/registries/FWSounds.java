@@ -21,6 +21,7 @@ public class FWSounds {
     public static final RegistryObject<SoundEvent> GENERIC_SPLAT = registerSound("generic_splat");
     public static final RegistryObject<SoundEvent> COLLECT_SUN = registerSound("collect_sun");
     public static final RegistryObject<SoundEvent> THROW = registerSound("throw");
+    public static final RegistryObject<SoundEvent> PRODUCE_SUN = registerSound("produce_sun");
     public static final RegistryObject<SoundEvent> LIMBS_POP = registerSound("limb_pop");
 
     public static final RegistryObject<SoundEvent> DIRT_RISE = registerSound("dirt_rise");
@@ -49,6 +50,8 @@ public class FWSounds {
 
     public static final RegistryObject<SoundEvent> KERNEL_IMPACT = registerSound("kernel_impact");
     public static final RegistryObject<SoundEvent> MELON_IMPACT = registerSound("melon_impact");
+
+    public static final RegistryObject<SoundEvent> GATLING_PEA_SHOT = registerSound("gatling_pea_shot");
 
     private static RegistryObject<SoundEvent> registerSound(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(FWID, "entity." + FWID + "." + name)));

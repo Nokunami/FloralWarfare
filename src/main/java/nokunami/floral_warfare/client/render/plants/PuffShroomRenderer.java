@@ -18,6 +18,7 @@ public class PuffShroomRenderer<T extends PuffShroom> extends PlantRenderer<T, P
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
         int i = entity.isPlantSleeping() ? 1 : 0;
+        if (entity.getSporeType() > 0) return FWTextureUtils.PUFF_SHROOM_AIL[i];
         return FWTextureUtils.PUFF_SHROOM[i];
     }
 }

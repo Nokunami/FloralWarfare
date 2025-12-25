@@ -23,76 +23,87 @@ public class CabbageProjectile extends BaseLobbingProjectile {
 
     public CabbageProjectile(EntityType<? extends Projectile> type, Level level) {
         super(type, level);
-        this.setSplashRadius(0.25);
+        setSplashRadius(0.25);
     }
 
     protected CabbageProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
         this(type, level);
-        this.setPos(pX, pY, pZ);
+        setPos(pX, pY, pZ);
     }
 
     public CabbageProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
         this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
-        this.setOwner(pShooter);
+        setOwner(pShooter);
     }
 
-    public void lobProjectile(Entity shooter, float velocity, int sporeType, double damage, double distanceToShooter) {
+    public void lobProjectile(Entity shooter, float velocity, int cabbageType, double damage, double distanceToShooter) {
         super.lobProjectile(shooter, velocity, damage, distanceToShooter);
-        this.setup(sporeType);
+        setup(cabbageType);
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(CABBAGE_TYPE, 0);
+        entityData.define(CABBAGE_TYPE, 0);
     }
 
     public void setup(int type) {
-        this.setCabbageType(type);
-
-        this.setDamageSource(FWDamageTypes.ARMA);
+        setCabbageType(type);
+        setDamageSource(FWDamageTypes.ARMA);
         if (type <= -1)
-            this.setDamageSource(FWDamageTypes.WINTER);
+            setDamageSource(FWDamageTypes.WINTER);
         if (type >= 1)
-            this.setDamageSource(FWDamageTypes.PEPPER);
+            setDamageSource(FWDamageTypes.PEPPER);
     }
 
-    public int getCabbageType() {
-        return this.entityData.get(CABBAGE_TYPE);
-    }
-
-    public void setCabbageType(int type) {
-        this.entityData.set(CABBAGE_TYPE, type);
-    }
+    public int getCabbageType() { return entityData.get(CABBAGE_TYPE); }
+    public void setCabbageType(int type) { entityData.set(CABBAGE_TYPE, type); }
 
     @Override
     public void tick() {
-        Vec3 vec3 = this.getDeltaMovement();
-        ParticleOptions trail = FWParticles.SPORE_TRAIL_0.get();
-        if (this.getCabbageType() >= 1) trail = ParticleTypes.FLAME;
-        double f = 16;
+        Vec3 vec3 = getDeltaMovement();
+        ParticleOptions trail = ParticleTypes.SNOWFLAKE;
+        int cabbageType = getCabbageType();
+        if (cabbageType >= 1) trail = ParticleTypes.FLAME;
+        double f = 8;
+        if (cabbageType <= -1) f = 16;
 
-        if (this.tickCount >= 3)
-            this.level().addParticle(trail, this.getX() + vec3.x / f, this.getY() + vec3.y / f, this.getZ() + vec3.z / f, 0, 0, 0);
+        if ((cabbageType != 0) && tickCount >= 3)
+            level().addParticle(trail,
+                    getX() + vec3.x/f, getY() + vec3.y/f, getZ() + vec3.z/f,
+                    -vec3.x/f, -vec3.y/f, -vec3.z/f);
 
         super.tick();
     }
 
+    private ParticleOptions getParticle(boolean type) {
+        boolean isCold = getCabbageType() <= -1;
+        boolean isHot = getCabbageType() >= 1;
+        if (type) return isCold ? FWParticles.SNOW_PEA_IMPACT.get() : isHot ? FWParticles.FIRE_PEA_IMPACT.get() : FWParticles.PEA_IMPACT.get();
+        return isCold ? FWParticles.SNOW_PEA_BIG_SPLAT.get() : isHot ? ParticleTypes.FLAME : FWParticles.PEA_BIG_SPLAT.get();
+    }
+
+    @Override
+    public void makeParticles() {
+        level().addParticle(getParticle(true), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+        level().addParticle(getParticle(false), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+    }
+
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
-        this.setBaseDamage(this.getBaseDamage() * this.getCabbageType() > 0 ? this.getCabbageType() + 1 : 1);
+        setBaseDamage(getBaseDamage() * getCabbageType() > 0 ? getCabbageType() + 1 : 1);
         super.onHitEntity(result);
     }
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("CabbageType", this.getCabbageType());
+        tag.putInt("CabbageType", getCabbageType());
     }
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.setCabbageType(tag.getInt("CabbageType"));
+        setCabbageType(tag.getInt("CabbageType"));
     }
 }

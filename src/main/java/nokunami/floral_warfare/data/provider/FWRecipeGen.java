@@ -1,0 +1,43 @@
+package nokunami.floral_warfare.data.provider;
+
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.recipes.*;
+import net.minecraft.world.item.Items;
+import nokunami.floral_warfare.common.registries.FWItems;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.function.Consumer;
+
+public class FWRecipeGen extends RecipeProvider {
+
+    public FWRecipeGen(PackOutput pOutput) {
+        super(pOutput);
+    }
+
+    @Override
+    protected void buildRecipes(@NotNull Consumer<FinishedRecipe> recipe) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.SEED_PACKET.get())
+                .define('e', Items.PAPER)
+                .define('i', Items.IRON_NUGGET)
+                .pattern("ii")
+                .pattern("ee")
+                .pattern("ee")
+                .unlockedBy("seed_packet", has(FWItems.SEED_PACKET.get()))
+                .save(recipe);
+
+//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.RADIANT_SUN.get())
+//                .define('s', FWItems.SUN.get())
+//                .pattern("sss")
+//                .pattern("sss")
+//                .pattern("sss")
+//                .unlockedBy("sun", has(FWItems.SUN.get()))
+//                .save(recipe);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, FWItems.SUN_POUCH.get())
+                .requires(FWItems.SUN.get(), 1)
+                .requires(Items.STRING, 1)
+                .requires(Items.LEATHER, 1)
+                .unlockedBy("sun", has(FWItems.SUN.get()))
+                .save(recipe);
+    }
+}

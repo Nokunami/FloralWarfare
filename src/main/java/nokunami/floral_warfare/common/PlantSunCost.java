@@ -2,6 +2,8 @@ package nokunami.floral_warfare.common;
 
 public class PlantSunCost {
     public static final int peashooter = 4;
+//    //TODO: test this later at home (IT DIDNT WORK :( )
+//    public static Supplier<Integer> sunflower = Config.sunflowerCost;
     public static final int sunflower = 2;
     public static final int cherryBomb = 6;
     public static final int wallNut = 2;
@@ -57,5 +59,10 @@ public class PlantSunCost {
 
     public static final int explodeONut = 2;
     public static final int firePea = 9;
-    public static final int electroPea = 8;
+    public static final int electroPea = 12;
+
+    public static final int scatterTail = 10;
+    public static final int mendingSunflower = 10;
+    public static final int frostPea = 12;
+    public static final int curendula = 5;
 }

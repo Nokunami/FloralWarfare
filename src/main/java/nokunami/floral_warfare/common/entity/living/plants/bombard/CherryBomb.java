@@ -5,7 +5,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodingAttackGoal;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -17,44 +19,55 @@ public class CherryBomb extends AbstractExplodingPlant {
     public CherryBomb(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.cherryBomb);
-        this.setTickPrimed(0);
+        setExplodeTime(10);
     }
 
     @Override
-    protected void explode() {
-        if (!this.level().isClientSide) {
-            this.dead = true;
-            if (!hasExploded) {
-                this.sendParticlesEvent();
-                this.playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
-                List<Mob> list = this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(6), c -> MobUtil.isSeenAsEnemy(this, this.getTarget()));
-                for (Mob target : list) {
-                    target.hurt(this.damageSources().source(FWDamageTypes.BOMBARD, this), 180);
-                    target.invulnerableTime = 0;
-                    hasExploded = true;
-                }
-            }
-            this.discard();
-        }
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 5));
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.getTarget() != null || this.getTickPrimed() > 0) this.setTickPrimed(Math.max(this.getTickPrimed() + 1, 0));
-        if (this.getTickPrimed() == 1) {
-            this.playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, 1);
-            this.level().broadcastEntityEvent(this, (byte) 4);
-        } else if (this.tickPrime > 18 && !this.isPrimed()) {
-            this.setPrimed(true);
-            this.shouldPerformActions(true);
-            explode();
-        }
-        if (this.isPrimed()) sendExplosionEvent();
+//        if (getTarget() != null || getFuseTime() > 0) setFuseTime(Math.max(getFuseTime() + 1, 0));
+//        if (getFuseTime() == 1) {
+//            playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, 1);
+//            level().broadcastEntityEvent(this, (byte) 4);
+//        } else if (tickPrime > 18 && !isPrimed()) {
+//            setPrimed(true);
+//        }
     }
 
     @Override
     public void makeParticles() {
-        this.level().addParticle(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY(), this.getZ(), 0, 0, 0);
+        level().addParticle(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 0, 0, 0);
+    }
+
+    @Override
+    public void fuseSound() {
+        playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, 1);
+    }
+
+    @Override
+    public void explode(double damage) {
+        sendParticlesEvent();
+        if (!level().isClientSide) {
+            dead = true;
+            discard();
+            if (!hasExploded) {
+                CameraShake.cameraShake(level(), position(), 12, 1, 0, 10);
+                playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
+                spawnLingeringCloud();
+                List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.canHitTarget(this, getTarget()));
+                for (Mob target : list) {
+                    if (MobUtil.canHitTarget(this, target)) {
+                        MobUtil.customHurt(target, FWDamageTypes.BOMBARD, this, 180);
+                        hasExploded = true;
+                    }
+                }
+            }
+        }
     }
 }

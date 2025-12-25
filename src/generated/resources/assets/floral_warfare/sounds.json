@@ -1,0 +1,207 @@
+{
+  "entity.floral_warfare.buzzer": {
+    "sounds": [
+      "floral_warfare:item/seed_packet/buzzer"
+    ],
+    "subtitle": "subtitle.item.floral_warfare.buzzer"
+  },
+  "entity.floral_warfare.cherry_bomb_explosion": {
+    "sounds": [
+      "floral_warfare:entity/plants/cherry_bomb_explosion"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.cherry_bomb_explosion"
+  },
+  "entity.floral_warfare.chomper_chomp": {
+    "sounds": [
+      "floral_warfare:entity/plants/chomper_chomp"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.chomper_chomp"
+  },
+  "entity.floral_warfare.collect_sun": {
+    "sounds": [
+      "floral_warfare:entity/plants/collect_sun"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.collect_sun"
+  },
+  "entity.floral_warfare.dirt_rise": {
+    "sounds": [
+      "floral_warfare:entity/plants/dirt_rise"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.dirt_rise"
+  },
+  "entity.floral_warfare.doom": {
+    "sounds": [
+      "floral_warfare:entity/plants/doom"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.doom"
+  },
+  "entity.floral_warfare.explosion": {
+    "sounds": [
+      "floral_warfare:entity/plants/explosion"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.explosion"
+  },
+  "entity.floral_warfare.explosion_fuse": {
+    "sounds": [
+      "floral_warfare:entity/plants/explosion_fuse"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.explosion_fuse"
+  },
+  "entity.floral_warfare.fertilize": {
+    "sounds": [
+      "floral_warfare:entity/plants/fertilize"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.fertilize"
+  },
+  "entity.floral_warfare.fire_pea": {
+    "sounds": [
+      "floral_warfare:entity/plants/pea/fire_pea"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.fire_pea"
+  },
+  "entity.floral_warfare.fire_pea_ignite": {
+    "sounds": [
+      "floral_warfare:entity/plants/pea/fire_pea_ignite1",
+      "floral_warfare:entity/plants/pea/fire_pea_ignite2"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.fire_pea_ignite"
+  },
+  "entity.floral_warfare.frozen": {
+    "sounds": [
+      "floral_warfare:entity/plants/frozen"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.frozen"
+  },
+  "entity.floral_warfare.fume_shoot": {
+    "sounds": [
+      "floral_warfare:entity/plants/fume"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.fume_shoot"
+  },
+  "entity.floral_warfare.gatling_pea_shot": {
+    "sounds": [
+      "floral_warfare:entity/plants/pea/gatling_pea_shot"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.gatling_pea_shot"
+  },
+  "entity.floral_warfare.generic_splat": {
+    "sounds": [
+      "floral_warfare:entity/plants/splat1",
+      "floral_warfare:entity/plants/splat2",
+      "floral_warfare:entity/plants/splat3"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.generic_splat"
+  },
+  "entity.floral_warfare.grave_munch": {
+    "sounds": [
+      "floral_warfare:entity/plants/grave_munch"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.grave_munch"
+  },
+  "entity.floral_warfare.gravestone_rumble": {
+    "sounds": [
+      "floral_warfare:entity/plants/gravestone_rumble"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.gravestone_rumble"
+  },
+  "entity.floral_warfare.growth": {
+    "sounds": [
+      "floral_warfare:entity/plants/growth"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.growth"
+  },
+  "entity.floral_warfare.hypnotized": {
+    "sounds": [
+      "floral_warfare:entity/plants/hypnotized"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.hypnotized"
+  },
+  "entity.floral_warfare.kernel_impact": {
+    "sounds": [
+      "floral_warfare:entity/plants/pult/kernel_impact1",
+      "floral_warfare:entity/plants/pult/kernel_impact2"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.kernel_impact"
+  },
+  "entity.floral_warfare.limb_pop": {
+    "sounds": [
+      "floral_warfare:entity/plants/limb_pop"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.limb_pop"
+  },
+  "entity.floral_warfare.magnetize": {
+    "sounds": [
+      "floral_warfare:entity/plants/magnetize"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.magnetize"
+  },
+  "entity.floral_warfare.melon_impact": {
+    "sounds": [
+      "floral_warfare:entity/plants/pult/melon_impact1",
+      "floral_warfare:entity/plants/pult/melon_impact2"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.melon_impact"
+  },
+  "entity.floral_warfare.plantern": {
+    "sounds": [
+      "floral_warfare:entity/plants/plantern"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.plantern"
+  },
+  "entity.floral_warfare.planting": {
+    "sounds": [
+      "floral_warfare:entity/plants/plant1",
+      "floral_warfare:entity/plants/plant2"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.planting"
+  },
+  "entity.floral_warfare.planting_alt": {
+    "sounds": [
+      "floral_warfare:entity/plants/plant2"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.planting_alt"
+  },
+  "entity.floral_warfare.planting_aquatic": {
+    "sounds": [
+      "floral_warfare:entity/plants/planting_aquatic"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.planting_aquatic"
+  },
+  "entity.floral_warfare.planting_aquatic_alt": {
+    "sounds": [
+      "floral_warfare:entity/plants/planting_aquatic"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.planting_aquatic_alt"
+  },
+  "entity.floral_warfare.produce_sun": {
+    "sounds": [
+      "floral_warfare:entity/plants/throw1"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.produce_sun"
+  },
+  "entity.floral_warfare.puff_shoot": {
+    "sounds": [
+      "floral_warfare:entity/plants/puff"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.puff_shoot"
+  },
+  "entity.floral_warfare.snow_pea": {
+    "sounds": [
+      "floral_warfare:entity/plants/pea/snow_pea"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.snow_pea"
+  },
+  "entity.floral_warfare.spudow": {
+    "sounds": [
+      "floral_warfare:entity/plants/spudow"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.spudow"
+  },
+  "entity.floral_warfare.throw": {
+    "sounds": [
+      "floral_warfare:entity/plants/throw1",
+      "floral_warfare:entity/plants/throw2"
+    ],
+    "subtitle": "subtitle.entity.floral_warfare.throw"
+  }
+}

@@ -6,16 +6,16 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
-public class MovcadiaPult extends AbstractPlant {
+public class MovcadiaPult extends BasePlant {
     public static final EntityDataAccessor<Integer> DEBUFF_BERRIES = SynchedEntityData.defineId(MovcadiaPult.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> NORMAL_BERRIES = SynchedEntityData.defineId(MovcadiaPult.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> GOOD_BERRIES = SynchedEntityData.defineId(MovcadiaPult.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> REGROW_TIME = SynchedEntityData.defineId(MovcadiaPult.class, EntityDataSerializers.INT);
 
-    public MovcadiaPult(EntityType<? extends AbstractPlant> type, Level level) {
+    public MovcadiaPult(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setSunCost(6);
     }

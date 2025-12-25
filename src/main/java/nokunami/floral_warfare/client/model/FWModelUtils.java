@@ -1,0 +1,152 @@
+package nokunami.floral_warfare.client.model;
+
+import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import org.joml.Vector3f;
+
+public class FWModelUtils {
+    public static CubeDeformation noDeform = new CubeDeformation(0);
+
+    public static CubeDeformation deformCube(double value) {
+        return deformCube(value, value, value);
+    }
+    public static CubeDeformation deformCube(double valueX, double valueY, double valueZ) {
+        return new CubeDeformation((float) valueX, (float) valueY, (float) valueZ);
+    }
+
+    public static void setDefaults(ModelPart part, float pX, float pY, float pZ, float rX, float rY, float rZ) {
+        part.xScale = 1;
+        part.yScale = 1;
+        part.zScale = 1;
+        part.setPos(pX, pY, pZ);
+        part.setRotation(rX, rY, rZ);
+    }
+
+    public static void setDefaults(ModelPart part, double pX, double pY, double pZ, double rX, double rY, double rZ) {
+        setDefaults(part, (float) pX, (float) pY, (float) pZ, (float) rX, (float) rY, (float) rZ);
+    }
+
+    public static void defaultPos(ModelPart part, double pX, double pY, double pZ) { setDefaults(part, pX, pY, pZ, 0, 0, 0); }
+    public static void defaultRot(ModelPart part, double pX, double pY, double pZ) { setDefaults(part, 0, 0, 0, pX, pY, pZ); }
+
+    public static void setDefaults(ModelPart part) {
+        defaultPos(part, 0, 0, 0);
+    }
+    public static void defaultBone(ModelPart bone) {
+        defaultPos(bone, 0, 24, 0);
+    }
+
+    public static void setDefaults(ModelPart part, PartPose pose) {
+        part.xScale = 1;
+        part.yScale = 1;
+        part.zScale = 1;
+        part.setPos(pose.x, pose.y, pose.z);
+        part.setRotation(pose.xRot, pose.yRot, pose.zRot);
+    }
+
+    public <T extends BasePlant,M extends HierarchicalModel<T>> void leafGravityAnim1(BasePlant entity, HierarchicalModel<?> entityModel, float partialTicks) {
+        ModelPart stemBase = entityModel.root()/*.getChild("bone")*/.getChild("stemBase");
+        ModelPart leaf1 = stemBase.getChild("leaf1");
+        ModelPart leaf2 = stemBase.getChild("leaf2");
+        ModelPart leaf3 = stemBase.getChild("leaf3");
+        ModelPart leaf4 = stemBase.getChild("leaf4");
+
+        float f = Mth.lerp(partialTicks, entity.fallAnimO, entity.fallAnim);
+        float x = (float) (f * Math.toRadians(20));
+        float z = (float) (f * Math.toRadians(30));
+
+        leaf1.offsetRotation(new Vector3f(x, 0, -z));
+        leaf2.offsetRotation(new Vector3f(x, 0, z));
+        leaf3.offsetRotation(new Vector3f(-x, 0, -z));
+        leaf4.offsetRotation(new Vector3f(-x, 0, z));
+    }
+
+    public static void leafWalkingAnimation(ModelPart stemBase, float limbSwing, float limbSwingAmount, float limit) {
+        ModelPart leaf1 = stemBase.getChild("leaf1");
+        ModelPart leaf2 = stemBase.getChild("leaf2");
+        ModelPart leaf3 = stemBase.getChild("leaf3");
+        ModelPart leaf4 = stemBase.getChild("leaf4");
+
+        float rot1 = 0.1F;
+        float rot2 = 0.25F;
+        float swingM1 = 1F;
+        float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / limit;
+        float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / limit;
+        float cosRot1 = (Math.max(0, Mth.cos(limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / limit;
+        float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
+
+        leaf1.offsetRotation(new Vector3f(sinRot2, cosRot1, sinRot1));
+        leaf2.offsetRotation(new Vector3f(sinRot1, cosRot1, -sinRot2));
+        leaf3.offsetRotation(new Vector3f(sinRot2, cosRot2, -sinRot1));
+        leaf4.offsetRotation(new Vector3f(sinRot1, cosRot2, sinRot2));;
+    }
+
+    public static boolean isWalking() {
+        
+    }
+
+    public static void setLeafDefaults(ModelPart stemBase, float rX, float rY, float rZ) {
+        ModelPart leaf1 = stemBase.getChild("leaf1");
+        ModelPart leaf2 = stemBase.getChild("leaf2");
+        ModelPart leaf3 = stemBase.getChild("leaf3");
+        ModelPart leaf4 = stemBase.getChild("leaf4");
+        setDefaults(leaf1, 0, 0, 0, -rX, rY, rZ);
+        setDefaults(leaf2, 0, 0, 0, -rX, rY, -rZ);
+        setDefaults(leaf3, 0, 0, 0, rX, rY, rZ);
+        setDefaults(leaf4, 0, 0, 0, rX, rY, -rZ);
+    }
+//    float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / limit;
+//    float sinRot12 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
+//    float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / limit;
+//    float cosRot1 = (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / limit;
+//    float cosRot12 = (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
+//    float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
+
+
+    /**
+     * @param limbSwing1 model's limbSwing
+     * @param swingModifier1 limbSwing modifier
+     * @param limbSwing2 model's limbSwing
+     * @param swingModifier2 limbSwing modifier
+     * @param mod (limbSwing * swingModifier) * mod
+     * @param limbSwingAmount model's limbSwing
+     * @param swingAmountModifier limbSwingAmount modifier
+     * @param limit total divided
+     * @return sinValues
+     * <p>the order:</p>
+     * <p>0 : value</p>
+     * <p>1 : value + Mth.PI</p>
+     */
+    public static float[] sinValues(float limbSwing1, float swingModifier1, float limbSwing2, float swingModifier2, float mod, float limbSwingAmount, float swingAmountModifier, float limit) {
+        return new float[] {
+                (Math.max(0, Mth.sin(limbSwing1 * swingModifier1)) + Math.max(0, Mth.sin(limbSwing2 * swingModifier2))) * mod * limbSwingAmount * swingAmountModifier / limit,
+                (Math.max(0, Mth.sin(limbSwing1 * swingModifier1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing2 * swingModifier2 + Mth.PI))) * mod * limbSwingAmount * swingAmountModifier / limit
+        };
+    }
+
+    /**
+     * @param limbSwing1 model's limbSwing
+     * @param swingModifier1 limbSwing modifier
+     * @param limbSwing2 model's limbSwing
+     * @param swingModifier2 limbSwing modifier
+     * @param mod (limbSwing * swingModifier) * mod
+     * @param limbSwingAmount model's limbSwing
+     * @param swingAmountModifier limbSwingAmount modifier
+     * @param limit total divided
+     * @return cosValues
+     * <p>the order:</p>
+     * <p>0 : value</p>
+     * <p>1 : value + Mth.PI</p>
+     */
+    public static float[] cosValues(float limbSwing1, float swingModifier1, float limbSwing2, float swingModifier2, float mod, float limbSwingAmount, float swingAmountModifier, float limit) {
+        return new float[] {
+                (Math.max(0, Mth.cos(limbSwing1 * swingModifier1)) + Math.max(0, Mth.cos(limbSwing2 * swingModifier2))) * mod * limbSwingAmount * swingAmountModifier / limit,
+                (Math.max(0, Mth.cos(limbSwing1 * swingModifier1 + Mth.PI)) + Math.max(0, Mth.cos(limbSwing2 * swingModifier2 + Mth.PI))) * mod * limbSwingAmount * swingAmountModifier / limit
+        };
+//        (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
+    }
+}

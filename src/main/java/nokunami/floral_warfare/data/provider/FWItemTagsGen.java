@@ -39,5 +39,11 @@ public class FWItemTagsGen extends ItemTagsProvider {
                         FWItems.ZombieItems.TOUGH_BUCKET.get()
                 )
         ;
+        tag(FWTags.WATERING_CANS)
+                .add(
+                        FWItems.WATERING_CAN.get(),
+                        FWItems.GOLDEN_WATERING_CAN.get()
+                )
+        ;
     }
 }

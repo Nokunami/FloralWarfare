@@ -1,19 +1,18 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.FWTags;
-import nokunami.floral_warfare.common.entity.ai.PlantSleepingTime;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+
+import static nokunami.floral_warfare.common.entity.ai.PlantSleepingState.UNABLE_TO_SLEEP;
 
 public class PlantSleepGoal extends Goal {
-    private final AbstractPlant plant;
-    private final Level level;
+    private final BasePlant plant;
+//    private final Level level;
     private final boolean isInterruptable;
 
-    public PlantSleepGoal(AbstractPlant plant, boolean isInterruptable) {
+    public PlantSleepGoal(BasePlant plant, boolean isInterruptable) {
         this.plant = plant;
-        this.level = plant.level();
+//        this.level = plant.level();
         this.isInterruptable = isInterruptable;
     }
 
@@ -24,19 +23,20 @@ public class PlantSleepGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return !plant.isCaffeinated() && plant.isPlantAlive();
+        return !plant.isCaffeinated() && plant.isPlantAlive() && !plant.isSleepState(UNABLE_TO_SLEEP);
     }
 
     @Override
     public void tick() {
-        plant.shouldPlantSleep(sleepsAtDay() || sleepsAtNight());
+//        plant.shouldPlantSleep(sleepsAtDay() || sleepsAtNight());
+        plant.shouldPlantSleep(plant.sleepingConditions());
     }
 
-    public boolean sleepsAtDay() {
-        return plant.getSleepingTime().equals(PlantSleepingTime.DAY) || plant.getType().is(FWTags.SLEEPS_AT_DAY) && level.isDay() && plant.canSleep;
-    }
-
-    public boolean sleepsAtNight() {
-        return plant.getSleepingTime().equals(PlantSleepingTime.NIGHT) || plant.getType().is(FWTags.SLEEPS_AT_NIGHT) && (level.isNight() || level.isRaining() || level.isThundering()) && plant.canSleep;
-    }
+//    public boolean sleepsAtDay() {
+//        return plant.getType().is(FWTags.SLEEPS_AT_DAY) && level.isDay() && !plant.isSleepState(UNABLE_TO_SLEEP);
+//    }
+//
+//    public boolean sleepsAtNight() {
+//        return (plant.getType().is(FWTags.SLEEPS_AT_NIGHT) && (level.isNight() || level.isRaining() || level.isThundering()) && !plant.isSleepState(UNABLE_TO_SLEEP));
+//    }
 }

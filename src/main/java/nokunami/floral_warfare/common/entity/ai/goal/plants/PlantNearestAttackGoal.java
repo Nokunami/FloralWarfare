@@ -4,13 +4,13 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
 public class PlantNearestAttackGoal extends NearestAttackableTargetGoal<Mob> {
-    private final AbstractPlant mob;
+    private final BasePlant mob;
 
-    public PlantNearestAttackGoal(AbstractPlant plant) {
-        super(plant, Mob.class, true, (entity) -> entity instanceof Enemy && !(entity instanceof AbstractPlant));
+    public PlantNearestAttackGoal(BasePlant plant) {
+        super(plant, Mob.class, true, (entity) -> entity instanceof Enemy && !(entity instanceof BasePlant));
         this.mob = plant;
     }
 

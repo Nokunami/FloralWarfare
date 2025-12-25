@@ -3,20 +3,21 @@ package nokunami.floral_warfare.common.entity.ai.control;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
 /**
  * Based on @lgh877's codes:<a href="https://github.com/lgh877/CrimsonStevesMoreMobs/blob/57b2dda1f29392d516fcdd1deaec3a2e77b76369/src/main/java/net/mcreator/crimson_steves_mobs/SmartBodyHelper2.java">link</a>
  */
 public class SmoothBodyControl extends BodyRotationControl {
-    private final Mob mob;
-    private static final float MAX_ROTATE = /*75*/135;
+    private final BasePlant mob;
+    private static final float MAX_ROTATE = 135;
     private int rotationTickCounter;
     private static final int HISTORY_SIZE = 10;
     private float prevRenderYawHead;
     private final double[] histPosX = new double[HISTORY_SIZE];
     private final double[] histPosZ = new double[HISTORY_SIZE];
 
-    public SmoothBodyControl(Mob mob) {
+    public SmoothBodyControl(BasePlant mob) {
         super(mob);
         this.mob = mob;
     }
@@ -27,22 +28,22 @@ public class SmoothBodyControl extends BodyRotationControl {
             histPosX[i] = histPosX[i - 1];
             histPosZ[i] = histPosZ[i - 1];
         }
-        if (this.hasMoved()) {
-            this.mob.yBodyRot = this.mob.getYRot();
-            this.rotateHeadIfNecessary();
-            this.prevRenderYawHead = this.mob.yHeadRot;
-            this.rotationTickCounter = 0;
+        if (hasMoved()) {
+            mob.yBodyRot = mob.getYRot();
+            rotateHeadIfNecessary();
+            prevRenderYawHead = mob.yHeadRot;
+            rotationTickCounter = 0;
         } else {
-            if (this.noMobPassengers()) {
-                if (Math.abs(this.mob.yHeadRot - this.prevRenderYawHead) > 15.0F) {
-                    this.rotationTickCounter = 0;
-                    this.prevRenderYawHead = this.mob.yHeadRot;
-                    this.rotateBodyIfNecessary();
+            if (noMobPassengers()) {
+                if (Math.abs(mob.yHeadRot - prevRenderYawHead) > 15.0F) {
+                    rotationTickCounter = 0;
+                    prevRenderYawHead = mob.yHeadRot;
+                    rotateBodyIfNecessary();
                 } else {
                     float limit = MAX_ROTATE;
-                    ++this.rotationTickCounter;
+                    ++rotationTickCounter;
                     final int speed = 10;
-                    if (this.rotationTickCounter > speed) {
+                    if (rotationTickCounter > speed) {
                         limit = Math.max(1 - (rotationTickCounter - speed) / (float) speed, 0) * MAX_ROTATE;
                     }
                     mob.yBodyRot = approach(mob.yHeadRot, mob.yBodyRot, limit);// https://gist.github.com/TheGreyGhost/b5ea2acd1c651a2d6350#file-gistfile1-txt-L60
@@ -53,20 +54,24 @@ public class SmoothBodyControl extends BodyRotationControl {
     }
 
     private void rotateBodyIfNecessary() {
-        this.mob.yBodyRot = Mth.rotateIfNecessary(this.mob.yBodyRot, this.mob.yHeadRot, (float) this.mob.getMaxHeadYRot());
+        mob.yBodyRot = Mth.rotateIfNecessary(mob.yBodyRot, mob.yHeadRot, (float) mob.getMaxHeadYRot());
+//        mob.walkAnimation.update(0.5F, 2F);
+        if (!mob.walkAnimation.isMoving()) mob.bodyRotation.update(0.5F, 2F);
+//        mob.bodyRotation.update(0.5F, 2F);
     }
 
     private void rotateHeadIfNecessary() {
-        this.mob.yHeadRot = Mth.rotateIfNecessary(this.mob.yHeadRot, this.mob.yBodyRot, (float) this.mob.getMaxHeadYRot());
+        mob.yHeadRot = Mth.rotateIfNecessary(mob.yHeadRot, mob.yBodyRot, (float) mob.getMaxHeadYRot());
+//        mob.walkAnimation.update(2.5F, 0.5F);
     }
 
     private boolean noMobPassengers() {
-        return this.mob.getPassengers().isEmpty() || !(this.mob.getPassengers().get(0) instanceof Mob);
+        return mob.getPassengers().isEmpty() || !(mob.getPassengers().get(0) instanceof Mob);
     }
 
     private boolean hasMoved() {
-        double d0 = this.mob.getX() - this.mob.xo;
-        double d1 = this.mob.getZ() - this.mob.zo;
+        double d0 = mob.getX() - mob.xo;
+        double d1 = mob.getZ() - mob.zo;
         return d0 * d0 + d1 * d1 > (double) 2.5000003E-7F;
     }
 

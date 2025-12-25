@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.PotatoMineAnimation;
-import nokunami.floral_warfare.client.model.ModelHelper;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.bombard.PotatoMine;
 
 public class PotatoMineModel<T extends PotatoMine> extends HierarchicalModel<T> {
@@ -91,7 +91,7 @@ public class PotatoMineModel<T extends PotatoMine> extends HierarchicalModel<T> 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         resetPosRot();
-        detectorRed.visible = entity.detectorTick == 1;
+        detectorRed.visible = entity.detectorTick > 0.5F;
 
         animate(entity.idleAnim, PotatoMineAnimation.idle, ageInTicks);
         if (entity.isPrimed())
@@ -100,15 +100,15 @@ public class PotatoMineModel<T extends PotatoMine> extends HierarchicalModel<T> 
 	}
 
     public void resetPosRot() {
-        ModelHelper.setDefaults(this.bone, 0, 24, 0);
-        ModelHelper.setDefaults(this.dirtPatch);
-        ModelHelper.setDefaults(this.frontPatch);
-        ModelHelper.setDefaults(this.rightPatch);
-        ModelHelper.setDefaults(this.leftPatch);
-        ModelHelper.setDefaults(this.potatoMine, 0, 0, 0, -0.2182, 0, 0);
-        ModelHelper.setDefaults(this.detectorStem, 0, 0, 0);
-        ModelHelper.setDefaults(this.detectorGray, 0, -7, 0);
-        ModelHelper.setDefaults(this.detectorRed, 0, -7, 0);
+        FWModelUtils.defaultPos(this.bone, 0, 24, 0);
+        FWModelUtils.setDefaults(this.dirtPatch);
+        FWModelUtils.setDefaults(this.frontPatch);
+        FWModelUtils.setDefaults(this.rightPatch);
+        FWModelUtils.setDefaults(this.leftPatch);
+        FWModelUtils.setDefaults(this.potatoMine, 0, 0, 0, -0.2182, 0, 0);
+        FWModelUtils.defaultPos(this.detectorStem, 0, 0, 0);
+        FWModelUtils.defaultPos(this.detectorGray, 0, -7, 0);
+        FWModelUtils.defaultPos(this.detectorRed, 0, -7, 0);
     }
 
 	@Override

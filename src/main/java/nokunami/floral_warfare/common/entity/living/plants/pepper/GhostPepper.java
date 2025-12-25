@@ -44,11 +44,6 @@ public class GhostPepper extends AbstractExplodingPlant {
     }
 
     @Override
-    protected void explode() {
-        super.explode();
-    }
-
-    @Override
     public boolean canBeAffected(@NotNull MobEffectInstance instance) {
         return false;
     }
@@ -75,12 +70,17 @@ public class GhostPepper extends AbstractExplodingPlant {
 
     @Override
     public void die(@NotNull DamageSource source) {
-        if (this.isPrimed()) sendExplosionEvent();
+        explode(45);
         super.die(source);
     }
 
     @Override
     protected void tickDeath() {
         super.tickDeath();
+    }
+
+    @Override
+    public void fuseSound() {
+
     }
 }

@@ -5,6 +5,7 @@ import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,7 +24,7 @@ import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.common.ToolActions;
 import nokunami.floral_warfare.common.FWTags;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -67,18 +68,17 @@ public class GardeningShovelItem extends Item {
 
     @Override
     public boolean hurtEnemy(@NotNull ItemStack stack, LivingEntity target, @NotNull LivingEntity attacker) {
-        if (target.onGround())
-            target.addDeltaMovement(target.getDeltaMovement().multiply(0.5, 1, 0.5));
-        else target.addDeltaMovement(target.getDeltaMovement().multiply(1, 2, 1));
+        if (target.onGround()) target.addDeltaMovement(target.getDeltaMovement().multiply(0.5, 2, 0.5));
+        else target.addDeltaMovement(target.getDeltaMovement().multiply(1.5, 1, 1.5));
         stack.hurtAndBreak(1, attacker, attacker1 -> attacker1.broadcastBreakEvent(attacker1.getUsedItemHand()));
-        target.playSound(FWSounds.GROWTH.get());
+        target.playSound(SoundEvents.ANVIL_LAND, 0.5F, 0.75F);
         return super.hurtEnemy(stack, target, attacker);
     }
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
         if (!player.level().isClientSide) {
-            if (target instanceof AbstractPlant p) {
+            if (target instanceof BasePlant p) {
                 if (!(p.getTarget() != null || p.isPersistentPlant() || p.getOwner() != null)) {
                     p.discard();
                     SoundEvent soundEvent = FWSounds.PLANTING_ALT.get();

@@ -1,91 +1,233 @@
-package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 4.12.6
+package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 5.0.2
 // Exported for Minecraft version 1.17 or later with Mojang mappings
 // Paste this class into your mod and generate all required imports
 
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.GatlingPeaAnimation;
-import nokunami.floral_warfare.client.model.ModelHelper;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.appease.GatlingPea;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3f;
 
-public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterModel<T> {
-	private final ModelPart helmet;
-	private final ModelPart eyeBrows;
-	private final ModelPart leftBrow;
-	private final ModelPart rightBrow;
-	private final ModelPart gatlingBarrel;
-	private final ModelPart gatlingBarrel1;
-	private final ModelPart gatlingBarrel2;
-	private final ModelPart gatlingBarrel3;
-	private final ModelPart gatlingBarrel4;
+import static nokunami.floral_warfare.client.model.FWModelUtils.*;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+
+public class GatlingPeaModel<T extends GatlingPea> extends AbstractBaseLeafModel<T> {
+    private final ModelPart stem;
+    private final ModelPart stemPart;
+    private final ModelPart head;
+    private final ModelPart helmet;
+    private final ModelPart helmetStrap;
+    private final ModelPart eyeBrows;
+    private final ModelPart leftBrow;
+    private final ModelPart rightBrow;
+    private final ModelPart backLeaf;
+    private final ModelPart backLeafLeft;
+    private final ModelPart backLeafMid;
+    private final ModelPart backLeafRight;
+    private final ModelPart barrel;
+    private final ModelPart barrelTrim;
+    private final ModelPart gatlingBarrel;
+    private final ModelPart gatlingBarrel1;
+    private final ModelPart gatlingBarrel2;
+    private final ModelPart gatlingBarrel3;
+    private final ModelPart gatlingBarrel4;
+
+    private static final float leafRotX = (float) Math.toRadians(12.5);
 
 	public GatlingPeaModel(ModelPart root) {
         super(root);
-		this.helmet = this.head.getChild("helmet");
-		this.eyeBrows = this.head.getChild("eyeBrows");
-		this.leftBrow = this.eyeBrows.getChild("leftBrow");
-		this.rightBrow = this.eyeBrows.getChild("rightBrow");
-		this.gatlingBarrel = this.barrelTrim.getChild("gatlingBarrel");
-		this.gatlingBarrel1 = this.gatlingBarrel.getChild("gatlingBarrel1");
-		this.gatlingBarrel2 = this.gatlingBarrel.getChild("gatlingBarrel2");
-		this.gatlingBarrel3 = this.gatlingBarrel.getChild("gatlingBarrel3");
-		this.gatlingBarrel4 = this.gatlingBarrel.getChild("gatlingBarrel4");
+        stem = stemBase.getChild("stem");
+        stemPart = stem.getChild("stemPart");
+        head = stem.getChild("head");
+        helmet = head.getChild("helmet");
+        helmetStrap = helmet.getChild("helmetStrap");
+        eyeBrows = head.getChild("eyeBrows");
+        leftBrow = eyeBrows.getChild("leftBrow");
+        rightBrow = eyeBrows.getChild("rightBrow");
+        backLeaf = head.getChild("backLeaf");
+        backLeafLeft = backLeaf.getChild("backLeafLeft");
+        backLeafMid = backLeaf.getChild("backLeafMid");
+        backLeafRight = backLeaf.getChild("backLeafRight");
+        barrel = head.getChild("barrel");
+        barrelTrim = barrel.getChild("barrelTrim");
+        gatlingBarrel = head.getChild("gatlingBarrel");
+        gatlingBarrel1 = gatlingBarrel.getChild("gatlingBarrel1");
+        gatlingBarrel2 = gatlingBarrel.getChild("gatlingBarrel2");
+        gatlingBarrel3 = gatlingBarrel.getChild("gatlingBarrel3");
+        gatlingBarrel4 = gatlingBarrel.getChild("gatlingBarrel4");
 	}
 
 	public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshdefinition = AbstractPeashooterModel.createMesh();
+		MeshDefinition meshdefinition = AbstractBaseLeafModel.createMesh();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition head = partdefinition.getChild("bone").getChild("stemBase").getChild("stem").getChild("head");
+        PartDefinition stemBase = partdefinition.getChild("bone").addOrReplaceChild("stemBase", CubeListBuilder.create().texOffs(48, 32).addBox(-2, -2, -2, 4, 2, 4, noDeform), PartPose.ZERO);
+        PartDefinition stem = stemBase.addOrReplaceChild("stem", CubeListBuilder.create(), PartPose.offset(0, -2, 0));
+        stem.addOrReplaceChild("stemPart", CubeListBuilder.create().texOffs(56, 38).addBox(-1, -9, -1, 2, 10, 2, noDeform), PartPose.ZERO);
+        PartDefinition head = stem.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 23).addBox(-2, 0, -2, 4, 2, 4, noDeform)
+                .texOffs(0, 0).addBox(-3.5F, -6, -4, 7, 7, 9, noDeform), PartPose.offset(0, -9, 0));
 
-        PartDefinition helmet = head.addOrReplaceChild("helmet", CubeListBuilder.create().texOffs(0, 32).addBox(-3.5F, -5.25F, -5.5F, 7.0F, 5.0F, 10.0F, new CubeDeformation(0.0F))
-		.texOffs(16, 47).addBox(-3.5F, -3.25F, -6.5F, 7.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
-		.texOffs(0, 47).addBox(2.75F, -3.25F, -1.75F, 1.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
-		.texOffs(10, 47).addBox(-3.75F, -3.25F, -1.5F, 1.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
-		.texOffs(0, 54).addBox(-3.5F, -3.25F, -2.5F, 7.0F, 6.0F, 1.0F, new CubeDeformation(-0.05F)), PartPose.offsetAndRotation(0.0F, -0.5F, 0.0F, -0.2094F, 0.0F, 0.0F));
+        PartDefinition helmet = head.addOrReplaceChild("helmet", CubeListBuilder.create()
+                .texOffs(0, 32).addBox(-4.5F, -6, -5, 9, 6, 10, noDeform)
+                .texOffs(0, 48).addBox(-4.5F, -3, -6, 9, 1, 1, noDeform)
+                .texOffs(0, 50).addBox(-5.5F, -1, 4, 11, 1, 2, noDeform)
+                .texOffs(0, 53).addBox(3.5F, -4, -1, 2, 4, 5, noDeform)
+                .texOffs(14, 53).addBox(-5.5F, -4, -1, 2, 4, 5, noDeform), PartPose.offsetAndRotation(0, -1.5F, 0.25F, -0.1658F, 0, 0));
+        helmet.addOrReplaceChild("helmetStrap", CubeListBuilder.create().texOffs(26, 51).addBox(-4, 0, -0.5F, 8, 6, 1, noDeform), PartPose.offsetAndRotation(0, -2, 0.5F, -0.48F, 0, 0));
 
-        PartDefinition eyeBrows = head.addOrReplaceChild("eyeBrows", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-        PartDefinition leftBrow = eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(8, 20).addBox(-1.75F, -1.0F, -0.25F, 2.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(3.0F, -3.0F, -4.0F));
-        PartDefinition rightBrow = eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(18, 20).addBox(-0.25F, -1.0F, -0.25F, 2.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-3.0F, -3.0F, -4.0F));
+        PartDefinition eyeBrows = head.addOrReplaceChild("eyeBrows", CubeListBuilder.create(), PartPose.offset(0, -1, 0));
+        eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(23, 0).addBox(-1.75F, -1, -0.25F, 2, 1, 3, noDeform), PartPose.offset(3.5F, -3, -4));
+        eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(23, 4).addBox(-0.25F, -1, -0.25F, 2, 1, 3, noDeform), PartPose.offset(-3.5F, -3, -4));
 
-//        PartDefinition barrel = head.getChild("barrel");
-        PartDefinition barrel = head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(20, 0).addBox(-1.5F, -1.5F, -2.0F, 3.0F, 3.0F, 2.0F, new CubeDeformation(0.2F)), PartPose.offset(0.0F, -0.75F, -3.5F));
-        PartDefinition barrelTrim = barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(30, 0).addBox(-3.0F, -3.0F, -2.0F, 5.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.5F, 0.5F, -1.5F));
+        PartDefinition backLeaf = head.addOrReplaceChild("backLeaf", CubeListBuilder.create(), PartPose.offset(0, -1.25F, 5));
+        backLeaf.addOrReplaceChild("backLeafLeft", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, noDeform), PartPose.offsetAndRotation(2.5F, -0.25F, 0, -1.3963F, 0.2182F, -0.2182F));
+        backLeaf.addOrReplaceChild("backLeafMid", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, noDeform), PartPose.rotation(-1.0036F, 0, 0));
+        backLeaf.addOrReplaceChild("backLeafRight", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, noDeform), PartPose.offsetAndRotation(-2.5F, -0.25F, 0, -1.3963F, -0.2182F, 0.2182F));
 
-        PartDefinition gatlingBarrel = barrelTrim.addOrReplaceChild("gatlingBarrel", CubeListBuilder.create(), PartPose.offset(-0.5F, -0.5F, -2.0F));
-        PartDefinition gatlingBarrel1 = gatlingBarrel.addOrReplaceChild("gatlingBarrel1", CubeListBuilder.create(), PartPose.offset(0.0F, -1.0F, 0.0F));
-        PartDefinition cube_r1 = gatlingBarrel1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(24, 14).addBox(-0.5F, -0.5F, -1.0F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.75F, 0.0F, 0.0F, -0.7854F));
-        PartDefinition gatlingBarrel2 = gatlingBarrel.addOrReplaceChild("gatlingBarrel2", CubeListBuilder.create(), PartPose.offset(1.0F, 0.0F, 0.0F));
-        PartDefinition cube_r2 = gatlingBarrel2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(24, 14).addBox(-0.5F, -0.5F, -1.0F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.75F, 0.0F, 0.0F, -0.7854F));
-        PartDefinition gatlingBarrel3 = gatlingBarrel.addOrReplaceChild("gatlingBarrel3", CubeListBuilder.create(), PartPose.offset(0.0F, 1.0F, 0.0F));
-        PartDefinition cube_r3 = gatlingBarrel3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(24, 14).addBox(-0.5F, -0.5F, -1.0F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.75F, 0.0F, 0.0F, -0.7854F));
-        PartDefinition gatlingBarrel4 = gatlingBarrel.addOrReplaceChild("gatlingBarrel4", CubeListBuilder.create(), PartPose.offset(-1.0F, 0.0F, 0.0F));
-        PartDefinition cube_r4 = gatlingBarrel4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(24, 14).addBox(-0.5F, -0.5F, -1.0F, 1.0F, 1.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 0.0F, -0.75F, 0.0F, 0.0F, -0.7854F));
+        PartDefinition barrel = head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(0, 16).addBox(-2, -2, -2, 4, 4, 2, noDeform), PartPose.offset(0, -1.25F, -3.75F));
+        barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(12, 16).addBox(-3, -3, -2, 5, 5, 2, noDeform), PartPose.offset(0.5F, 0.5F, -1.5F));
 
-		return LayerDefinition.create(meshdefinition, 64, 64);
+        PartDefinition gatlingBarrel = head.addOrReplaceChild("gatlingBarrel", CubeListBuilder.create(), PartPose.offset(0, -1.25F, -7.25F));
+
+        PartDefinition gatlingBarrel1 = gatlingBarrel.addOrReplaceChild("gatlingBarrel1", CubeListBuilder.create(), PartPose.offset(0, -1, 0));
+        gatlingBarrel1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        PartDefinition gatlingBarrel2 = gatlingBarrel.addOrReplaceChild("gatlingBarrel2", CubeListBuilder.create(), PartPose.offset(1, 0, 0));
+        gatlingBarrel2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        PartDefinition gatlingBarrel3 = gatlingBarrel.addOrReplaceChild("gatlingBarrel3", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
+        gatlingBarrel3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        PartDefinition gatlingBarrel4 = gatlingBarrel.addOrReplaceChild("gatlingBarrel4", CubeListBuilder.create(), PartPose.offset(-1, 0, 0));
+        gatlingBarrel4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+
+        stemBase.addOrReplaceChild("leaf1", CubeListBuilder.create().texOffs(42, 0).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, -0.7854F, 0));
+        stemBase.addOrReplaceChild("leaf2", CubeListBuilder.create().texOffs(42, 8).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, 0.7854F, 0));
+        stemBase.addOrReplaceChild("leaf3", CubeListBuilder.create().texOffs(42, 16).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, -2.3562F, 0));
+        stemBase.addOrReplaceChild("leaf4", CubeListBuilder.create().texOffs(42, 24).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, 2.3562F, 0));
+
+        return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        boolean flag = entity.getFallFlyingTicks() > 4;
+        float f = 1.5F;
+        if (flag) {
+            f = (float)entity.getDeltaMovement().lengthSqr();
+            f /= 0.25F;
+            f *= f * f;
+        }
+        if (entity.isPlantAlive()) {
+            head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+            head.xRot = headPitch * ((float)Math.PI / 180F) * 0.75F;
+            stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+            stem.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+        }
+
+        animate(entity.idleAnim, entity.isGatlingMode() ? GatlingPeaAnimation.idleGatling : GatlingPeaAnimation.idle, ageInTicks);
+        animate(entity.idleAnim, entity.isGatlingMode() ? GatlingPeaAnimation.leafIdleGatling : GatlingPeaAnimation.leafIdle, ageInTicks);
+        animate(entity.dyingAnim, GatlingPeaAnimation.deadOrDown, ageInTicks);
+        animate(entity.reviveAnim, GatlingPeaAnimation.revive, ageInTicks);
+        animate(entity.actionAnim1, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks);
+
+        animate(entity.actionAnim2, GatlingPeaAnimation.activateGatling, ageInTicks);
+        animate(entity.actionAnim3, GatlingPeaAnimation.deactivateGatling, ageInTicks);
+        if (entity.walkAnimation.speed() > 0.01) {
+            stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+            head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+        }
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+    }
 
-        this.animate(entity.actionAnim1, GatlingPeaAnimation.shoot, ageInTicks);
-	}
-
-    @Override
     public void resetPosRot() {
         super.resetPosRot();
-        ModelHelper.setDefaults(this.helmet, 0, -0.5, 0, -0.2094, 0, 0);
-        ModelHelper.setDefaults(this.eyeBrows);
-        ModelHelper.setDefaults(this.leftBrow, 3, -3, -4);
-        ModelHelper.setDefaults(this.rightBrow, -3, -3, -4);
-        ModelHelper.setDefaults(this.gatlingBarrel, -0.5, -0.5, -2);
-        ModelHelper.setDefaults(this.gatlingBarrel1, 0, -1, 0);
-        ModelHelper.setDefaults(this.gatlingBarrel2, 1, 0, 0);
-        ModelHelper.setDefaults(this.gatlingBarrel3, 0, 1, 0);
-        ModelHelper.setDefaults(this.gatlingBarrel4, -1, 0, 0);
+        FWModelUtils.defaultPos(stem, 0, -2, 0);
+        FWModelUtils.setDefaults(stemPart);
+        FWModelUtils.defaultPos(head, 0, -9, 0);
+        FWModelUtils.setDefaults(helmet, 0, -1.5, 0.25, -0.1658, 0, 0);
+        FWModelUtils.setDefaults(helmetStrap, 0, -2, 0.5F, -0.48F, 0, 0);
+        FWModelUtils.defaultPos(eyeBrows, 0, -1, 0);
+        FWModelUtils.defaultPos(leftBrow, 3.5, -3, -4);
+        FWModelUtils.defaultPos(rightBrow, -3.5, -3, -4);
+        FWModelUtils.defaultPos(backLeaf, 0, -1.25, 5);
+        FWModelUtils.setDefaults(backLeafLeft, 2.5, -0.25, 0, -1.3963, 0.2182, -0.2182);
+        setPart(backLeafMid).rot(-1.0036, 0, 0);
+        FWModelUtils.setDefaults(backLeafRight, -2.5, -0.25, 0, -1.3963, -0.2182, 0.2182);
+        FWModelUtils.defaultPos(barrel, 0, -1.25, -3.75);
+        FWModelUtils.defaultPos(barrelTrim, 0.5, 0.5, -1.5);
+        FWModelUtils.defaultPos(gatlingBarrel, 0, -1.25, -7.25);
+        FWModelUtils.defaultPos(gatlingBarrel1, 0, -1, 0);
+        FWModelUtils.defaultPos(gatlingBarrel2, 1, 0, 0);
+        FWModelUtils.defaultPos(gatlingBarrel3, 0, 1, 0);
+        FWModelUtils.defaultPos(gatlingBarrel4, -1, 0, 0);
+    }
+
+    @Override
+    public void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks) {
+//        super.extraAnim(entity, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
+        ModelPart stemBase = modelRoot().getChild("stemBase");
+        ModelPart leaf1 = stemBase.getChild("leaf1");
+        ModelPart leaf2 = stemBase.getChild("leaf2");
+        ModelPart leaf3 = stemBase.getChild("leaf3");
+        ModelPart leaf4 = stemBase.getChild("leaf4");
+//        float sitX = entity.isInSittingPose() ? (float) Math.toRadians(5) : 0,
+//                sitZ = entity.isInSittingPose() ? (float) Math.toRadians(5) : 0;
+//        FWModelUtils.setLeafDefaults(stemBase, 0.1745F + sitX, 0, 0.1745F + sitZ);
+//        FWModelUtils.setLeafDefaults(stemBase, 0.1745F, 0, 0.1745F);
+        boolean flag = entity.getFallFlyingTicks() > 4;
+        float limit = 1.5F;
+        if (flag) {
+            limit = (float)entity.getDeltaMovement().lengthSqr();
+            limit /= 0.25F;
+            limit *= limit * limit;
+        }
+        if (entity.walkAnimation.speed() > 0.01 && !entity.isRooted()) {
+            root().y -= limbSwingAmount * 2;
+//            bone.y -= limbSwingAmount * 2;
+        }
+
+        float rot1 = 0.25F;
+        float rot2 = 0.25F;
+        float swingM1 = 1F;
+        float swingW1 = 1F;
+        float[] sinRotLimb = sinValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
+        float[] sinRotLimb1 = sinValues(-limbSwing, 1, -limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
+        float[] sinRotBody = sinValues(bodyRot, 1, bodyRot, 1, 2, bodyRotAmount, 0.25F, limit);
+        float[] cosRot = cosValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
+        float[] cosRotBody = cosValues(bodyRot, 1, -bodyRot, 1, 2, bodyRotAmount, 0.25F, limit);
+        float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / limit;
+        float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / limit;
+        float wRot1 = Mth.sin(limbSwing * swingW1) * 4 * limbSwingAmount * rot1 / limit;
+        float wRot2 = Mth.sin((limbSwing * swingW1) + Mth.PI) * 4 * limbSwingAmount * rot1 / limit;
+        float wRot3 = Mth.sin(limbSwing * swingW1) * 1.25F * limbSwingAmount * rot1 / limit;
+        float cosRot1 = (Math.max(0, Mth.cos(limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / limit;
+        float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
+        float cosRot3 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
+
+//        if (shouldAnimate || entity.isAlive() && !entity.isInSittingPose()) {
+//        }
+//        leaf1.xRot += 1;
+//        leaf1.offsetRotation(new Vector3f(sinRot2 + fallX, cosRot1, sinRot1 - fallZ));
+//        leaf2.offsetRotation(new Vector3f(sinRot1 + fallX, cosRot1, -sinRot2 + fallZ));
+//        leaf3.offsetRotation(new Vector3f(sinRot2 - fallX, cosRot2, -sinRot1 - fallZ));
+//        leaf4.offsetRotation(new Vector3f(sinRot1 - fallX, cosRot2, sinRot2 + fallZ));
+//        leaf1.offsetRotation(new Vector3f(sinRotLimb[1] + fallX, cosRot1, sinRotLimb[0] - fallZ));
+//        leaf2.offsetRotation(new Vector3f(sinRotLimb[0] + fallX, cosRot1, -sinRotLimb[1] + fallZ));
+//        leaf3.offsetRotation(new Vector3f(sinRotLimb[1] - fallX, cosRot2, -sinRotLimb[0] - fallZ));
+//        leaf4.offsetRotation(new Vector3f(sinRotLimb[0] - fallX, cosRot2, sinRotLimb[1] + fallZ));
+
+//        leaf1.offsetRotation(new Vector3f(sinRotLimb[0] + sinRotBody[0] + fallX, cosRot1 + cosRotBody[0], 0));
+        float walkRot = limbSwingAmount * 0.25F;
+        leaf1.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot1, wRot2));
+        leaf2.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot1, wRot2));
+        leaf3.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot2, wRot3));
+        leaf4.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot2, wRot3));
     }
 }

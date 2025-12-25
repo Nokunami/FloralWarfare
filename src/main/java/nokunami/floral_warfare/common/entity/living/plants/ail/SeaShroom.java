@@ -5,12 +5,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractShootingShroom;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractShroom;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractRangedShroom;
 
-public class SeaShroom extends AbstractShootingShroom {
+public class SeaShroom extends AbstractRangedShroom {
 
-    public SeaShroom(EntityType<? extends AbstractShroom> type, Level level) {
+    public SeaShroom(EntityType<? extends AbstractRangedShroom> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.seaShroom);
     }

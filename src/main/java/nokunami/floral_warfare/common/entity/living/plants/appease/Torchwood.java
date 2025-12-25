@@ -6,15 +6,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
 
 import java.util.List;
 
-public class Torchwood extends AbstractPlant {
+public class Torchwood extends BasePlant {
     private IntOpenHashSet piercingIgnoreEntityIds;
 
-    public Torchwood(EntityType<? extends AbstractPlant> type, Level level) {
+    public Torchwood(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.torchwood);
     }

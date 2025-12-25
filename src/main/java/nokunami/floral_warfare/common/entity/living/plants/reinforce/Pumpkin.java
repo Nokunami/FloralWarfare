@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.IVinePlant;
 import nokunami.floral_warfare.common.PlantSunCost;
@@ -22,7 +23,21 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
     public Pumpkin(EntityType<? extends AbstractWallPlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.pumpkin);
-        this.shouldPerformActions(false);
+
+        // copied form crops and corpses WallNut
+        lookControl = new LookControl(this) {
+            @Override
+            public void tick() {
+                if (resetXRotOnTick()) {
+                    mob.setXRot(0);
+                }
+            }
+
+            @Override
+            protected boolean resetXRotOnTick() {
+                return false;
+            }
+        };
     }
 
     @Override
@@ -70,6 +85,17 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
         }
         if (uuid1 != null) this.setVinedPlantUUID(uuid1);
         this.setPlantable(tag.getBoolean("IsPlantable"));
+    }
+
+    @Override
+    public void baseTick() {
+        // copied form crops and corpses WallNut
+        if (firstTick) {
+            setYRot(Math.round(getYRot()/90) * 90);
+            setYHeadRot(Math.round(getYRot()/90) * 90);
+            setYBodyRot(Math.round(getYRot()/90) * 90);
+        }
+        super.baseTick();
     }
 
     @Override

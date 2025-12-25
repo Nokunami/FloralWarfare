@@ -1,20 +1,24 @@
-package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 4.12.6
-// Exported for Minecraft version 1.17 or later with Mojang mappings
-// Paste this class into your mod and generate all required imports
-
+package nokunami.floral_warfare.client.model.plants;
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.model.ModelHelper;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.pepper.FirePea;
 
+import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+
 public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> {
+    private final ModelPart backLeaf1;
     private final ModelPart backFire;
 
 	public FirePeaModel(ModelPart root) {
         super(root);
-        this.backFire = this.backLeaf.getChild("backFire");
+        backLeaf1 = backLeaf.getChild("backLeaf1");
+        backFire = backLeaf.getChild("backFire");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -22,9 +26,14 @@ public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> 
         PartDefinition partdefinition = meshdefinition.getRoot();
 
         PartDefinition backLeaf = partdefinition.getChild("bone").getChild("stemBase").getChild("stem").getChild("head").getChild("backLeaf");
+        PartDefinition backLeaf1 = backLeaf.addOrReplaceChild("backLeaf1", CubeListBuilder.create(), PartPose.offset(0, -4, 4));
 
-        PartDefinition backFire = backLeaf.addOrReplaceChild("backFire", CubeListBuilder.create().texOffs(23, 23).mirror().addBox(-3.0F, -8.0F, 4.0F, 6.0F, 9.0F, 1.0F, new CubeDeformation(0.0F)).mirror(false)
-                .texOffs(26, 12).addBox(-3.0F, -8.0F, 1.0F, 6.0F, 3.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        backLeaf1.addOrReplaceChild("cube_r1", CubeListBuilder.create()
+                .texOffs(28, 6).addBox(-1.5F, -2, 0, 3, 2, 4, noDeform), PartPose.rotation(-0.7418F, 0, 0));
+
+        backLeaf.addOrReplaceChild("backFire", CubeListBuilder.create()
+                .texOffs(30, 18).mirror().addBox(-3, -8, 4, 6, 9, 1, noDeform).mirror(false)
+                .texOffs(26, 12).addBox(-3, -8, 1, 6, 3, 3, noDeform), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
@@ -32,6 +41,7 @@ public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> 
     @Override
     public void resetPosRot() {
         super.resetPosRot();
-        ModelHelper.setDefaults(backFire);
+        FWModelUtils.defaultPos(backLeaf1, 0, -4, 4);
+        FWModelUtils.setDefaults(backFire);
     }
 }

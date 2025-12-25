@@ -17,42 +17,28 @@ import static nokunami.floral_warfare.FloralWarfare.FWResLoc;
 
 @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class FWPersonality {
-    public static final ResourceLocation PERSONALITY_RL = FWResLoc("personality");
-    public static final ResourceKey<Registry<Personality>> PERSONALITY_KEY = ResourceKey.createRegistryKey(FWResLoc("personality"));
-//    public static RegistryBuilder<Personality> PERSONALITY_REGISTRY = new RegistryBuilder<Personality>()
-//            .setName(FWResLoc("personality")).setDefaultKey(FWResLoc("mood")).setMaxID(256);
-//    public static Supplier<IForgeRegistry<Personality>> PERSONALITY = null;
+    public static final ResourceLocation PERSONALITY_RL = FWResLoc("personality_test");
+    public static final ResourceKey<Registry<Personality>> PERSONALITY_KEY = ResourceKey.createRegistryKey(FWResLoc("personality_test"));
 
     @SubscribeEvent
     public static void customRegistry(NewRegistryEvent event) {
-        event.create(new RegistryBuilder<Personality>().setName(FWResLoc("personality")));
+        event.create(new RegistryBuilder<Personality>().setName(PERSONALITY_RL));
     }
 
     public static final DeferredRegister<Personality> PERSONALITY = DeferredRegister.create(PERSONALITY_RL, FWID);
 
-    public static final RegistryObject<Personality> MOOD = PERSONALITY.register("mood",
-            () -> new Personality("mood"));
+    public static final RegistryObject<Personality> MOOD = register("mood", new Personality.Traits());
+    public static final RegistryObject<Personality> CHEERFUL = register("cheerful", new Personality.Traits().cheerful().pos(1, 1.15));
+    public static final RegistryObject<Personality> COURAGEOUS = register("courageous", new Personality.Traits().posCombat(1.1, 1.2).negCombat(0.9, 0.85));
+    public static final RegistryObject<Personality> DETERMINED = register("determined", new Personality.Traits().neg(0.25, 0.25));
+    public static final RegistryObject<Personality> INSECURE = register("insecure", new Personality.Traits().pos(0.25, 1).neg(1.15, 1.15));
+    public static final RegistryObject<Personality> NARCISSISTIC = register("narcissistic", new Personality.Traits().pos(1.35, 0.75).neg(0.5, 0.5));
+    public static final RegistryObject<Personality> NEUROTIC = register("neurotic", new Personality.Traits().pos(0.85, 0.85).neg(1.05, 1.05));
 
-    public static final RegistryObject<Personality> CHEERFUL = PERSONALITY.register("cheerful",
-            () -> new Personality("cheerful"));
 
-    public static final RegistryObject<Personality> COURAGEOUS = PERSONALITY.register("courageous",
-            () -> new Personality("courageous"));
-
-    public static final RegistryObject<Personality> DETERMINED = PERSONALITY.register("determined",
-            () -> new Personality("determined"));
-
-    public static final RegistryObject<Personality> INSECURE = PERSONALITY.register("insecure",
-            () -> new Personality("insecure"));
-
-    public static final RegistryObject<Personality> NARCISSISTIC = PERSONALITY.register("narcissistic",
-            () -> new Personality("narcissistic"));
-
-    public static final RegistryObject<Personality> NEUROTIC = PERSONALITY.register("neurotic",
-            () -> new Personality("neurotic"));
-
-    public static final RegistryObject<Personality> SAGE = PERSONALITY.register("sage",
-            () -> new Personality("sage", new Personality.PersonalityTraits.Builder().exclusive().build()));
+    public static RegistryObject<Personality> register(String id, Personality.Traits personality) {
+        return PERSONALITY.register(id, () -> new Personality(personality));
+    }
 
     public static void register(IEventBus eventBus) {
         PERSONALITY.register(eventBus);

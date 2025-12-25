@@ -7,6 +7,8 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
@@ -27,6 +29,7 @@ public class FWTags {
     public static final TagKey<EntityType<?>> ENLIGHTEN_MINT = FWEntityType("enlighten_mint_plants");
 
     public static final TagKey<EntityType<?>> THAWING_PLANTS = FWEntityType("thawing_plants");
+    public static final TagKey<EntityType<?>> SOLAR_SLEEPER = FWEntityType("solar_sleeper");
 
     public static final TagKey<EntityType<?>> WALL_NUT_PRIORITY_1 = FWEntityType("wall_nut_priority_1");
     public static final TagKey<EntityType<?>> WALL_NUT_PRIORITY_0 = FWEntityType("wall_nut_priority_0");
@@ -45,8 +48,19 @@ public class FWTags {
     public static final TagKey<EntityType<?>> IS_NOT_TAMABLE = FWEntityType("is_not_tamable");
 
     public static final TagKey<EntityType<?>> SLEEPS_AT_DAY = FWEntityType("sleeps_at_day");
-
     public static final TagKey<EntityType<?>> SLEEPS_AT_NIGHT = FWEntityType("sleeps_at_night");
+
+    public static final TagKey<EntityType<?>> CHEERFUL_BLACKLIST = FWEntityType("personality/cheerful_blacklist");
+    public static final TagKey<EntityType<?>> COURAGEOUS_BLACKLIST = FWEntityType("personality/courageous_blacklist");
+    public static final TagKey<EntityType<?>> DETERMINED_BLACKLIST = FWEntityType("personality/determined_blacklist");
+    public static final TagKey<EntityType<?>> INSECURE_BLACKLIST = FWEntityType("personality/insecure_blacklist");
+    public static final TagKey<EntityType<?>> NARCISSISTIC_BLACKLIST = FWEntityType("personality/narcissistic_blacklist");
+    public static final TagKey<EntityType<?>> NEUROTIC_BLACKLIST = FWEntityType("personality/neurotic_blacklist");
+
+    public static final TagKey<EntityType<?>> CHEER_UP_OTHERS = FWEntityType("personality/cheer_up_others");
+
+    public static final TagKey<EntityType<?>> FRIENDLY_FIRE_PLAYER_PROTECTION = baseEntityTypeTag("friendlyfire", "player_protection");
+    public static final TagKey<EntityType<?>> JNE_PHANTASM_HULL_PROTECTS_BLACKLIST = baseEntityTypeTag("netherexp", "phantasm_hull_protects_blacklist");
 
     public static final TagKey<DamageType> PLANT_WEAK = FWDamageType("damage/weak/general_weak");
     public static final TagKey<DamageType> FILA_MINT_WEAK = FWDamageType("damage/weak/fila_mint_weak");
@@ -98,8 +112,13 @@ public class FWTags {
 
     public static final TagKey<DamageType> APPEASE_DAMAGE = FWDamageType("appease_damage");
 
+    public static final TagKey<Block> BLOCK_PLANT_TELEPORT_BLACKLIST = FWBlock("plant_block_teleport_blacklist");
+    public static final TagKey<Fluid> FLUID_PLANT_TELEPORT_BLOCKLIST = FWFluid("plant_fluid_teleport_blacklist");
+
     public static final TagKey<Item> PACKET_CAN_PLANT_ON = FWItem("seed_packet/can_plant_on");
     public static final TagKey<Item> PACKET_CAN_PLANT_AROUND = FWItem("seed_packet/can_plant_around");
+
+    public static final TagKey<Item> WATERING_CANS = FWItem("watering_cans");
 
     public static final TagKey<Item> CONES = FWItem("zombie/cones");
     public static final TagKey<Item> BUCKETS = FWItem("zombie/buckets");
@@ -109,6 +128,12 @@ public class FWTags {
     public static final TagKey<PoiType> GARDEN_POI = FWPoiType("garden");
 
 
+    public static TagKey<Block> FWBlock(String path) {
+        return baseBlockTag(FWID, path);
+    }
+    public static TagKey<Fluid> FWFluid(String path) {
+        return baseFluidTag(FWID, path);
+    }
     public static TagKey<Item> FWItem(String path) {
         return baseItemTag(FWID, path);
     }
@@ -123,18 +148,21 @@ public class FWTags {
         return basePoiTypeTag(FWID, path);
     }
 
+    private static TagKey<Block> baseBlockTag(String id, String path) {
+        return TagKey.create(Registries.BLOCK, new ResourceLocation(id, path));
+    }
+    private static TagKey<Fluid> baseFluidTag(String id, String path) {
+        return TagKey.create(Registries.FLUID, new ResourceLocation(id, path));
+    }
     private static TagKey<Item> baseItemTag(String id, String path) {
         return TagKey.create(Registries.ITEM, new ResourceLocation(id, path));
     }
-
     private static TagKey<EntityType<?>> baseEntityTypeTag(String id, String path) {
         return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(id, path));
     }
-
     private static TagKey<DamageType> baseDamageTypeTag(String id, String path) {
         return TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(id, path));
     }
-
     private static TagKey<PoiType> basePoiTypeTag(String id, String path) {
         return TagKey.create(Registries.POINT_OF_INTEREST_TYPE, new ResourceLocation(id, path));
     }

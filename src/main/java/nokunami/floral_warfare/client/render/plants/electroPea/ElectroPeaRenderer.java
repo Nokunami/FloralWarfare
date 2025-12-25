@@ -13,7 +13,7 @@ public class ElectroPeaRenderer <T extends ElectroPea> extends PlantRenderer<T, 
 
     public ElectroPeaRenderer(EntityRendererProvider.Context context) {
         super(context, new ElectroPeaModel<>(context.bakeLayer(FWModelLayers.ELECTRO_PEA)), 0.5F);
-        addLayer(new ElectroPeaOutlineLayer<>(this));
+        addLayer(new ElectroPeaOutlineLayer<>(this, context));
         addLayer(new ElectroPeaEmissiveLayer<>(this));
     }
 

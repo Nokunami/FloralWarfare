@@ -8,13 +8,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.IPotPlant;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
-public class FlowerPot extends AbstractPlant implements IPotPlant {
+public class FlowerPot extends BasePlant implements IPotPlant {
     protected static final EntityDataAccessor<Boolean> IS_POTTED = SynchedEntityData.defineId(FlowerPot.class, EntityDataSerializers.BOOLEAN);
 
-    public FlowerPot(EntityType<? extends AbstractPlant> type, Level level) {
+    public FlowerPot(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.flowerPot);
     }
@@ -41,7 +41,7 @@ public class FlowerPot extends AbstractPlant implements IPotPlant {
     }
 
     public void setPotted(boolean set) {
-        this.entityData.set(CAN_PERFORM_ACTIONS, set);
+//        this.entityData.set(CAN_PERFORM_ACTIONS, set);
     }
 
     @Override

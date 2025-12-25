@@ -2,11 +2,11 @@ package nokunami.floral_warfare.common.entity.living.plants.special;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
-public class MugShroom extends AbstractPlant {
+public class MugShroom extends BasePlant {
 
-    public MugShroom(EntityType<? extends AbstractPlant> type, Level level) {
+    public MugShroom(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
     }
 }
