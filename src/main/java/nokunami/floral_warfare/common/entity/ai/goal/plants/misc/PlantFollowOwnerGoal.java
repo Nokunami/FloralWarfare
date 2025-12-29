@@ -13,7 +13,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import nokunami.floral_warfare.common.FWTags;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 
 import java.util.EnumSet;
 
@@ -22,36 +22,34 @@ public class PlantFollowOwnerGoal extends Goal {
     private static final int MIN_HORIZONTAL_DIST_TELEPORT = 1;
     private static final int MAX_HORIZONTAL_DIST_TELEPORT = 3;
     private static final int MAX_VERTICAL_DIST_TELEPORT = 1;
-    private final BasePlant plant;
+    private final AbstractPlant plant;
     private LivingEntity owner;
     private final LevelReader level;
     private double speedModifier;
     private final PathNavigation navigation;
     private int timeToRecalcPath;
-    private final float stopDistance;
-    private final float startDistance;
+    private final float stopDist;
+    private final float startDist;
     private float oldWaterCost;
     private final boolean canFly;
 
-    public PlantFollowOwnerGoal(BasePlant pTamable, double pSpeedModifier, float pStartDistance, float pStopDistance, boolean pCanFly) {
-        plant = pTamable;
-        level = pTamable.level();
-        speedModifier = pSpeedModifier;
-//        if (pTamable.getAttribute(Attributes.MOVEMENT_SPEED) != null)
-//            speedModifier = pTamable.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        navigation = pTamable.getNavigation();
-        startDistance = pStartDistance;
-        stopDistance = pStopDistance;
-        canFly = pCanFly;
+    public PlantFollowOwnerGoal(AbstractPlant abstractPlant, double speed, float startDistance, float stopDistance, boolean canFly) {
+        plant = abstractPlant;
+        level = abstractPlant.level();
+        speedModifier = speed;
+        navigation = abstractPlant.getNavigation();
+        startDist = startDistance;
+        stopDist = stopDistance;
+        this.canFly = canFly;
         setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        if (!(pTamable.getNavigation() instanceof GroundPathNavigation) && !(pTamable.getNavigation() instanceof FlyingPathNavigation)) {
+        if (!(abstractPlant.getNavigation() instanceof GroundPathNavigation) && !(abstractPlant.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
         }
     }
 
     public boolean canUse() {
         LivingEntity livingentity = plant.getOwner();
-        if (livingentity == null || livingentity.isSpectator() || unableToMove() || plant.distanceToSqr(livingentity) < Mth.square(startDistance)) {
+        if (livingentity == null || livingentity.isSpectator() || unableToMove() || plant.distanceToSqr(livingentity) < Mth.square(startDist)) {
             return false;
         } else {
             owner = livingentity;
@@ -60,18 +58,10 @@ public class PlantFollowOwnerGoal extends Goal {
     }
 
     public boolean canContinueToUse() {
-        if (navigation.isDone()) {
-            return false;
-        } else if (unableToMove()) {
-            return false;
-        } else {
-            return !(plant.distanceToSqr(owner) <= (double)(stopDistance * stopDistance));
-        }
+        return !(plant.distanceToSqr(owner) <= (double)(stopDist * stopDist)) && !(navigation.isDone() || unableToMove());
     }
 
-    private boolean unableToMove() {
-        return plant.isOrderedToSit() || plant.isPassenger() || plant.isLeashed();
-    }
+    private boolean unableToMove() { return plant.isOrderedToSit() || plant.isPlantSleeping() || plant.isPassenger() || plant.isLeashed() || !plant.isAbleToMove(); }
 
     /**
      * Execute a one shot task or start executing a continuous task

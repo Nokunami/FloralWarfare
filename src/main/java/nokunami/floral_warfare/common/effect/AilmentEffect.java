@@ -1,5 +1,6 @@
 package nokunami.floral_warfare.common.effect;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +18,7 @@ public class AilmentEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amp) {
-        if (entity.tickCount % Math.max(25/(amp + 1), 1) == 0) {
+        if (entity.tickCount % Mth.clamp(25/(amp + 1), 1, 25) == 0) {
             MobUtil.customHurt(entity, FWDamageTypes.AIL, 1);
         }
     }

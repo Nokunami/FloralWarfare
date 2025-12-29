@@ -7,10 +7,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.StrafeFromDangerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.StrafeFromDangerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractRangedPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.CabbageProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 

@@ -30,9 +30,9 @@ public class SunflowerEyesLayer<T extends Sunflower> extends RenderLayer<T, Sunf
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            boolean producingSun = (entity.getSunDelay() > entity.getDefaultSunDelay() - (entity.getSunAnim() + 5) || entity.brightnessLayer > 0) && entity.isProducingSun();
+            boolean producingSun = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isProducingSun();
             int i = entity.getMood(IS_DEPRESSED) ? 2 : producingSun ? 3 : entity.getMood(IS_SAD) ? 1 : 0;
-            boolean blink = !entity.isPlantAlive() || entity.isPlantSleeping() || entity.blink;
+            boolean blink = !entity.canPerformActions() || entity.blink;
             renderColoredCutoutModel(this.getParentModel(), eyes(i, blink), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }
     }

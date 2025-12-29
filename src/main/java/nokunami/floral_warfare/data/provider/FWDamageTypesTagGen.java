@@ -57,8 +57,15 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
         tag(DamageTypeTags.BYPASSES_ARMOR)
                 .addOptionalTag(FWDamageTypes.AIL.location());
 
+        tag(DamageTypeTags.BYPASSES_ENCHANTMENTS)
+                .addOptionalTag(FWDamageTypes.AIL.location());
+
         tag(DamageTypeTags.BYPASSES_SHIELD)
                 .addOptionalTag(FWDamageTypes.FUME.location())
+                .addOptionalTag(FWDamageTypes.AIL.location())
+        ;
+
+        tag(DamageTypeTags.BYPASSES_RESISTANCE)
                 .addOptionalTag(FWDamageTypes.AIL.location())
         ;
 

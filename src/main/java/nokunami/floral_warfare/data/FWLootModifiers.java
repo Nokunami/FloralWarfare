@@ -7,6 +7,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import nokunami.floral_warfare.data.loot.FWLoot;
+import nokunami.floral_warfare.data.loot.WheatSeedsConverterModifier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
@@ -15,6 +16,8 @@ public class FWLootModifiers {
 
     public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_ITEM = LOOT_MODIFIER_SERIALIZER
             .register("add_item", FWLoot.CODEC);
+    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_FARM_ITEM = LOOT_MODIFIER_SERIALIZER
+            .register("add_farm_item", WheatSeedsConverterModifier.CODEC);
 
     public static void register(IEventBus eventBus) {
         LOOT_MODIFIER_SERIALIZER.register(eventBus);

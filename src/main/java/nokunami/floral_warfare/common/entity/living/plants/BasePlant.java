@@ -12,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -23,21 +22,14 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -50,18 +42,16 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
 import nokunami.floral_warfare.FloralWarfare;
-import nokunami.floral_warfare.api.GardenGrown;
 import nokunami.floral_warfare.api.Packetable;
 import nokunami.floral_warfare.client.render.EmotionUtils;
 import nokunami.floral_warfare.common.FWTags;
 import nokunami.floral_warfare.common.ModParticleUtil;
-import nokunami.floral_warfare.common.entity.AbstractSunOrb;
+import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.MoraleEventType;
 import nokunami.floral_warfare.common.entity.Personality;
@@ -70,8 +60,10 @@ import nokunami.floral_warfare.common.entity.ai.PlantMood;
 import nokunami.floral_warfare.common.entity.ai.PlantSleepingState;
 import nokunami.floral_warfare.common.entity.ai.control.SmoothBodyControl;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantDefendAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.*;
-import nokunami.floral_warfare.common.item.SeedPacketItem;
 import nokunami.floral_warfare.common.item.SunPouchItem;
 import nokunami.floral_warfare.common.network.syncher.FWEntityDataSerializers;
 import nokunami.floral_warfare.common.registries.*;
@@ -80,35 +72,21 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 import static nokunami.floral_warfare.common.entity.ai.PlantSleepingState.*;
 
-public abstract class BasePlant extends TamableAnimal implements NeutralMob, OwnableEntity, GardenGrown, Packetable {
-    private static final EntityDataAccessor<Optional<UUID>> GARDENER = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.OPTIONAL_UUID);
-
-    private static final EntityDataAccessor<Boolean> PERSISTENT_PLANT = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> IS_PLANT_ALIVE = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
-
-    private static final EntityDataAccessor<Boolean> IS_PROTECTED = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<UUID>> PROTECTOR = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.OPTIONAL_UUID);
-
-    private static final EntityDataAccessor<Boolean> SLEEP = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
+public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     private static final EntityDataAccessor<PlantSleepingState> SLEEP_STATE = SynchedEntityData.defineId(BasePlant.class, FWEntityDataSerializers.SLEEPING_STATE);
     private static final EntityDataAccessor<Boolean> CAFFEINATED = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
 
-    private static final EntityDataAccessor<Boolean> ROOT_STATUS = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
-
     private static final EntityDataAccessor<Float> MORALE = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> TEMP_MORALE = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<String> PERSONALITY_TEST = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> PERSONALITY = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.STRING);
 
-    private static final EntityDataAccessor<Boolean> FROM_PACKET = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> REMAINING_ANGER_TIME = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DEATH_TIME = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> EXP = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ANIM_EVENT = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ANIM_OVERRIDE = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
@@ -134,8 +112,9 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     public boolean blink = false;
     public int blinkInterval = 30;
     public AnimationState idleAnim = new AnimationState(),
-            sit = new AnimationState(),
-            unSit = new AnimationState(),
+            idleLeafAnim = new AnimationState(),
+            sitAnim = new AnimationState(),
+            unSitAnim = new AnimationState(),
             dyingAnim = new AnimationState(),
             reviveAnim = new AnimationState(),
             actionAnim1 = new AnimationState(), // Primary Action
@@ -143,9 +122,9 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
             actionAnim3 = new AnimationState(), // Misc
             actionAnim4 = new AnimationState(), // Happy Animation State/Misc
             actionAnim5 = new AnimationState(), // Watering Animation State/Misc
-            sleepingStartAnim = new AnimationState(),
-            sleepingStopAnim = new AnimationState(),
-            sleepingIdleAnim = new AnimationState();
+            sleepStartAnim = new AnimationState(),
+            sleepStopAnim = new AnimationState(),
+            sleepIdleAnim = new AnimationState();
 
     public boolean canPlayHappyAnimation = false;
     public boolean wateringAnim = false;
@@ -156,10 +135,8 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     public BasePlant(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
-        reassessTameGoals();
         setPersistenceRequired();
         setPathfindingMalus(BlockPathTypes.LEAVES, 0);
-        setDeathTime(2400);
         if (getType().is(FWTags.PEPPER_MINT)) {
             setPathfindingMalus(BlockPathTypes.LAVA, 0);
             setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0);
@@ -172,7 +149,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     }
 
     @Override
-    public @NotNull SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
         spawnWithPersonality();
         return super.finalizeSpawn(level, difficulty, type, data, tag);
     }
@@ -185,30 +162,22 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 10)
                 .add(Attributes.ATTACK_DAMAGE, 2)
-                .add(Attributes.ATTACK_SPEED, 2)
+                .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 20.0D)
                 ;
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(GARDENER, Optional.empty());
-        entityData.define(PERSISTENT_PLANT, false);
-        entityData.define(IS_PLANT_ALIVE, true);
-        entityData.define(IS_PROTECTED, false);
-        entityData.define(PROTECTOR, Optional.empty());
-        entityData.define(SLEEP, false);
         entityData.define(SLEEP_STATE, AWAKE);
         entityData.define(CAFFEINATED, false);
         entityData.define(MORALE, 10F);
         entityData.define(TEMP_MORALE, 0F);
-        entityData.define(ROOT_STATUS, true);
-        entityData.define(PERSONALITY_TEST, "floral_warfare:mood");
-        entityData.define(DEATH_TIME, 2400);
+        entityData.define(PERSONALITY, "floral_warfare:mood");
         entityData.define(EXP, 0);
-        entityData.define(FROM_PACKET, false);
         entityData.define(REMAINING_ANGER_TIME, 0);
         entityData.define(ANIM_EVENT, 0);
         entityData.define(ANIM_OVERRIDE, false);
@@ -223,20 +192,11 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        if (getGardenerUUID() != null)
-            tag.putUUID("Gardener", getGardenerUUID());
-        tag.putBoolean("PersistentPlant", isPersistentPlant());
-        tag.putBoolean("Living", isPlantAlive());
-        tag.putBoolean("IsProtected", isProtected());
-        if (getProtectorUUID() != null)
-            tag.putUUID("Protector", getProtectorUUID());
-        tag.putBoolean("Sleeping", isPlantSleeping());
         tag.putBoolean("Caffeinated", isCaffeinated());
         tag.putFloat("Morale", getMorale());
         tag.putFloat("TempMorale", getTempMorale());
-        tag.putBoolean("Rooted", isRooted());
         tag.putString("Personality", getPersonality());
-        tag.putInt("DeathTime", getDeathTime());
+        tag.putInt("SwoonTime", getSwoonTime());
         tag.putInt("ExpPoints", getExp());
         tag.putInt("AnimEvent", getAnimEvent());
         tag.putBoolean("AnimOverride", getAnimOverride());
@@ -247,34 +207,16 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         tag.putFloat("ActTick", getActTick());
         tag.putFloat("LastActTick", getLastActTick());
 
-        tag.putBoolean("FromPacket", fromPacket());
-
         addPersistentAngerSaveData(tag);
     }
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        UUID gardenerUUID;
-        if (tag.hasUUID("Gardener")) gardenerUUID = tag.getUUID("Gardener");
-        else {
-            String s = tag.getString("Gardener");
-            gardenerUUID = OldUsersConverter.convertMobOwnerIfNecessary(getServer(), s);
-        }
-
-        if (gardenerUUID != null) setGardenerUUID(gardenerUUID);
-
-        setPersistentPlant(tag.getBoolean("PersistentPlant"));
-        setPlantAlive(tag.getBoolean("Living"));
-        isCurrentlyProtected(tag.getBoolean("IsProtected"));
-        if (tag.hasUUID("Protector"))
-            setProtectorUUID(tag.getUUID("Protector"));
-        shouldPlantSleep(tag.getBoolean("Sleeping"));
         setCaffeinated(tag.getBoolean("Caffeinated"));
         setMorale(tag.getFloat("Morale"));
         setTempMorale(tag.getFloat("TempMorale"));
-        setRooted(tag.getBoolean("Rooted"));
         setPersonality(tag.getString("Personality"));
-        setDeathTime(tag.getInt("DeathTime"));
+        setSwoonTime(tag.getInt("SwoonTime"));
         setExp(tag.getInt("ExpPoints"));
         setAnimEvent(tag.getInt("AnimEvent"));
         setAnimOverride(tag.getBoolean("AnimOverride"));
@@ -285,14 +227,8 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         setActTick(tag.getFloat("ActTick"));
         setLastActTick(tag.getFloat("LastActTick"));
 
-        setFromPacket(tag.getBoolean("FromPacket"));
-
         readPersistentAngerSaveData(level(), tag);
     }
-
-    @Override
-    public @Nullable UUID getGardenerUUID() { return entityData.get(GARDENER).orElse(null); }
-    public void setGardenerUUID(@Nullable UUID uuid) { entityData.set(GARDENER, Optional.ofNullable(uuid)); }
 
     public boolean canPerformActions() { return isPlantAlive() && !isPlantSleeping(); }
 
@@ -315,31 +251,6 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     public int getSleepDelay() { return sleepDelay; }
     public void setSleepDelay(int sleepDelay) { this.sleepDelay = sleepDelay; }
 
-    public boolean isPersistentPlant() { return entityData.get(PERSISTENT_PLANT); }
-    public void setPersistentPlant(boolean set) { entityData.set(PERSISTENT_PLANT, set); }
-
-    public boolean isPlantAlive() { return entityData.get(IS_PLANT_ALIVE); }
-    public void setPlantAlive(boolean set) { entityData.set(IS_PLANT_ALIVE, set); }
-
-    public boolean isProtected() { return entityData.get(IS_PROTECTED); }
-    public void isCurrentlyProtected(boolean set) { entityData.set(IS_PROTECTED, set); }
-
-    @Nullable
-    public UUID getProtectorUUID() { return entityData.get(PROTECTOR).orElse(null); }
-    public void setProtectorUUID(@Nullable UUID uuid) { entityData.set(PROTECTOR, Optional.ofNullable(uuid)); }
-
-    public Entity getParent() {
-        UUID uuid = getProtectorUUID();
-        if (uuid != null && !level().isClientSide) {
-            return ((ServerLevel) level()).getEntity(uuid);
-        }
-        return null;
-    }
-    public void setParent(Entity entity) { setProtectorUUID(entity.getUUID()); }
-
-    public boolean isPlantSleeping() { return entityData.get(SLEEP); }
-    public void shouldPlantSleep(boolean set) { entityData.set(SLEEP, set); }
-
     public boolean isCaffeinated() { return entityData.get(CAFFEINATED); }
     public void setCaffeinated(boolean set) { entityData.set(CAFFEINATED, set); }
 
@@ -351,9 +262,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     public float getAllMorale() { return getMorale() + getTempMorale(); }
 
-    public void addMorale(float set, MoraleEventType type) {
-        setMorale(getMorale() + EmotionUtils.calculateMorale1(this, set, type));
-    }
+    public void addMorale(float set, MoraleEventType type) { setMorale(getMorale() + EmotionUtils.calculateMorale1(this, set, type)); }
 
     public boolean getMood(PlantMood mood) {
         return switch (mood) {
@@ -365,16 +274,10 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         };
     }
 
-    public boolean isRooted() { return entityData.get(ROOT_STATUS); }
-    public void setRooted(boolean root) { entityData.set(ROOT_STATUS, root); }
-
-    public void setPersonality(String id) { entityData.set(PERSONALITY_TEST, id); }
-    public String getPersonality() { return entityData.get(PERSONALITY_TEST); }
+    public void setPersonality(String id) { entityData.set(PERSONALITY, id); }
+    public String getPersonality() { return entityData.get(PERSONALITY); }
     public Personality getRawPersonality() { return Personality.getPersonality(this); }
     public boolean isPersonality(Personality personality) { return Personality.getPersonality(this) == personality; }
-
-    public void setDeathTime(int time) { entityData.set(DEATH_TIME, time); }
-    public int getDeathTime() { return entityData.get(DEATH_TIME); }
 
     public void setExp(int exp) { entityData.set(EXP, exp); }
     public int getExp() { return entityData.get(EXP); }
@@ -405,12 +308,21 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     @Override
     public void saveToPacketTag(ItemStack stack) {
-        Packetable.saveDefaultDataToPacketTag(this, stack);
+        super.saveToPacketTag(stack);
+        CompoundTag tag = stack.getOrCreateTag();
+        if (isPersistentPlant()) tag.putBoolean("PersistentPlant", isPersistentPlant());
+        if (isCaffeinated()) tag.putBoolean("Caffeinated", isCaffeinated());
+        tag.putFloat("Morale", getMorale());
+        tag.putString("Personality", getPersonality());
     }
 
     @Override
     public void loadFromPacketTag(CompoundTag tag) {
-        Packetable.loadDefaultDataFromBucketTag(this, tag);
+        super.loadFromPacketTag(tag);
+        if (tag.contains("PersistentPlant")) setPersistentPlant(tag.getBoolean("PersistentPlant"));
+        if (tag.contains("Caffeinated")) setCaffeinated(tag.getBoolean("Caffeinated"));
+        if (tag.contains("Morale")) setMorale(tag.getFloat("Morale"));
+        if (tag.contains("Personality")) setPersonality(tag.getString("Personality"));
     }
 
     ////////////////////////////////////// INVENTORY //////////////////////////////////////
@@ -458,15 +370,9 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         if (isPlantAlive()) {
             if (!isPlantSleeping()) {
                 goalSelector.addGoal(1, new FloatGoal(this));
-//                targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
-//                targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
-//                targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers(AbstractPlant.class));
             }
-            targetSelector.addGoal(8, new ResetUniversalAngerTargetGoal<>(this, true));
         }
         goalSelector.addGoal(0, new PlantSleepGoal(this, false));
-//        goalSelector.addGoal(1, new PlantSitGoal(this));
-        goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3, false));
         goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
         goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
@@ -475,13 +381,12 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     }
 
     public void targetingGoals() {
-        if (!isPlantSleeping()) {
-            targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
-            targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
-            targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers(BasePlant.class));
-        }
-        targetSelector.addGoal(1, new PlantDefendAttackGoal(this, false, (entity) -> MobUtil.isValidAttackTarget(this, entity)));
-        targetSelector.addGoal(2, new PlantDefendAttackGoal(this));
+        targetSelector.addGoal(0, new PlantOwnerHurtByGoal(this));
+        targetSelector.addGoal(1, new PlantOwnerHurtGoal(this));
+        targetSelector.addGoal(3, new DefendGardenerGoal(this));
+        targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
+        targetSelector.addGoal(5, new PlantDefendAttackGoal(this));
+        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
     public void personalityGoals() {
@@ -491,6 +396,10 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     @Override
     public void tick() {
         super.tick();
+
+        if (!hasEffect(FWEffects.FLORAL_CHEER.get())) {
+            setTempMorale(0);
+        }
 
         if (isOnFire() && getWetTick() > 0) {
             setWetTick(0);
@@ -512,11 +421,11 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
             }
         }
 
-        if (isTame()) {
-            if (!isPlantAlive()) setDeathTime(getDeathTime() - 1);
-            if (getDeathTime() <= 0) {
+        if (isTamed()) {
+            if (!isPlantAlive()) setSwoonTime(getSwoonTime() - 1);
+            if (getSwoonTime() <= 0) {
                 if (isPlantAlive()) {
-                    setDeathTime(2400);
+                    setSwoonTime(2400);
                 } else {
                     setHealth(0);
                     Component deathMessage = getCombatTracker().getDeathMessage();
@@ -552,7 +461,10 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
             List<AbstractSunOrb> list1 = Lists.newArrayList();
 
             for (AbstractSunOrb entity : list) {
-                if (entity.getType() == FWEntityTypes.HEALING_SUN.get()) {
+//                if (entity.getType() == FWEntityTypes.PLANT_HEALING_SUN.get()) {
+//                    list1.add(entity);
+//                } else if (!entity.isRemoved()) touch(entity);
+                if (entity.shouldGravitateTowardsPlants()) {
                     list1.add(entity);
                 } else if (!entity.isRemoved()) touch(entity);
             }
@@ -574,7 +486,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         super.baseTick();
 
         float yDelta = (float) getDeltaMovement().y;
-        float fall = onGround() ? 0 : yDelta > 0 && yDelta < 0.1 || yDelta < -0 && yDelta > -0.1 ? 0 : yDelta;
+        float fall = onGround() ? (fallAnim > 0 ? -0.05F : 0) : yDelta > 0 && yDelta < 0.1 || yDelta < -0 && yDelta > -0.05 ? 0 : yDelta;
         fallAnimO = fallAnim;
 
         if (!onGround()) {
@@ -587,21 +499,18 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         super.aiStep();
         if (!level().isClientSide) {
             updatePersistentAnger((ServerLevel)level(), true);
-            if (getTarget() != null) {
-                getTarget().addEffect(new MobEffectInstance(MobEffects.GLOWING, 10, 0, false, false));
-            }
+//            if (getTarget() != null) {
+//                getTarget().addEffect(new MobEffectInstance(MobEffects.GLOWING, 10, 0, false, false));
+//            }
         }
         if (isPlantSleeping()) {
             sleepParticles();
-            if (isCaffeinated()) {
-                setSleepState(UNABLE_TO_SLEEP);
-                shouldPlantSleep(false);
-            }
-            setSleepState(START_SLEEP);
-            setSleepDelay(Math.max(getSleepDelay() - 1, 0));
+            if (isCaffeinated()) { setSleepState(UNABLE_TO_SLEEP); }
+            setSleepState(SLEEPING);
+            if (getSleepDelay() > 0) setSleepDelay(getSleepDelay() - 1);
         } else {
             if (getSleepDelay() < defaultSleepDelay) {
-                setSleepState(IS_SLEEPING);
+                setSleepState(SLEEPING);
                 setSleepDelay(Math.min(getSleepDelay() + 1, defaultSleepDelay));
             } else setSleepState(AWAKE);
         }
@@ -632,6 +541,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     public List<BasePlant> getNearbyPlants(double dist) { return level().getEntitiesOfClass(BasePlant.class, getBoundingBox().inflate(dist)); }
 
     public double getAttackDamage() { return getAttributeValue(Attributes.ATTACK_DAMAGE) + Mth.clamp(getMorale()/50, 0, 2); }
+    public double getActionSpeed() { return getAttributeValue(Attributes.ATTACK_SPEED); }
 
     @Override
     public int getRemainingPersistentAngerTime() {
@@ -661,11 +571,11 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     @Override
     public void die(@NotNull DamageSource source) {
         FloralWarfare.LOGGER.info("Plant {} died, message: '{}'", this, source.getLocalizedDeathMessage(this).getString());
-        if (isTame()) {
+        if (isTamed()) {
             setHealth(1);
             if (isPlantAlive()) {
                 setPlantAlive(false);
-                setDeathTime(2400);
+                setSwoonTime(2400);
             }
             setRooted(false);
             setOrderedToSit(false);
@@ -677,78 +587,23 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
                 }
             }
         } else {
-            setDeathTime(0);
+            setSwoonTime(0);
             dead = true;
         }
-        if (getDeathTime() <= 0) {
-            super.die(source);
-        }
-
-    }
-
-    @Override
-    public void setTame(boolean tamed) {
-        super.setTame(tamed);
-        tamedAttributes(tamed);
-    }
-
-    public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, PlantAttributeValues.normalHealth, PlantAttributeValues.normalTamedHealth);
+        if (getSwoonTime() <= 0) super.die(source);
     }
 
     public void tame(Player player) {
-        setTame(true);
-        setOwnerUUID(player.getUUID());
-        setPersistentPlant(true);
-        if (player instanceof ServerPlayer) {
-//            FWCriteriaTriggers.TAME_PLANT.trigger((ServerPlayer)player, this);
-        }
+        super.tame(player);
         addMorale(MoraleValue.ABSOLUTE_CINEMA.value(), MoraleEventType.EXTRINSIC);
-        setRooted(false);
         playSound(FWSounds.COLLECT_SUN.get());
     }
 
     @Override
-    public boolean wantsToAttack(@NotNull LivingEntity target, @NotNull LivingEntity owner) {
-        if (!(target instanceof Creeper) && !(target instanceof Ghast)) {
-            if (target instanceof BasePlant plant) {
-                return !plant.isTame() || plant.getOwner() != owner;
-            } else if (target instanceof Player && owner instanceof Player && !((Player)owner).canHarmPlayer((Player)target)) {
-                return false;
-            } else {
-                return !(target instanceof OwnableEntity o) || o.getOwner() != null;
-            }
-        } else {
-            return false;
-        }
-    }
-
-    @Override
-    public boolean fromPacket() { return entityData.get(FROM_PACKET); }
-
-    @Override
-    public void setFromPacket(boolean fromPacket) { entityData.set(FROM_PACKET, fromPacket); }
-
-    @Override
     protected @NotNull MovementEmission getMovementEmission() { return MovementEmission.NONE; }
 
-    @Override
-    public @NotNull Vec3 getDeltaMovement() {
-//        return isRooted() && onGround() ? Vec3.ZERO : super.getDeltaMovement();
-        return isRooted() ? Vec3.ZERO : super.getDeltaMovement();
-    }
-
-    @Override
-    public void setDeltaMovement(@NotNull Vec3 vec3) {
-        if (!isRooted()) super.setDeltaMovement(vec3);
-//        Vec3 vec = new Vec3(vec3.x, isRooted() ? 0 : vec3.y, vec3.z);
-
-//        boolean ground = onGround();
-//        boolean root = isRooted();
-//        boolean b = root && ground;
-//        Vec3 vec = new Vec3(b ? 0 : vec3.x, b ? 0 : vec3.y, b ? 0 : vec3.z);
-//        super.setDeltaMovement(vec);
-    }
+    @Override public @NotNull Vec3 getDeltaMovement() { return isRooted() ? Vec3.ZERO : super.getDeltaMovement(); }
+    @Override public void setDeltaMovement(@NotNull Vec3 vec3) { if (!isRooted()) super.setDeltaMovement(vec3); }
 
     public boolean isTamable() { return !getType().is(FWTags.IS_NOT_TAMABLE); }
 
@@ -757,10 +612,11 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     public boolean isJumping() { return jumping; }
 
+    @Override
     public boolean sleepingConditions() {
-        if (getType().is(FWTags.SLEEPS_AT_DAY)) return level().isDay() && !isSleepState(UNABLE_TO_SLEEP);
-        if (getType().is(FWTags.SLEEPS_AT_NIGHT)) return (level().isNight() || level().isRaining() || level().isThundering()) && !isSleepState(UNABLE_TO_SLEEP);
-        return false;
+        return !isCaffeinated() && !isSleepState(UNABLE_TO_SLEEP) &&
+                (getType().is(FWTags.SLEEPS_AT_DAY) && level().isDay() ||
+                        getType().is(FWTags.SLEEPS_AT_NIGHT) && (level().isNight() || level().isRaining() || level().isThundering()));
     }
 
     public void calculateEntityAnimation(boolean includeHeight) {
@@ -776,19 +632,16 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     ////////////////////////////////////// INTERACTION //////////////////////////////////////
 
-    @Override
-    public void push(@NotNull Entity entity) {
-        if (!isRooted() || !onGround()) super.push(entity);
-    }
+    @Override public void push(@NotNull Entity entity) { if (!isRooted() || !onGround()) super.push(entity); }
 
     public boolean isPlantableOn(BlockState state) {
 //        return getType().is(FWTags.AQUATIC_PLANT) == (state.getBlock() instanceof LiquidBlock);
         return !(state.getBlock() instanceof LiquidBlock);
     }
 
-    public boolean canBePlantedOn() { return (!getType().is(FWTags.CANT_PLANT_ON) || !isTame()); }
+    public boolean canBePlantedOn() { return (!getType().is(FWTags.CANT_PLANT_ON) || !isTamed()); }
 
-    public boolean canBePlantedAround() { return (!getType().is(FWTags.CANT_PLANT_ON) || !isTame()); }
+    public boolean canBePlantedAround() { return (!getType().is(FWTags.CANT_PLANT_ON) || !isTamed()); }
 
     public boolean ignorePacket() { return getBbWidth() < 0.8; }
 
@@ -799,7 +652,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         ItemStack itemStack = player.getItemInHand(hand);
         InteractionResult mobInteract = super.mobInteract(player, hand);
 
-        if (isTame() && !isPlantAlive()) {
+        if (isTamed() && !isPlantAlive()) {
             if (itemStack.is(FWItems.RADIANT_SUN.get())) {
                 revivePlant(getMaxHealth());
                 if (!player.getAbilities().instabuild) itemStack.shrink(1);
@@ -820,7 +673,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
             if (wateringAnim) sendAnimEvent(5);
             return InteractionResult.SUCCESS;
         }
-        if (itemStack.is(FWItems.RADIANT_SUN.get()) && !isTame() && isTamable()) {
+        if (itemStack.is(FWItems.RADIANT_SUN.get()) && !isTamed() && isTamable()) {
             tame(player);
             if (!player.getAbilities().instabuild) itemStack.shrink(1);
             return InteractionResult.SUCCESS;
@@ -855,10 +708,14 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     }
 
     public InteractionResult sit(Player player) {
-        setOrderedToSit(!isOrderedToSit());
-        setRooted(isOrderedToSit());
-        if (isOrderedToSit()) player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_sit_desc", "Sitting"), true);
-        else player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_unsit_desc", "Following"), true);
+        if (!isPlantSleeping()) {
+            setOrderedToSit(!isOrderedToSit());
+            setRooted(isOrderedToSit());
+            if (isOrderedToSit()) player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_sit_desc", "Sitting"), true);
+            else player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_unsit_desc", "Following"), true);
+        } else {
+            player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_sleep_interact", "%s is asleep.", getName()), true);
+        }
         jumping = false;
         navigation.stop();
         setTarget(null);
@@ -867,36 +724,12 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     public void revivePlant(float healAmount) {
         heal(healAmount);
-        setDeathTime(2400);
+        setSwoonTime(2400);
         setPlantAlive(true);
     }
 
     @Override
-    public boolean isPacketable(Player player) {
-        return isTame() ? getOwner() != null && getOwner().is(player) : getTarget() == null;
-    }
-
-    @Override
-    public ItemStack getPacketItemStack() {
-        ItemStack result = self().getPickResult();
-        if (result == null) {
-            SeedPacketItem packet = SeedPacketItem.fromEntityType(self().getType());
-            if (packet != null)
-                result = new ItemStack(packet);
-            else
-                result = ItemStack.EMPTY;
-        }
-        return result;
-    }
-
-    @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-//        amount -= Mth.clamp(getMorale()/50, 0, 2);
-//        if ((!(source.is(FWTags.PLANT_IMMUNE) || source.is(FWTags.PLANT_RESIST)) && source.is(FWTags.PLANT_WEAK)) || MobUtil.weakTO(this, source)) {
-//            amount *= 4;
-//        } else if ((source.is(FWTags.PLANT_RESIST)) || MobUtil.resistTO(this, source)) {
-//            amount *= 0.5F;
-//        }
         amount = hurtOverride(source, amount);
         if (!level().isClientSide && getType().is(FWTags.SOLID_ENTITY)) setOrderedToSit(false);
         return super.hurt(source, amount);
@@ -919,8 +752,7 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
     @Override
     protected void doPush(@NotNull Entity entity) {
-        if (entity instanceof BasePlant)
-            navigation.stop();
+        if (entity instanceof BasePlant) navigation.stop();
         super.doPush(entity);
     }
 
@@ -930,80 +762,13 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
     }
 
     @Override
-    public ItemStack getPickedResult(HitResult target) {
-        ItemStack result = self().getPickResult();
-        if (result == null) {
-            SeedPacketItem egg = SeedPacketItem.fromEntityType(self().getType());
-            if (egg != null)
-                result = new ItemStack(egg);
-            else
-                result = ItemStack.EMPTY;
-        }
-        return result;
-    }
-
-    @Override
-    public @Nullable AgeableMob getBreedOffspring(@NotNull ServerLevel level, @NotNull AgeableMob ageableMob) {
-        return null;
-    }
-
-    public <T extends BasePlant> T convertPlant(EntityType<?> type, boolean transferInv) {
-        if (isRemoved()) return null;
-        else {
-            T t = (T) type.create(level());
-            if (t == null) return null;
-            else {
-                t.copyPosition(this);
-                t.setBaby(isBaby());
-                t.setNoAi(isNoAi());
-                if (hasCustomName()) {
-                    t.setCustomName(getCustomName());
-                    t.setCustomNameVisible(isCustomNameVisible());
-                }
-
-                if (isPersistenceRequired()) {
-                    t.setPersistenceRequired();
-                }
-
-                t.setInvulnerable(isInvulnerable());
-                if (transferInv) {
-                    t.setCanPickUpLoot(canPickUpLoot());
-
-                    for(EquipmentSlot equipmentslot : EquipmentSlot.values()) {
-                        ItemStack itemstack = getItemBySlot(equipmentslot);
-                        if (!itemstack.isEmpty()) {
-                            t.setItemSlot(equipmentslot, itemstack.copyAndClear());
-                            t.setDropChance(equipmentslot, getEquipmentDropChance(equipmentslot));
-                        }
-                    }
-                }
-
-                t = (T) extraData(t);
-
-                level().addFreshEntity(t);
-                if (isPassenger()) {
-                    Entity entity = getVehicle();
-                    stopRiding();
-                    t.startRiding(entity, true);
-                }
-
-                discard();
-                return t;
-            }
-        }
-    }
-
-    public BasePlant extraData(BasePlant type) {
-
-        if (isTame()) type.tame((Player) getOwner());
-        if (getGardener() != null) type.setGardenerUUID(getGardenerUUID());
-        type.shouldPlantSleep(isPlantSleeping());
-        type.setCaffeinated(isCaffeinated());
-        type.setMorale(getMorale());
+    public AbstractPlant extraData(AbstractPlant type) {
+//        shouldPlantSleep(isPlantSleeping());
+        setCaffeinated(isCaffeinated());
+        setMorale(getMorale());
 //        type.playHappyAnim(canMove());\
-        type.setPersonality(getPersonality());
-
-        return type;
+        setPersonality(getPersonality());
+        return super.extraData(type);
     }
 
     ////////////////////////////////////// CLIENT DATA //////////////////////////////////////
@@ -1035,31 +800,37 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
         }
     }
 
-    public boolean playIdleAnim() {
-        return isPlantAlive() && !isPlantSleeping();
-    }
+    public boolean playIdleAnim() { return isPlantAlive() && !isPlantSleeping(); }
+    public boolean playIdleLeafAnim() { return isPlantAlive() && !isPlantSleeping(); }
+    public boolean playSleepStartAnim() { return isPlantAlive() && getSleepState().equals(SLEEPING); }
+    public boolean playSleepStopAnim() { return isPlantAlive() && !getSleepState().equals(SLEEPING); }
+    public boolean playSleepIdleAnim() { return isPlantAlive() && getSleepState().equals(SLEEPING) && getSleepDelay() <= 0; }
 
     public void animationTick() {
         idleAnim.animateWhen(playIdleAnim(), tickCount);
+        idleLeafAnim.animateWhen(playIdleLeafAnim(), tickCount);
+        sitAnim.animateWhen(isOrderedToSit() && canPerformActions(), tickCount);
+        unSitAnim.animateWhen(!isOrderedToSit() && canPerformActions(), tickCount);
         dyingAnim.animateWhen(!isPlantAlive(), tickCount);
         reviveAnim.animateWhen(isPlantAlive(), tickCount);
-        sit.animateWhen(isInSittingPose() && canPerformActions(), tickCount);
-        unSit.animateWhen(!isInSittingPose() && canPerformActions(), tickCount);
+        sleepStartAnim.animateWhen(playSleepStartAnim(), tickCount);
+        sleepStopAnim.animateWhen(playSleepStopAnim(), tickCount);
+        sleepIdleAnim.animateWhen(playSleepIdleAnim(), tickCount);
 
         if (isPlantAlive()) {
-            if (getSleepState().equals(START_SLEEP)) {
-                sleepingStartAnim.animateWhen(getSleepState().equals(START_SLEEP), tickCount);
-                sleepingIdleAnim.animateWhen(getSleepDelay() <= 0, tickCount);
-                sleepingStopAnim.stop();
-            } else if (getSleepState().equals(IS_SLEEPING)) {
-                sleepingStartAnim.stop();
-                sleepingIdleAnim.stop();
-                sleepingStopAnim.animateWhen(getSleepState().equals(IS_SLEEPING), tickCount);
-            } else {
-                sleepingStartAnim.stop();
-                sleepingStopAnim.stop();
-                sleepingIdleAnim.stop();
-            }
+//            if (getSleepState().equals(START_SLEEP)) {
+//                sleepStartAnim.animateWhen(getSleepState().equals(START_SLEEP), tickCount);
+//                sleepIdleAnim.animateWhen(getSleepDelay() <= 0, tickCount);
+//                sleepStopAnim.stop();
+//            } else if (getSleepState().equals(IS_SLEEPING)) {
+//                sleepStartAnim.stop();
+//                sleepIdleAnim.stop();
+//                sleepStopAnim.animateWhen(getSleepState().equals(IS_SLEEPING), tickCount);
+//            } else {
+//                sleepStartAnim.stop();
+//                sleepStopAnim.stop();
+//                sleepIdleAnim.stop();
+//            }
             if (isPlantSleeping()) {
                 float speed = getMood(IS_DEPRESSED) ? 0.6F : getMood(IS_SAD) ? 0.8F : 1;
                 if (blink && tickCount % 20 * speed == 0) {
@@ -1091,10 +862,6 @@ public abstract class BasePlant extends TamableAnimal implements NeutralMob, Own
 
             level().addParticle(FWParticles.SLEEPING.get(), pos.x, pos.y, pos.z, 0, 10, 0);
         }
-    }
-
-    public boolean isShaking() {
-        return false;
     }
 
     public void playHappyAnim(boolean set) {

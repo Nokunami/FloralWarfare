@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import nokunami.floral_warfare.common.entity.Personality;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -47,16 +48,16 @@ import static nokunami.floral_warfare.FloralWarfare.FWID;
 
 public class SeedPacketItem extends Item /*implements PacketItem*/ {
     public static final List<SeedPacketItem> SEED_PACKET = new ArrayList<>();
-    public static final Map<EntityType<? extends BasePlant>, SeedPacketItem> PLANT_BY_ID = Maps.newIdentityHashMap();
-    public static final Map<EntityType<? extends BasePlant>, SeedPacketItem> PLANT_TYPE_MAP = new IdentityHashMap<>();
+    public static final Map<EntityType<? extends AbstractPlant>, SeedPacketItem> PLANT_BY_ID = Maps.newIdentityHashMap();
+    public static final Map<EntityType<? extends AbstractPlant>, SeedPacketItem> PLANT_TYPE_MAP = new IdentityHashMap<>();
     public final int cooldown;
-    public final Supplier<? extends EntityType<? extends BasePlant>> defaultType;
+    public final Supplier<? extends EntityType<? extends AbstractPlant>> defaultType;
 
-    public SeedPacketItem(Supplier<? extends EntityType<? extends BasePlant>> type, Supplier<? extends Integer> cooldown, Properties properties) {
+    public SeedPacketItem(Supplier<? extends EntityType<? extends AbstractPlant>> type, Supplier<? extends Integer> cooldown, Properties properties) {
         this(type, cooldown.get(), properties);
     }
 
-    public SeedPacketItem(Supplier<? extends EntityType<? extends BasePlant>> plantType, int cooldown, Properties properties) {
+    public SeedPacketItem(Supplier<? extends EntityType<? extends AbstractPlant>> plantType, int cooldown, Properties properties) {
         super(properties);
         this.cooldown = cooldown;
         this.defaultType = plantType;
@@ -212,7 +213,7 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
                     if (stack.getOrCreateTag().contains("ModifiedPacket")) plantWithData((ServerLevel) level, stack, pos);
                     else entityType.spawn((ServerLevel) level, stack.getTag(), getConsumer((ServerLevel) level, stack, player, hand), pos, MobSpawnType.SPAWN_EGG, true, true);
                     if (!player.getAbilities().instabuild) {
-                        stack.shrink(1);
+//                        stack.shrink(1);
                         player.getCooldowns().addCooldown(this, getCooldown());
                     }
                     SoundEvent soundEvent = plant.getPacketSound();
@@ -259,7 +260,7 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
     protected ItemStack createEmptyPacket(ItemStack pBottleStack, Player pPlayer, ItemStack pFilledBottleStack) {
         pPlayer.awardStat(Stats.ITEM_USED.get(this));
         if (pPlayer.getAbilities().instabuild) return pBottleStack;
-        return ItemUtils.createFilledResult(pBottleStack, pPlayer, pFilledBottleStack);
+        else return ItemUtils.createFilledResult(pBottleStack, pPlayer, pFilledBottleStack);
     }
 
     public InteractionResult plantOnPlant(Level level, Player player, InteractionHand hand, ItemStack stack, Entity plant, Entity target, EntityType<?> entityType, boolean pot) {
@@ -323,9 +324,9 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
     /// Credits: Crops 'n' Corpses SeedPacketItem
     protected <F extends Entity> Consumer<F> getConsumer(ServerLevel level, ItemStack stack, Player player, InteractionHand hand) {
         return EntityType.<F>createDefaultStackConfig(level, stack, player).andThen(mob -> {
-            mob.setYRot(-player.getYHeadRot());
-            mob.setYHeadRot(-player.getYHeadRot());
-            mob.setYBodyRot(-player.getYHeadRot());
+            mob.setYRot(player.getYHeadRot());
+            mob.setYHeadRot(player.getYHeadRot());
+            mob.setYBodyRot(player.getYHeadRot());
         });
     }
 }

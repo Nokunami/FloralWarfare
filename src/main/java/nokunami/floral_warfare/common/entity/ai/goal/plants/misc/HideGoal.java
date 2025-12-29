@@ -21,13 +21,11 @@ public class HideGoal<T extends BasePlant & IHidablePlant> extends Goal {
 
     @Override
     public boolean canUse() {
-        return plant.isAlive() && !plant.isPlantSleeping();
+        return plant.canPerformActions();
     }
 
     @Override
-    public void stop() {
-        plant.shouldHide(false);
-    }
+    public void stop() { plant.shouldHide(false); }
 
     @Override
     public void tick() {

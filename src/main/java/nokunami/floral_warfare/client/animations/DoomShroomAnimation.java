@@ -37,7 +37,7 @@ public class DoomShroomAnimation {
             ))
             .build();
 
-    public static final AnimationDefinition explode = AnimationDefinition.Builder.withLength(1.0F)
+    public static final AnimationDefinition explode = AnimationDefinition.Builder.withLength(1.25F)
             .addAnimation("stemBase", new AnimationChannel(AnimationChannel.Targets.POSITION,
                     new Keyframe(0.0F, KeyframeAnimations.posVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.LINEAR),
                     new Keyframe(0.0417F, KeyframeAnimations.posVec(-0.25F, -0.25F, 0.0F), AnimationChannel.Interpolations.LINEAR),
@@ -63,7 +63,8 @@ public class DoomShroomAnimation {
                     new Keyframe(0.875F, KeyframeAnimations.posVec(0.815F, -0.17F, -0.07F), AnimationChannel.Interpolations.LINEAR),
                     new Keyframe(0.9167F, KeyframeAnimations.posVec(0.905F, -0.225F, 1.6F), AnimationChannel.Interpolations.LINEAR),
                     new Keyframe(0.9583F, KeyframeAnimations.posVec(-0.515F, -0.17F, -0.325F), AnimationChannel.Interpolations.LINEAR),
-                    new Keyframe(1.0F, KeyframeAnimations.posVec(0.745F, -0.17F, 0.23F), AnimationChannel.Interpolations.LINEAR)
+                    new Keyframe(1.0F, KeyframeAnimations.posVec(0.745F, -0.17F, 0.23F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(1.25F, KeyframeAnimations.posVec(0.0F, 0.0F, 0.0F), AnimationChannel.Interpolations.LINEAR)
             ))
             .addAnimation("cap", new AnimationChannel(AnimationChannel.Targets.SCALE,
                     new Keyframe(0.0F, KeyframeAnimations.scaleVec(1.0F, 1.0F, 1.0F), AnimationChannel.Interpolations.LINEAR),
@@ -72,7 +73,8 @@ public class DoomShroomAnimation {
                     new Keyframe(0.5833F, KeyframeAnimations.scaleVec(1.1985F, 1.375F, 1.2458F), AnimationChannel.Interpolations.LINEAR),
                     new Keyframe(0.75F, KeyframeAnimations.scaleVec(1.2191F, 1.525F, 1.3475F), AnimationChannel.Interpolations.LINEAR),
                     new Keyframe(0.875F, KeyframeAnimations.scaleVec(1.3346F, 1.5125F, 1.2988F), AnimationChannel.Interpolations.LINEAR),
-                    new Keyframe(1.0F, KeyframeAnimations.scaleVec(1.45F, 1.6F, 1.45F), AnimationChannel.Interpolations.LINEAR)
+                    new Keyframe(1.0F, KeyframeAnimations.scaleVec(1.45F, 1.6F, 1.45F), AnimationChannel.Interpolations.LINEAR),
+                    new Keyframe(1.25F, KeyframeAnimations.scaleVec(1.0F, 1.0F, 1.0F), AnimationChannel.Interpolations.LINEAR)
             ))
             .build();
 

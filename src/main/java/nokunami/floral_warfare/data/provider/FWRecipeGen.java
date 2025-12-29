@@ -24,6 +24,25 @@ public class FWRecipeGen extends RecipeProvider {
                 .pattern("ee")
                 .unlockedBy("seed_packet", has(FWItems.SEED_PACKET.get()))
                 .save(recipe);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.SUN_BOMB.get())
+                .define('B', Items.GLASS_BOTTLE)
+                .define('#', FWItems.RADIANT_SUN.get())
+//                .define('S', FWItems.SUN.get())
+                .pattern("#B#")
+                .pattern("###")
+                .pattern(" # ")
+                .unlockedBy("sun_bomb", has(FWItems.RADIANT_SUN.get()))
+                .save(recipe);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.ICY_SUN_BOMB.get())
+                .define('B', Items.GLASS_BOTTLE)
+                .define('#', FWItems.RADIANT_SUN.get())
+//                .define('S', FWItems.SUN.get())
+                .define('I', Items.PACKED_ICE)
+                .pattern("#B#")
+                .pattern("###")
+                .pattern("I#I")
+                .unlockedBy("icy_sun_bomb", has(FWItems.SUN_BOMB.get()))
+                .save(recipe);
 
 //        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.RADIANT_SUN.get())
 //                .define('s', FWItems.SUN.get())
@@ -37,7 +56,7 @@ public class FWRecipeGen extends RecipeProvider {
                 .requires(FWItems.SUN.get(), 1)
                 .requires(Items.STRING, 1)
                 .requires(Items.LEATHER, 1)
-                .unlockedBy("sun", has(FWItems.SUN.get()))
+                .unlockedBy("sun_pouch", has(FWItems.SUN.get()))
                 .save(recipe);
     }
 }

@@ -10,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
@@ -37,69 +36,55 @@ public interface Packetable {
         return FWSounds.PLANTING_ALT.get();
     }
 
-    static void saveDefaultDataToPacketTag(AbstractPlant mob, ItemStack packet) {
+    static void saveDefaultDataToPacketTag(AbstractPlant plant, ItemStack packet) {
         CompoundTag tag = packet.getOrCreateTag();
         tag.putBoolean("ModifiedPacket", true);
-        if (mob.hasCustomName()) packet.setHoverName(mob.getCustomName());
-        if (mob.isNoAi()) tag.putBoolean("NoAI", mob.isNoAi());
-        if (mob.isSilent()) tag.putBoolean("Silent", mob.isSilent());
-        if (mob.isNoGravity()) tag.putBoolean("NoGravity", mob.isNoGravity());
-        if (mob.hasGlowingTag()) tag.putBoolean("Glowing", mob.hasGlowingTag());
-        if (mob.isInvulnerable()) tag.putBoolean("Invulnerable", mob.isInvulnerable());
-        tag.putFloat("MaxHealth", mob.getMaxHealth());
-        tag.putFloat("Health", mob.getHealth());
+        if (plant.hasCustomName()) packet.setHoverName(plant.getCustomName());
+        if (plant.isNoAi()) tag.putBoolean("NoAI", plant.isNoAi());
+        if (plant.isSilent()) tag.putBoolean("Silent", plant.isSilent());
+        if (plant.isNoGravity()) tag.putBoolean("NoGravity", plant.isNoGravity());
+        if (plant.hasGlowingTag()) tag.putBoolean("Glowing", plant.hasGlowingTag());
+        if (plant.isInvulnerable()) tag.putBoolean("Invulnerable", plant.isInvulnerable());
+        tag.putFloat("MaxHealth", plant.getMaxHealth());
+        tag.putFloat("Health", plant.getHealth());
+        if (plant.getAttribute(Attributes.ATTACK_DAMAGE) != null)
+            tag.putDouble("AttackDamage", plant.getAttributeValue(Attributes.ATTACK_DAMAGE));
 
-        if (mob.getAttribute(Attributes.ATTACK_DAMAGE) != null)
-            tag.putDouble("AttackDamage", mob.getAttributeValue(Attributes.ATTACK_DAMAGE));
-
-        if (mob.isTamed()) tag.putBoolean("Tamed", mob.isTamed());
-
-        if (mob.getOwner() != null && mob.getOwnerUUID() != null) {
-            tag.putString("Owner", mob.getOwner().getName().getString());
-            tag.putUUID("OwnerUUID", mob.getOwnerUUID());
-        } else if (mob.getOwnerUUID() != null) {
+        if (plant.isTamed()) tag.putBoolean("Tamed", plant.isTamed());
+        if (plant.getOwner() != null && plant.getOwnerUUID() != null) {
+            tag.putString("Owner", plant.getOwner().getName().getString());
+            tag.putUUID("OwnerUUID", plant.getOwnerUUID());
+        } else if (plant.getOwnerUUID() != null) {
             tag.putString("Owner", "Unknown");
-            tag.putUUID("OwnerUUID", mob.getOwnerUUID());
+            tag.putUUID("OwnerUUID", plant.getOwnerUUID());
         }
 
-        if (mob.getGardener() != null && mob.getGardenerUUID() != null) {
-            tag.putString("Gardener", mob.getGardener().getName().getString());
-            tag.putUUID("GardenerUUID", mob.getGardenerUUID());
-        } else if (mob.getGardenerUUID() != null) {
+        if (plant.getGardener() != null && plant.getGardenerUUID() != null) {
+            tag.putString("Gardener", plant.getGardener().getName().getString());
+            tag.putUUID("GardenerUUID", plant.getGardenerUUID());
+        } else if (plant.getGardenerUUID() != null) {
             tag.putString("Gardener", "Unknown");
-            tag.putUUID("GardenerUUID", mob.getGardenerUUID());
+            tag.putUUID("GardenerUUID", plant.getGardenerUUID());
         }
-
-//        if (mob.isPersistentPlant()) tag.putBoolean("PersistentPlant", mob.isPersistentPlant());
-//        if (mob.isCaffeinated()) tag.putBoolean("Caffeinated", mob.isCaffeinated());
-//        tag.putFloat("Morale", mob.getMorale());
-//        if (mob.isRooted()) tag.putBoolean("IsRooted", mob.isRooted());
-//        tag.putString("Personality1", mob.getPersonality());
+        if (plant.isOrderedToSit()) tag.putBoolean("Sit", plant.isOrderedToSit());
+        if (plant.isRooted()) tag.putBoolean("IsRooted", plant.isRooted());
     }
 
-    static void loadDefaultDataFromBucketTag(AbstractPlant mob, CompoundTag tag) {
-        if (tag.contains("NoAI")) mob.setNoAi(tag.getBoolean("NoAI"));
-        if (tag.contains("Silent")) mob.setSilent(tag.getBoolean("Silent"));
-        if (tag.contains("NoGravity")) mob.setNoGravity(tag.getBoolean("NoGravity"));
-        if (tag.contains("Glowing")) mob.setGlowingTag(tag.getBoolean("Glowing"));
-        if (tag.contains("Invulnerable")) mob.setInvulnerable(tag.getBoolean("Invulnerable"));
-        if (tag.contains("MaxHealth", 99)) mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(tag.getFloat("MaxHealth"));
-        if (tag.contains("Health", 99)) mob.setHealth(tag.getFloat("Health"));
+    static void loadDefaultDataFromBucketTag(AbstractPlant plant, CompoundTag tag) {
+        if (tag.contains("NoAI")) plant.setNoAi(tag.getBoolean("NoAI"));
+        if (tag.contains("Silent")) plant.setSilent(tag.getBoolean("Silent"));
+        if (tag.contains("NoGravity")) plant.setNoGravity(tag.getBoolean("NoGravity"));
+        if (tag.contains("Glowing")) plant.setGlowingTag(tag.getBoolean("Glowing"));
+        if (tag.contains("Invulnerable")) plant.setInvulnerable(tag.getBoolean("Invulnerable"));
+        if (tag.contains("MaxHealth", 99)) plant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(tag.getFloat("MaxHealth"));
+        if (tag.contains("Health", 99)) plant.setHealth(tag.getFloat("Health"));
+        if (tag.contains("AttackDamage", 99)) plant.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(tag.getFloat("AttackDamage"));
 
-        if (tag.contains("AttackDamage", 99)) mob.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(tag.getFloat("AttackDamage"));
-
-        if (tag.contains("Tamed")) mob.setTame(tag.getBoolean("Tamed"));
-
-        if (tag.contains("Owner")) mob.setOwnerUUID(tag.getUUID("Owner"));
-        if (tag.contains("Gardener")) mob.setGardenerUUID(tag.getUUID("Gardener"));
-//        if (tag.contains("PersistentPlant")) mob.setPersistentPlant(tag.getBoolean("PersistentPlant"));
-//        if (tag.contains("Caffeinated")) mob.setCaffeinated(tag.getBoolean("Caffeinated"));
-//        if (tag.contains("Morale")) mob.setMorale(tag.getFloat("Morale"));
-//        if (tag.contains("IsRooted")) mob.setRooted(tag.getBoolean("IsRooted"));
-//        if (tag.contains("Personality")) {
-//            Personality.setPersonality(mob, tag.getInt("Personality"));
-//        }
-//        if (tag.contains("Personality1")) mob.setPersonality(tag.getString("Personality1"));
+        if (tag.contains("Tamed")) plant.setTame(tag.getBoolean("Tamed"));
+        if (tag.contains("OwnerUUID")) plant.setOwnerUUID(tag.getUUID("OwnerUUID"));
+        if (tag.contains("GardenerUUID")) plant.setGardenerUUID(tag.getUUID("GardenerUUID"));
+        if (tag.contains("Sit")) plant.setOrderedToSit(tag.getBoolean("Sit"));
+        if (tag.contains("IsRooted")) plant.setRooted(tag.getBoolean("IsRooted"));
     }
 
     static <T extends BasePlant & Packetable> Optional<InteractionResult> packetPlantPickup(Player player, InteractionHand hand, T plant) {

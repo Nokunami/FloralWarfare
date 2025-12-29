@@ -20,7 +20,7 @@ public class CabbagePultRenderer<T extends CabbagePult> extends PlantRenderer<T,
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = !entity.isPlantAlive() || entity.isPlantSleeping() || entity.blink ? 1 : 0;
+        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
         return FWTextureUtils.CABBAGE_PULT[i];
     }
 }

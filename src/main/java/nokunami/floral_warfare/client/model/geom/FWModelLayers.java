@@ -96,6 +96,8 @@ public class FWModelLayers {
 
     public static final ModelLayerLocation SCATTER_TAIL = createLocation("scatter_tail");
 
+    public static final ModelLayerLocation AMPLIFLOWER = createLocation("ampliflower");
+
     public static void plantLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SUN_ORB, SunOrbModel::createBodyLayer);
         event.registerLayerDefinition(SUN_ORB_EMISSIVE, SunOrbModel::createEmissiveLayer);
@@ -176,7 +178,9 @@ public class FWModelLayers {
 
         event.registerLayerDefinition(FROST_PEA, FrostPeaModel::createBodyLayer);
 
-        event.registerLayerDefinition(SCATTER_TAIL, PumpCattailModel::createBodyLayer);
+        event.registerLayerDefinition(SCATTER_TAIL, ScatterTailModel::createBodyLayer);
+
+        event.registerLayerDefinition(AMPLIFLOWER, AmpliflowerModel::createBodyLayer);
     }
 
     public static final ModelLayerLocation BROWNCOAT = createLocation("browncoat");

@@ -65,4 +65,5 @@ public class PlantSunCost {
     public static final int mendingSunflower = 10;
     public static final int frostPea = 12;
     public static final int curendula = 5;
+    public static final int ampliflower = 8;
 }

@@ -3,10 +3,10 @@
   "conditions": [
     {
       "condition": "forge:loot_table_id",
-      "loot_table_id": "minecraft:chest/ruined_portal"
+      "loot_table_id": "minecraft:chests/ruined_portal"
     },
     {
-      "chance": 0.08,
+      "chance": 0.1,
       "condition": "minecraft:random_chance"
     }
   ],

@@ -178,28 +178,27 @@ public class MendingSunflowerModel<T extends Curendula> extends HierarchicalMode
         resetPosRot();
         float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
 
-        if (entity.isPlantAlive()) {
-            if (!entity.isPlantSleeping()) {
-                this.head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-                this.head.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-                this.stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-                this.stem.xRot = headPitch * ((float)Math.PI / 180F) * 0.75F;
-                this.animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
-                this.animate(entity.idleAnim, SunflowerAnimation.leafIdle, ageInTicks, speed);
-            }
-            this.animate(entity.sleepingStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
-            this.animate(entity.sleepingStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
-            this.animate(entity.sleepingIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
+        if (entity.canPerformActions()) {
+            this.head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+            this.head.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+            this.stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+            this.stem.xRot = headPitch * ((float)Math.PI / 180F) * 0.75F;
         }
         if (entity.walkAnimation.speed() > 0.01) {
             stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 //            FWModelUtils.leafWalkingAnimation(stemBase, limbSwing, limbSwingAmount, f);
         }
-        this.animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
-        if (!entity.getMood(IS_DEPRESSED))
+        if (!entity.getMood(IS_DEPRESSED)) {
             this.animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, speed);
-	}
+        }
+        this.animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
+        this.animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
+        this.animate(entity.idleAnim, SunflowerAnimation.leafIdle, ageInTicks, speed);
+        this.animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
+        this.animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
+        this.animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
+    }
 
     public void resetPosRot() {
         FWModelUtils.defaultPos(bone, 0, 24, 0);

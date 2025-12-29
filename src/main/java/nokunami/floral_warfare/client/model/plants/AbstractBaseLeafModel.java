@@ -66,15 +66,14 @@ public abstract class AbstractBaseLeafModel<T extends BasePlant> extends FWHiera
     }
 
     @Override
-    public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        animate(entity.sit, BaseLeafAnimation.plantSit, ageInTicks);
-        animate(entity.unSit, BaseLeafAnimation.plantUnsit, ageInTicks);
+    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
+        animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
     }
 
     public void resetPosRot() {
         setBone(bone);
         setBase(stemBase);
-        setPart(leaf1).rot(-0.2618, -0.7854, 0);
         setPart(leaf1).rot(-0.2618, -0.7854, 0);
         setPart(leaf2).rot(-0.2618, 0.7854, 0);
         setPart(leaf3).rot(-0.2618, -2.3562, 0);
@@ -96,11 +95,11 @@ public abstract class AbstractBaseLeafModel<T extends BasePlant> extends FWHiera
     public void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks) {
         float fallX = (float) (fall * Math.toRadians(30));
         float fallZ = (float) (fall * Math.toRadians(30));
-        ModelPart stemBase = modelRoot().getChild("stemBase");
-        ModelPart leaf1 = stemBase.getChild("leaf1");
-        ModelPart leaf2 = stemBase.getChild("leaf2");
-        ModelPart leaf3 = stemBase.getChild("leaf3");
-        ModelPart leaf4 = stemBase.getChild("leaf4");
+//        ModelPart stemBase = modelRoot().getChild("stemBase");
+//        ModelPart leaf1 = stemBase.getChild("leaf1");
+//        ModelPart leaf2 = stemBase.getChild("leaf2");
+//        ModelPart leaf3 = stemBase.getChild("leaf3");
+//        ModelPart leaf4 = stemBase.getChild("leaf4");
         boolean flag = entity.getFallFlyingTicks() > 4;
         float limit = 1.5F;
         if (flag) {

@@ -3,12 +3,13 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 4.12
 // Paste this class into your mod and generate all required imports
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.DoomShroomAnimation;
 import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.bombard.DoomShroom;
@@ -39,14 +40,26 @@ public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (entity.canPerformActions()) {
+            boolean lookingDown = headPitch > 0;
+            bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+            float boneXRot = headPitch * ((float)Math.PI / 180F) * -0.125F;
+            if (lookingDown) boneXRot = headPitch * ((float)Math.PI / 180F) * 0.5F;
+            bone.xRot += boneXRot;
+            cap.xRot += headPitch * ((float)Math.PI / 180F) * (lookingDown ? 0.1F : 0.5F);
+            float head = Mth.clamp(headPitch * ((float) Math.PI / 180F) * 2F, -2, 0);
+            if (lookingDown) head = Mth.clamp(headPitch * ((float) Math.PI / 180F) * -2F, -2, 0);
+            cap.y -= head;
+//            cap.y -= Mth.clamp(headPitch * ((float) Math.PI / 180F) * 2F, -2, 0);
+        }
         animate(entity.idleAnim, DoomShroomAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, DoomShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, DoomShroomAnimation.revive, ageInTicks);
         animate(entity.actionAnim1, DoomShroomAnimation.explode, ageInTicks);
         animate(entity.actionAnim2, DoomShroomAnimation.attack, ageInTicks);
-        animate(entity.sleepingStartAnim, DoomShroomAnimation.sleepStart, ageInTicks);
-        animate(entity.sleepingStopAnim, DoomShroomAnimation.sleepStop, ageInTicks);
-        animate(entity.sleepingIdleAnim, DoomShroomAnimation.sleepIdle, ageInTicks);
+        animate(entity.sleepStartAnim, DoomShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, DoomShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, DoomShroomAnimation.sleepIdle, ageInTicks);
 	}
 
     @Override

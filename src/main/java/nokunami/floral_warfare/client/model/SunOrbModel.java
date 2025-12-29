@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.common.entity.SunOrb;
+import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;

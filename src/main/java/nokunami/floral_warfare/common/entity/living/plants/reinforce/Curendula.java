@@ -1,17 +1,11 @@
 package nokunami.floral_warfare.common.entity.living.plants.reinforce;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -22,44 +16,30 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.api.plantTypes.IHealerPlant;
 import nokunami.floral_warfare.common.ModParticleUtil;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.HealingSunOrb;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
+import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.HealTargetedGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.HealerSeekGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.support.NearestSupportGoal;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.common.item.SunPouchItem;
-import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.common.registries.FWSounds;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class Curendula extends BasePlant implements IHealerPlant {
-    private static final EntityDataAccessor<Integer> SOLAR_BANK = SynchedEntityData.defineId(Curendula.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> ACCUMULATE_TICK = SynchedEntityData.defineId(Curendula.class, EntityDataSerializers.INT);
-    public int particleType = 0;
-    public int defaultHealTick = 120;
-    protected List<LivingEntity> list = new ArrayList<>();
-    @Nullable
-    public LivingEntity healingTarget;
+public class Curendula extends AbstractSupportPlant {
 
-    public Curendula(EntityType<? extends BasePlant> type, Level level) {
+    public Curendula(EntityType<? extends AbstractSupportPlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.curendula);
-        setActTick(getDefaultHealTick());
     }
 
     @Override
@@ -74,15 +54,15 @@ public class Curendula extends BasePlant implements IHealerPlant {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(0, new HealTargetedGoal<>(this));
+        goalSelector.addGoal(0, new PlantSupportGoal<>(this));
         goalSelector.addGoal(1, new AccumulateSolarBankGoal<>(this, 800));
     }
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(0, new HealerSeekGoal<>(this, BasePlant.class, true, MobUtil::validReviveTarget));
-        targetSelector.addGoal(1, new HealerSeekGoal<>(this, LivingEntity.class, true, (e) -> MobUtil.validEffectTarget(e, MobEffectCategory.HARMFUL) && !(MobUtil.isValidAttackTarget(this, e) || MobUtil.isTargetingFriendly(e))));
-        targetSelector.addGoal(2, new HealerSeekGoal<>(this, BasePlant.class, true, MobUtil::validHealTarget));
+        targetSelector.addGoal(0, new NearestSupportGoal<>(this, BasePlant.class, true, MobUtil::validReviveTarget));
+        targetSelector.addGoal(1, new NearestSupportGoal<>(this, LivingEntity.class, true, (e) -> MobUtil.validEffectTarget(e, MobEffectCategory.HARMFUL) && !(MobUtil.isValidAttackTarget(this, e) || MobUtil.isTargetingFriendly(e))));
+        targetSelector.addGoal(2, new NearestSupportGoal<>(this, BasePlant.class, true, MobUtil::validHealTarget));
     }
 
     @Override
@@ -93,7 +73,7 @@ public class Curendula extends BasePlant implements IHealerPlant {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 10)
+                .add(Attributes.MAX_HEALTH, 20)
                 .add(Attributes.ATTACK_DAMAGE, 3)
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
@@ -102,102 +82,25 @@ public class Curendula extends BasePlant implements IHealerPlant {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(SOLAR_BANK, 0);
-        entityData.define(ACCUMULATE_TICK, 800);
-    }
-
-    @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("SolarBank", getSolarBank());
-        tag.putInt("AccumulateTick", getAccumulateTick());
-    }
-
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        setSolarBank(tag.getInt("SolarBank"));
-        setAccumulateTick(tag.getInt("AccumulateTick"));
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-
-        float f = getActTick() < getAnimDelay() ? 1 : -2;
-        brightnessLayerO = brightnessLayer;
-        brightnessLayer = Mth.clamp(brightnessLayer + (f / (getAnimDelay())), 0, 1);
-    }
-
-    @Override
     public void aiStep() {
         super.aiStep();
-        list = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(8), e -> !(e instanceof Enemy));
+        supportList = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(8), e -> !(e instanceof Enemy) || e instanceof BasePlant || e instanceof Player);
     }
-
-    @Override
-    public int getDefaultHealTick() { return defaultHealTick; }
-
-    @Override
-    public int getMaxSolarBank() { return 64; }
-
-    @Override
-    public int getSolarBank() { return entityData.get(SOLAR_BANK); }
-    @Override
-    public void setSolarBank(int solarBank) { entityData.set(SOLAR_BANK, solarBank); }
-
-    @Override
-    public int getAccumulateTick() { return entityData.get(ACCUMULATE_TICK); }
-
-    @Override
-    public void setAccumulateTick(int accumulateTick) { entityData.set(ACCUMULATE_TICK, accumulateTick); }
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, 10, 20);
+        MobUtil.tamedHealthStat(this, tamed, 20, 30);
         MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, tamed, 3, 4);
     }
 
-    @Override
-    public void saveToPacketTag(ItemStack stack) {
-        super.saveToPacketTag(stack);
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putInt("SolarBank", getSolarBank());
-        tag.putInt("AccumulateTick", getAccumulateTick());
-    }
-
-    @Override
-    public void loadFromPacketTag(CompoundTag tag) {
-        super.loadFromPacketTag(tag);
-        if (tag.contains("SolarBank")) setSolarBank(tag.getInt("SolarBank"));
-        if (tag.contains("AccumulateTick")) setAccumulateTick(tag.getInt("AccumulateTick"));
-    }
-
-    @Override
-    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-
-        if ((itemStack.is(FWItems.SUN.get()) || itemStack.is(FWItems.SUN_POUCH.get())) && getHealth() >= getMaxHealth() && getSolarBank() < 64) {
-            playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
-            setSolarBank(getSolarBank() + 1);
-            if (!player.getAbilities().instabuild) {
-                if (itemStack.is(FWItems.SUN_POUCH.get())) {
-                    SunPouchItem.removeSun(itemStack, 1);
-                } else {
-                    itemStack.shrink(1);
-                }
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return super.mobInteract(player, hand);
-    }
+    @Override public boolean requestForSun() { return getSupportTarget() != null && getSolarBank() < 20; }
 
     public void healTargets() {
         if (this.level() instanceof ServerLevel) {
-            HealingSunOrb.spawnSun((ServerLevel) level(), position(), this);
-            setSolarBank(getSolarBank() - 1);
+            if (getSolarBank() > 0) {
+                PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), this, true, 0.025 + (getAttackDamage() / 4));
+                setSolarBank(getSolarBank() - 1);
+            }
         }
     }
 
@@ -206,7 +109,7 @@ public class Curendula extends BasePlant implements IHealerPlant {
             Iterator<MobEffectInstance> itr = mob.getActiveEffectsMap().values().iterator();
             while (itr.hasNext()) {
                 MobEffectInstance effect = itr.next();
-                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL && getSolarBank() > 0) {
                     mob.effectsDirty = true;
                     if (!mob.level().isClientSide) {
                         effect.getEffect().removeAttributeModifiers(mob, mob.getAttributes(), effect.getAmplifier());
@@ -220,57 +123,36 @@ public class Curendula extends BasePlant implements IHealerPlant {
     }
 
     public void reviveTargets() {
-        if (getHealingTarget() instanceof BasePlant plant) {
+        if (getSupportTarget() instanceof BasePlant plant) {
             ModParticleUtil.particleSpawner(level(), plant.position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 5));
-            if (plant.getDeathTime() > 2400) {
+            if (plant.getSwoonTime() > 2400 && getSolarBank() > 5) {
                 setSolarBank(getSolarBank() - 5);
                 plant.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 1));
                 plant.revivePlant((float) ((plant.getMaxHealth() / 10) + getAttributeValue(Attributes.ATTACK_DAMAGE)));
-            } else {
+            } else if (getSolarBank() > 0) {
                 setSolarBank(getSolarBank() - 1);
-                plant.setDeathTime(plant.getDeathTime() + 200);
+                plant.setSwoonTime(plant.getSwoonTime() + 200);
             }
         }
     }
 
-    @Override
-    public boolean isHealingPaused() {
-        return getSolarBank() <= 0 || getSearchTarget().isEmpty();
-    }
+    @Override public boolean isAbleToSupport() { return super.isAbleToSupport() && !getSearchTarget().isEmpty(); }
 
-    @Override
-    public List<LivingEntity> getSearchTarget() {
-        return list;
-    }
+    @Override public boolean shouldPathToTarget() { return !isRooted() && !isOrderedToSit() && getSolarBank() > 0; }
 
-    @Override
-    public @Nullable LivingEntity getHealingTarget() {
-        return healingTarget;
-    }
-
-    @Override
-    public void setHealingTarget(@Nullable LivingEntity healingTarget) {
-        this.healingTarget = healingTarget;
-    }
-
-    public boolean targetsForHeal() {
-        return getSearchTarget().stream().anyMatch(e -> e instanceof BasePlant && MobUtil.isEntityHurt(e));
-    }
+    @Override public boolean targetsForHeal() { return getSearchTarget().stream().anyMatch(e -> e instanceof AbstractPlant plant && plant.isPlantAlive() && MobUtil.isEntityHurt(e)) && getSolarBank() > 0 && super.targetsForHeal(); }
 
     @Override
     public boolean targetsForEffect() {
         Predicate<LivingEntity> predicate = e -> e.getActiveEffects().stream().anyMatch(m -> m.getEffect().getCategory().equals(MobEffectCategory.HARMFUL)) /*&& (e instanceof Mob m && m.getTarget() != this)*/;
-        return getSearchTarget().stream().anyMatch(predicate);
+        return getSearchTarget().stream().anyMatch(predicate) && super.targetsForEffect();
     }
 
     @Override
     public boolean targetsForRevive() {
         Predicate<LivingEntity> predicate = e -> e instanceof BasePlant p && !p.isPlantAlive() && p.getTarget() != this;
-        return getSearchTarget().stream().anyMatch(predicate) && getSolarBank() >= 7;
+        return getSearchTarget().stream().anyMatch(predicate) && getSolarBank() >= 7 && super.targetsForRevive();
     }
 
-    @Override
-    public ActionProperties actConfig() {
-        return new ActionProperties().actStatus(true).animDelay(15).actionDelay(120);
-    }
+    @Override public ActionProperties actConfig() { return new ActionProperties().actStatus(true).animDelay(15).actionDelay(60); }
 }

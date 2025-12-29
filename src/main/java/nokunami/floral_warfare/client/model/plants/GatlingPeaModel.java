@@ -171,63 +171,63 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractBaseLeafModel
 
     @Override
     public void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks) {
-//        super.extraAnim(entity, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
-        ModelPart stemBase = modelRoot().getChild("stemBase");
-        ModelPart leaf1 = stemBase.getChild("leaf1");
-        ModelPart leaf2 = stemBase.getChild("leaf2");
-        ModelPart leaf3 = stemBase.getChild("leaf3");
-        ModelPart leaf4 = stemBase.getChild("leaf4");
-//        float sitX = entity.isInSittingPose() ? (float) Math.toRadians(5) : 0,
-//                sitZ = entity.isInSittingPose() ? (float) Math.toRadians(5) : 0;
-//        FWModelUtils.setLeafDefaults(stemBase, 0.1745F + sitX, 0, 0.1745F + sitZ);
-//        FWModelUtils.setLeafDefaults(stemBase, 0.1745F, 0, 0.1745F);
-        boolean flag = entity.getFallFlyingTicks() > 4;
-        float limit = 1.5F;
-        if (flag) {
-            limit = (float)entity.getDeltaMovement().lengthSqr();
-            limit /= 0.25F;
-            limit *= limit * limit;
-        }
-        if (entity.walkAnimation.speed() > 0.01 && !entity.isRooted()) {
-            root().y -= limbSwingAmount * 2;
-//            bone.y -= limbSwingAmount * 2;
-        }
-
-        float rot1 = 0.25F;
-        float rot2 = 0.25F;
-        float swingM1 = 1F;
-        float swingW1 = 1F;
-        float[] sinRotLimb = sinValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
-        float[] sinRotLimb1 = sinValues(-limbSwing, 1, -limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
-        float[] sinRotBody = sinValues(bodyRot, 1, bodyRot, 1, 2, bodyRotAmount, 0.25F, limit);
-        float[] cosRot = cosValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
-        float[] cosRotBody = cosValues(bodyRot, 1, -bodyRot, 1, 2, bodyRotAmount, 0.25F, limit);
-        float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / limit;
-        float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / limit;
-        float wRot1 = Mth.sin(limbSwing * swingW1) * 4 * limbSwingAmount * rot1 / limit;
-        float wRot2 = Mth.sin((limbSwing * swingW1) + Mth.PI) * 4 * limbSwingAmount * rot1 / limit;
-        float wRot3 = Mth.sin(limbSwing * swingW1) * 1.25F * limbSwingAmount * rot1 / limit;
-        float cosRot1 = (Math.max(0, Mth.cos(limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / limit;
-        float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
-        float cosRot3 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
-
-//        if (shouldAnimate || entity.isAlive() && !entity.isInSittingPose()) {
+        super.extraAnim(entity, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
+//        ModelPart stemBase = modelRoot().getChild("stemBase");
+//        ModelPart leaf1 = stemBase.getChild("leaf1");
+//        ModelPart leaf2 = stemBase.getChild("leaf2");
+//        ModelPart leaf3 = stemBase.getChild("leaf3");
+//        ModelPart leaf4 = stemBase.getChild("leaf4");
+////        float sitX = entity.isInSittingPose() ? (float) Math.toRadians(5) : 0,
+////                sitZ = entity.isInSittingPose() ? (float) Math.toRadians(5) : 0;
+////        FWModelUtils.setLeafDefaults(stemBase, 0.1745F + sitX, 0, 0.1745F + sitZ);
+////        FWModelUtils.setLeafDefaults(stemBase, 0.1745F, 0, 0.1745F);
+//        boolean flag = entity.getFallFlyingTicks() > 4;
+//        float limit = 1.5F;
+//        if (flag) {
+//            limit = (float)entity.getDeltaMovement().lengthSqr();
+//            limit /= 0.25F;
+//            limit *= limit * limit;
 //        }
-//        leaf1.xRot += 1;
-//        leaf1.offsetRotation(new Vector3f(sinRot2 + fallX, cosRot1, sinRot1 - fallZ));
-//        leaf2.offsetRotation(new Vector3f(sinRot1 + fallX, cosRot1, -sinRot2 + fallZ));
-//        leaf3.offsetRotation(new Vector3f(sinRot2 - fallX, cosRot2, -sinRot1 - fallZ));
-//        leaf4.offsetRotation(new Vector3f(sinRot1 - fallX, cosRot2, sinRot2 + fallZ));
-//        leaf1.offsetRotation(new Vector3f(sinRotLimb[1] + fallX, cosRot1, sinRotLimb[0] - fallZ));
-//        leaf2.offsetRotation(new Vector3f(sinRotLimb[0] + fallX, cosRot1, -sinRotLimb[1] + fallZ));
-//        leaf3.offsetRotation(new Vector3f(sinRotLimb[1] - fallX, cosRot2, -sinRotLimb[0] - fallZ));
-//        leaf4.offsetRotation(new Vector3f(sinRotLimb[0] - fallX, cosRot2, sinRotLimb[1] + fallZ));
-
-//        leaf1.offsetRotation(new Vector3f(sinRotLimb[0] + sinRotBody[0] + fallX, cosRot1 + cosRotBody[0], 0));
-        float walkRot = limbSwingAmount * 0.25F;
-        leaf1.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot1, wRot2));
-        leaf2.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot1, wRot2));
-        leaf3.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot2, wRot3));
-        leaf4.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot2, wRot3));
+//        if (entity.walkAnimation.speed() > 0.01 && !entity.isRooted()) {
+//            root().y -= limbSwingAmount * 2;
+////            bone.y -= limbSwingAmount * 2;
+//        }
+//
+//        float rot1 = 0.25F;
+//        float rot2 = 0.25F;
+//        float swingM1 = 1F;
+//        float swingW1 = 1F;
+//        float[] sinRotLimb = sinValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
+//        float[] sinRotLimb1 = sinValues(-limbSwing, 1, -limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
+//        float[] sinRotBody = sinValues(bodyRot, 1, bodyRot, 1, 2, bodyRotAmount, 0.25F, limit);
+//        float[] cosRot = cosValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 0.25F, limit);
+//        float[] cosRotBody = cosValues(bodyRot, 1, -bodyRot, 1, 2, bodyRotAmount, 0.25F, limit);
+//        float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / limit;
+//        float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / limit;
+//        float wRot1 = Mth.sin(limbSwing * swingW1) * 4 * limbSwingAmount * rot1 / limit;
+//        float wRot2 = Mth.sin((limbSwing * swingW1) + Mth.PI) * 4 * limbSwingAmount * rot1 / limit;
+//        float wRot3 = Mth.sin(limbSwing * swingW1) * 1.25F * limbSwingAmount * rot1 / limit;
+//        float cosRot1 = (Math.max(0, Mth.cos(limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / limit;
+//        float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
+//        float cosRot3 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
+//
+////        if (shouldAnimate || entity.isAlive() && !entity.isInSittingPose()) {
+////        }
+////        leaf1.xRot += 1;
+////        leaf1.offsetRotation(new Vector3f(sinRot2 + fallX, cosRot1, sinRot1 - fallZ));
+////        leaf2.offsetRotation(new Vector3f(sinRot1 + fallX, cosRot1, -sinRot2 + fallZ));
+////        leaf3.offsetRotation(new Vector3f(sinRot2 - fallX, cosRot2, -sinRot1 - fallZ));
+////        leaf4.offsetRotation(new Vector3f(sinRot1 - fallX, cosRot2, sinRot2 + fallZ));
+////        leaf1.offsetRotation(new Vector3f(sinRotLimb[1] + fallX, cosRot1, sinRotLimb[0] - fallZ));
+////        leaf2.offsetRotation(new Vector3f(sinRotLimb[0] + fallX, cosRot1, -sinRotLimb[1] + fallZ));
+////        leaf3.offsetRotation(new Vector3f(sinRotLimb[1] - fallX, cosRot2, -sinRotLimb[0] - fallZ));
+////        leaf4.offsetRotation(new Vector3f(sinRotLimb[0] - fallX, cosRot2, sinRotLimb[1] + fallZ));
+//
+////        leaf1.offsetRotation(new Vector3f(sinRotLimb[0] + sinRotBody[0] + fallX, cosRot1 + cosRotBody[0], 0));
+//        float walkRot = limbSwingAmount * 0.25F;
+//        leaf1.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot1, wRot2));
+//        leaf2.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot1, wRot2));
+//        leaf3.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot2, wRot3));
+//        leaf4.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot2, wRot3));
     }
 }

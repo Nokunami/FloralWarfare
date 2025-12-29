@@ -11,6 +11,8 @@
     "floral_warfare:puff_shroom",
     "floral_warfare:sun_shroom",
     "floral_warfare:fume_shroom",
+    "floral_warfare:scaredy_shroom",
+    "floral_warfare:ice_shroom",
     "floral_warfare:doom_shroom",
     "floral_warfare:threepeater",
     "floral_warfare:threepeater_head",
@@ -22,6 +24,8 @@
     "floral_warfare:firepea",
     "floral_warfare:electro_pea",
     "floral_warfare:scatter_tail",
-    "floral_warfare:curendula"
+    "floral_warfare:curendula",
+    "floral_warfare:frost_pea",
+    "floral_warfare:ampliflower"
   ]
 }

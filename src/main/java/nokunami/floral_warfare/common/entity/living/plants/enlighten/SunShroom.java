@@ -9,25 +9,24 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.living.plants.SunProducingPlant;
+import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractSunProducer;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class SunShroom extends SunProducingPlant {
+public class SunShroom extends AbstractSunProducer {
     private static final EntityDataAccessor<Integer> GROWTH_TICK = SynchedEntityData.defineId(SunShroom.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GROWN = SynchedEntityData.defineId(SunShroom.class, EntityDataSerializers.BOOLEAN);
 
-    public SunShroom(EntityType<? extends SunProducingPlant> type, Level level) {
+    public SunShroom(EntityType<? extends AbstractSunProducer> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.sunShroom);
-        setSunAnim(20);
     }
 
     @Override
-    public @NotNull SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
         setGrowthTick(2400);
         return super.finalizeSpawn(level, difficulty, type, data, tag);
     }
@@ -118,8 +117,8 @@ public class SunShroom extends SunProducingPlant {
         return isGrown() ? 24 : 8;
     }
 
-//    @Override
-//    public ActionProperties actConfig() {
-//        return new ActionProperties();
-//    }
+    @Override
+    public ActionProperties actConfig() {
+        return new ActionProperties().actionDelay(800).animDelay(15);
+    }
 }

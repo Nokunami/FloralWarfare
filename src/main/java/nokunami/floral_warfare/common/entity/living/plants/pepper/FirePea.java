@@ -16,7 +16,7 @@ public class FirePea extends AbstractPeashooter {
         super(type, level);
         setSunCost(PlantSunCost.firePea);
         setWateringAnim();
-        setPeaType(2);
+        setPeaType(10);
     }
 
     @Override

@@ -40,7 +40,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
     @Override
     public boolean canUse() {
         if (mob.isChewing()) return false;
-        if (mob.isTame() && !mob.isRooted() && mob.canPerformActions()) {
+        if (mob.isTamed() && !mob.isRooted() && mob.canPerformActions()) {
             long i = mob.level().getGameTime();
             if (i - lastCanUseCheck < COOLDOWN_BETWEEN_CAN_USE_CHECKS) {
                 return false;
@@ -74,17 +74,6 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
     public boolean canContinueToUse() {
         if (!mob.isChewing()) {
             LivingEntity livingentity = this.mob.getTarget();
-//            if (livingentity == null) {
-//                return false;
-//            } else if (!livingentity.isAlive()) {
-//                return false;
-//            } else if (!this.followingTargetEvenIfNotSeen) {
-//                return !this.mob.getNavigation().isDone();
-//            } else if (!this.mob.isWithinRestriction(livingentity.blockPosition())) {
-//                return false;
-//            } else {
-//                return !(livingentity instanceof Player) || !livingentity.isSpectator() && !((Player)livingentity).isCreative();
-//            }
             if (livingentity == null || !livingentity.isAlive() || !mob.isWithinRestriction(livingentity.blockPosition())) {
                 return false;
             } else if (!followingTargetEvenIfNotSeen) {
@@ -102,7 +91,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
         anim = false;
         mob.setAggressive(true);
 
-        if (mob.isTame() && !mob.isRooted()) {
+        if (mob.isTamed() && !mob.isRooted()) {
             mob.getNavigation().moveTo(path, speedModifier);
             ticksUntilNextPathRecalculation = 0;
         }
@@ -118,7 +107,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
         }
 
         mob.setAggressive(false);
-        if (mob.isTame() && !mob.isRooted()) {
+        if (mob.isTamed() && !mob.isRooted()) {
             mob.getNavigation().stop();
         }
     }
@@ -171,7 +160,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
         if (livingentity != null) {
             mob.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
             double d0 = mob.getPerceivedTargetDistanceSquareForMeleeAttack(livingentity);
-            if (mob.isTame() && !mob.isRooted()) {
+            if (mob.isTamed() && !mob.isRooted()) {
                 ticksUntilNextPathRecalculation = Math.max(ticksUntilNextPathRecalculation - 1, 0);
                 if ((followingTargetEvenIfNotSeen || mob.getSensing().hasLineOfSight(livingentity)) && ticksUntilNextPathRecalculation <= 0 && (pathedTargetX == 0.0D && pathedTargetY == 0.0D && pathedTargetZ == 0.0D || livingentity.distanceToSqr(pathedTargetX, pathedTargetY, pathedTargetZ) >= 1.0D || mob.getRandom().nextFloat() < 0.05F)) {
                     pathedTargetX = livingentity.getX();

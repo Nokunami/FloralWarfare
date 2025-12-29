@@ -186,7 +186,7 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
         }
         float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
 
-        if (entity.isPlantAlive() && !entity.isPlantSleeping() || !(entity.getSunDelay() < entity.getSunAnim())) {
+        if (entity.canPerformActions() || !(entity.getActTick() < entity.getAnimDelay())) {
             float pitch = headPitch * ((float) Math.PI / 180F);
             head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
             if (headPitch < 0)
@@ -195,18 +195,18 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
             if (headPitch > 0)
                 stem.xRot = (float) (pitch - (pitch * 0.1));
         }
-        animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
-        animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, speed);
-        animate(entity.sleepingStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
-        animate(entity.sleepingStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
-        animate(entity.sleepingIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
         if (entity.walkAnimation.speed() > 0.01) {
             stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
+        animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
+        animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, speed);
         animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
         if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, speed);
-	}
+        animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
+        animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
+        animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
+    }
 
     public void resetPosRot() {
         super.resetPosRot();

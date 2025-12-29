@@ -20,7 +20,7 @@ public class CattailRenderer<T extends Cattail> extends PlantRenderer<T, Cattail
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = !entity.isPlantAlive() || entity.isPlantSleeping() || entity.blink ? 1 : 0;
+        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
         return FWTextureUtils.CATTAIL[i];
     }
 }

@@ -82,7 +82,7 @@ public class ElectroPeaProjectile extends BasePlantProjectile {
                         getX() + vec3.x / f, getY() + vec3.y / f, getZ() + vec3.z / f,
                         -vec3.x/f, -vec3.y/f, -vec3.z/f);
 
-        List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(3), c -> MobUtil.isSeenAsEnemy(this, c));
+        List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(6), c -> MobUtil.isSeenAsEnemy(this, c));
         for (Mob target : list) {
             if (tickCount % 10 == 0) {
                 MobUtil.customHurt(target, FWDamageTypes.FILA, (float) getBaseDamage()/2);

@@ -29,7 +29,7 @@ public class WallNutEyesLayer<T extends WallNut> extends RenderLayer<T, WallnutM
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
             int i = entity.getDegradationStage();
-            boolean blink = !entity.isPlantAlive() || entity.isPlantSleeping() || entity.blink;
+            boolean blink = !entity.canPerformActions() || entity.blink;
             renderColoredCutoutModel(this.getParentModel(), eyes(i, blink), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }
     }

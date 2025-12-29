@@ -42,21 +42,19 @@ public class PuffShroomModel<T extends PuffShroom> extends AbstractShroomModel<T
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (entity.isPlantAlive()) {
-            if (!entity.isPlantSleeping()) {
-                bone.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                bone.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-                cap.xRot = headPitch * ((float)Math.PI / 180F) * 0.15F;
-                animate(entity.idleAnim, PuffShroomAnimation.idle, ageInTicks);
-            }
-            animate(entity.sleepingStartAnim, PuffShroomAnimation.sleepStart, ageInTicks);
-            animate(entity.sleepingStopAnim, PuffShroomAnimation.sleepStop, ageInTicks);
-            animate(entity.sleepingIdleAnim, PuffShroomAnimation.sleepIdle, ageInTicks);
-            animate(entity.actionAnim1, PuffShroomAnimation.shoot, ageInTicks);
+        if (entity.canPerformActions()) {
+            bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+            bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+            cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
         }
+        animate(entity.idleAnim, PuffShroomAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, PuffShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, PuffShroomAnimation.revive, ageInTicks);
-	}
+        animate(entity.actionAnim1, PuffShroomAnimation.shoot, ageInTicks);
+        animate(entity.sleepStartAnim, PuffShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, PuffShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, PuffShroomAnimation.sleepIdle, ageInTicks);
+    }
 
     @Override
     public void resetPosRot() {

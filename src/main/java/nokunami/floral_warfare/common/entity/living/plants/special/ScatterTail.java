@@ -18,8 +18,8 @@ import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantDefendAttackGoal;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractRangedPlant;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinSeedProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
@@ -52,7 +52,7 @@ public class ScatterTail extends AbstractRangedPlant {
                 .add(Attributes.ATTACK_DAMAGE, 2)
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.FOLLOW_RANGE, 36)
+                .add(Attributes.FOLLOW_RANGE, 48)
                 ;
     }
 
@@ -118,7 +118,7 @@ public class ScatterTail extends AbstractRangedPlant {
         Vec3 pos = eyePos.add(offsetToTarget.normalize().scale(0.5));
         seed.setSplashRadius(0.25);
         seed.setWeight(0.05);
-        seed.projectileSetup(getAttributeValue(Attributes.ATTACK_DAMAGE));
+        seed.projectileSetup(getAttackDamage() * 4);
 
         float pX = (float) (bomb.getViewXRot(tickCount) + xOffset);
         float pY = (float) (bomb.getViewYRot(tickCount) + yOffset);
@@ -157,7 +157,7 @@ public class ScatterTail extends AbstractRangedPlant {
 
     @Override
     public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
-        if (!isPlantSleeping() && player.getItemInHand(hand).isEmpty() && animationDelay <= 0 && player.isSecondaryUseActive()) {
+        if (!isSleeping() && player.getItemInHand(hand).isEmpty() && animationDelay <= 0 && player.isSecondaryUseActive()) {
             setMode(!getMode());
             sendAnimEvent(3);
             animationDelay = 20;

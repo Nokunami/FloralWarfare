@@ -6,13 +6,12 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 5.0.
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.IceShroomAnimation;
 import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.winter.IceShroom;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.*;
+import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
 
 public class IceShroomModel<T extends IceShroom> extends AbstractShroomModel<T> {
     private final ModelPart head;
@@ -44,57 +43,19 @@ public class IceShroomModel<T extends IceShroom> extends AbstractShroomModel<T> 
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        boolean flag = entity.getFallFlyingTicks() > 4;
-        boolean walking = entity.walkAnimation.isMoving();
-        float limit = 1.5F;
-        if (flag) {
-            limit = (float)entity.getDeltaMovement().lengthSqr();
-            limit /= 0.25F;
-            limit *= limit * limit;
-        }
-
-        float rot1 = 2F;
-        float rot12 = 0.2F;
-        float rot2 = 0.25F;
-        float swingM1 = 1F;
-        float[] sinRot = sinValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 2, limit);
-        float[] cosRot11 = cosValues(limbSwing, 1, limbSwing, 1, 2, limbSwingAmount, 2, limit);
-        float[] cosRot111 = cosValues(-limbSwing, 0.5F, -limbSwing, swingM1, 2, limbSwingAmount, rot12, limit);
-        float sinRot1 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot1 / limit;
-        float sinRot12 = (Math.max(0, Mth.sin(limbSwing * swingM1)) + Math.max(0, Mth.sin(limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
-        float sinRot2 = (Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI)) + Math.max(0, Mth.sin(limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot1 / limit;
-        float cosRot1 = (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot2 / limit;
-        float cosRot12 = (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
-        float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
-
-
-        float bodSwing = entity.bodyRotation.position();
-        float bodSwingAmount = entity.bodyRotation.speed();
-        float bRot = (Math.max(0, Mth.cos(-bodSwing * swingM1)) + Math.min(0, Mth.cos(-bodSwing * swingM1))) * 2 * bodSwingAmount * rot2 / limit;
-
-        if (entity.isPlantAlive()) {
-//            bone.y += limbSwing;
-//            bone.y -= sinRot1;
-//            bone.y -= sinRot[0];
-//            bone.z -= sinRot2;
-//            bone.z -= sinRot[1];
-//            bone.yScale -= cosRot12;
-//            bone.yScale -= cosRot111[0];
-//            stemBase.xRot += cosRot1;
-            if (!entity.isPlantSleeping()) {
-                stemBase.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                stemBase.xRot += (headPitch * ((float)Math.PI / 180F) * 0.25F);
-                cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
-            }
+        if (entity.canPerformActions()) {
+            stemBase.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+            stemBase.xRot += (headPitch * ((float)Math.PI / 180F) * 0.25F);
+            cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
         }
         animate(entity.idleAnim, IceShroomAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, IceShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, IceShroomAnimation.revive, ageInTicks);
         animate(entity.actionAnim1, IceShroomAnimation.explode, ageInTicks);
         animate(entity.actionAnim2, IceShroomAnimation.attack, ageInTicks);
-        animate(entity.sleepingStartAnim, IceShroomAnimation.sleepStart, ageInTicks);
-        animate(entity.sleepingStopAnim, IceShroomAnimation.sleepStop, ageInTicks);
-        animate(entity.sleepingIdleAnim, IceShroomAnimation.sleepIdle, ageInTicks);
+        animate(entity.sleepStartAnim, IceShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, IceShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, IceShroomAnimation.sleepIdle, ageInTicks);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package nokunami.floral_warfare.event;
 
+import com.Harbinger.Spore.Core.Seffects;
+import com.Harbinger.Spore.Spore;
 import com.github.sculkhorde.core.ModMobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -23,6 +25,7 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.ModCheck;
+import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 
 import java.util.List;
 
@@ -48,6 +51,7 @@ public class ServerEvents {
             if (!entity.hasEffect(FWEffects.CHILLED_EFFECT.get())) entity.playSound(FWSounds.FROZEN.get());
             entity.setTicksFrozen(Math.max(entity.getTicksFrozen() + 140, 0));
             entity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 1, false, false));
+            FWSporeCompat.flashFreeze(entity.blockPosition(), entity.level(), 0.025F, 1.25);
         }
 
         if (source.is(FWDamageTypes.CONCEAL)) {
@@ -131,45 +135,36 @@ public class ServerEvents {
     public static void plantInteractMoralEvent(LivingEvent event) {
     }
 
-//    @SubscribeEvent
-//    public static void effectsEvent(LivingEvent event) {
-//        LivingEntity entity = event.getEntity();
-//
-//        if (ModCheck.SculkHorde) {
-//            if (entity.getType().is(FWTags.ENLIGHTEN_MINT)) {
-//                for (MobEffect effect : sculkHordeEffects) {
-//                    if (entity.hasEffect(effect)) entity.removeEffect(effect);
-//                }
-//            }
-//        }
-//    }
-
     @SubscribeEvent
-    public static void effectsEvent1(MobEffectEvent.Applicable event) {
+    public static void effectsEvent(MobEffectEvent.Applicable event) {
         LivingEntity entity = event.getEntity();
 
-        List<MobEffect> sculkHordeEffects = List.of(
-                ModMobEffects.SCULK_INFECTION.get(),
-                ModMobEffects.SCULK_LURE.get(),
-                ModMobEffects.DISEASED_CYSTS.get(),
-                ModMobEffects.NEUROTOXIN_STAGE1.get(),
-                ModMobEffects.NEUROTOXIN_STAGE2.get(),
-                ModMobEffects.NEUROTOXIN_STAGE3.get()
-        );
-
         if (ModCheck.SculkHorde) {
+            List<MobEffect> sculkHordeEffects = List.of(
+                    ModMobEffects.SCULK_INFECTION.get(),
+                    ModMobEffects.SCULK_LURE.get(),
+                    ModMobEffects.DISEASED_CYSTS.get(),
+                    ModMobEffects.NEUROTOXIN_STAGE1.get(),
+                    ModMobEffects.NEUROTOXIN_STAGE2.get(),
+                    ModMobEffects.NEUROTOXIN_STAGE3.get()
+            );
             if (entity.getType().is(FWTags.ENLIGHTEN_MINT)) {
                 if (sculkHordeEffects.contains(event.getEffectInstance().getEffect())) {
                     event.setResult(Event.Result.DENY);
                 }
-//                for (MobEffect effect : sculkHordeEffects) {
-//                    event.setResult(Event.Result.DENY);
-//                }
-                MobEffectInstance effectInstance = event.getEffectInstance();
-                if (effectInstance.getEffect() == ModMobEffects.PURITY.get()) {
-                    entity.addEffect(new MobEffectInstance(effectInstance.getEffect(),
-                            effectInstance.getDuration(), effectInstance.getAmplifier() + 1,
-                            effectInstance.isAmbient(), effectInstance.isVisible(), effectInstance.showIcon()));
+            }
+        }
+
+        if (ModCheck.SporeFungalInfection) {
+            List<MobEffect> sculkHordeEffects = List.of(
+                    Seffects.MYCELIUM.get(),
+                    Seffects.UNEASY.get(),
+                    Seffects.MADNESS.get(),
+                    Seffects.MARKER.get()
+            );
+            if (entity.getType().is(FWTags.WINTER_MINT)) {
+                if (sculkHordeEffects.contains(event.getEffectInstance().getEffect())) {
+                    event.setResult(Event.Result.DENY);
                 }
             }
         }
@@ -180,13 +175,15 @@ public class ServerEvents {
         LivingEntity entity = event.getEntity();
 
         if (ModCheck.SculkHorde) {
+            int i = 0;
+            MobEffectInstance effectInst = event.getEffectInstance();
+            MobEffect mobEffect = effectInst.getEffect();
             if (entity.getType().is(FWTags.ENLIGHTEN_MINT)) {
-                if (event.getEffectInstance().getEffect() == ModMobEffects.PURITY.get()) {
-//                    event.getEffectInstance().getAmplifier()
+                if (mobEffect == ModMobEffects.PURITY.get()) {
+                    effectInst = new MobEffectInstance(mobEffect, effectInst.getDuration() * 2, effectInst.getAmplifier(),
+                            effectInst.isAmbient(), effectInst.isVisible(), effectInst.showIcon());
+                    entity.addEffect(effectInst);
                 }
-//                for (MobEffect effect : sculkHordeEffects) {
-//                    event.setResult(Event.Result.DENY);
-//                }
             }
         }
     }
@@ -202,13 +199,13 @@ public class ServerEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void projectileEvents(ProjectileImpactEvent event) {
-        Projectile projectile = event.getProjectile();
-
-        if (projectile instanceof BasePlantProjectile plantProjectile) {
-//            if (plantProjectile.getHitTrigger()) event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT);
-        }
-    }
+//    @SubscribeEvent
+//    public static void projectileEvents(ProjectileImpactEvent event) {
+//        Projectile projectile = event.getProjectile();
+//
+//        if (projectile instanceof BasePlantProjectile plantProjectile) {
+////            if (plantProjectile.getHitTrigger()) event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT);
+//        }
+//    }
 
 }

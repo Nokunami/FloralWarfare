@@ -5,6 +5,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.joml.Vector3f;
 
@@ -85,8 +86,8 @@ public class FWModelUtils {
         leaf4.offsetRotation(new Vector3f(sinRot1, cosRot2, sinRot2));;
     }
 
-    public static boolean isWalking() {
-        
+    public static boolean isWalking(LivingEntity entity) {
+        return entity.walkAnimation.isMoving();
     }
 
     public static void setLeafDefaults(ModelPart stemBase, float rX, float rY, float rZ) {

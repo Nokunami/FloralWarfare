@@ -198,7 +198,7 @@ public class CurendulaModel<T extends Curendula> extends AbstractBaseLeafModel<T
         }
         float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
 
-        if (entity.isPlantAlive() && !entity.isPlantSleeping() || !(entity.getActTick() < entity.getAnimDelay())) {
+        if (entity.canPerformActions() || !(entity.getActTick() < entity.getAnimDelay())) {
             float pitch = headPitch * ((float) Math.PI / 180F);
             head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
             if (headPitch < 0) {

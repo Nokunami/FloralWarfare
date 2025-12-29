@@ -31,7 +31,7 @@ public class CureNdulaEyesLayer<T extends Curendula> extends RenderLayer<T, Cure
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
             int i = entity.getMood(IS_DEPRESSED) ? 2 : entity.getMood(IS_SAD) ? 1 : 0;
-            boolean blink = !entity.isPlantAlive() || entity.isPlantSleeping() || entity.blink;
+            boolean blink = !entity.isPlantAlive() || entity.isSleeping() || entity.blink;
             renderColoredCutoutModel(this.getParentModel(), eyes(i, blink), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }
     }

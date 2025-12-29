@@ -29,7 +29,7 @@ public class SunflowerMouthLayer<T extends Sunflower> extends RenderLayer<T, Sun
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            boolean producingSun = entity.getSunDelay() > entity.getDefaultSunDelay() - (entity.getSunAnim() + 5) && entity.isProducingSun();
+            boolean producingSun = entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5) && entity.isProducingSun();
             int i = !entity.isPlantAlive() ? (entity.deathTime < 10 ? 6 : 4) : entity.isPlantSleeping() ? (entity.blink ? 3 : 2) : entity.getMood(IS_DEPRESSED) ? 4 : entity.getMood(IS_SAD) ? 1 : producingSun ? 5 : 0;
             renderColoredCutoutModel(this.getParentModel(), mouth(i), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }

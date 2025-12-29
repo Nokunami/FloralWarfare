@@ -8,8 +8,10 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.pepper.FirePea;
+import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
 
 public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> {
     private final ModelPart backLeaf1;
@@ -41,7 +43,7 @@ public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> 
     @Override
     public void resetPosRot() {
         super.resetPosRot();
-        FWModelUtils.defaultPos(backLeaf1, 0, -4, 4);
-        FWModelUtils.setDefaults(backFire);
+        setPart(backLeaf1).pos(0, -4, 4);
+        setPart(backFire).zero();
     }
 }

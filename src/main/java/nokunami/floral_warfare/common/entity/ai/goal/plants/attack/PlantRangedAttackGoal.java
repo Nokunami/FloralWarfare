@@ -21,13 +21,9 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     public final T plant;
 
     // Default behaviour
-    public PlantRangedAttackGoal(T plant) {
-        this(plant, true, 180, false);
-    }
+    public PlantRangedAttackGoal(T plant) { this(plant, true, 180, false); }
 
-    public PlantRangedAttackGoal(T plant, boolean aimAtLocInstead) {
-        this(plant, true, 180, aimAtLocInstead);
-    }
+    public PlantRangedAttackGoal(T plant, boolean aimAtLocInstead) { this(plant, true, 180, aimAtLocInstead); }
 
     public PlantRangedAttackGoal(T plant, boolean postAttackRandomDelay, double verticalOffset) {
         this(plant, postAttackRandomDelay, verticalOffset, false);
@@ -43,15 +39,12 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
 
     public boolean canUse() {
         LivingEntity livingentity = plant.getTarget();
-//        if (livingentity != null && livingentity.isAlive() && plant.isPlantAlive()) {
-//            return plant.level().getDifficulty() != Difficulty.PEACEFUL;
-//        } else return false;
         return livingentity != null && livingentity.isAlive() && plant.isPlantAlive() && plant.level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override
     public boolean canContinueToUse() {
-        return !plant.isPlantSleeping() && super.canContinueToUse();
+        return !plant.isSleeping() && super.canContinueToUse();
     }
 
     public void start() {
@@ -70,9 +63,7 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     }
 
     @Override
-    public boolean requiresUpdateEveryTick() {
-        return plant.getTarget() != null;
-    }
+    public boolean requiresUpdateEveryTick() { return plant.getTarget() != null; }
 
     public void tick() {
         plant.setActTick(plant.getActTick() - 1);
@@ -85,7 +76,8 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     }
 
     public void checkAndPerformActions(double distance) {
-        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
+//        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
+        double attackSpeed = plant.getActionSpeed();
         if (distance < Mth.square(plant.getAttributeValue(Attributes.FOLLOW_RANGE))) {
             if (isTimeToStartAnim()) {
                 plant.setAct(plant.actConfig().actionState());
@@ -120,7 +112,7 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     public boolean isTimeToStartShooting() { return plant.getActTick() <= 0; }
 
     public boolean isTimeToStartAnim() {
-        return plant.getAnimDelay() > 0 && plant.getActTick() == plant.getAnimDelay() && !isAnimStarted;
+        return plant.getActTick() <= plant.getAnimDelay() && !isAnimStarted;
     }
 
     public void setLookAtEntity(LivingEntity entity, boolean aimAtLocInstead) {

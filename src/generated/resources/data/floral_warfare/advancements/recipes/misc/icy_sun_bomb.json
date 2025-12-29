@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "floral_warfare:icy_sun_bomb"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "icy_sun_bomb": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "floral_warfare:sun_bomb"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "icy_sun_bomb",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "floral_warfare:icy_sun_bomb"
+    ]
+  },
+  "sends_telemetry_event": false
+}

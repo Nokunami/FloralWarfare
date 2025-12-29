@@ -47,6 +47,11 @@ public class FWItems {
     public static final RegistryObject<Item> LATENT_SPROUT = ITEM.register("latent_sprout", () -> new SproutItem(FWEntityTypes.LATENT_SPROUT));
     public static final RegistryObject<Item> SHROOM_SPROUT = ITEM.register("shroom_sprout", () -> new SproutItem(FWEntityTypes.SHROOM_SPROUT));
 
+    public static final RegistryObject<Item> SPROUTENTIAL = ITEM.register("sproutential", () -> new Item(new Item.Properties().fireResistant()));
+
+    public static final RegistryObject<Item> SUN_BOMB = ITEM.register("sun_bomb", () -> new SunBombItem(0));
+    public static final RegistryObject<Item> ICY_SUN_BOMB = ITEM.register("icy_sun_bomb", () -> new SunBombItem(1));
+
     public static class PlantSeedPackets {
         public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
         public static final RegistryObject<Item> PEASHOOTER_SEED_PACKET = registerPacket("peashooter_seed_packet", FWEntityTypes.PEASHOOTER, fastRecharge);
@@ -112,6 +117,8 @@ public class FWItems {
         public static final RegistryObject<Item> SCATTER_TAIL_SEED_PACKET = registerPacket("scatter_tail_seed_packet", FWEntityTypes.SCATTER_TAIL, fastRecharge);
         public static final RegistryObject<Item> CURENDULA_SEED_PACKET = registerPacket("curendula_seed_packet", FWEntityTypes.CURENDULA, slowRecharge);
         public static final RegistryObject<Item> FROST_PEA_SEED_PACKET = registerPacket("frost_pea_seed_packet", FWEntityTypes.FROST_PEA, slowRecharge);
+        // DLC
+        public static final RegistryObject<Item> AMPLIFLOWER_SEED_PACKET = registerPacket("ampliflower_seed_packet", FWEntityTypes.AMPLIFLOWER, slowRecharge);
     }
 
     public static class ZombieItems {

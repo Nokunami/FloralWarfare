@@ -21,11 +21,13 @@ public class Spikerock extends BasePlant implements IUpgradePlant {
 
     @Override
     public EntityType<?> getPreUpgradePlant() {
-        return FWEntityTypes.SPIKEWEED.get();
+//        return FWEntityTypes.SPIKEWEED.get();
+        return null;
     }
 
     @Override
     public EntityType<?> getUpgradedPlant() {
-        return FWEntityTypes.SPIKEROCK.get();
+//        return FWEntityTypes.SPIKEROCK.get();
+        return null;
     }
 }

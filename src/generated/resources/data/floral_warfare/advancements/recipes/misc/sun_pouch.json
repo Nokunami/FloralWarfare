@@ -7,7 +7,7 @@
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "sun": {
+    "sun_pouch": {
       "conditions": {
         "items": [
           {
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "sun",
+      "sun_pouch",
       "has_the_recipe"
     ]
   ],

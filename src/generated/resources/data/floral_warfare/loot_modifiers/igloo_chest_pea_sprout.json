@@ -3,10 +3,10 @@
   "conditions": [
     {
       "condition": "forge:loot_table_id",
-      "loot_table_id": "minecraft:chest/igloo_chest"
+      "loot_table_id": "minecraft:chests/igloo_chest"
     },
     {
-      "chance": 0.15,
+      "chance": 0.3,
       "condition": "minecraft:random_chance"
     }
   ],

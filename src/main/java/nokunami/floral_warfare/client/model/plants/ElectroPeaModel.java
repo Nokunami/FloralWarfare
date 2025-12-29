@@ -3,16 +3,14 @@ package nokunami.floral_warfare.client.model.plants;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.ElectroPeaAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.fila.ElectroPea;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
 
 public class ElectroPeaModel<T extends ElectroPea> extends AbstractPeashooterModel<T> {
     private final ModelPart stemPartOutline;
@@ -104,39 +102,45 @@ public class ElectroPeaModel<T extends ElectroPea> extends AbstractPeashooterMod
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        boolean flag = entity.getFallFlyingTicks() > 4;
-        float f = 1.5F;
-        if (flag) {
-            f = (float)entity.getDeltaMovement().lengthSqr();
-            f /= 0.25F;
-            f *= f * f;
-        }
         if (entity.isPlantAlive()) {
-            head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-            head.xRot = headPitch * ((float)Math.PI / 180F) * 0.75F;
-            stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-            stem.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+            head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
+            stem.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
         }
         animate(entity.idleAnim, ElectroPeaAnimation.idle, ageInTicks);
         animate(entity.idleAnim, ElectroPeaAnimation.idleElectro, ageInTicks);
+        animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
+        animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
         animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
+        animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
         animate(entity.actionAnim1, ElectroPeaAnimation.shoot, ageInTicks);
-        animate(entity.sit, BaseLeafAnimation.plantSit, ageInTicks);
-        animate(entity.unSit, BaseLeafAnimation.plantUnsit, ageInTicks);
-        if (entity.walkAnimation.speed() > 0.01) {
-            stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-            head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+	}
+
+	public void setupOutlineAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (entity.isPlantAlive()) {
+            head.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
+            stem.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
         }
+        animate(entity.idleAnim, ElectroPeaAnimation.idle, ageInTicks);
+        animate(entity.idleAnim, ElectroPeaAnimation.idleElectro, ageInTicks);
+        animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
+        animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
+        animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
+        animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
+        animate(entity.actionAnim1, ElectroPeaAnimation.shoot, ageInTicks);
 	}
 
     @Override
     public void resetPosRot() {
         super.resetPosRot();
-        FWModelUtils.defaultPos(stemPartOutline, 0, -2, 0);
-        FWModelUtils.setDefaults(headOutline);
-        FWModelUtils.setDefaults(backBolt, 0, -4, 4, -0.7418, 0, 0);
-        FWModelUtils.setDefaults(backBoltOutline, 0, -4, 4, -0.7418, 0, 0);
-        FWModelUtils.setDefaults(barrelOutline);
-        FWModelUtils.setDefaults(barrelTrimOutline);
+        setPart(stemPartOutline).pos(0, -2, 0);
+        setPart(headOutline).zero();
+        setPart(backBolt).posRot(0, -4, 4, -0.7418, 0, 0);
+        setPart(backBoltOutline).posRot(0, -4, 4, -0.7418, 0, 0);
+        setPart(barrelOutline).zero();
+        setPart(barrelTrimOutline).zero();
     }
 }

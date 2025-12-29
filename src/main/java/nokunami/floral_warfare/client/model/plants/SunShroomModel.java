@@ -45,29 +45,27 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (entity.canPerformActions()) {
+            if (entity.isGrown()) {
+                capBig.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
+                headBig.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+                headBig.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+            } else {
+                capSmall.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
+                headSmall.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+                headSmall.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+            }
+        }
+        animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, !entity.isGrown() ? 1.67F : 1);
         animate(entity.dyingAnim, SunShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, SunShroomAnimation.revive, ageInTicks);
+        animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks);
         animate(entity.actionAnim2, SunShroomAnimation.small, ageInTicks);
         animate(entity.actionAnim3, SunShroomAnimation.growUp, ageInTicks);
-        if (entity.isPlantAlive()) {
-            if (!entity.isPlantSleeping()) {
-                animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, !entity.isGrown() ? 1.67F : 1);
-                if (entity.isGrown()) {
-                    capBig.xRot = headPitch * ((float) Math.PI / 180F) * 0.15F;
-                    headBig.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                    headBig.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-                } else {
-                    capSmall.xRot = headPitch * ((float) Math.PI / 180F) * 0.15F;
-                    headSmall.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                    headSmall.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-                }
-            }
-            animate(entity.sleepingStopAnim, SunShroomAnimation.sleepStop, ageInTicks);
-            animate(entity.sleepingStartAnim, SunShroomAnimation.sleepStart, ageInTicks);
-            animate(entity.sleepingIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks);
-            animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks);
-        }
-	}
+        animate(entity.sleepStartAnim, SunShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, SunShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks);
+    }
 
     @Override
     public void resetPosRot() {

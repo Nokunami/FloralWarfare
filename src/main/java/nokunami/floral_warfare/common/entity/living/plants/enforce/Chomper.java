@@ -118,9 +118,13 @@ public class Chomper extends EnforcemintPlant implements IChomper {
         if (entity instanceof LivingEntity living) {
             if (!(MobUtil.isSmallerThan(entity, 1.6, 2) && !entity.getType().is(FWTags.UNCHOMPABLE)) && !MobUtil.targetHasLineOfSight(this, entity)) {
                 living.die(this.level().damageSources().mobAttack(this));
-                MobUtil.customHurt(living, damageSources().mobAttack(this), Float.MAX_VALUE);
-                if (!(living instanceof Player)) living.discard();
-                living.setHealth(0);
+                if (!(living instanceof Player)) {
+                    living.discard();
+                    MobUtil.customHurt(living, damageSources().mobAttack(this), Float.MAX_VALUE);
+                } else {
+                    MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+                    living.setHealth(0);
+                }
                 setChewingTime(200);
             } else {
                 MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());

@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import nokunami.floral_warfare.client.model.SunOrbModel;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.common.entity.AbstractSunOrb;
+import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 

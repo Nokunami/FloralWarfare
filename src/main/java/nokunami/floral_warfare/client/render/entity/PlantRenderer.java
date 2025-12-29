@@ -9,11 +9,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.ForgeHooksClient;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
-public abstract class PlantRenderer<T extends BasePlant, M extends EntityModel<T>> extends MobRenderer<T, M> {
+public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityModel<T>> extends MobRenderer<T, M> {
 
     public PlantRenderer(EntityRendererProvider.Context context, M model, float shadow) {
         super(context, model, shadow);
@@ -36,10 +36,10 @@ public abstract class PlantRenderer<T extends BasePlant, M extends EntityModel<T
     }
 
     protected void renderDeathTick(T entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
-        Component deathTickDisplay = Component.literal(String.valueOf((entity.getDeathTime()/20)));
+        Component deathTickDisplay = Component.literal(String.valueOf((entity.getSwoonTime()/20)));
         double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
-        if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getDeathTime() > 0 && entity.isTame()) {
+        if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0 && entity.isTamed()) {
             boolean flag = !entity.isDiscrete();
             float f = entity.getNameTagOffsetY();
             if (entity.hasCustomName() && shouldShowName(entity)) f += 0.3F;

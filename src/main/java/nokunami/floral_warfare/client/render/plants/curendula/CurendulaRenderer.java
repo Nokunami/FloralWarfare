@@ -21,8 +21,8 @@ public class CurendulaRenderer<T extends Curendula> extends PlantRenderer<T, Cur
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        boolean producingSun = (entity.getActTick() > entity.getDefaultHealTick() - (entity.getAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isAct();
-        int i = !entity.isPlantAlive() || entity.isPlantSleeping() || entity.blink || producingSun ? 1 : 0;
+        boolean producingSun = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isAct() && entity.getSupportState();
+        int i = !entity.canPerformActions() || entity.blink || producingSun ? 1 : 0;
         return FWTextureUtils.CURENDULA[i];
     }
 }

@@ -30,8 +30,9 @@ public class ExplodeONut extends WallNut {
             this.playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
             List<Mob> list = this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(6), c -> MobUtil.isSeenAsEnemy(this, c));
             for (Mob target : list) {
-                target.hurt(this.damageSources().source(FWDamageTypes.BOMBARD, this), 180);
-                target.invulnerableTime = 0;
+//                target.hurt(this.damageSources().source(FWDamageTypes.BOMBARD, this), 180);
+//                target.invulnerableTime = 0;
+                MobUtil.customHurt(target, FWDamageTypes.BOMBARD, isTamed() ? 360 : 180);
             }
             this.discard();
         }

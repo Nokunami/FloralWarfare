@@ -137,11 +137,9 @@ public class PeaProjectile extends BasePlantProjectile {
                     if (blazingBrand != null) {
                         i += blazingBrand.getAmplifier();
                         living.removeEffectNoUpdate(FWEffects.CHILLED_EFFECT.get());
-                    } else {
-                        --i;
-                    }
+                    } else --i;
 
-                    i = Mth.clamp(i, 0, 4);
+                    i = Mth.clamp(i, 0, 6);
                     MobEffectInstance effectinstance = new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 100, i, false, false, true);
                     living.addEffect(effectinstance);
                 }

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.StrafeFromDangerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.StrafeFromDangerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;

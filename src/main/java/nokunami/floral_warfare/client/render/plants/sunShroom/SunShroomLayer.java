@@ -32,7 +32,7 @@ public class SunShroomLayer<T extends SunShroom> extends RenderLayer<T, SmallSun
         if (!entity.isInvisible()) {
             float alpha = 0;
             if (entity.getGrowthTick() <= 20) alpha = 1;
-            int i = entity.isPlantSleeping() ? 2 : entity.blink ? 1 : 0;
+            int i = entity.isSleeping() ? 2 : entity.blink ? 1 : 0;
             ResourceLocation resourcelocation = FWTextureUtils.SUN_SHROOM[i];
             VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(resourcelocation));
             this.getParentModel().copyPropertiesTo(model);

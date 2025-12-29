@@ -18,9 +18,10 @@ public class WallNutRenderer<T extends WallNut> extends PlantRenderer<T, Wallnut
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = 0;
-        if (entity.getHealth() < (entity.getMaxHealth() / 3) * 2) i = 1;
-        if (entity.getHealth() < (entity.getMaxHealth() / 3)) i = 2;
+//        int i = 0;
+//        if (entity.getHealth() < (entity.getMaxHealth() / 3) * 2) i = 1;
+//        if (entity.getHealth() < (entity.getMaxHealth() / 3)) i = 2;
+        int i = entity.getDegradationStage();
         return FWTextureUtils.WALL_NUT[i];
     }
 }

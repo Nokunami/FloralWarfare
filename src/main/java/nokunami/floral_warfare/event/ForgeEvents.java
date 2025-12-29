@@ -43,10 +43,6 @@ public class ForgeEvents {
 
                     float bodyRot = plant.bodyRotation.position(partialTicks);
                     float bodyRotAmount = plant.bodyRotation.speed(partialTicks);
-//                    if (entity.walkAnimation.isMoving()) {
-//                        bodyRot = 0;
-//                        bodyRotAmount = 0;
-//                    }
 
                     fwModel.resetPosRot();
                     fwModel.extraAnim(plant, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
@@ -108,16 +104,16 @@ public class ForgeEvents {
         }
     }
 
-    @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.DEDICATED_SERVER)
+//    @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.DEDICATED_SERVER)
     static class Server {
 
-        @SubscribeEvent
-        public static void onWorldJoinEvent(EntityJoinLevelEvent event) {
-            if(event.getEntity() instanceof BasePlant plant) {
-                if (ModCheck.SculkHorde) {
-                    plant.goalSelector.removeAllGoals(g -> g instanceof AvoidEntityGoal<?>);
-                }
-            }
-        }
+//        @SubscribeEvent
+//        public static void onWorldJoinEvent(EntityJoinLevelEvent event) {
+//            if(event.getEntity() instanceof BasePlant plant) {
+//                if (ModCheck.SculkHorde) {
+//                    plant.goalSelector.removeAllGoals(g -> g instanceof AvoidEntityGoal<?>);
+//                }
+//            }
+//        }
     }
 }

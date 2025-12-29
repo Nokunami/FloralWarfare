@@ -17,8 +17,9 @@ public class FumeShroomRenderer<T extends FumeShroom> extends PlantRenderer<T, F
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        boolean attacking = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5)) && entity.isAggressive();
-        int i = entity.isPlantSleeping() || attacking ? 1 : 0;
+//        boolean attacking = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5)) && entity.isAggressive();
+        boolean attacking = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 15)) && entity.isAggressive();
+        int i = entity.isSleeping() || attacking ? 1 : 0;
         if (entity.getSporeType() > 0) return FWTextureUtils.FUME_SHROOM_AIL[i];
         return FWTextureUtils.FUME_SHROOM[i];
     }

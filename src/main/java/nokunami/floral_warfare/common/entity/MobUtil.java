@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,11 +18,11 @@ import static nokunami.floral_warfare.common.FWTags.*;
 public class MobUtil {
 
     public static boolean isGardenerOrOwnerAttacked(Entity plant, Entity target) {
-        if (plant instanceof BasePlant abstractPlant && target instanceof Mob mob) {
+        if (plant instanceof AbstractPlant abstractPlant && target instanceof Mob mob) {
             LivingEntity mobTarget = mob.getTarget();
             LivingEntity owner = abstractPlant.getOwner();
             LivingEntity gardener = abstractPlant.getGardener();
-            return mobTarget != null && !isAttackedByPlayer(abstractPlant, mobTarget) && (mobTarget instanceof BasePlant || (owner != null && target.is(owner)) || (gardener != null && target.is(gardener)));
+            return mobTarget != null && !isAttackedByPlayer(abstractPlant, mobTarget) && (mobTarget instanceof AbstractPlant || (owner != null && target.is(owner)) || (gardener != null && target.is(gardener)));
         }
         return false;
     }
@@ -42,7 +42,7 @@ public class MobUtil {
     }
 
     public static boolean isGardenerOrOwner(Entity entity, Entity owner) {
-        return entity instanceof BasePlant plant && ((plant.getOwner() != null && plant.getOwner().is(owner)) || (plant.getGardener() != null && plant.getGardener().is(owner)));
+        return entity instanceof AbstractPlant plant && ((plant.getOwner() != null && plant.getOwner().is(owner)) || (plant.getGardener() != null && plant.getGardener().is(owner)));
     }
 
     public static boolean projectileDespawnAnd(Entity entity, Entity projectile, double range) {
@@ -83,7 +83,7 @@ public class MobUtil {
     }
 
     public static boolean validReviveTarget(Entity target) {
-        return target instanceof BasePlant plant && !plant.isPlantAlive();
+        return target instanceof AbstractPlant plant && !plant.isPlantAlive();
     }
 
     public static boolean isEntityHurt(Entity entity) {
@@ -94,6 +94,7 @@ public class MobUtil {
         return target instanceof Mob mob && isNotHypnotized(mob)
                 && mob instanceof Enemy && isNeutral(attacker, target)
                 && (isEnemyNotTamed(attacker, target) || (isTargetingFriendly(mob) || isGardenerOrOwnerAttacked(attacker, mob)));
+//        return true;
     }
 
     public static boolean canHitTarget(Entity attacker, Entity victim) {
@@ -101,7 +102,7 @@ public class MobUtil {
     }
 
     public static boolean isTargetingFriendly(Entity entity) {
-        return entity instanceof Mob mob && (mob.getTarget() instanceof Player || mob.getTarget() instanceof BasePlant);
+        return entity instanceof Mob mob && (mob.getTarget() instanceof Player || mob.getTarget() instanceof AbstractPlant);
     }
 
     public static boolean isNotHypnotized(LivingEntity entity) {
@@ -117,25 +118,22 @@ public class MobUtil {
     }
 
     public static boolean isNeutral(Entity attacker, Entity target) {
-//        return !(target instanceof Mob mob) || mob.getTarget() == attacker || !(target instanceof NeutralMob neutralMob) || neutralMob.getTarget() == null;
         if (!(target instanceof NeutralMob mob)) return true;
-        return mob.isAngry() || mob.getTarget() instanceof BasePlant || mob.getTarget() instanceof Player || mob.getTarget() == attacker;
+        return mob.isAngry() || mob.getTarget() instanceof AbstractPlant || mob.getTarget() instanceof Player || mob.getTarget() == attacker;
     }
 
     public static boolean isSmallerThan(Entity entity, double width, double height) {
-//        return !(entity.getBbWidth() < width || entity.getBbHeight() < height);
-//        return entity.getBbHeight() < width && entity.getBbHeight() < height;
         return (entity.getBbWidth() > width || entity.getBbHeight() > height);
     }
 
-    public static void tamedHealthStat(BasePlant plant, boolean tamed, double value, double tamedValue) {
+    public static void tamedHealthStat(AbstractPlant plant, boolean tamed, double value, double tamedValue) {
         if (tamed) {
             plant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(tamedValue);
             plant.setHealth((float) tamedValue);
         } else plant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(value);
     }
 
-    public static void tamedStat(BasePlant plant, Attribute attribute, boolean tamed, double value, double tamedValue) {
+    public static void tamedStat(AbstractPlant plant, Attribute attribute, boolean tamed, double value, double tamedValue) {
         plant.getAttribute(attribute).setBaseValue(tamed ? tamedValue : value);
     }
 
@@ -143,7 +141,7 @@ public class MobUtil {
         return entity2 instanceof Mob mob && mob.getTarget() == entity1 && mob.hasLineOfSight(entity1);
     }
 
-    public static boolean weakTO(@NotNull BasePlant plant, DamageSource source) {
+    public static boolean weakTO(@NotNull AbstractPlant plant, DamageSource source) {
         return (plant.getType().is(FILA_MINT) && source.is(FILA_MINT_WEAK) && !(source.is(FILA_MINT_IMMUNE) || source.is(FILA_MINT_RESIST))) ||
                 (plant.getType().is(REINFORCE_MINT) && source.is(REINFORCE_MINT_WEAK) && !(source.is(REINFORCE_MINT_IMMUNE) || source.is(REINFORCE_MINT_RESIST))) ||
                 (plant.getType().is(BOMBARD_MINT) && source.is(BOMBARD_MINT_WEAK) && !(source.is(BOMBARD_MINT_IMMUNE) || source.is(BOMBARD_MINT_RESIST))) ||
@@ -159,7 +157,7 @@ public class MobUtil {
                 (plant.getType().is(CONCEAL_MINT) && source.is(CONCEAL_MINT_WEAK) && !(source.is(CONCEAL_MINT_IMMUNE) || source.is(CONCEAL_MINT_RESIST))) ||
                 (plant.getType().is(ENLIGHTEN_MINT) && source.is(ENLIGHTEN_MINT_WEAK) && !(source.is(ENLIGHTEN_MINT_IMMUNE) || source.is(ENLIGHTEN_MINT_RESIST)));
     }
-    public static boolean resistTO(@NotNull BasePlant plant, DamageSource source) {
+    public static boolean resistTO(@NotNull AbstractPlant plant, DamageSource source) {
         return (plant.getType().is(FILA_MINT) && source.is(FILA_MINT_RESIST)) ||
                 (plant.getType().is(REINFORCE_MINT) && source.is(REINFORCE_MINT_RESIST)) ||
                 (plant.getType().is(BOMBARD_MINT) && source.is(BOMBARD_MINT_RESIST)) ||
@@ -175,7 +173,7 @@ public class MobUtil {
                 (plant.getType().is(CONCEAL_MINT) && source.is(CONCEAL_MINT_RESIST)) ||
                 (plant.getType().is(ENLIGHTEN_MINT) && source.is(ENLIGHTEN_MINT_RESIST));
     }
-    public static boolean immuneTO(@NotNull BasePlant plant, DamageSource source) {
+    public static boolean immuneTO(@NotNull AbstractPlant plant, DamageSource source) {
         return (source.is(PLANT_IMMUNE) ||
                 plant.getType().is(FILA_MINT) && source.is(FILA_MINT_IMMUNE)) ||
                 (plant.getType().is(REINFORCE_MINT) && source.is(REINFORCE_MINT_IMMUNE)) ||

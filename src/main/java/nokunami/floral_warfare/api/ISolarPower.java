@@ -1,5 +1,7 @@
 package nokunami.floral_warfare.api;
 
+import net.minecraft.world.entity.LivingEntity;
+
 public interface ISolarPower {
 
     default int getMaxSolarBank() {
@@ -15,6 +17,10 @@ public interface ISolarPower {
     void setAccumulateTick(int accumulateTick);
 
     default boolean pauseSolarGeneration() {
+        return false;
+    }
+
+    default boolean requestForSun() {
         return false;
     }
 }

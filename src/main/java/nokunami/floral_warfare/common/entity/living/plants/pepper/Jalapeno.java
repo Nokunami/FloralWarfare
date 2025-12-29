@@ -23,12 +23,12 @@ public class Jalapeno extends AbstractExplodingPlant {
     @Override
     public void tick() {
         super.tick();
-        if (this.getTarget() != null || this.getFuseTime() > 0) this.setFuseTime(Math.max(this.getFuseTime() + 1, 0));
-        if (this.getFuseTime() == 1) {
-            this.level().broadcastEntityEvent(this, (byte) 4);
-        } else if (this.tickPrime > 18 && !this.isPrimed()) {
-            this.setPrimed(true);
-        }
+//        if (this.getTarget() != null || this.getFuseTime() > 0) this.setFuseTime(Math.max(this.getFuseTime() + 1, 0));
+//        if (this.getFuseTime() == 1) {
+//            this.level().broadcastEntityEvent(this, (byte) 4);
+//        } else if (this.tickPrime > 18 && !this.isPrimed()) {
+//            this.setPrimed(true);
+//        }
 //        if (this.isPrimed()) explode();
     }
 

@@ -35,20 +35,25 @@ public class AbstractWallPlant extends BasePlant implements IHaveDegradationStag
 
     @Override
     protected void registerGoals() {
-        if (isPlantAlive()) {
-            if (!isPlantSleeping()) {
-                goalSelector.addGoal(1, new FloatGoal(this));
-            }
-            targetSelector.addGoal(8, new ResetUniversalAngerTargetGoal<>(this, true));
-        }
-//        goalSelector.addGoal(0, new PlantSleepGoal(this, false));
-        goalSelector.addGoal(1, new PlantSitGoal(this));
-        goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3, false));
-        goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
-//        goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
+//        if (isPlantAlive()) {
+//            if (!isSleeping()) {
+//                goalSelector.addGoal(1, new FloatGoal(this));
+//            }
+//            targetSelector.addGoal(8, new ResetUniversalAngerTargetGoal<>(this, true));
+//        }
+////        goalSelector.addGoal(0, new PlantSleepGoal(this, false));
+//        goalSelector.addGoal(1, new PlantSitGoal(this));
+////        goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3, false));
+//        goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
+////        goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
+        super.registerGoals();
         targetingGoals();
         personalityGoals();
-        this.goalSelector.addGoal(0, new DistractEnemyGoal(this));
+        wallGoals();
+    }
+
+    public void wallGoals() {
+        goalSelector.addGoal(0, new DistractEnemyGoal(this));
     }
 
     @Override
@@ -76,6 +81,9 @@ public class AbstractWallPlant extends BasePlant implements IHaveDegradationStag
             setHealth((float) PlantAttributeValues.reinforceMintTamedHealth);
         } else this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(PlantAttributeValues.reinforceMintHealth);
     }
+
+    @Override
+    public boolean isAbleToMove() { return false; }
 
     @Override
     public int getDegradationStage() {

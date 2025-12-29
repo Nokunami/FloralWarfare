@@ -19,7 +19,6 @@ public class SunShroomRenderer<T extends SunShroom> extends PlantRenderer<T, Sun
     public SunShroomRenderer(EntityRendererProvider.Context context) {
         super(context, new SunShroomModel<>(context.bakeLayer(FWModelLayers.SUN_SHROOM)), 0.45F);
         addLayer(new SunShroomGlowLayer<>(this));
-//        addLayer(new SunShroomLayer<>(this, context));
     }
 
     @Override
@@ -29,7 +28,8 @@ public class SunShroomRenderer<T extends SunShroom> extends PlantRenderer<T, Sun
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = entity.isPlantSleeping() ? 2 : entity.blink ? 1 : 0;
+        boolean producingSun = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isProducingSun();
+        int i = entity.isPlantSleeping() ? 2 : entity.blink || producingSun ? 1 : 0;
         return FWTextureUtils.SUN_SHROOM[i];
     }
 }

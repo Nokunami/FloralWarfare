@@ -12,10 +12,6 @@ public interface IExplodingPlant extends IPlantAction {
 
     void setFuseTime(int time);
 
-    int getExplodeTime();
-
-    void setExplodeTime(int time);
-
     int getExplosionCooldown();
 
     void setExplosionCooldown(int time);
@@ -27,8 +23,6 @@ public interface IExplodingPlant extends IPlantAction {
     boolean isManuallyActivated();
 
     void setManuallyActivated(boolean activated);
-
-    int getAttackInterval();
 
     void fuseSound();
 

@@ -19,8 +19,11 @@ public class ChilledEffect extends MobEffect {
     @Override
     public void applyEffectTick(LivingEntity entity, int amp) {
         int i = entity.getTicksFrozen();
-        entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze(), i + 100));
-        entity.clearFire();
+        if (entity.tickCount % 30 == 0 ) {
+            entity.setTicksFrozen(Math.min(500, i + 100));
+            entity.clearFire();
+            entity.invulnerableTime = 0;
+        }
     }
 
     @Override

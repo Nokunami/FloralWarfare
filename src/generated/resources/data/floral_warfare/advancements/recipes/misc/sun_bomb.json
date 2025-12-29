@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "floral_warfare:sun_bomb"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "sun_bomb": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "floral_warfare:radiant_sun"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "sun_bomb",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "floral_warfare:sun_bomb"
+    ]
+  },
+  "sends_telemetry_event": false
+}

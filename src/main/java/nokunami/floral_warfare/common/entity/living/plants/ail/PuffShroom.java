@@ -9,8 +9,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractRangedShroom;
+import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;

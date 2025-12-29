@@ -1,4 +1,5 @@
-// 1.20.1	2025-12-25T01:05:31.2607214	Item Models: floral_warfare
+// 1.20.1	2025-12-28T21:34:27.9138584	Item Models: floral_warfare
+ab7073ab8aaf10585d1ee8bb61671a95b2b1b2b6 assets/floral_warfare/models/item/ampliflower_seed_packet.json
 aa635151acb8606d8e8c5364815fbba2608b117d assets/floral_warfare/models/item/blazing_pea_seed.json
 5a445d9bd665543fbc807f33fde2369af29b84c5 assets/floral_warfare/models/item/blazing_pea_seed_gui.json
 da99e7eef61afbaebd23154b7d94566b1bf99b85 assets/floral_warfare/models/item/blazing_pea_seed_model.json
@@ -22,6 +23,7 @@ a6adfc1f35f7bff059ef6cf313f3be3494470ed2 assets/floral_warfare/models/item/garde
 0df667e4249dd45249fd32cc44c9ae0389916878 assets/floral_warfare/models/item/gatling_pea_seed_packet.json
 c91a568a50cc8132e51c6769f4034c303398f3b3 assets/floral_warfare/models/item/golden_watering_can.json
 fc73cb9c8c805efb687933b634a506317ac5c82c assets/floral_warfare/models/item/ice_shroom_seed_packet.json
+a2a9a5fbd2c1c2f2829a0d64f583506b43b3ebd8 assets/floral_warfare/models/item/icy_sun_bomb.json
 f89bec0c5a64dd9627fa00c6cc8101f45ffef5d3 assets/floral_warfare/models/item/latent_sprout.json
 891007e31860c3061aceda4cbe9306d360accdc8 assets/floral_warfare/models/item/peashooter_seed_packet.json
 010ad3df71f744a38190c22a5a88179151ca0f26 assets/floral_warfare/models/item/pea_seed.json
@@ -35,6 +37,7 @@ a2e5cc503ddb891a9a3e90b23d64c06812a1ff20 assets/floral_warfare/models/item/pumpk
 d0bc6fb7c1f160adcec873732324de64f92b4658 assets/floral_warfare/models/item/radiant_sun.json
 a0376f4cd2824e8bfcfd252b08ef02fdc1c14a10 assets/floral_warfare/models/item/repeater_seed_packet.json
 d87224db3562ae6aca6440db924bb3d08ab3ddcf assets/floral_warfare/models/item/scaredy_shroom_seed_packet.json
+ebd81e1c372a5d3e44a3b9d87526df806c766b42 assets/floral_warfare/models/item/scatter_tail_seed_packet.json
 d3feb5532e91fa3e6275c98143634564d195bf9c assets/floral_warfare/models/item/seed_packet.json
 78b01ad2d4e2ed93df6776c8fe7cfa2d18dffda5 assets/floral_warfare/models/item/shroom_sprout.json
 f73a7726a514edc14c0f3e39dba0f3355c701f70 assets/floral_warfare/models/item/snowpea_seed_packet.json
@@ -42,8 +45,10 @@ f73a7726a514edc14c0f3e39dba0f3355c701f70 assets/floral_warfare/models/item/snowp
 a3427753607bdee0fdd35d78d6e2b55b42c20292 assets/floral_warfare/models/item/spore_gui.json
 2de5821027be12c6dbc37d72c80a020b920008a8 assets/floral_warfare/models/item/spore_model.json
 c38ed8c0ba94d1229fafcfb4d0c56023b0befe3e assets/floral_warfare/models/item/sprout.json
+2afe567777f6fef7eac49d1afd4f74ea9abab4b1 assets/floral_warfare/models/item/sproutential.json
 aaaf80c60aaed0b2e6b5b1af48d09411ce1d2e94 assets/floral_warfare/models/item/sun.json
 c6be768dd2987091642ea4cd477e17cc3b56b8b2 assets/floral_warfare/models/item/sunflower_seed_packet.json
+32d51cbdc56f4f4cb0364f6dffcb45b3471f30ed assets/floral_warfare/models/item/sun_bomb.json
 d179e27260179582c0c6cefe98fe6a4440f1f300 assets/floral_warfare/models/item/sun_gui.json
 bd4f3cd5f28e4cd3ac5f2f77a85849aa90baa461 assets/floral_warfare/models/item/sun_model.json
 dca24b784ca5c592683af2cfbcf3481bcfbb1e07 assets/floral_warfare/models/item/sun_pouch.json

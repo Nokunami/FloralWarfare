@@ -94,19 +94,19 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
             f *= f * f;
         }
         if (entity.isPlantAlive()) {
-            head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-            head.xRot = headPitch * ((float)Math.PI / 180F) * 0.75F;
-            stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-            stem.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+            head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
+            stem.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
         }
-        animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks);
-        animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
-        animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks);
         if (entity.walkAnimation.speed() > 0.01) {
             stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
-//        animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks);
+        animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks);
+        animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
+        animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
+        animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks);
     }
 
     public void resetPosRot() {

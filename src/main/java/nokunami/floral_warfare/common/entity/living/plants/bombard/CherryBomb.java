@@ -19,25 +19,12 @@ public class CherryBomb extends AbstractExplodingPlant {
     public CherryBomb(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
         setSunCost(PlantSunCost.cherryBomb);
-        setExplodeTime(10);
     }
 
     @Override
     protected void registerGoals() {
         super.registerGoals();
         goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 5));
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-//        if (getTarget() != null || getFuseTime() > 0) setFuseTime(Math.max(getFuseTime() + 1, 0));
-//        if (getFuseTime() == 1) {
-//            playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, 1);
-//            level().broadcastEntityEvent(this, (byte) 4);
-//        } else if (tickPrime > 18 && !isPrimed()) {
-//            setPrimed(true);
-//        }
     }
 
     @Override
@@ -52,22 +39,8 @@ public class CherryBomb extends AbstractExplodingPlant {
 
     @Override
     public void explode(double damage) {
+        super.explode(damage);
         sendParticlesEvent();
-        if (!level().isClientSide) {
-            dead = true;
-            discard();
-            if (!hasExploded) {
-                CameraShake.cameraShake(level(), position(), 12, 1, 0, 10);
-                playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
-                spawnLingeringCloud();
-                List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.canHitTarget(this, getTarget()));
-                for (Mob target : list) {
-                    if (MobUtil.canHitTarget(this, target)) {
-                        MobUtil.customHurt(target, FWDamageTypes.BOMBARD, this, 180);
-                        hasExploded = true;
-                    }
-                }
-            }
-        }
+        genericExplode(6, FWDamageTypes.BOMBARD, (float) damage, FWSounds.CHERRY_BOMB_EXPLOSION, 5, 1, false);
     }
 }

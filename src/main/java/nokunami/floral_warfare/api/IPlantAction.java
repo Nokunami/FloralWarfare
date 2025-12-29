@@ -13,7 +13,7 @@ public interface IPlantAction {
 
     default int getDefaultActionDelay() { return actConfig().getDefaultActTick(); }
 
-    default int getMinActionDelay() { return actConfig().getMinActSpeed(); }
+    default int getMinActionDelay() { return actConfig().getMinActDelay(); }
 
     default int getMaxActionDelay() { return actConfig().getMaxActSpeed(); }
 

@@ -22,6 +22,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.common.entity.living.plants.winter.IceShroom;
+import nokunami.floral_warfare.compat.ModCheck;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -112,9 +113,15 @@ public class FWSporeCompat {
 
     public static void flashFreeze(BlockPos blockPos, Level level, int radius) {
         if (SporeFungalInfection) {
+            flashFreeze(blockPos, level, (float) (SConfig.DATAGEN.cryo_damage.get() * (double) 1), radius);
+        }
+    }
+
+    public static void flashFreeze(BlockPos blockPos, Level level, float damage, double radius) {
+        if (SporeFungalInfection) {
             List<FWSporeCompat.StoreDouble> blockMap = fabricateBlocks();
             List<BlockState> biomass = stateList();
-            int range = 2 * radius;
+            double range = 2 * radius;
             AABB aabb = AABB.ofSize(new Vec3(blockPos.getX(), blockPos.getY(), blockPos.getZ()), range, range, range);
             List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, aabb);
 
@@ -161,7 +168,7 @@ public class FWSporeCompat {
                 if (entity instanceof LivingEntity livingEntity) {
                     if (livingEntity.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES)) {
                         livingEntity.setTicksFrozen(livingEntity.getTicksFrozen() + 100);
-                        livingEntity.hurt(livingEntity.damageSources().freeze(), (float)(SConfig.DATAGEN.cryo_damage.get() * (double)1.0F));
+                        livingEntity.hurt(livingEntity.damageSources().freeze(), damage);
                     }
                 }
 
@@ -173,12 +180,13 @@ public class FWSporeCompat {
     }
 
     public static void serverTick(Level level, BlockPos blockPos, IceShroom shroom, int radius) {
-        if (!level.isClientSide) {
-            if (shroom.canPerformActions()) {
-                if (shroom.tickCount % 200 == 0) cleanInfection(blockPos, level, radius);
+        if (SporeFungalInfection) {
+            if (!level.isClientSide) {
+                if (shroom.canPerformActions()) {
+                    if (shroom.tickCount % 200 == 0) cleanInfection(blockPos, level, radius);
+                }
             }
         }
-
     }
 
     record StoreDouble(Block value1, Block value2) {

@@ -17,7 +17,7 @@ public class ScaredyShroomRenderer<T extends ScaredyShroom> extends PlantRendere
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = entity.isPlantSleeping() ? 1 : 0;
+        int i = entity.isSleeping() ? 1 : 0;
         return FWTextureUtils.SCAREDY_SHROOM[i];
     }
 }

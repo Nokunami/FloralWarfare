@@ -1,34 +1,10 @@
 package nokunami.floral_warfare.client.render;
 
 import net.minecraft.resources.ResourceLocation;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
 
 import static nokunami.floral_warfare.FloralWarfare.FWResLoc;
-import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
-import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 
 public class FWTextureUtils {
-    public int texCode(BasePlant entity, int value) {
-        if (value == 2) {
-            return !entity.isPlantAlive() ? 4 : entity.isPlantSleeping() ? (entity.blink ? 3 : 2) : entity.getMood(IS_DEPRESSED) ? 4 : entity.getMood(IS_SAD) ? 1 : 0;
-        } else if (value == 1) {
-            return entity.getMood(IS_DEPRESSED) ? 2 : entity.getMood(IS_SAD) ? 1 : 0;
-        } else {
-            return entity.isPlantSleeping() || entity.blink ? 1 : 0;
-        }
-    }
-
-    public static ResourceLocation eyes(String location, int value, int shouldBlink) {
-        String base = value == 2 ? "_depressed" : value == 1 ? "_sad" : "_base";
-        String blink = shouldBlink == 1 ? "_blink.png" : ".png";
-        return FWResLoc("textures/entity/" + location + base + blink);
-    }
-
-    public static ResourceLocation mouth(String location, int value) {
-        String base = value == 4 ? "_frown" :  value == 3 ? "_sleep_1" :  value == 2 ? "_sleep_0" : value == 1 ? "_sad" : "_base";
-        return FWResLoc("textures/entity/" + location + base + ".png");
-    }
-
     public static ResourceLocation[] SUN_ORB = {
             FWResLoc("textures/entity/sun_orb_core.png"),
             FWResLoc("textures/entity/sun_orb_emissive.png")
@@ -46,20 +22,7 @@ public class FWTextureUtils {
     public static ResourceLocation SHROOM_SPROUT = FWResLoc("textures/entity/plants/shroom_sprout.png");
 
     public static ResourceLocation PEASHOOTER = FWResLoc("textures/entity/plants/peashooter/peashooter.png");
-
-    public static ResourceLocation sunflower(int value) {
-        return FWResLoc("textures/entity/plants/sunflower/sunflower" + TextureStateValue.getTextureState(value));
-    }
-
-//    public static ResourceLocation[] SUNFLOWER = {
-//            FWResLoc("textures/entity/plants/sunflower/sunflower.png"),
-//            FWResLoc("textures/entity/plants/sunflower/sunflower_blink.png"),
-//            FWResLoc("textures/entity/plants/sunflower/sunflower_sleep_0.png"),
-//            FWResLoc("textures/entity/plants/sunflower/sunflower_sleep_1.png"),
-//            FWResLoc("textures/entity/plants/sunflower/sunflower_dying.png"),
-//    };
-public static ResourceLocation SUNFLOWER = FWResLoc("textures/entity/plants/sunflower/sunflower.png");
-
+    public static ResourceLocation SUNFLOWER = FWResLoc("textures/entity/plants/sunflower/sunflower.png");
     public static ResourceLocation CHERRY_BOMB = FWResLoc("textures/entity/plants/cherry_bomb/cherry_bomb.png");
     public static ResourceLocation[] WALL_NUT = {
             FWResLoc("textures/entity/plants/wall_nut/wall_nut_shell.png"),
@@ -195,9 +158,18 @@ public static ResourceLocation SUNFLOWER = FWResLoc("textures/entity/plants/sunf
 
     public static ResourceLocation FROST_PEA = FWResLoc("textures/entity/plants/frost_pea/frost_pea.png");
 
-    public static ResourceLocation[] PUMP_CATTAIL = {
-            FWResLoc("textures/entity/special/pump_cattail/pump_cattail.png"),
-            FWResLoc("textures/entity/special/pump_cattail/pump_cattail_blink.png"),
+    public static ResourceLocation[] SCATTER_TAIL = {
+            FWResLoc("textures/entity/special/scatter_tail/scatter_tail.png"),
+            FWResLoc("textures/entity/special/scatter_tail/scatter_tail_eyes_closed.png"),
+    };
+
+    public static ResourceLocation[] AMPLIFLOWER = {
+            FWResLoc("textures/entity/plants/ampliflower/ampliflower.png"),
+            FWResLoc("textures/entity/plants/ampliflower/ampliflower_eyes_closed.png"),
+            FWResLoc("textures/entity/plants/ampliflower/ampliflower_alt.png"),
+            FWResLoc("textures/entity/plants/ampliflower/ampliflower_alt_eyes_closed.png"),
+            FWResLoc("textures/entity/plants/ampliflower/ampliflower_sad.png"),
+            FWResLoc("textures/entity/plants/ampliflower/ampliflower_cheer.png")
     };
 
 

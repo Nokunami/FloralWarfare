@@ -3,12 +3,12 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 5.0.
 // Paste this class into your mod and generate all required imports
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.ScaredyShroomAnimation;
 import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.living.plants.ail.ScaredyShroom;
@@ -57,10 +57,10 @@ public class ScaredyShroomModel<T extends ScaredyShroom> extends AbstractShroomM
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (entity.isPlantAlive() && !entity.isPlantSleeping()) {
-            bone.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-            bone.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-            cap.xRot = -0.2182F + headPitch * ((float)Math.PI / 180F) * 0.15F;
+        if (entity.canPerformActions()) {
+            bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+            bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+            cap.xRot += -0.2182F + headPitch * ((float)Math.PI / 180F) * 0.15F;
         }
         animate(entity.idleAnim, ScaredyShroomAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, ScaredyShroomAnimation.deadOrDown, ageInTicks);
@@ -68,9 +68,9 @@ public class ScaredyShroomModel<T extends ScaredyShroom> extends AbstractShroomM
         animate(entity.actionAnim1, ScaredyShroomAnimation.shoot, ageInTicks);
         animate(entity.actionAnim2, ScaredyShroomAnimation.hideStart, ageInTicks);
         animate(entity.actionAnim3, ScaredyShroomAnimation.hideStop, ageInTicks);
-        animate(entity.sleepingStartAnim, ScaredyShroomAnimation.sleepStart, ageInTicks);
-        animate(entity.sleepingStopAnim, ScaredyShroomAnimation.sleepStop, ageInTicks);
-        animate(entity.sleepingIdleAnim, ScaredyShroomAnimation.sleepIdle, ageInTicks);
+        animate(entity.sleepStartAnim, ScaredyShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, ScaredyShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, ScaredyShroomAnimation.sleepIdle, ageInTicks);
 	}
 
     @Override

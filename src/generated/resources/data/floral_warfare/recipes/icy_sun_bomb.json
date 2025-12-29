@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "floral_warfare:radiant_sun"
+    },
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "I": {
+      "item": "minecraft:packed_ice"
+    }
+  },
+  "pattern": [
+    "#B#",
+    "###",
+    "I#I"
+  ],
+  "result": {
+    "item": "floral_warfare:icy_sun_bomb"
+  },
+  "show_notification": true
+}

@@ -5,21 +5,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.CameraShake;
-import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodingAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSitGoal;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractExplodingPlant;
+import nokunami.floral_warfare.common.entity.living.plants.PlantRandomLookAroundGoal;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public class PotatoMine extends AbstractExplodingPlant {
@@ -30,18 +31,27 @@ public class PotatoMine extends AbstractExplodingPlant {
         super(type, level);
         setSunCost(PlantSunCost.potatoMine);
         setFuseTime(280);
-        setExplodeTime(2);
     }
 
     @Override
-    protected void explodeGoals() {
-        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 2, 1));
+    protected void registerGoals() {
+        if (isPlantAlive()) {
+            if (!isSleeping()) {
+                goalSelector.addGoal(1, new FloatGoal(this));
+            }
+            targetSelector.addGoal(8, new ResetUniversalAngerTargetGoal<>(this, true));
+        }
+        goalSelector.addGoal(1, new PlantSitGoal(this));
+        goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
+        goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
+        targetingGoals();
+        personalityGoals();
     }
 
     @Override
     protected void doPush(@NotNull Entity entity) {
-        if (isPrimed() && entity instanceof LivingEntity && entity instanceof Enemy) {
-            setTarget((LivingEntity) entity);
+        if (isPrimed() && (getTarget() == entity || entity instanceof Enemy)) {
+            explode(getExplodeAttackDamage());
         }
         super.doPush(entity);
     }
@@ -49,12 +59,12 @@ public class PotatoMine extends AbstractExplodingPlant {
     @Override
     public void tick() {
         super.tick();
-//        setFuseTime(Math.max(getFuseTime() - 1, 0));
-//        if (getFuseTime() <= 0 && !isPrimed()) {
-//            sendAnimEvent(4);
-//            setPrimed(true);
-//            playSound(FWSounds.DIRT_RISE.get());
-//        }
+        setFuseTime(Math.max(getFuseTime() - 1, 0));
+        if (getFuseTime() <= 0 && !isPrimed()) {
+            sendAnimEvent(4);
+            setPrimed(true);
+            playSound(FWSounds.DIRT_RISE.get());
+        }
 
         Set<Mob> hitSet = new HashSet<>(level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(10), c -> c instanceof Enemy || getTarget() == c));
         if (isPrimed()) {
@@ -82,22 +92,8 @@ public class PotatoMine extends AbstractExplodingPlant {
 
     @Override
     public void explode(double damage) {
-//        sendParticlesEvent();
-//        if (!level().isClientSide) {
-//            dead = true;
-//            discard();
-//            if (!hasExploded) {
-//                CameraShake.cameraShake(level(), position(), 6, 0.1, 5, 6);
-//                playSound(FWSounds.SPUDOW.get(), 1, (random.nextFloat() - random.nextFloat()) * 0.15F + 1);
-//                spawnLingeringCloud();
-//                List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(1.5, 3, 1.5), c -> MobUtil.canHitTarget(this, getTarget()));
-//                for (Mob target : list)
-//                    if (MobUtil.canHitTarget(this, target)) {
-//                        MobUtil.customHurt(target, FWDamageTypes.BOMBARD, this, (float) damage);
-//                        hasExploded = true;
-//                    }
-//            }
-//        }
+        super.explode(damage);
+        sendParticlesEvent();
         CameraShake.cameraShake(level(), position(), 6, 0.1, 5, 6);
         genericExplode(1.5, 3, 1.5, FWDamageTypes.BOMBARD, (float) damage, FWSounds.SPUDOW, 1, (random.nextFloat() - random.nextFloat()) * 0.15F + 1, true);
     }

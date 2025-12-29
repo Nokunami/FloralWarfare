@@ -46,7 +46,7 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (entity.isPlantAlive() && !entity.isPlantSleeping()) {
+        if (entity.canPerformActions()) {
             bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
             bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
             cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
@@ -55,9 +55,9 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
         animate(entity.dyingAnim, FumeShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, FumeShroomAnimation.revive, ageInTicks);
         animate(entity.actionAnim1, FumeShroomAnimation.shoot, ageInTicks);
-        animate(entity.sleepingStartAnim, FumeShroomAnimation.sleepStart, ageInTicks);
-        animate(entity.sleepingStopAnim, FumeShroomAnimation.sleepStop, ageInTicks);
-        animate(entity.sleepingIdleAnim, FumeShroomAnimation.sleepIdle, ageInTicks);
+        animate(entity.sleepStartAnim, FumeShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, FumeShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, FumeShroomAnimation.sleepIdle, ageInTicks);
     }
 
     @Override

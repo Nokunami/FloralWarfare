@@ -57,6 +57,6 @@ public enum PlantFamilyProvider implements IEntityComponentProvider {
 
     @Override
     public ResourceLocation getUid() {
-        return JadeIdentifier.FW_PLANT_FAMILY;
+        return FWJadeIdentifier.FW_PLANT_FAMILY;
     }
 }

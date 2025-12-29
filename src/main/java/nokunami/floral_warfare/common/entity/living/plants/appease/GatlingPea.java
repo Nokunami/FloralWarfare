@@ -85,7 +85,7 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
             setGatlingMode(false);
 
         }
-        setDefaultShotAmount(isGatlingMode() ? 40 : 4);
+        setDefaultShotAmount(isGatlingMode() ? 80 : 4);
     }
 
     @Override
@@ -118,14 +118,15 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
         PeaProjectile pea = new PeaProjectile(FWEntityTypes.PEA.get(), this, level());
         pea.setKnockback(0);
         pea.setPierceLevel((byte) 0);
-        pea.shootPea(this, getPeaType(), isGatlingMode() ? 2 : 1, damage);
+        pea.shootPea(this, getPeaType(), isGatlingMode() ? 2 : 1, damage * (isGatlingMode() ? 3 : 1));
         level().addFreshEntity(pea);
         if (random.nextIntBetweenInclusive(0, 3) == 2) addGatling(1);
     }
 
     @Override
     public ActionProperties actConfig() {
-        return super.actConfig().actInterval(isGatlingMode() ? (int) Math.max(getHealth() / getMaxHealth() * 6, 3) : 8).actStatus(isGatlingMode());
+//        return super.actConfig().actInterval(isGatlingMode() ? (int) Math.max(getHealth() / getMaxHealth() * 5, 1) : 5).actStatus(isGatlingMode());
+        return new ActionProperties().actionDelay(16, 10, 20).actInterval((isGatlingMode() ? 3 : 6)).actStatus(isGatlingMode());
     }
 
     @Override
@@ -139,13 +140,16 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-        addGatling(1);
+//        addGatling(1);
+        addGatling(4);
+        amount = isGatlingMode() ? amount / 2 : amount;
         return super.hurt(source, amount);
     }
 
     @Override
     public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity entity) {
-        addGatling(1);
+//        addGatling(1);
+        addGatling(8);
         return super.killedEntity(level, entity);
     }
 }

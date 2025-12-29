@@ -1,10 +1,14 @@
 package nokunami.floral_warfare.common.entity.living.plants.fila;
 
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.StrafeFromDangerGoal;
+import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.StrafeFromDangerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
 import nokunami.floral_warfare.common.entity.living.plants.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
@@ -22,6 +26,22 @@ public class ElectroPea extends AbstractPeashooter {
     public void attackingGoals() {
         goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this));
         goalSelector.addGoal(1, new StrafeFromDangerGoal(this, 8));
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 20)
+                .add(Attributes.ATTACK_DAMAGE, 5)
+                .add(Attributes.ATTACK_SPEED, 1)
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.FOLLOW_RANGE, 27)
+                ;
+    }
+
+    @Override
+    public void tamedAttributes(boolean tamed) {
+        MobUtil.tamedHealthStat(this, tamed, 20, 30);
+        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, tamed, 5, 8);
     }
 
     @Override

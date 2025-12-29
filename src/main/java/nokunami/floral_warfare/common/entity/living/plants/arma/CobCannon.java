@@ -14,11 +14,13 @@ public class CobCannon extends BasePlant implements ISpecialUpgrade {
 
     @Override
     public EntityType<?> getPreUpgradePlant() {
-        return FWEntityTypes.KERNEL_PULT.get();
+//        return FWEntityTypes.KERNEL_PULT.get();
+        return null;
     }
 
     @Override
     public EntityType<?> getUpgradedPlant() {
-        return FWEntityTypes.COB_CANNON.get();
+//        return FWEntityTypes.COB_CANNON.get();
+        return null;
     }
 }

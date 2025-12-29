@@ -1,7 +1,7 @@
 package nokunami.floral_warfare;
 
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -13,14 +13,16 @@ import nokunami.floral_warfare.client.render.SporeProjectileRenderer;
 import nokunami.floral_warfare.client.render.SunOrbRenderer;
 import nokunami.floral_warfare.client.render.entity.EntityNoModelRenderer;
 import nokunami.floral_warfare.client.render.plants.*;
+import nokunami.floral_warfare.client.render.plants.ampliflower.AmpliflowerRenderer;
 import nokunami.floral_warfare.client.render.plants.curendula.CurendulaRenderer;
 import nokunami.floral_warfare.client.render.plants.doomShroom.DoomShroomRenderer;
 import nokunami.floral_warfare.client.render.plants.electroPea.ElectroPeaRenderer;
 import nokunami.floral_warfare.client.render.plants.explodeONut.ExplodeONutRenderer;
 import nokunami.floral_warfare.client.render.plants.firePea.FirePeaRenderer;
+import nokunami.floral_warfare.client.render.plants.iceShroom.IceShroomRenderer;
 import nokunami.floral_warfare.client.render.plants.plantern.PlanternRenderer;
 import nokunami.floral_warfare.client.render.plants.potatoMine.PotatoMineRenderer;
-import nokunami.floral_warfare.client.render.plants.special.PumpCattailRenderer;
+import nokunami.floral_warfare.client.render.plants.special.ScatterTailRenderer;
 import nokunami.floral_warfare.client.render.plants.splitPea.SplitPeaHeadRenderer;
 import nokunami.floral_warfare.client.render.plants.splitPea.SplitPeaRenderer;
 import nokunami.floral_warfare.client.render.plants.sprout.ShroomSproutRenderer;
@@ -39,8 +41,7 @@ import nokunami.floral_warfare.compat.ryoamicLights.RyoamicLightsPlugin;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
-@OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class FWClient {
 
     @SubscribeEvent
@@ -64,13 +65,16 @@ public class FWClient {
         event.registerEntityRenderer(FWEntityTypes.SPORE.get(), SporeProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.FUME.get(), FumeProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.SUN.get(), SunOrbRenderer::new);
-        event.registerEntityRenderer(FWEntityTypes.HEALING_SUN.get(), SunOrbRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.PLANT_HEALING_SUN.get(), SunOrbRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.PLANT_SUN.get(), SunOrbRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.CABBAGE_PROJECTILE.get(), CabbageProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.POTATO_MINE_EXPLOSION.get(), PotatoMineExplosionRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.ELECTRO_PEA_PROJECTILE.get(), ElectroPeaProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.STINGER.get(), StingerProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.SCATTER_PUMPKIN_BOMB.get(), ScatterPumpkinProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.SCATTER_PUMPKAT_SEED.get(), ScatterPumpkinSeedProjectileRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.SUN_BOMB.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.ICY_SUN_BOMB.get(), ThrownItemRenderer::new);
 
         event.registerEntityRenderer(FWEntityTypes.SPROUT.get(), SproutRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.PEA_SPROUT.get(), SproutRenderer::new);
@@ -150,7 +154,10 @@ public class FWClient {
 
         event.registerEntityRenderer(FWEntityTypes.FROST_PEA.get(), FrostPeaRenderer::new);
 
-        event.registerEntityRenderer(FWEntityTypes.SCATTER_TAIL.get(), PumpCattailRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.SCATTER_TAIL.get(), ScatterTailRenderer::new);
+
+        // DLC
+        event.registerEntityRenderer(FWEntityTypes.AMPLIFLOWER.get(), AmpliflowerRenderer::new);
 
 
 
@@ -177,7 +184,6 @@ public class FWClient {
         event.registerSpecial(FWParticles.PEA_IMPACT.get(), new ImpactParticle.PeaProvider());
         event.registerSpecial(FWParticles.SNOW_PEA_IMPACT.get(), new ImpactParticle.SnowPeaProvider());
         event.registerSpecial(FWParticles.FIRE_PEA_IMPACT.get(), new ImpactParticle.FirePeaProvider());
-        event.registerSpecial(FWParticles.FIRE_PEA_IMPACT.get(), new ImpactParticle.NutChippingProvider());
         event.registerSpecial(FWParticles.DOOM_CLOUD1.get(), new TestDoomShroomCloudParticle.Provider());
         event.registerSpecial(FWParticles.DOOM_SHROOM_EXPLOSION.get(), new DoomShroomExplosionParticle.Provider());
 

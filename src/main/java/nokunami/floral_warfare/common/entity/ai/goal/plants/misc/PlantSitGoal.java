@@ -1,17 +1,38 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
-import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
 
-public class PlantSitGoal extends SitWhenOrderedToGoal {
-    private final BasePlant plant;
+import java.util.EnumSet;
 
-    public PlantSitGoal(BasePlant mob) {
-        super(mob);
-        plant = mob;
+public class PlantSitGoal extends Goal {
+    private final AbstractPlant plant;
+
+    public PlantSitGoal(AbstractPlant abstractPlant) {
+        this.plant = abstractPlant;
+        this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
     }
+
+    public boolean canContinueToUse() { return this.plant.isOrderedToSit(); }
 
     public boolean canUse() {
-        return plant.canPerformActions() && super.canUse();
+        if (!plant.isTamed() || plant.isInWaterOrBubble() || !plant.onGround()) {
+            return false;
+        } else {
+            LivingEntity livingentity = this.plant.getOwner();
+            if (livingentity == null) {
+                return true;
+            } else {
+                return (!(this.plant.distanceToSqr(livingentity) < 144.0D) || livingentity.getLastHurtByMob() == null) && this.plant.isOrderedToSit();
+            }
+        }
     }
+
+    public void start() {
+        plant.getNavigation().stop();
+        plant.setOrderedToSit(true);
+    }
+
+    public void stop() { plant.setOrderedToSit(false); }
 }

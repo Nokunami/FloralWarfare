@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.StrafeFromDangerGoal;
 import nokunami.floral_warfare.common.entity.living.plants.ail.FumeShroom;
 import nokunami.floral_warfare.common.entity.living.plants.ail.PuffShroom;
 import nokunami.floral_warfare.common.entity.projectile.straight.PuffSporeProjectile;
@@ -33,6 +34,7 @@ public abstract class AbstractRangedShroom extends AbstractRangedPlant {
     @Override
     public void attackingGoals() {
         goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this));
+        goalSelector.addGoal(1, new StrafeFromDangerGoal(this, 8));
     }
 
     @Override

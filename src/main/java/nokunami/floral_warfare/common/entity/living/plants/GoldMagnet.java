@@ -13,11 +13,13 @@ public class GoldMagnet extends BasePlant implements IUpgradePlant {
 
     @Override
     public EntityType<?> getPreUpgradePlant() {
-        return FWEntityTypes.MAGNET_SHROOM.get();
+//        return FWEntityTypes.MAGNET_SHROOM.get();
+        return null;
     }
 
     @Override
     public EntityType<?> getUpgradedPlant() {
-        return FWEntityTypes.GOLD_MAGNET.get();
+//        return FWEntityTypes.GOLD_MAGNET.get();
+        return null;
     }
 }

@@ -48,6 +48,11 @@ public class FWItemModelGen extends ItemModelProvider {
         generatedItem(FWItems.LATENT_SPROUT);
         generatedItem(FWItems.SHROOM_SPROUT);
 
+        generatedItem(FWItems.SPROUTENTIAL);
+
+        generatedItem(FWItems.SUN_BOMB);
+        generatedItem(FWItems.ICY_SUN_BOMB);
+
         seedPacket(FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
         seedPacket(FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
         seedPacket(FWItems.PlantSeedPackets.CHERRY_BOMB_SEED_PACKET);
@@ -107,9 +112,13 @@ public class FWItemModelGen extends ItemModelProvider {
         seedPacket(FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET);
         seedPacket(FWItems.PlantSeedPackets.ELECTRO_PEA_SEED_PACKET);
 
+        seedPacket(FWItems.PlantSeedPackets.SCATTER_TAIL_SEED_PACKET);
+
         seedPacket(FWItems.PlantSeedPackets.CURENDULA_SEED_PACKET);
 
         seedPacket(FWItems.PlantSeedPackets.FROST_PEA_SEED_PACKET);
+
+        seedPacket(FWItems.PlantSeedPackets.AMPLIFLOWER_SEED_PACKET);
     }
 
     private String name(Supplier<Item> item) {

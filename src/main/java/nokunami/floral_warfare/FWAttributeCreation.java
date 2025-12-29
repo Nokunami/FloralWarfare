@@ -11,8 +11,12 @@ import nokunami.floral_warfare.common.entity.living.plants.ail.FumeShroom;
 import nokunami.floral_warfare.common.entity.living.plants.ail.PuffShroom;
 import nokunami.floral_warfare.common.entity.living.plants.ail.ScaredyShroom;
 import nokunami.floral_warfare.common.entity.living.plants.arma.CabbagePult;
+import nokunami.floral_warfare.common.entity.living.plants.bombard.DoomShroom;
 import nokunami.floral_warfare.common.entity.living.plants.enforce.Chomper;
+import nokunami.floral_warfare.common.entity.living.plants.fila.ElectroPea;
+import nokunami.floral_warfare.common.entity.living.plants.pepper.FirePea;
 import nokunami.floral_warfare.common.entity.living.plants.reinforce.AbstractWallPlant;
+import nokunami.floral_warfare.common.entity.living.plants.reinforce.Ampliflower;
 import nokunami.floral_warfare.common.entity.living.plants.reinforce.Curendula;
 import nokunami.floral_warfare.common.entity.living.plants.reinforce.TallNut;
 import nokunami.floral_warfare.common.entity.living.plants.spear.Cactus;
@@ -48,7 +52,7 @@ public class FWAttributeCreation {
 //        event.put(FWEntityTypes.HYPNO_SHROOM.get(), tier1Attributes().build());
         event.put(FWEntityTypes.SCAREDY_SHROOM.get(), ScaredyShroom.createAttributes().build());
         event.put(FWEntityTypes.ICE_SHROOM.get(), tier1Generic().build());
-        event.put(FWEntityTypes.DOOM_SHROOM.get(), tier1Generic().build());
+        event.put(FWEntityTypes.DOOM_SHROOM.get(), DoomShroom.createAttributes().build());
 
         event.put(FWEntityTypes.LILY_PAD.get(), tier1Generic().build());
 //        event.put(FWEntityTypes.SQUASH.get(), tier1Attributes().build());
@@ -62,7 +66,7 @@ public class FWAttributeCreation {
 
 //        event.put(FWEntityTypes.SEA_SHROOM.get(), tier1Attributes().build());
         event.put(FWEntityTypes.PLANTERN.get(), tier1Generic().build());
-        event.put(FWEntityTypes.CACTUS.get(), Cactus.createAttributes().build());
+//        event.put(FWEntityTypes.CACTUS.get(), Cactus.createAttributes().build());
 //        event.put(FWEntityTypes.BLOVER.get(), tier1Attributes().build());
         event.put(FWEntityTypes.SPLIT_PEA.get(), tier1Generic().build());
         event.put(FWEntityTypes.SPLIT_PEA_HEAD.get(), tier1Generic().build());
@@ -90,14 +94,17 @@ public class FWAttributeCreation {
 
         event.put(FWEntityTypes.EXPLODE_O_NUT.get(), AbstractWallPlant.createAttributes().build());
 
-        event.put(FWEntityTypes.FIRE_PEA.get(), tier1Generic().build());
-        event.put(FWEntityTypes.ELECTRO_PEA.get(), tier1Generic().build());
+        event.put(FWEntityTypes.FIRE_PEA.get(), FirePea.createAttributes().build());
+        event.put(FWEntityTypes.ELECTRO_PEA.get(), ElectroPea.createAttributes().build());
 
         event.put(FWEntityTypes.SCATTER_TAIL.get(), ScatterTail.createAttributes().build());
 
         event.put(FWEntityTypes.CURENDULA.get(), Curendula.createAttributes().build());
 
         event.put(FWEntityTypes.FROST_PEA.get(), tier2Generic().build());
+
+        // DLC
+        event.put(FWEntityTypes.AMPLIFLOWER.get(), Ampliflower.createAttributes().build());
 
         event.put(FWEntityTypes.BROWN_COAT.get(), AbstractBrainMuncher.createAttributes().build());
     }
@@ -139,6 +146,7 @@ public class FWAttributeCreation {
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(Attributes.FOLLOW_RANGE, 20.0D)
                 ;
     }
     public static AttributeSupplier.Builder tier2Generic() {
@@ -148,7 +156,7 @@ public class FWAttributeCreation {
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.31)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.FOLLOW_RANGE, 24.0D)
+                .add(Attributes.FOLLOW_RANGE, 28.0D)
                 ;
     }
     public static AttributeSupplier.Builder tier3Generic() {

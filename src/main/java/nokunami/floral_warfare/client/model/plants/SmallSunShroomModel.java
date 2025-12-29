@@ -46,21 +46,19 @@ public class SmallSunShroomModel<T extends SunShroom> extends HierarchicalModel<
         FWModelUtils.setDefaults(head);
         FWModelUtils.defaultPos(cap, 0, -5.5, 0);
 
-        animate(entity.dyingAnim, SmallSunShroomAnimation.deadOrDown, ageInTicks);
-        animate(entity.actionAnim2, SmallSunShroomAnimation.growUp, ageInTicks);
-        if (entity.isPlantAlive()) {
-            if (!entity.isPlantSleeping()) {
-                bone.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                bone.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-                cap.xRot = headPitch * ((float)Math.PI / 180F) * 0.15F;
-                animate(entity.idleAnim, SmallSunShroomAnimation.idle, ageInTicks);
-            }
-            animate(entity.sleepingStopAnim, SmallSunShroomAnimation.sleepStop, ageInTicks);
-            animate(entity.sleepingStartAnim, SmallSunShroomAnimation.sleepStart, ageInTicks);
-            animate(entity.sleepingIdleAnim, SmallSunShroomAnimation.sleepIdle, ageInTicks);
-            animate(entity.actionAnim1, SmallSunShroomAnimation.produceSun, ageInTicks);
+        if (entity.canPerformActions()) {
+            bone.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+            bone.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+            cap.xRot = headPitch * ((float)Math.PI / 180F) * 0.15F;
         }
-	}
+        animate(entity.idleAnim, SmallSunShroomAnimation.idle, ageInTicks);
+        animate(entity.dyingAnim, SmallSunShroomAnimation.deadOrDown, ageInTicks);
+        animate(entity.actionAnim1, SmallSunShroomAnimation.produceSun, ageInTicks);
+        animate(entity.actionAnim2, SmallSunShroomAnimation.growUp, ageInTicks);
+        animate(entity.sleepStartAnim, SmallSunShroomAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, SmallSunShroomAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, SmallSunShroomAnimation.sleepIdle, ageInTicks);
+    }
 
 	@Override
 	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
