@@ -10,7 +10,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.ThreepeaterModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.appease.Threepeater;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.Threepeater;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)

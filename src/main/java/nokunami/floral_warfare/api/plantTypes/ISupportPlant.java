@@ -30,7 +30,7 @@ public interface ISupportPlant extends ISolarPower, IPlantAction {
 
     void healTargets();
 
-    void clearEffects();
+    void effectTargets();
 
     void reviveTargets();
 }

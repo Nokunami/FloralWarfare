@@ -14,14 +14,14 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.client.model.plants.SunShroomModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.SunShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.FWResLoc;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 @OnlyIn(Dist.CLIENT)
 public class SunShroomGlowLayer<T extends SunShroom> extends RenderLayer<T, SunShroomModel<T>> {
-    public static ResourceLocation GLOW = FWResLoc("textures/entity/plants/sun_shroom/sun_shroom_glow.png");
+    public static ResourceLocation GLOW = id("textures/entity/plants/sun_shroom/sun_shroom_glow.png");
 
     public SunShroomGlowLayer(RenderLayerParent<T, SunShroomModel<T>> pRenderer) {
         super(pRenderer);
@@ -30,11 +30,10 @@ public class SunShroomGlowLayer<T extends SunShroom> extends RenderLayer<T, SunS
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            float eyeRGB = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
-//            RenderType renderLayer = RenderType.entityTranslucentEmissive(GLOW);
-            RenderType renderLayer = FWRenderType.eyesNoAlpha(GLOW);
+            float alpha = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
+            RenderType renderLayer = FWRenderType.noShading(GLOW);
             VertexConsumer vertex = buffer.getBuffer(renderLayer);
-            getParentModel().renderToBuffer(poseStack, vertex, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, eyeRGB);
+            if (alpha > 0) getParentModel().renderToBuffer(poseStack, vertex, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
         }
     }
 }

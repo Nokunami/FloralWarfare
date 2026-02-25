@@ -1,8 +1,8 @@
 package nokunami.floral_warfare.api;
 
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.living.plants.conceal.MoonFlower;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.basic.conceal.MoonFlower;
 
 import java.util.List;
 

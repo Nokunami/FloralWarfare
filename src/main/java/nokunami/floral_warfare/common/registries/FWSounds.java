@@ -1,60 +1,87 @@
 package nokunami.floral_warfare.common.registries;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import nokunami.floral_warfare.FloralWarfare;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, FWID);
 
-    public static final RegistryObject<SoundEvent> FERTILIZE = registerSound("fertilize");
-    public static final RegistryObject<SoundEvent> GROWTH = registerSound("growth");
+    public static final RegistryObject<SoundEvent> FERTILIZE = itemSound("fertilize");
+    public static final RegistryObject<SoundEvent> GROWTH = entitySound("growth");
 
-    public static final RegistryObject<SoundEvent> PLANTING = registerSound("planting");
-    public static final RegistryObject<SoundEvent> PLANTING_ALT = registerSound("planting_alt");
-    public static final RegistryObject<SoundEvent> BUZZER = registerSound("buzzer");
-    public static final RegistryObject<SoundEvent> GENERIC_SPLAT = registerSound("generic_splat");
-    public static final RegistryObject<SoundEvent> COLLECT_SUN = registerSound("collect_sun");
-    public static final RegistryObject<SoundEvent> THROW = registerSound("throw");
-    public static final RegistryObject<SoundEvent> PRODUCE_SUN = registerSound("produce_sun");
-    public static final RegistryObject<SoundEvent> LIMBS_POP = registerSound("limb_pop");
+    public static final RegistryObject<SoundEvent> PLANTING = entitySound("planting");
+    public static final RegistryObject<SoundEvent> PLANTING_ALT = entitySound("planting_alt");
+    public static final RegistryObject<SoundEvent> BUZZER = entitySound("buzzer");
+    public static final RegistryObject<SoundEvent> GENERIC_SPLAT = entitySound("generic_splat");
+    public static final RegistryObject<SoundEvent> COLLECT_SUN = entitySound("collect_sun");
+    public static final RegistryObject<SoundEvent> THROW = entitySound("throw");
+    public static final RegistryObject<SoundEvent> PRODUCE_SUN = entitySound("produce_sun");
+    public static final RegistryObject<SoundEvent> LIMBS_POP = entitySound("limb_pop");
 
-    public static final RegistryObject<SoundEvent> DIRT_RISE = registerSound("dirt_rise");
-    public static final RegistryObject<SoundEvent> SPUDOW = registerSound("spudow");
-    public static final RegistryObject<SoundEvent> SHOOT_SNOW_PEA = registerSound("snow_pea");
-    public static final RegistryObject<SoundEvent> FROZEN = registerSound("frozen");
-    public static final RegistryObject<SoundEvent> EXPLOSION_FUSE = registerSound("explosion_fuse");
-    public static final RegistryObject<SoundEvent> CHERRY_BOMB_EXPLOSION = registerSound("cherry_bomb_explosion");
-    public static final RegistryObject<SoundEvent> CHOMPER_CHOMP = registerSound("chomper_chomp");
+    public static final RegistryObject<SoundEvent> RAID_SIREN = entitySound("raid_siren");
+    public static final RegistryObject<SoundEvent> ZOMBIE_GROAN = entitySound("zombie_groan");
+    public static final RegistryObject<SoundEvent> ZOMBIE_BRAINS = entitySound("zombie_brains");
+    public static final RegistryObject<SoundEvent> ZOMBIE_GULP = entitySound("zombie_gulp");
 
-    public static final RegistryObject<SoundEvent> PUFF_SHOOT = registerSound("puff_shoot");
-    public static final RegistryObject<SoundEvent> FUME_SHOOT = registerSound("fume_shoot");
-    public static final RegistryObject<SoundEvent> GRAVESTONE_RUMBLE = registerSound("gravestone_rumble");
-    public static final RegistryObject<SoundEvent> GRAVE_MUNCH = registerSound("grave_munch");
-    public static final RegistryObject<SoundEvent> HYPNOTIZED = registerSound("hypnotized");
-    public static final RegistryObject<SoundEvent> DOOM = registerSound("doom");
+    public static final RegistryObject<SoundEvent> PLASTIC_HIT = itemSound("plastic_hit");
+    public static final RegistryObject<SoundEvent> METAL_HIT = itemSound("metal_hit");
+    public static final RegistryObject<SoundEvent> DIRT_RISE = entitySound("dirt_rise");
+    public static final RegistryObject<SoundEvent> SPUDOW = entitySound("spudow");
+    public static final RegistryObject<SoundEvent> SHOOT_SNOW_PEA = entitySound("snow_pea");
+    public static final RegistryObject<SoundEvent> FROZEN = entitySound("frozen");
+    public static final RegistryObject<SoundEvent> EXPLOSION_FUSE = entitySound("explosion_fuse");
+    public static final RegistryObject<SoundEvent> CHERRY_BOMB_EXPLOSION = entitySound("cherry_bomb_explosion");
+    public static final RegistryObject<SoundEvent> CHOMPER_CHOMP = entitySound("chomper_chomp");
 
-    public static final RegistryObject<SoundEvent> PLANTING_AQUATIC = registerSound("planting_aquatic");
-    public static final RegistryObject<SoundEvent> PLANTING_AQUATIC_ALT = registerSound("planting_aquatic_alt");
-    public static final RegistryObject<SoundEvent> EXPLOSION = registerSound("explosion");
-    public static final RegistryObject<SoundEvent> SHOOT_FIRE_PEA = registerSound("fire_pea");
-    public static final RegistryObject<SoundEvent> FIRE_PEA_IGNITE = registerSound("fire_pea_ignite");
+    public static final RegistryObject<SoundEvent> PUFF_SHOOT = entitySound("puff_shoot");
+    public static final RegistryObject<SoundEvent> FUME_SHOOT = entitySound("fume_shoot");
+    public static final RegistryObject<SoundEvent> GRAVESTONE_RUMBLE = entitySound("gravestone_rumble");
+    public static final RegistryObject<SoundEvent> GRAVE_MUNCH = entitySound("grave_munch");
+    public static final RegistryObject<SoundEvent> HYPNOTIZED = entitySound("hypnotized");
+    public static final RegistryObject<SoundEvent> DOOM = entitySound("doom");
 
-    public static final RegistryObject<SoundEvent> PLANTERN = registerSound("plantern");
-    public static final RegistryObject<SoundEvent> MAGNETIZE = registerSound("magnetize");
+    public static final RegistryObject<SoundEvent> PLANTING_AQUATIC = entitySound("planting_aquatic");
+    public static final RegistryObject<SoundEvent> PLANTING_AQUATIC_ALT = entitySound("planting_aquatic_alt");
+    public static final RegistryObject<SoundEvent> EXPLOSION = entitySound("explosion");
+    public static final RegistryObject<SoundEvent> SHOOT_FIRE_PEA = entitySound("fire_pea");
+    public static final RegistryObject<SoundEvent> FIRE_PEA_IGNITE = entitySound("fire_pea_ignite");
 
-    public static final RegistryObject<SoundEvent> KERNEL_IMPACT = registerSound("kernel_impact");
-    public static final RegistryObject<SoundEvent> MELON_IMPACT = registerSound("melon_impact");
+    public static final RegistryObject<SoundEvent> PLANTERN = entitySound("plantern");
+    public static final RegistryObject<SoundEvent> MAGNETIZE = entitySound("magnetize");
 
-    public static final RegistryObject<SoundEvent> GATLING_PEA_SHOT = registerSound("gatling_pea_shot");
+    public static final RegistryObject<SoundEvent> KERNEL_IMPACT = entitySound("kernel_impact");
+    public static final RegistryObject<SoundEvent> BUTTER_IMPACT = entitySound("butter_impact");
+    public static final RegistryObject<SoundEvent> LANCER_IMPACT = entitySound("lancer_impact");
+    public static final RegistryObject<SoundEvent> MELON_IMPACT = entitySound("melon_impact");
 
-    private static RegistryObject<SoundEvent> registerSound(String name) {
-        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(FWID, "entity." + FWID + "." + name)));
+    public static final RegistryObject<SoundEvent> GATLING_PEA_SHOT = entitySound("gatling_pea_shot");
+
+    private static RegistryObject<SoundEvent> entitySound(String name) {
+        return entitySound(name, 16);
+    }
+    private static RegistryObject<SoundEvent> entitySound(String name, float range) {
+        return register(name, "entity." + name, range);
+    }
+    private static RegistryObject<SoundEvent> itemSound(String name) {
+        return itemSound(name, 16);
+    }
+    private static RegistryObject<SoundEvent> itemSound(String name, float range) {
+        return register(name, "item." + name, range);
+    }
+
+    private static RegistryObject<SoundEvent> register(String id, String name, float range) {
+        return SOUNDS.register(id, () -> SoundEvent.createFixedRangeEvent(id(name), range));
     }
 
     public static void register(IEventBus eventBus) {

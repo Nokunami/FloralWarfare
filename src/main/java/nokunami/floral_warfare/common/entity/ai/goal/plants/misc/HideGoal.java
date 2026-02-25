@@ -6,7 +6,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.IHidablePlant;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.List;
 

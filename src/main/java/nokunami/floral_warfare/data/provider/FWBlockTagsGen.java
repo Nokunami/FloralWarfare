@@ -5,7 +5,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.tag.FWBlockTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +19,7 @@ public class FWBlockTagsGen extends BlockTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
-        tag(FWTags.BLOCK_PLANT_TELEPORT_BLACKLIST)
+        tag(FWBlockTags.BLOCK_PLANT_TELEPORT_BLACKLIST)
                 .add(Blocks.LAVA, Blocks.LAVA_CAULDRON);
     }
 }

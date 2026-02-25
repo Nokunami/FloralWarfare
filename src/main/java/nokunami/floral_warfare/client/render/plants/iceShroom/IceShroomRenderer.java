@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.IceShroomModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.winter.IceShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
 import org.jetbrains.annotations.NotNull;
 
 public class IceShroomRenderer<T extends IceShroom> extends PlantRenderer<T, IceShroomModel<T>> {

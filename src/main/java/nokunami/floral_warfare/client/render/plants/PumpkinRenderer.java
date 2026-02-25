@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.PumpkinModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Pumpkin;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Pumpkin;
 import org.jetbrains.annotations.NotNull;
 
 public class PumpkinRenderer<T extends Pumpkin> extends PlantRenderer<T, PumpkinModel<T>> {

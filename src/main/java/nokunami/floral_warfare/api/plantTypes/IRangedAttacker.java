@@ -12,5 +12,9 @@ public interface IRangedAttacker extends IPlantAction {
 
     default boolean getChamberPersistence() { return false; }
 
-    void performRangedAttack(double damage);
+    void prepareAttack();
+
+    void performAttack(double damage);
+
+    void postAttack();
 }

@@ -8,16 +8,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import nokunami.floral_warfare.api.ISolarPower;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -92,6 +90,9 @@ public abstract class AbstractSunBombProjectile extends ThrowableItemProjectile 
                 } else if (plant instanceof BasePlant basePlant) {
                     plant.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 2));
                     basePlant.revivePlant(2);
+                }
+                if (entity instanceof ISolarPower solarPower) {
+                    solarPower.setSolarBank(solarPower.getSolarBank() + 2);
                 }
             }
         }

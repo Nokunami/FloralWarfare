@@ -17,7 +17,7 @@ public class FWPoiTypes {
     public static final DeferredRegister<PoiType> POI_TYPE = DeferredRegister.create(ForgeRegistries.POI_TYPES, FWID);
 
     public static final RegistryObject<PoiType> GARDEN = POI_TYPE.register("garden",
-            () -> new PoiType(getBlockStates(FWBlocks.GARDEN_BEACON.get()), 0, 1));
+            () -> new PoiType(getBlockStates(FWBlocks.ZEN_BEACON.get()), 0, 1));
 
 
     private static Set<BlockState> getBlockStates(Block pBlock) {

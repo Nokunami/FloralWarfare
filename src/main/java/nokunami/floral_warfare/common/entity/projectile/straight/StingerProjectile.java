@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import org.jetbrains.annotations.NotNull;

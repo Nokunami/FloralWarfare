@@ -5,7 +5,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.tag.FWDamageTags;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,10 +55,16 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
                 .addOptionalTag(FWDamageTypes.ENLIGHTEN.location());
 
         tag(DamageTypeTags.BYPASSES_ARMOR)
-                .addOptionalTag(FWDamageTypes.AIL.location());
+                .addOptionalTag(FWDamageTypes.AIL.location())
+                .addOptionalTag(FWDamageTypes.ENCHANT.location())
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+        ;
 
         tag(DamageTypeTags.BYPASSES_ENCHANTMENTS)
-                .addOptionalTag(FWDamageTypes.AIL.location());
+                .addOptionalTag(FWDamageTypes.AIL.location())
+                .addOptionalTag(FWDamageTypes.ENCHANT.location())
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+        ;
 
         tag(DamageTypeTags.BYPASSES_SHIELD)
                 .addOptionalTag(FWDamageTypes.FUME.location())
@@ -67,23 +73,25 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
 
         tag(DamageTypeTags.BYPASSES_RESISTANCE)
                 .addOptionalTag(FWDamageTypes.AIL.location())
+                .addOptionalTag(FWDamageTypes.ENCHANT.location())
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
         ;
 
-        tag(FWTags.PLANT_WEAK)
+        tag(FWDamageTags.PLANT_WEAK)
                 .addOptionalTag(DamageTypeTags.IS_FIRE.location())
                 .addOptionalTag(FWDamageTypes.SMASH.location())
         ;
 
-        tag(FWTags.BOMBARD_MINT_RESIST)
+        tag(FWDamageTags.BOMBARD_MINT_RESIST)
                 .addOptionalTag(DamageTypeTags.IS_EXPLOSION.location());
-        tag(FWTags.ENCHANT_MINT_RESIST)
+        tag(FWDamageTags.ENCHANT_MINT_RESIST)
                 .addOptionalTag(DamageTypeTags.WITCH_RESISTANT_TO.location());
 
-        tag(FWTags.PEPPER_MINT_IMMUNE)
+        tag(FWDamageTags.PEPPER_MINT_IMMUNE)
                 .addOptionalTag(DamageTypeTags.IS_LIGHTNING.location());
-        tag(FWTags.PEPPER_MINT_IMMUNE)
+        tag(FWDamageTags.PEPPER_MINT_IMMUNE)
                 .addOptionalTag(DamageTypeTags.IS_FIRE.location());
-        tag(FWTags.WINTER_MINT_IMMUNE)
+        tag(FWDamageTags.WINTER_MINT_IMMUNE)
                 .addOptionalTag(DamageTypeTags.IS_FREEZING);
 
         tag(DamageTypeTags.IS_FREEZING).addOptional(FWDamageTypes.WINTER.location());

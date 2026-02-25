@@ -38,6 +38,7 @@ public class FWDataGen {
         gen.addProvider(event.includeServer(), new FWFluidTagsGen(packOutput, lookupProvider, FWID, helper));
         gen.addProvider(event.includeServer(), new FWEntityTypeTagsGen(packOutput, lookupProvider, modId, helper));
         gen.addProvider(event.includeServer(), new FWDamageTypesTagGen(packOutput, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWPoiTypeTagsGen(packOutput, lookupProvider, modId, helper));
 
 
         gen.addProvider(event.includeServer(), new DatapackEntriesBuilder(packOutput, lookupProvider, Set.of(modId)));

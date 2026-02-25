@@ -1,7 +1,7 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.attack;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.living.plants.special.MovcadiaPult;
+import nokunami.floral_warfare.common.entity.plants.special.MovcadiaPult;
 
 public class MovcadiaPultAttackGoal extends Goal {
     private final MovcadiaPult pult;

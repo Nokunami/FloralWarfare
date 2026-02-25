@@ -3,7 +3,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ISolarPower;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 public class AccumulateSolarBankGoal<T extends BasePlant & ISolarPower> extends Goal {
     private final T plant;
@@ -32,7 +32,7 @@ public class AccumulateSolarBankGoal<T extends BasePlant & ISolarPower> extends 
         if (level.isDay() && !level.isRaining() && !level.isThundering()) {
             if (plant.getAccumulateTick() <= 0) {
                 plant.setSolarBank(plant.getSolarBank() + 1);
-                plant.sendParticlesEvent();
+                plant.sendSyncedActionsEvent();
             }
             plant.setAccumulateTick(plant.getAccumulateTick() < 0 ? defaultTick : plant.getAccumulateTick() - 1);
         }

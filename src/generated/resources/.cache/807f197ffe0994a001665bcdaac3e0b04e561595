@@ -1,5 +1,5 @@
-// 1.20.1	2025-10-18T13:45:59.5791661	Tags for minecraft:item mod id floral_warfare
+// 1.20.1	2026-01-23T18:54:39.4967958	Tags for minecraft:item mod id floral_warfare
 85afde7e065e307b11e2b40fea7cc39f0c0938d3 data/floral_warfare/tags/items/magnetic_items.json
 bbfcbbbbf2c24af339b9dfec10b74f2a365a6d43 data/floral_warfare/tags/items/watering_cans.json
-2a7beddc4f9df0f1c5a31f5bd6ec3ff3a2d1fc1e data/floral_warfare/tags/items/zombie/buckets.json
-d0570e2f2ee58bcf1749e2e312c9dcb698fc5a76 data/floral_warfare/tags/items/zombie/cones.json
+bea2d096febae6e5ee12ebbaf73fbabf1cf6b3d9 data/floral_warfare/tags/items/zombie/buckets.json
+78901de3c0d5c384c3817b36955dbfa95c84e157 data/floral_warfare/tags/items/zombie/cones.json

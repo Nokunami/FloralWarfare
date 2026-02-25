@@ -30,7 +30,7 @@ public class FWDamageTypes {
     public static final ResourceKey<DamageType> PLANT_BLAST = register("plant_blast");
     public static final ResourceKey<DamageType> PLANT_SMITE = register("plant_smite");
     public static final ResourceKey<DamageType> PLANT_FREEZE = register("plant_freeze");
-    public static final ResourceKey<DamageType> PLANT_BRUN = register("plant_burn");
+    public static final ResourceKey<DamageType> PLANT_BURN = register("plant_burn");
     public static final ResourceKey<DamageType> PLANT_PIERCE = register("plant_pierce");
     public static final ResourceKey<DamageType> PLANT_FUME = register("plant_fume");
     public static final ResourceKey<DamageType> PLANT_AILMENT = register("plant_ailment");

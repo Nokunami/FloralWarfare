@@ -9,7 +9,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.common.entity.living.plants.contain.LilyPad;
+import nokunami.floral_warfare.common.entity.plants.basic.contain.LilyPad;
 import org.jetbrains.annotations.NotNull;
 
 public class LilyPadModel<T extends LilyPad> extends EntityModel<T> {

@@ -1,15 +1,12 @@
 package nokunami.floral_warfare.client.model;
 
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Entity;
 
 public interface IFloralWarfareModel<T extends Entity> {
 
-    ModelPart modelRoot();
+    void resetPosRot(float partialTicks, T entity);
 
-    void resetPosRot();
-
-    void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks);
+    void extraAnim(T entity, FWModelProperties properties);
 
 //    default <P extends AbstractPlant> void extraAnim(P entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, boolean shouldAnimate, float fall, float partialTicks, float ageInTicks) {
 //        float fallX = (float) (fall * Math.toRadians(20));

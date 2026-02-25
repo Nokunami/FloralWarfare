@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -120,8 +120,9 @@ public class PeaProjectile extends BasePlantProjectile {
 
     @Override
     public void makeParticles() {
-        level().addParticle(getParticle(true), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
-        level().addParticle(getParticle(false), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+        Vec3 vec3 = getDeltaMovement();
+        level().addParticle(getParticle(true), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
+        level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
     }
 
     @Override

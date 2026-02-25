@@ -7,11 +7,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.IceShroomAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.winter.IceShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
 public class IceShroomModel<T extends IceShroom> extends AbstractShroomModel<T> {
     private final ModelPart head;
@@ -59,9 +58,9 @@ public class IceShroomModel<T extends IceShroom> extends AbstractShroomModel<T> 
     }
 
     @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.setDefaults(head);
-        FWModelUtils.defaultPos(cap, 0, -7.5, 0);
+    public void resetPosRot(float partialTicks, T entity) {
+        super.resetPosRot(partialTicks, entity);
+        setZero(head);
+        setPart(cap).pos(0, -7.5, 0);
     }
 }

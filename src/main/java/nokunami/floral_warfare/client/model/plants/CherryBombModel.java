@@ -5,7 +5,7 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 4.12
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -13,13 +13,14 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.CherryBombAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.CherryBomb;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.CherryBomb;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
-public class CherryBombModel<T extends CherryBomb> extends HierarchicalModel<T> {
+public class CherryBombModel<T extends CherryBomb> extends FWHierarchicalModel<T> implements HeadedModel {
 	private final ModelPart bone;
 	private final ModelPart stem;
 	private final ModelPart leaf;
@@ -81,32 +82,42 @@ public class CherryBombModel<T extends CherryBomb> extends HierarchicalModel<T> 
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        resetPosRot();
-
         animate(entity.idleAnim, CherryBombAnimation.idle, ageInTicks);
         animate(entity.actionAnim1, CherryBombAnimation.explode, ageInTicks);
 	}
-
-    private void resetPosRot() {
-        FWModelUtils.defaultBone(bone);
-        FWModelUtils.setDefaults(stem);
-        FWModelUtils.defaultPos(leaf, 0, -17, 0);
-        FWModelUtils.setDefaults(leaf1, 0, 2, 0, 0.1745F, 0, -0.6109F);
-        FWModelUtils.setDefaults(leaf2, 0, 2, 0, 0.1745F, 0, 0.5236F);
-        FWModelUtils.setDefaults(leaf3, 0, 2, 0, -0.3927F, 0, -0.0873F);
-        FWModelUtils.setDefaults(bigCherryStem, 0, -16, 0, 0, 0, 0.6981);
-        FWModelUtils.setDefaults(bigCherry, 0, 7, 0, 0, 0.1745, -0.48);
-        FWModelUtils.setDefaults(smallCherryStem, 0, -16, 0, 0, 0, -0.7418);
-        FWModelUtils.setDefaults(smallCherry, 0, 9, 0, 0, -0.1309, 0.6981);
-    }
 
 	@Override
 	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 
-    @Override
-    public @NotNull ModelPart root() {
-        return bone;
-    }
+    @Override public @NotNull ModelPart root() { return bone; }
+
+    @Override public @NotNull ModelPart getHead() { return stem; }
+
+	@Override
+	public void resetPosRot(float partialTicks, T entity) {
+		setBone(bone);
+		setZero(stem);
+		setPart(leaf).pos(0, -17, 0);
+		setPart(leaf1).posRot(0, 2, 0, 0.1745, 0, -0.6109);
+		setPart(leaf2).posRot(0, 2, 0, 0.1745, 0, -0.5236);
+		setPart(leaf3).posRot(0, 2, 0, -0.3927, 0, -0.0873);
+		setPart(bigCherryStem).posRot(0, -16, 0, 0, 0, 0.6981);
+		setPart(bigCherry).posRot(0, 7, 0, 0, 0.1745, -0.48);
+		setPart(smallCherryStem).posRot(0, -16, 0, 0, 0, -0.7418);
+		setPart(smallCherry).posRot(0, 9, 0, 0, -0.1309, 0.6981);
+	}
+
+	@Override
+	public void extraAnim(T entity, FWModelProperties properties) {
+		float partialTick = properties.partialTick();
+		float ageInTicks = properties.ageInTicks();
+		float limbSwing = properties.limbSwing();
+		float limbSwingAmount = properties.limbSwingAmount();
+		float bodyRot = properties.bodyRotation();
+		float bodyRotAmount = properties.bodyRotationAmount();
+		float fall = properties.fall();
+
+	}
 }

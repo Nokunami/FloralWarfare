@@ -8,7 +8,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.ChomperModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.enforce.Chomper;
+import nokunami.floral_warfare.common.entity.plants.basic.enforce.Chomper;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)

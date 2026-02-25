@@ -5,7 +5,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.tag.FWItemTags;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -19,27 +19,27 @@ public class FWItemTagsGen extends ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
-        tag(FWTags.MAGNETIC_ITEMS)
-                .addTag(FWTags.BUCKETS)
-                .addOptionalTag(FWTags.ALEXS_CAVES_MAGNETIC)
+        tag(FWItemTags.MAGNETIC_ITEMS)
+                .addTag(FWItemTags.BUCKETS)
+                .addOptionalTag(FWItemTags.ALEXS_CAVES_MAGNETIC)
         ;
-        tag(FWTags.CONES)
+        tag(FWItemTags.CONES)
                 .add(
-                        FWItems.ZombieItems.SAFETY_CONE.get(),
+                        FWItems.ZombieItems.SAFETY_CONE.get()/*,
                         FWItems.ZombieItems.MONUMENTAL_CONE.get(),
                         FWItems.ZombieItems.PIRATE_CONE.get(),
-                        FWItems.ZombieItems.ROWDY_CONE.get()
+                        FWItems.ZombieItems.ROWDY_CONE.get()*/
                 )
         ;
-        tag(FWTags.BUCKETS)
+        tag(FWItemTags.BUCKETS)
                 .add(
-                        FWItems.ZombieItems.STAINED_BUCKET.get(),
+                        FWItems.ZombieItems.STAINED_BUCKET.get()/*,
                         FWItems.ZombieItems.SACRED_BUCKET.get(),
                         FWItems.ZombieItems.PIRATE_BUCKET.get(),
-                        FWItems.ZombieItems.TOUGH_BUCKET.get()
+                        FWItems.ZombieItems.TOUGH_BUCKET.get()*/
                 )
         ;
-        tag(FWTags.WATERING_CANS)
+        tag(FWItemTags.WATERING_CANS)
                 .add(
                         FWItems.WATERING_CAN.get(),
                         FWItems.GOLDEN_WATERING_CAN.get()

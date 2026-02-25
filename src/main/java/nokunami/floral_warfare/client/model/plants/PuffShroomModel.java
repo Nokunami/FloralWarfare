@@ -7,11 +7,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.PuffShroomAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.ail.PuffShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class PuffShroomModel<T extends PuffShroom> extends AbstractShroomModel<T> {
     private final ModelPart head;
@@ -54,13 +53,5 @@ public class PuffShroomModel<T extends PuffShroom> extends AbstractShroomModel<T
         animate(entity.sleepStartAnim, PuffShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, PuffShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, PuffShroomAnimation.sleepIdle, ageInTicks);
-    }
-
-    @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.setDefaults(head);
-        FWModelUtils.defaultPos(barrel, -0.5, -0.5, -1);
-        FWModelUtils.defaultPos(cap, 0, -3.5, 0);
     }
 }

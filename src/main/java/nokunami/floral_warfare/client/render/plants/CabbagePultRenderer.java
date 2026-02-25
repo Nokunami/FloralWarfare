@@ -8,7 +8,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.CabbagePultModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.arma.CabbagePult;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.CabbagePult;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
@@ -20,7 +20,8 @@ public class CabbagePultRenderer<T extends CabbagePult> extends PlantRenderer<T,
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
+        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
+        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
         return FWTextureUtils.CABBAGE_PULT[i];
     }
 }

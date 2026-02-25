@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
 import nokunami.floral_warfare.api.plantTypes.IChomper;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
@@ -122,12 +122,14 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
         if (isFoodWithinDistance(food, distance)) {
             if (isTimeToStartChompAnimation()) {
                 mob.setChomp(true);
-//                mob.setAnimEvent(1);
                 mob.sendAnimEvent(1, false);
                 anim = true;
             }
             if (isTimeToChomp()) {
                 mob.playAttackSound();
+//                if (mob.getOwnerUUID() != null) {
+//                    food.setLastHurtByPlayer(mob.level().getPlayerByUUID(mob.getOwnerUUID()));
+//                }
                 mob.chomp(food);
                 resetChompCooldown();
             }

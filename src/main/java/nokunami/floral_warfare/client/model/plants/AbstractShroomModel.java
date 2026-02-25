@@ -2,6 +2,7 @@ package nokunami.floral_warfare.client.model.plants;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -9,11 +10,14 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
-public abstract class AbstractShroomModel<T extends BasePlant> extends FWHierarchicalModel<T> {
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setBone;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setZero;
+
+public abstract class AbstractShroomModel<T extends BasePlant> extends FWHierarchicalModel<T> implements HeadedModel {
     public final ModelPart bone;
     public final ModelPart stemBase;
 
@@ -34,12 +38,6 @@ public abstract class AbstractShroomModel<T extends BasePlant> extends FWHierarc
 
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        resetPosRot();
-    }
-
-    public void resetPosRot() {
-        FWModelUtils.defaultBone(bone);
-        FWModelUtils.setDefaults(stemBase);
     }
 
     @Override
@@ -47,14 +45,19 @@ public abstract class AbstractShroomModel<T extends BasePlant> extends FWHierarc
         bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
-    @Override
-    public @NotNull ModelPart root() { return bone; }
+    @Override public @NotNull ModelPart root() { return bone; }
+
+    @Override public @NotNull ModelPart getHead() { return stemBase; }
 
     @Override
-    public ModelPart modelRoot() { return bone; }
-
-    @Override
-    public void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks) {
+    public void extraAnim(T entity, FWModelProperties properties) {
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
         float wRot1 = (float) ((Math.max(0, Math.sin(limbSwing)) + Math.max(0, Math.sin(limbSwing))) * limbSwingAmount * 2);
         final double max = Math.max(0, Math.sin(limbSwing + Mth.PI));
         float wRot2 = (float) ((max + max) * limbSwingAmount * 2);

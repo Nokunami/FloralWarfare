@@ -83,7 +83,7 @@ public class ScatterPumpkinProjectileRenderer<T extends ScatterPumpkinBombProjec
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        return FWTextureUtils.PUMPKAT;
+        return FWTextureUtils.PUMPKIN_BOMB;
     }
 }
 

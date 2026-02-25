@@ -10,7 +10,7 @@ import nokunami.floral_warfare.client.model.plants.DoomShroomModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.DoomShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
 import org.jetbrains.annotations.NotNull;
 
 public class DoomShroomRenderer<T extends DoomShroom> extends PlantRenderer<T, DoomShroomModel<T>> {
@@ -24,7 +24,7 @@ public class DoomShroomRenderer<T extends DoomShroom> extends PlantRenderer<T, D
     public void render(@NotNull T entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
         super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
         int i = entity.isPlantSleeping() || entity.blink ? 1 : 0;
-        VertexConsumer vertex = buffer.getBuffer(FWRenderType.eyesNoAlpha(FWTextureUtils.DOOM_SHROOM[i]));
+        VertexConsumer vertex = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.DOOM_SHROOM[i]));
 //        float strength = 0.5F + Mth.clamp((float)Math.cos((entity.cooldownVisual + partialTicks) * 0.1F) - 0.25F, -0.25F, 0.5F);
 //        if (entity.getExplosionCooldown() <= 0) {
 //            strength = 0.0F;

@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.common.entity.projectile.straight.ElectroPeaProjectile;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class ElectroPeaProjectileModel<T extends ElectroPeaProjectile> extends EntityModel<T> {
     private final ModelPart bone;

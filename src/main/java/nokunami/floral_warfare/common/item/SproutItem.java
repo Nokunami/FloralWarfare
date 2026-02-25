@@ -6,7 +6,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
@@ -14,16 +13,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.living.plants.sprout.Sprout;
-import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -34,7 +30,7 @@ import java.util.function.Supplier;
 
 public class SproutItem extends SeedPacketItem {
 
-    public SproutItem(Supplier<? extends EntityType<? extends Sprout>> plantType) {
+    public SproutItem(Supplier<? extends EntityType<? extends AbstractSprout>> plantType) {
         super(plantType, 0, new Properties());
     }
 
@@ -47,7 +43,7 @@ public class SproutItem extends SeedPacketItem {
                 BlockPos clickedPos = blockHitResult.getBlockPos();
                 Direction direction = blockHitResult.getDirection();
 
-                boolean isBlockPlantable = level.getEntitiesOfClass(Sprout.class, new AABB(clickedPos).inflate(0.1), p -> p instanceof Sprout).isEmpty();
+                boolean isBlockPlantable = level.getEntitiesOfClass(AbstractSprout.class, new AABB(clickedPos).inflate(0.1), p -> p instanceof AbstractSprout).isEmpty();
 
                 EntityType<?> entityType = this.getType(itemStack.getTag());
 
@@ -84,12 +80,13 @@ public class SproutItem extends SeedPacketItem {
 //                level.playSound(null, pos, soundEvent, SoundSource.PLAYERS, 0.5F, 1);
 //                return InteractionResultHolder.sidedSuccess(createEmptyPacket(stack, player, new ItemStack(FWItems.SEED_PACKET.get())), level.isClientSide());
 //            }
-            if (packetPlant instanceof Sprout plant && !(level.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
+            if (packetPlant instanceof AbstractSprout plant && !(level.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
                 entityType.spawn((ServerLevel) level, stack.getTag(), getConsumer((ServerLevel) level, stack, player, hand), pos, MobSpawnType.SPAWN_EGG, true, true);
                 if (!player.getAbilities().instabuild) stack.shrink(1);
                 SoundEvent soundEvent = FWSounds.PLANTING.get();
                 level.playSound(null, pos, soundEvent, SoundSource.PLAYERS, 0.5F, 1);
-                return InteractionResultHolder.sidedSuccess(createEmptyPacket(stack, player, ItemStack.EMPTY), level.isClientSide());
+//                return InteractionResultHolder.sidedSuccess(createEmptyPacket(stack, player, ItemStack.EMPTY), level.isClientSide());
+                return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
             }
         }
         return plantingFailed(player, hand, false);
@@ -101,7 +98,7 @@ public class SproutItem extends SeedPacketItem {
             mob.setYRot(player.getYHeadRot());
             mob.setYHeadRot(player.getYHeadRot());
             mob.setYBodyRot(player.getYHeadRot());
-            if (mob instanceof Sprout sprout) sprout.setGardenerUUID(player.getUUID());
+            if (mob instanceof AbstractSprout sprout) sprout.setGardenerUUID(player.getUUID());
         });
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "floral_warfare:item/flag_model",
+  "textures": {
+    "layer0": "floral_warfare:item/brain_flag_handheld"
+  }
+}

@@ -7,11 +7,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.CattailAnimation;
-import nokunami.floral_warfare.common.entity.living.plants.spear.Cattail;
+import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class CattailModel<T extends Cattail> extends AbstractBaseLeafModel<T> {
 	private final ModelPart head;
@@ -82,28 +81,20 @@ public class CattailModel<T extends Cattail> extends AbstractBaseLeafModel<T> {
         animate(entity.actionAnim1, CattailAnimation.shoot, ageInTicks);
 	}
 
-    @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-//        FWModelUtils.defaultPos(head, 0, -2, 0);
-//        FWModelUtils.setDefaults(hat, 0, 0.25, 3.5, -0.6109, 0, 0);
-//        FWModelUtils.setDefaults(leftEar, 1.5, -5, -4.75, 0, 0, 0.1745);
-//        FWModelUtils.setDefaults(rightEar, -1.5, -5, -4.75, 0, 0, -0.1745);
-//        FWModelUtils.defaultPos(eyeBrows, 0, -5, -3.5);
-//        FWModelUtils.defaultPos(leftBrow, 2.5, 1, 0);
-//        FWModelUtils.defaultPos(rightBrow, -2.5, 1, 0);
-//        FWModelUtils.setDefaults(tail, 0, 0, 3.5, -0.7854, 0, 0);
-//        FWModelUtils.setDefaults(tailSeg, 0, -8, 0.5, 1.3963, 0, 0);
-//        FWModelUtils.defaultPos(stinger, 0, -8, -0.5);
-        setPart(head).pos(0, -2, 0);
-        setPart(hat).posRot(0, 0.25, 3.5, -0.6109, 0, 0);
-        setPart(leftEar).posRot(1.5, -5, -4.75, 0, 0, 0.1745);
-        setPart(rightEar).posRot(-1.5, -5, -4.75, 0, 0, -0.1745);
-        setPart(eyeBrows).pos(0, -5, -3.5);
-        setPart(leftBrow).pos(2.5, 1, 0);
-        setPart(rightBrow).pos(-2.5, 1, 0);
-        setPart(tail).posRot(0, 0, 3.5, -0.7854, 0, 0);
-        setPart(tailSeg).posRot(0, -8, 0.5, 1.3963, 0, 0);
-        setPart(stinger).pos(0, -8, -0.5);
-    }
+//    @Override
+//    public void resetPosRot(float partialTicks, T entity) {
+//        super.resetPosRot(partialTicks, entity);
+//        setPart(head).pos(0, -2, 0);
+//        setPart(hat).posRot(0, 0.25, 3.5, -0.6109, 0, 0);
+//        setPart(leftEar).posRot(1.5, -5, -4.75, 0, 0, 0.1745);
+//        setPart(rightEar).posRot(-1.5, -5, -4.75, 0, 0, -0.1745);
+//        setPart(eyeBrows).pos(0, -5, -3.5);
+//        setPart(leftBrow).pos(2.5, 1, 0);
+//        setPart(rightBrow).pos(-2.5, 1, 0);
+//        setPart(tail).posRot(0, 0, 3.5, -0.7854, 0, 0);
+//        setPart(tailSeg).posRot(0, -8, 0.5, 1.3963, 0, 0);
+//        setPart(stinger).pos(0, -8, -0.5);
+//    }
+
+	@Override public @NotNull ModelPart getHead() { return head; }
 }

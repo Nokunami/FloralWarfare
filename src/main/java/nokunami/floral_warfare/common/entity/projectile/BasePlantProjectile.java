@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.event.ForgeEventFactory;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -42,6 +42,9 @@ public class BasePlantProjectile extends Projectile {
     private static final EntityDataAccessor<Integer> KNOCKBACK = SynchedEntityData.defineId(BasePlantProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PIERCE_LEVEL = SynchedEntityData.defineId(BasePlantProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> HIT_TRIGGER = SynchedEntityData.defineId(BasePlantProjectile.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> SPAWN_POS_X = SynchedEntityData.defineId(BasePlantProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SPAWN_POS_Y = SynchedEntityData.defineId(BasePlantProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SPAWN_POS_Z = SynchedEntityData.defineId(BasePlantProjectile.class, EntityDataSerializers.FLOAT);
     public Potion potion = Potions.EMPTY;
     public final Set<MobEffectInstance> effects = Sets.newHashSet();
     private DamageSource damageSource = damageSources().source(FWDamageTypes.APPEASE, getOwner());
@@ -51,10 +54,10 @@ public class BasePlantProjectile extends Projectile {
     @Nullable
     public List<Entity> piercedAndKilled = Lists.newArrayListWithCapacity(5);
     public final IntOpenHashSet ignoredEntities = new IntOpenHashSet();
-    public int hitTick = 0;
     private boolean entityCollision = true;
     private boolean blockCollision = true;
     public boolean despawnWhenDistant = true;
+    public double despawnDist = 32;
     public boolean inGround;
     public BlockState lastState;
     public int inGroundTime;
@@ -107,21 +110,18 @@ public class BasePlantProjectile extends Projectile {
         Vec3 vec3 = shooter.getDeltaMovement();
         setDeltaMovement(getDeltaMovement().add(vec3.x, 0.0D, vec3.z));
         setPos(pos.x(), pos.add(0, yOffset, 0).y(), pos.z());
+        setSpawnPos(new Vec3(pos.x(), pos.add(0, yOffset, 0).y(), pos.z()));
         setXRot(pX);
         setYRot(pY);
     }
 
     @Override
     public void handleEntityEvent(byte pId) {
-        if (pId == 3) {
-            makeParticles();
-        }
+        if (pId == 3) makeParticles();
         super.handleEntityEvent(pId);
     }
 
-    public void sendParticlesEvent() {
-        level().broadcastEntityEvent(this, (byte) 3);
-    }
+    public void sendParticlesEvent() { level().broadcastEntityEvent(this, (byte) 3); }
 
     @Override
     protected void defineSynchedData() {
@@ -129,6 +129,9 @@ public class BasePlantProjectile extends Projectile {
         entityData.define(KNOCKBACK, 0);
         entityData.define(PIERCE_LEVEL, 0);
         entityData.define(HIT_TRIGGER, false);
+        entityData.define(SPAWN_POS_X, 0F);
+        entityData.define(SPAWN_POS_Y, 0F);
+        entityData.define(SPAWN_POS_Z, 0F);
     }
 
     @Override
@@ -138,6 +141,9 @@ public class BasePlantProjectile extends Projectile {
         tag.putInt("Knockback", getKnockback());
         tag.putInt("Pierce", getPierceLevel());
         tag.putBoolean("HitTriggered", getHitTrigger());
+        tag.putFloat("SpawnPosX", (float) getSpawnPos().x);
+        tag.putFloat("SpawnPosY", (float) getSpawnPos().y);
+        tag.putFloat("SpawnPosZ", (float) getSpawnPos().z);
     }
 
     @Override
@@ -147,6 +153,10 @@ public class BasePlantProjectile extends Projectile {
         setKnockback(tag.getInt("Knockback"));
         setPierceLevel(tag.getInt("Pierce"));
         setHitTrigger(tag.getBoolean("HitTriggered"));
+        float tX = tag.getFloat("SpawnPosX");
+        float tY = tag.getInt("SpawnPosY");
+        float tZ = tag.getInt("SpawnPosZ");
+        setSpawnPos(new Vec3(tX, tY, tZ));
     }
 
     public void setBaseDamage(double damage) { entityData.set(DAMAGE, (float) damage); }
@@ -170,11 +180,22 @@ public class BasePlantProjectile extends Projectile {
     public boolean getHitTrigger() { return entityData.get(HIT_TRIGGER); }
     public void setHitTrigger(boolean trigger) { entityData.set(HIT_TRIGGER, trigger); }
 
+    public Vec3 getSpawnPos() { return new Vec3(entityData.get(SPAWN_POS_X), entityData.get(SPAWN_POS_Y), entityData.get(SPAWN_POS_Z)); }
+    public void setSpawnPos(Vec3 pos) {
+        entityData.set(SPAWN_POS_X, (float) pos.x);
+        entityData.set(SPAWN_POS_Y, (float) pos.y);
+        entityData.set(SPAWN_POS_Z, (float) pos.z);
+    }
+
     public SoundEvent getImpactSound() { return soundEvent; }
     public void setImpactSound(SoundEvent pSoundEvent) { soundEvent = pSoundEvent; }
 
     public boolean isDespawnWhenDistant() { return despawnWhenDistant; }
-    public void shouldDespawnWhenDistant(boolean despawn) { despawnWhenDistant = despawn; }
+    public void shouldDespawnWhenDistant(boolean despawn, double despawnDistance) {
+        despawnWhenDistant = despawn;
+        despawnDist = despawnDistance;
+    }
+    public double getDespawnDistance() { return despawnDist; }
 
     public boolean hasBlockCollision() { return blockCollision; }
     public void setBlockCollision(boolean collision) { blockCollision = collision; }
@@ -280,18 +301,11 @@ public class BasePlantProjectile extends Projectile {
     }
 
     public void tickDespawn() {
-        if (isDespawnWhenDistant() && (tickCount >= 600 || MobUtil.projectileDespawnAnd(getOwner(), this, 32))) {
+        if (isDespawnWhenDistant() && (tickCount >= 600 || MobUtil.projectileDespawnAnd(getOwner(), this, getDespawnDistance()))) {
             sendParticlesEvent();
             discard();
         }
         if (getHitTrigger()) {
-//            ++hitTick;
-//            if (hitTick == 1) {
-////                sendParticlesEvent();
-//            } else if (hitTick > 1) {
-//                sendParticlesEvent();
-//                discard();
-//            }
             sendParticlesEvent();
             discard();
         }
@@ -322,6 +336,11 @@ public class BasePlantProjectile extends Projectile {
         if (entity.hurt(getDamageSource(), (float) getBaseDamage())) {
             if (entity instanceof LivingEntity livingentity) {
                 doPostHurtEffects(livingentity);
+//                if (getBackupOwner() != null) {
+//                    if (getBackupOwner() instanceof AbstractPlant plant && plant.isTamed() && plant.getOwnerUUID() != null) {
+//                        livingentity.setLastHurtByPlayer(level().getPlayerByUUID(plant.getOwnerUUID()));
+//                    }
+//                }
                 if (!entity.isAlive() && piercedAndKilled != null) piercedAndKilled.add(livingentity);
             }
             if (getPierceLevel() <= 0) setHitTrigger(true);

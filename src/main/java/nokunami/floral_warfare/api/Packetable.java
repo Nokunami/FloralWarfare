@@ -10,8 +10,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -49,22 +49,32 @@ public interface Packetable {
         tag.putFloat("Health", plant.getHealth());
         if (plant.getAttribute(Attributes.ATTACK_DAMAGE) != null)
             tag.putDouble("AttackDamage", plant.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (plant.getAttribute(Attributes.ATTACK_SPEED) != null)
+            tag.putDouble("AttackSpeed", plant.getAttributeValue(Attributes.ATTACK_SPEED));
 
         if (plant.isTamed()) tag.putBoolean("Tamed", plant.isTamed());
-        if (plant.getOwner() != null && plant.getOwnerUUID() != null) {
-            tag.putString("Owner", plant.getOwner().getName().getString());
-            tag.putUUID("OwnerUUID", plant.getOwnerUUID());
-        } else if (plant.getOwnerUUID() != null) {
-            tag.putString("Owner", "Unknown");
-            tag.putUUID("OwnerUUID", plant.getOwnerUUID());
-        }
 
-        if (plant.getGardener() != null && plant.getGardenerUUID() != null) {
-            tag.putString("Gardener", plant.getGardener().getName().getString());
-            tag.putUUID("GardenerUUID", plant.getGardenerUUID());
-        } else if (plant.getGardenerUUID() != null) {
-            tag.putString("Gardener", "Unknown");
-            tag.putUUID("GardenerUUID", plant.getGardenerUUID());
+//        if (plant.getOwner() != null && plant.getOwnerUUID() != null) {
+//            tag.putString("Owner", plant.getOwner().getName().getString());
+//            tag.putUUID("OwnerUUID", plant.getOwnerUUID());
+//        } else if (plant.getOwnerUUID() != null) {
+//            tag.putString("Owner", "Unknown");
+//            tag.putUUID("OwnerUUID", plant.getOwnerUUID());
+//        }
+//        if (plant.getGardener() != null && plant.getGardenerUUID() != null) {
+//            tag.putString("Gardener", plant.getGardener().getName().getString());
+//            tag.putUUID("GardenerUUID", plant.getGardenerUUID());
+//        } else if (plant.getGardenerUUID() != null) {
+//            tag.putString("Gardener", "Unknown");
+//            tag.putUUID("GardenerUUID", plant.getGardenerUUID());
+//        }
+        if (plant.getOwnerUUID() != null) {
+            tag.putString("OwnerName", plant.getOwner() != null ? plant.getOwner().getName().getString() : "Unknown");
+            tag.putUUID("Owner", plant.getOwnerUUID());
+        }
+        if (plant.getGardenerUUID() != null) {
+            tag.putString("GardenerName", plant.getGardener() != null ? plant.getGardener().getName().getString() : "Unknown");
+            tag.putUUID("Gardener", plant.getGardenerUUID());
         }
         if (plant.isOrderedToSit()) tag.putBoolean("Sit", plant.isOrderedToSit());
         if (plant.isRooted()) tag.putBoolean("IsRooted", plant.isRooted());
@@ -79,12 +89,21 @@ public interface Packetable {
         if (tag.contains("MaxHealth", 99)) plant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(tag.getFloat("MaxHealth"));
         if (tag.contains("Health", 99)) plant.setHealth(tag.getFloat("Health"));
         if (tag.contains("AttackDamage", 99)) plant.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(tag.getFloat("AttackDamage"));
+        if (tag.contains("AttackSpeed", 99)) plant.getAttribute(Attributes.ATTACK_SPEED).setBaseValue(tag.getFloat("AttackSpeed"));
 
         if (tag.contains("Tamed")) plant.setTame(tag.getBoolean("Tamed"));
+//        if (tag.contains("Owner")) plant.setOwnerUUID(tag.getUUID("Owner"));
+//        if (tag.contains("Gardener")) plant.setGardenerUUID(tag.getUUID("Gardener"));
+        // TEMP removal after modpack
+//        if (tag.contains("OwnerUUID")) plant.setOwnerUUID(tag.getUUID("OwnerUUID"));
+//        if (tag.contains("GardenerUUID")) plant.setGardenerUUID(tag.getUUID("GardenerUUID"));
         if (tag.contains("OwnerUUID")) plant.setOwnerUUID(tag.getUUID("OwnerUUID"));
+        else if (tag.contains("Owner")) plant.setOwnerUUID(tag.getUUID("Owner"));
         if (tag.contains("GardenerUUID")) plant.setGardenerUUID(tag.getUUID("GardenerUUID"));
-        if (tag.contains("Sit")) plant.setOrderedToSit(tag.getBoolean("Sit"));
-        if (tag.contains("IsRooted")) plant.setRooted(tag.getBoolean("IsRooted"));
+        else if (tag.contains("Gardener")) plant.setGardenerUUID(tag.getUUID("Gardener"));
+
+        plant.setOrderedToSit(tag.contains("Sit"));
+        plant.setRooted(tag.contains("IsRooted"));
     }
 
     static <T extends BasePlant & Packetable> Optional<InteractionResult> packetPlantPickup(Player player, InteractionHand hand, T plant) {

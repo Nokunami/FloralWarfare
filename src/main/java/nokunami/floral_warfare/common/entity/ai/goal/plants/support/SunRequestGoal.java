@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.support;
 
 import net.minecraft.world.entity.ai.goal.Goal;
 import nokunami.floral_warfare.api.ISolarPower;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 public class SunRequestGoal<T extends AbstractPlant & ISolarPower> extends Goal {
     T plant;

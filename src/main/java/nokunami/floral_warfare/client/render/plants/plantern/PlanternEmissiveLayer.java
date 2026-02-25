@@ -12,7 +12,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.PlanternModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.Plantern;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
 import org.jetbrains.annotations.NotNull;
 
 public class PlanternEmissiveLayer<T extends Plantern> extends RenderLayer<T, PlanternModel<T>> {
@@ -26,7 +26,7 @@ public class PlanternEmissiveLayer<T extends Plantern> extends RenderLayer<T, Pl
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.eyesNoAlpha(FWTextureUtils.PLANTERN_EMISSIVE));
+            VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.PLANTERN_EMISSIVE));
 
             poseStack.pushPose();
             poseStack.mulPose(Axis.XP.rotationDegrees(180));

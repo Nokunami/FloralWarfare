@@ -16,7 +16,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.entity.gardenOps.GardenInvasions;
+import nokunami.floral_warfare.common.gardenOps.GardenRaids;
 import nokunami.floral_warfare.common.network.FWNetHandler;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.data.FWLootModifiers;
@@ -37,7 +37,7 @@ public class FloralWarfare {
     public static final String FWID = "floral_warfare";
     public static final Logger LOGGER = LogManager.getLogger();
 
-    public static ResourceLocation FWResLoc(String path) {
+    public static ResourceLocation id(String path) {
         return new ResourceLocation(FWID, path);
     }
 
@@ -51,12 +51,16 @@ public class FloralWarfare {
         FWItems.register(modEventBus);
         FWSounds.register(modEventBus);
         FWParticles.register(modEventBus);
-        TAB.register(modEventBus);
+        FWTabs.register(modEventBus);
         FWPersonality.register(modEventBus);
+        FWGardenRaiders.register(modEventBus);
         FWPoiTypes.register(modEventBus);
         FWLootModifiers.register(modEventBus);
+        FWBlockEntities.register(modEventBus);
 
         FWNetHandler.setup();
+
+        FWSensors.init();
 
         MinecraftForge.EVENT_BUS.register(this);
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -68,17 +72,11 @@ public class FloralWarfare {
         SEED_PACKET.forEach(seedPacket -> PLANT_TYPE_MAP.put(seedPacket.defaultType.get(), seedPacket));
         GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_TYPE_MAP.put(gravePacket.defaultType.get(), gravePacket));
         PERSONALITIES.forEach(personality -> PERSONALITY_MAP.put(personality.getId(), personality));
+        FWGameRules.init();
     }
 
     @SubscribeEvent
     public void onServerStart(ServerStartingEvent event) {
-        new GardenInvasions(event.getServer().overworld());
+        new GardenRaids(event.getServer().overworld());
     }
-
-    public static final DeferredRegister<CreativeModeTab> TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FWID);
-
-    public static final RegistryObject<CreativeModeTab> MOD_TAB = TAB.register("floral_warfare_tab",
-            () -> CreativeModeTab.builder().icon(() -> new ItemStack(FWItems.SUN.get()))
-                    .title(Component.translatable("itemGroup.floral_warfare"))
-                    .displayItems((parameters, output) -> FWItems.ITEM.getEntries().stream().map(RegistryObject::get).forEach(output::accept)).build());
 }

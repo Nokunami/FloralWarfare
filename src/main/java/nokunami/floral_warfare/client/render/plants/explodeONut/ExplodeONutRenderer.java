@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.WallnutModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.ExplodeONut;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.ExplodeONut;
 import org.jetbrains.annotations.NotNull;
 
 public class ExplodeONutRenderer<T extends ExplodeONut> extends PlantRenderer<T, WallnutModel<T>> {

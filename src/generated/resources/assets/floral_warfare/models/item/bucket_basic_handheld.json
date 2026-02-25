@@ -1,0 +1,6 @@
+{
+  "parent": "floral_warfare:item/basic_bucket_model",
+  "textures": {
+    "layer0": "floral_warfare:item/bucket_basic_handheld"
+  }
+}

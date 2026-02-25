@@ -5,7 +5,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractExplodingPlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 
 import java.util.EnumSet;
 

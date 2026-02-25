@@ -2,7 +2,7 @@ package nokunami.floral_warfare.client.model.plants;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -12,13 +12,14 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.client.animations.WallNutAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.WallNut;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
-public class WallnutModel<T extends WallNut> extends HierarchicalModel<T> {
+public class WallnutModel<T extends WallNut> extends FWHierarchicalModel<T> implements HeadedModel {
     private final ModelPart bone;
     private final ModelPart body;
     private final ModelPart pupils;
@@ -52,12 +53,6 @@ public class WallnutModel<T extends WallNut> extends HierarchicalModel<T> {
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        FWModelUtils.defaultBone(bone);
-        FWModelUtils.defaultPos(body, 0, -8, 0);
-        FWModelUtils.defaultPos(pupils, 0, -3, -5);
-        FWModelUtils.defaultPos(leftPupil, 3, 0, 0);
-        FWModelUtils.defaultPos(rightPupil, -3, 0, 0);
-
         // Credits: Crops and Corpses WallNutModel
         Vec3 leftEyeOrigin = new Vec3(3, 0, 0);
         Vec3 rightEyeOrigin = new Vec3(-3, 0, 0);
@@ -80,8 +75,29 @@ public class WallnutModel<T extends WallNut> extends HierarchicalModel<T> {
 		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 
+    @Override public @NotNull ModelPart root() { return bone; }
+
+    @Override public @NotNull ModelPart getHead() { return body; }
+
     @Override
-    public @NotNull ModelPart root() {
-        return bone;
+    public void resetPosRot(float partialTicks, T entity) {
+        setBone(bone);
+        setPart(body).pos(0, -8, 0);
+        setPart(pupils).pos(0, -3, -5);
+        setPart(leftPupil).pos(3, 0, 0);
+        setPart(rightPupil).pos(-3, 0, 0);
+    }
+
+    @Override
+    public void extraAnim(T entity, FWModelProperties properties) {
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
+
+
     }
 }

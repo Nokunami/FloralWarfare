@@ -1,20 +1,19 @@
 package nokunami.floral_warfare.api;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.level.EntityGetter;
 
 import javax.annotation.Nullable;
 import java.util.UUID;
 
-public interface GardenGrown {
-    @Nullable
-    UUID getGardenerUUID();
+public interface GardenGrown extends OwnableEntity {
 
-    EntityGetter level();
+    @Nullable UUID getGardenerUUID();
 
     @Nullable
     default LivingEntity getGardener() {
-        UUID uuid = this.getGardenerUUID();
-        return uuid == null ? null : this.level().getPlayerByUUID(uuid);
+        UUID uuid = getGardenerUUID();
+        return uuid == null ? null : level().getPlayerByUUID(uuid);
     }
 }

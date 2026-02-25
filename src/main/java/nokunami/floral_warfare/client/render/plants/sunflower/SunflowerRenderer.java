@@ -10,7 +10,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.SunflowerModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.Sunflower;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
@@ -18,9 +18,9 @@ public class SunflowerRenderer<T extends Sunflower> extends PlantRenderer<T, Sun
 
     public SunflowerRenderer(EntityRendererProvider.Context context) {
         super(context, new SunflowerModel<>(context.bakeLayer(FWModelLayers.SUNFLOWER)), 0.5F);
-        addLayer(new SunflowerEyesLayer<>(this));
-        addLayer(new SunflowerMouthLayer<>(this));
-        addLayer(new SunflowerGlowLayer<>(this, context));
+        addLayer(new SunflowerFaceLayer<>(this));
+//        addLayer(new SunflowerMouthLayer<>(this));
+        addLayer(new SunflowerGlowLayer<>(this));
     }
 
     @Override

@@ -13,14 +13,12 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.ShroomSproutAnimation;
-import nokunami.floral_warfare.common.entity.living.plants.sprout.Sprout;
+import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setBone;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
-public class ShroomSproutModel<T extends Sprout> extends HierarchicalModel<T> {
+public class ShroomSproutModel<T extends AbstractSprout> extends HierarchicalModel<T> {
 	private final ModelPart bone;
 	private final ModelPart dirt;
 	private final ModelPart stem;

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -22,24 +23,24 @@ import org.jetbrains.annotations.NotNull;
 public class MelonProjectile extends BaseLobbingProjectile {
     private static final EntityDataAccessor<Integer> MELON_TYPE = SynchedEntityData.defineId(MelonProjectile.class, EntityDataSerializers.INT);
 
-    public MelonProjectile(EntityType<? extends Projectile> type, Level level) {
+    public MelonProjectile(EntityType<? extends MelonProjectile> type, Level level) {
         super(type, level);
         this.setSplashRadius(1.5);
     }
 
-    protected MelonProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
+    protected MelonProjectile(EntityType<? extends MelonProjectile> type, double pX, double pY, double pZ, Level level) {
         this(type, level);
         this.setPos(pX, pY, pZ);
     }
 
-    public MelonProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
+    public MelonProjectile(EntityType<? extends MelonProjectile> type, LivingEntity pShooter, Level level) {
         this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
         this.setOwner(pShooter);
     }
 
-    public void lobProjectile(Entity shooter, float velocity, int sporeType, double damage, double distanceToShooter) {
+    public void lobProjectile(Entity shooter, float velocity, int melonType, double damage, double distanceToShooter) {
         super.lobProjectile(shooter, velocity, damage, distanceToShooter);
-        this.projectileSetup(sporeType);
+        this.projectileSetup(melonType);
     }
 
     @Override
@@ -81,8 +82,13 @@ public class MelonProjectile extends BaseLobbingProjectile {
     }
 
     @Override
+    protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
+        return ProjectileUtil.getEntityHitResult(level(), this, startVec, endVec, getBoundingBox().expandTowards(getDeltaMovement()), this::canHitEntity);
+    }
+
+    @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
-        this.setBaseDamage(this.getBaseDamage() * this.getMelonType() > 0 ? this.getMelonType() + 1 : 1);
+        this.setBaseDamage(this.getBaseDamage() * (this.getMelonType() > 0 ? this.getMelonType() + 1 : 1));
         super.onHitEntity(result);
     }
 

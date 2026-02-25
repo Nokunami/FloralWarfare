@@ -5,7 +5,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.FluidTagsProvider;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.FWTags;
+import nokunami.floral_warfare.common.tag.FWFluidTags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -18,7 +18,7 @@ public class FWFluidTagsGen extends FluidTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider pProvider) {
-        tag(FWTags.FLUID_PLANT_TELEPORT_BLOCKLIST)
+        tag(FWFluidTags.FLUID_PLANT_TELEPORT_BLOCKLIST)
                 .add(Fluids.LAVA);
     }
 }

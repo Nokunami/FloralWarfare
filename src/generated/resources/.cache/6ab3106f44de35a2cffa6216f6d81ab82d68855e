@@ -1,13 +1,13 @@
-// 1.20.1	2025-12-28T02:19:57.3455146	Tags for minecraft:damage_type mod id floral_warfare
+// 1.20.1	2026-01-02T13:29:32.1078822	Tags for minecraft:damage_type mod id floral_warfare
 2d4bd88c789ad7e653352296790373ffcc6b0bb6 data/floral_warfare/tags/damage_type/damage/immune/pepper_mint_immune.json
 6e05b15b73ecb28f6e308da314e17bc210f5e955 data/floral_warfare/tags/damage_type/damage/immune/winter_mint_immune.json
 473f8ea7754a99905cc1bf63aa2d4131fb13ccf0 data/floral_warfare/tags/damage_type/damage/resist/bombard_mint_resist.json
 b22eb9bfcf0c83d097a61767c7678cc09b830d63 data/floral_warfare/tags/damage_type/damage/resist/enchant_mint_resist.json
 2df558cd55e442ce5856e8002ce8e1e261de69f9 data/floral_warfare/tags/damage_type/damage/weak/general_weak.json
-ff74c27db0dd1955239c723b5f6be60932d1e18d data/minecraft/tags/damage_type/bypasses_armor.json
+cd9ea5a7f830575b54a20139a4acb49613dfae65 data/minecraft/tags/damage_type/bypasses_armor.json
 a53042ba49160e15f046c0fd7911577b06d13c40 data/minecraft/tags/damage_type/bypasses_cooldown.json
-ff74c27db0dd1955239c723b5f6be60932d1e18d data/minecraft/tags/damage_type/bypasses_enchantments.json
-ff74c27db0dd1955239c723b5f6be60932d1e18d data/minecraft/tags/damage_type/bypasses_resistance.json
+cd9ea5a7f830575b54a20139a4acb49613dfae65 data/minecraft/tags/damage_type/bypasses_enchantments.json
+cd9ea5a7f830575b54a20139a4acb49613dfae65 data/minecraft/tags/damage_type/bypasses_resistance.json
 a1f7b970f1be17df4058218541dd962dc71d4a9b data/minecraft/tags/damage_type/bypasses_shield.json
 8d0c688a5ece0c3cf62de819d7f01de9c01cab72 data/minecraft/tags/damage_type/is_explosion.json
 d0fa5f4a2d2908d3c79c24d37f00d5e48c840890 data/minecraft/tags/damage_type/is_fire.json

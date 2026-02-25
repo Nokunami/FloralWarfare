@@ -8,7 +8,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.RepeaterModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.appease.Repeater;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.Repeater;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
@@ -20,6 +20,6 @@ public class RepeaterRenderer<T extends Repeater> extends PlantRenderer<T, Repea
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        return FWTextureUtils.REPEATER;
+        return FWTextureUtils.REPEATER[entity.blink ? 1 : 0];
     }
 }

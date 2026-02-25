@@ -5,18 +5,17 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
+import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.CameraShake;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.compat.ModCheck;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
@@ -30,51 +29,71 @@ public class ForgeEvents {
         public static <T extends LivingEntity, M extends EntityModel<T>> void renderEventPre(RenderLivingEvent.Pre<T, M> event) {
             EntityModel<T> model = event.getRenderer().getModel();
             LivingEntity entity = event.getEntity();
-            float partialTicks = event.getPartialTick();
+            float partialTick = event.getPartialTick();
             model.riding = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
+            float limbSwing = entity.walkAnimation.position(partialTick);
+            float limbSwingAmount = entity.walkAnimation.speed(partialTick);
+            float ageInTicks = getBob(entity, partialTick);
 
-            if (entity instanceof BasePlant plant) {
-                if (model instanceof FWHierarchicalModel fwModel) {
-                    float limbSwing = entity.walkAnimation.position(partialTicks);
-                    float limbSwingAmount = entity.walkAnimation.speed(partialTicks);
+            if (model instanceof FWHierarchicalModel<T> fwModel) {
+                fwModel.resetPosRot(partialTick, (T) entity);
+                if (entity instanceof BasePlant plant) {
                     if (entity.isBaby()) limbSwing *= 3.0F;
-                    float fall = Mth.lerp(partialTicks, plant.fallAnimO, plant.fallAnim);
-                    float ageInTicks = getBob(plant, partialTicks);
+                    float fall = Mth.lerp(partialTick, plant.fallAnimO, plant.fallAnim);
 
-                    float bodyRot = plant.bodyRotation.position(partialTicks);
-                    float bodyRotAmount = plant.bodyRotation.speed(partialTicks);
+                    float bodyRot = plant.bodyRotation.position(partialTick);
+                    float bodyRotAmount = plant.bodyRotation.speed(partialTick);
 
-                    fwModel.resetPosRot();
-                    fwModel.extraAnim(plant, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
+                    fwModel.extraAnim((T) plant, new FWModelProperties()
+                            .limbSwings(limbSwing, limbSwingAmount)
+                            .bodyRotation(bodyRot, bodyRotAmount)
+                            .fall(fall)
+                            .ticks(partialTick, ageInTicks));
+                }
+                if (entity instanceof AbstractBrainMuncher zombie) {
+                    if (entity.isBaby()) limbSwing *= 3.0F;
+//                    float fall = Mth.lerp(partialTick, zombie.fallAnimO, zombie.fallAnim);
+                    float fall = 0;
+
+//                    float bodyRot = zombie.bodyRotation.position(partialTick);
+//                    float bodyRotAmount = zombie.bodyRotation.speed(partialTick);
+                    float bodyRot = 0;
+                    float bodyRotAmount = 0;
+
+                    fwModel.extraAnim((T) zombie, new FWModelProperties()
+                            .limbSwings(limbSwing, limbSwingAmount)
+                            .bodyRotation(bodyRot, bodyRotAmount)
+                            .fall(fall)
+                            .ticks(partialTick, ageInTicks));
                 }
             }
         }
 
-        @SubscribeEvent
-        public static <T extends LivingEntity, M extends EntityModel<T>> void renderEventPost(RenderLivingEvent.Post<T, M> event) {
-            EntityModel<T> model = event.getRenderer().getModel();
-            LivingEntity entity = event.getEntity();
-            float partialTicks = event.getPartialTick();
-            model.riding = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
-
-            if (entity instanceof BasePlant plant) {
-                if (model instanceof FWHierarchicalModel fwModel) {
-                    float limbSwing = entity.walkAnimation.position(partialTicks);
-                    float limbSwingAmount = entity.walkAnimation.speed(partialTicks);
-                    if (entity.isBaby()) limbSwing *= 3.0F;
-                    float fall = Mth.lerp(partialTicks, plant.fallAnimO, plant.fallAnim);
-                    float ageInTicks = getBob(plant, partialTicks);
-
-                    float bodyRot = plant.bodyRotation.position(partialTicks);
-                    float bodyRotAmount = plant.bodyRotation.speed(partialTicks);
-
-                    fwModel.extraAnim(plant, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
-                }
-//                if (model instanceof MultiHeadedModel headed) {
-//                    headed.extraHeadAnimations(plant, partialTicks, shouldSit);
+//        @SubscribeEvent
+//        public static <T extends LivingEntity, M extends EntityModel<T>> void renderEventPost(RenderLivingEvent.Post<T, M> event) {
+//            EntityModel<T> model = event.getRenderer().getModel();
+//            LivingEntity entity = event.getEntity();
+//            float partialTicks = event.getPartialTick();
+//            model.riding = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
+//
+//            if (entity instanceof BasePlant plant) {
+//                if (model instanceof FWHierarchicalModel fwModel) {
+//                    float limbSwing = entity.walkAnimation.position(partialTicks);
+//                    float limbSwingAmount = entity.walkAnimation.speed(partialTicks);
+//                    if (entity.isBaby()) limbSwing *= 3.0F;
+//                    float fall = Mth.lerp(partialTicks, plant.fallAnimO, plant.fallAnim);
+//                    float ageInTicks = getBob(plant, partialTicks);
+//
+//                    float bodyRot = plant.bodyRotation.position(partialTicks);
+//                    float bodyRotAmount = plant.bodyRotation.speed(partialTicks);
+//
+//                    fwModel.extraAnim(plant, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
 //                }
-            }
-        }
+////                if (model instanceof MultiHeadedModel headed) {
+////                    headed.extraHeadAnimations(plant, partialTicks, shouldSit);
+////                }
+//            }
+//        }
 
         protected static float getBob(Entity pLivingBase, float pPartialTick) {
             return (float)pLivingBase.tickCount + pPartialTick;

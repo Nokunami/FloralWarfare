@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.FrostPeaModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.winter.FrostPea;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.FrostPea;
 import org.jetbrains.annotations.NotNull;
 
 public class FrostPeaRenderer <T extends FrostPea> extends PlantRenderer<T, FrostPeaModel<T>> {
@@ -17,6 +17,6 @@ public class FrostPeaRenderer <T extends FrostPea> extends PlantRenderer<T, Fros
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        return FWTextureUtils.FROST_PEA;
+        return FWTextureUtils.FROST_PEA[entity.blink ? 1 : 0];
     }
 }

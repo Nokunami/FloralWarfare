@@ -3,38 +3,63 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.attack;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import nokunami.floral_warfare.api.plantTypes.IRangedAttacker;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.EnumSet;
 
 public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal {
-    public int attackTime;
     public boolean postAttackRandomDelay;
     public boolean isAnimStarted;
     public double verticalOffset;
     public boolean aimAtLocInstead;
-    public double verticalRange;
+    public double minRange;
+    public double maxRange;
     public final T plant;
 
     // Default behaviour
-    public PlantRangedAttackGoal(T plant) { this(plant, true, 180, false); }
-
-    public PlantRangedAttackGoal(T plant, boolean aimAtLocInstead) { this(plant, true, 180, aimAtLocInstead); }
-
-    public PlantRangedAttackGoal(T plant, boolean postAttackRandomDelay, double verticalOffset) {
-        this(plant, postAttackRandomDelay, verticalOffset, false);
+    public PlantRangedAttackGoal(T plant) {
+        this(plant, true, 180, false, plant.getFollowRange(), plant.getFollowRange());
     }
 
-    public PlantRangedAttackGoal(T abstractPlant, boolean postAttackRandomDelay, double verticalOffset, boolean altAim) {
+    public PlantRangedAttackGoal(T plant, double minimumRange, double maximumRange) {
+        this(plant, true, 180, false, minimumRange, maximumRange);
+    }
+
+    public PlantRangedAttackGoal(T plant, boolean aimAtLocInstead) {
+        this(plant, true, 180, aimAtLocInstead, plant.getFollowRange(), plant.getFollowRange());
+    }
+
+    public PlantRangedAttackGoal(T plant, boolean aimAtLocInstead, double minimumRange, double maximumRange) {
+        this(plant, true, 180, aimAtLocInstead, minimumRange, maximumRange);
+    }
+
+    public PlantRangedAttackGoal(T plant, boolean postAttackRandomDelay, double verticalOffset) {
+        this(plant, postAttackRandomDelay, verticalOffset, false, plant.getFollowRange(), plant.getFollowRange());
+    }
+
+    public PlantRangedAttackGoal(T abstractPlant, GoalInfo info) {
         setFlags(EnumSet.of(Flag.LOOK));
         plant = abstractPlant;
-        this.postAttackRandomDelay = postAttackRandomDelay;
-        this.verticalOffset = verticalOffset;
+        postAttackRandomDelay = info.isPostAttackRandomDelay();
+        verticalOffset = info.getVerticalOffset();
+        aimAtLocInstead = info.isAimAtLocInstead();
+        minRange = plant.getFollowRange();
+        maxRange = plant.getFollowRange();
+    }
+
+    public PlantRangedAttackGoal(T abstractPlant, boolean randomDelay, double yOffset, boolean altAim, double minimumRange, double maximumRange) {
+        setFlags(EnumSet.of(Flag.LOOK));
+        plant = abstractPlant;
+        postAttackRandomDelay = randomDelay;
+        verticalOffset = yOffset;
         aimAtLocInstead = altAim;
+        minRange = minimumRange;
+        maxRange = maximumRange;
     }
 
     public boolean canUse() {
@@ -58,6 +83,7 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     @Override
     public void stop() {
         plant.setAct(false);
+        plant.setActTick(plant.getDefaultActionDelay());
         plant.setLastActTick(0);
         plant.setAggressive(false);
     }
@@ -66,22 +92,25 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     public boolean requiresUpdateEveryTick() { return plant.getTarget() != null; }
 
     public void tick() {
-        plant.setActTick(plant.getActTick() - 1);
         LivingEntity target = plant.getTarget();
+        double d0 = 1;
         if (target != null) {
             setLookAtEntity(target, aimAtLocInstead);
-            double d0 = plant.distanceToSqr(target);
-            checkAndPerformActions(d0);
+            d0 = plant.distanceToSqr(target);
         }
+        checkAndPerformActions(target, d0);
     }
 
-    public void checkAndPerformActions(double distance) {
-//        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
+    public void checkAndPerformActions(Entity target, double distance) {
         double attackSpeed = plant.getActionSpeed();
-        if (distance < Mth.square(plant.getAttributeValue(Attributes.FOLLOW_RANGE))) {
+        boolean shouldTick = plant.getActTick() < plant.getDefaultActionDelay();
+        if (distance < Mth.square(plant.getFollowRange()) || isAnimStarted) {
+            if (target != null && plant.hasLineOfSight(target) || isAnimStarted) {
+                plant.setActTick(plant.getActTick() - 1);
+            }
             if (isTimeToStartAnim()) {
                 plant.setAct(plant.actConfig().actionState());
-                plant.sendAnimEvent(1, false);
+                plant.prepareAttack();
                 isAnimStarted = true;
             }
             if (isTimeToStartShooting()) {
@@ -90,12 +119,11 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
                 }
                 if (plant.getShotAmount() > 0) {
                     plant.setShotAmount(plant.getShotAmount() - 1);
-                    float attackInterval = (float) Math.max(plant.getActInterval()/attackSpeed, 0);
-//                    plant.setActTick((float) Math.max(plant.getActInterval()/attackSpeed, 0));
+                    float attackInterval = (float) Math.max(plant.getActInterval() / attackSpeed, 0);
                     plant.setActTick(attackInterval);
                     if (plant.getAnimDelay() <= 0 && plant.repeatActionAnim()) plant.sendAnimEvent(1, false);
                     plant.playAttackSound();
-                    plant.performRangedAttack(plant.getAttackDamage());
+                    plant.performAttack(plant.getAttackDamage());
                 } else {
                     plant.setAct(false);
                     isAnimStarted = false;
@@ -118,5 +146,38 @@ public class PlantRangedAttackGoal<T extends BasePlant & IRangedAttacker> extend
     public void setLookAtEntity(LivingEntity entity, boolean aimAtLocInstead) {
         if (aimAtLocInstead) plant.getLookControl().setLookAt(entity);
         else plant.getLookControl().setLookAt(entity, 180, (float) verticalOffset);
+    }
+
+    public static class GoalInfo {
+        public boolean postAttackRandomDelay = true;
+        public double verticalOffset = 180;
+        public boolean aimAtLocInstead = false;
+
+        public boolean isPostAttackRandomDelay() {
+            return postAttackRandomDelay;
+        }
+
+        public double getVerticalOffset() {
+            return verticalOffset;
+        }
+
+        public boolean isAimAtLocInstead() {
+            return aimAtLocInstead;
+        }
+
+        public GoalInfo setPostAttackRandomDelay(boolean value) {
+            postAttackRandomDelay = value;
+            return this;
+        }
+
+        public GoalInfo setVerticalOffset(double value) {
+            verticalOffset = value;
+            return this;
+        }
+
+        public GoalInfo setAimAtLocInstead(boolean value) {
+            aimAtLocInstead = value;
+            return this;
+        }
     }
 }

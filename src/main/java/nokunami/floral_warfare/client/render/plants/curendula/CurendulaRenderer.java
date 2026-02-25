@@ -8,7 +8,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.CurendulaModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Curendula;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
@@ -16,7 +16,7 @@ public class CurendulaRenderer<T extends Curendula> extends PlantRenderer<T, Cur
 
     public CurendulaRenderer(EntityRendererProvider.Context context) {
         super(context, new CurendulaModel<>(context.bakeLayer(FWModelLayers.CURENDULA)), 0.5F);
-        addLayer(new CurendulaGlowLayer<>(this, context));
+        addLayer(new CurendulaGlowLayer<>(this));
     }
 
     @Override

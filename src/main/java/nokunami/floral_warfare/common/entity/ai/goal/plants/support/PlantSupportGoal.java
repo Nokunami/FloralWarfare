@@ -6,13 +6,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import nokunami.floral_warfare.api.plantTypes.ISupportPlant;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.EnumSet;
 
@@ -24,9 +22,9 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
 
     private final double speedModifier;
     private final boolean followingTargetEvenIfNotSeen;
-    private double pathedTargetX;
-    private double pathedTargetY;
-    private double pathedTargetZ;
+    private double pathedX;
+    private double pathedY;
+    private double pathedZ;
     private int ticksUntilNextPath;
 
     public PlantSupportGoal(T healer) {
@@ -79,19 +77,17 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
 
     @Override
     public void tick() {
-        plant.setActTick(plant.getActTick() - 1);
         if (target != null) {
-            plant.getLookControl().setLookAt(target);
             if (plant.shouldPathToTarget()) {
+                plant.getLookControl().setLookAt(target);
                 double d0 = plant.getPerceivedTargetDistanceSquareForMeleeAttack(target);
                 ticksUntilNextPath = Math.max(ticksUntilNextPath - 1, 0);
-                if ((followingTargetEvenIfNotSeen ||
-                        plant.getSensing().hasLineOfSight(target))
+                if ((followingTargetEvenIfNotSeen || plant.getSensing().hasLineOfSight(target))
                         && ticksUntilNextPath <= 0
-                        && (pathedTargetX == 0 && pathedTargetY == 0 && pathedTargetZ == 0 || target.distanceToSqr(pathedTargetX, pathedTargetY, pathedTargetZ) >= 1 || plant.getRandom().nextFloat() < 0.05F)) {
-                    pathedTargetX = target.getX();
-                    pathedTargetY = target.getY();
-                    pathedTargetZ = target.getZ();
+                        && (pathedX == 0 && pathedY == 0 && pathedZ == 0 || target.distanceToSqr(pathedX, pathedY, pathedZ) >= 1 || plant.getRandom().nextFloat() < 0.05F)) {
+                    pathedX = target.getX();
+                    pathedY = target.getY();
+                    pathedZ = target.getZ();
                     ticksUntilNextPath = 4 + plant.getRandom().nextInt(7);
                     if (d0 > 1024.0D) {
                         ticksUntilNextPath += 10;
@@ -114,6 +110,7 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
 //        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
         double attackSpeed = plant.getActionSpeed();
         if (validForSupport(target, MobEffectCategory.HARMFUL, distance < Mth.square(plant.getAttributeValue(Attributes.FOLLOW_RANGE)))) {
+            if (plant.getSolarBank() > 0) plant.setActTick(plant.getActTick() - 1);
             if (isTimeToStartAnim()) {
                 plant.setAct(plant.actConfig().actionState());
                 plant.sendAnimEvent(1, false);
@@ -122,7 +119,7 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
             if (isTimeToStartHealing()) {
                 if (plant.targetsForRevive()) plant.reviveTargets();
                 if (plant.targetsForHeal()) plant.healTargets();
-                if (plant.targetsForEffect()) plant.clearEffects();
+                if (plant.targetsForEffect()) plant.effectTargets();
                 isAnimStarted = false;
                 plant.setAct(false);
                 plant.playAttackSound();

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -63,10 +63,9 @@ public class FumeProjectile extends BasePlantProjectile {
             if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) > Mth.square(3))
                 speed += Math.min(plant.distanceTo(plant.getTarget()) / 8, 1);
 
-            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(1)) {
+            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(1.75)) {
                 scale = -1;
                 speed = 0.9F;
-                this.setBlockCollision(false);
             }
         }
         Vec3 pos = eyePos.add(offsetToTarget.normalize().scale(scale));
@@ -77,12 +76,12 @@ public class FumeProjectile extends BasePlantProjectile {
         float f = -Mth.sin(pY * ((float)Math.PI / 180F)) * Mth.cos(pX * ((float)Math.PI / 180F));
         float f1 = -Mth.sin((pX + pZ) * ((float)Math.PI / 180F));
         float f2 = Mth.cos(pY * ((float)Math.PI / 180F)) * Mth.cos(pX * ((float)Math.PI / 180F));
-        this.shoot(f, f1, f2, velocity * speed, 1);
+        shoot(f, f1, f2, velocity * speed, 1);
         Vec3 vec3 = shooter.getDeltaMovement();
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, 0.0D, vec3.z));
-        this.setPos(pos.x(), pos.add(0, yOffset, 0).y(), pos.z());
-        this.setXRot(pX);
-        this.setYRot(pY);
+        setDeltaMovement(getDeltaMovement().add(vec3.x, 0.0D, vec3.z));
+        setPos(pos.x(), pos.add(0, yOffset, 0).y(), pos.z());
+        setXRot(pX);
+        setYRot(pY);
     }
 
     @Override
@@ -163,11 +162,11 @@ public class FumeProjectile extends BasePlantProjectile {
     protected void onHitEntity(@NotNull EntityHitResult result) {
         super.onHitEntity(result);
         Entity entity = result.getEntity();
-        double damage = this.getBaseDamage();
+        double damage = getBaseDamage();
 
-        if (entity instanceof LivingEntity livingEntity && this.getSporeType() >= 1) {
+        if (entity instanceof LivingEntity livingEntity && getSporeType() >= 1) {
             livingEntity.addEffect(new MobEffectInstance(FWEffects.AILMENT.get(), 200, 1, false, true));
         }
-        MobUtil.customHurt(entity, this.getDamageSource(), (float) damage);
+        MobUtil.customHurt(entity, getDamageSource(), (float) damage);
     }
 }

@@ -1,70 +1,102 @@
-//package nokunami.floral_warfare.mixin;
-//
-//import net.minecraft.core.BlockPos;
-//import net.minecraft.core.Holder;
-//import net.minecraft.core.RegistryAccess;
-//import net.minecraft.resources.ResourceKey;
-//import net.minecraft.server.level.ServerLevel;
-//import net.minecraft.util.profiling.ProfilerFiller;
-//import net.minecraft.world.entity.raid.Raids;
-//import net.minecraft.world.level.Level;
-//import net.minecraft.world.level.WorldGenLevel;
-//import net.minecraft.world.level.dimension.DimensionType;
-//import net.minecraft.world.level.storage.DimensionDataStorage;
-//import net.minecraft.world.level.storage.WritableLevelData;
-//import nokunami.floral_warfare.common.entity.gardenOps.GardenInvasions;
-//import nokunami.floral_warfare.common.entity.gardenOps.GardenOpsEvent;
-//import nokunami.floral_warfare.mixin.accessor.ServerLevelAccessor;
-//import org.jetbrains.annotations.Nullable;
-//import org.spongepowered.asm.mixin.Mixin;
-//import org.spongepowered.asm.mixin.Shadow;
-//import org.spongepowered.asm.mixin.Unique;
-//import org.spongepowered.asm.mixin.injection.At;
-//import org.spongepowered.asm.mixin.injection.Inject;
-//import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-//
-//import java.util.function.BooleanSupplier;
-//import java.util.function.Supplier;
-//
+package nokunami.floral_warfare.mixin;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.progress.ChunkProgressListener;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.RandomSequences;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.storage.DimensionDataStorage;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.ServerLevelData;
+import net.minecraft.world.level.storage.WritableLevelData;
+import nokunami.floral_warfare.common.gardenOps.FWServerLevelAccessor;
+import nokunami.floral_warfare.common.gardenOps.GardenRaid;
+import nokunami.floral_warfare.common.gardenOps.GardenRaids;
+import nokunami.floral_warfare.common.gardenOps.PoiSearcher;
+import nokunami.floral_warfare.common.tag.FWPoiTags;
+import org.jetbrains.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
+import static nokunami.floral_warfare.common.gardenOps.GardenRaid.VALID_RAID_RADIUS_SQR;
+
 //@Mixin(ServerLevel.class)
-//public abstract class ServerLevelMixin extends Level implements ServerLevelAccessor {
-//    @Shadow
-//    public abstract DimensionDataStorage getDataStorage();
+//public abstract class ServerLevelMixin extends Level implements FWServerLevelAccessor {
 //
-//    @Shadow
-//    public abstract ServerLevel getLevel();
+//    @Shadow public abstract DimensionDataStorage getDataStorage();
 //
-//    @Unique
-//    public GardenInvasions floralWarfare$gardenInvasions;
+//    @Shadow public abstract ServerLevel getLevel();
 //
-//    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dim, RegistryAccess access, Holder<DimensionType> dimType, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
+//    @Unique public GardenRaids FW$gardenRaids;
+//
+//    public ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dim, RegistryAccess access, Holder<DimensionType> dimType, Supplier<ProfilerFiller> profiler, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
 //        super(levelData, dim, access, dimType, profiler, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
-//        this.floralWarfare$gardenInvasions = getDataStorage().computeIfAbsent((p_184095_) ->
-//                GardenInvasions.load(getLevel(), p_184095_),
-//                () -> new GardenInvasions(getLevel()),
-//                GardenInvasions.getFileId(this.dimensionTypeRegistration()));
+//    }
+//
+//    @Inject(method = "<init>", at = @At("TAIL"))
+//    public void initGardenRaids(MinecraftServer server, Executor dispatcher, LevelStorageSource.LevelStorageAccess access, ServerLevelData levelData, ResourceKey dim, LevelStem levelStem, ChunkProgressListener progressListener, boolean pIsDebug, long pBiomeZoomSeed, List pCustomSpawners, boolean pTickTime, RandomSequences pRandomSequences, CallbackInfo ci) {
+//        FW$gardenRaids = getDataStorage().computeIfAbsent(
+//                (tag) -> GardenRaids.load(getLevel(), tag),
+//                () -> new GardenRaids(getLevel()),
+//                GardenRaids.getFileId(dimensionTypeRegistration()));
+//    }
+//
+//    public boolean FW$isGarden(BlockPos pos) {
+//        return this.FW$isCloseToGarden(pos, 1);
+//    }
+//
+//    public boolean FW$isGarden(SectionPos pos) {
+//        return this.FW$isGarden(pos.center());
+//    }
+//
+//    public boolean FW$isCloseToGarden(BlockPos pos, int sections) {
+//        if (sections > 6) {
+//            return false;
+//        } else {
+//            return FW$sectionsToGarden(SectionPos.of(pos)) <= sections;
+//        }
+//    }
+//
+//    public int FW$sectionsToGarden(SectionPos pos) {
+//        return PoiSearcher.getSectionDistance(getLevel(), p -> p.is(FWPoiTags.GARDEN_POI), pos);
+//    }
+//
+//    @Override public GardenRaids FW$getGardenRaids() {
+//        return FW$gardenRaids;
 //    }
 //
 //    @Override
-//    public GardenInvasions floralWarfare$getGardenInvasions() {
-//        return floralWarfare$gardenInvasions;
+//    public @Nullable GardenRaid FW$getGardenRaidAt(BlockPos pos) {
+//        return FW$gardenRaids.getNearbyRaid(pos, VALID_RAID_RADIUS_SQR);
 //    }
 //
 //    @Override
-//    public @Nullable GardenOpsEvent floralWarfare$getGardenInvasionAt(BlockPos pos) {
-//        return floralWarfare$gardenInvasions.getNearbyRaid(pos, 9216);
-//    }
-//
-//    @Override
-//    public boolean floralWarfare$isGardenInvaded(BlockPos pos) {
-//        return this.floralWarfare$getGardenInvasionAt(pos) != null;
+//    public boolean FW$isGardenInvaded(BlockPos pos) {
+//        return FW$getGardenRaidAt(pos) != null;
 //    }
 //
 //    @Inject(method = "tick", at = @At("TAIL"))
 //    public void floralWarfare$tick(BooleanSupplier pHasTimeLeft, CallbackInfo ci) {
-//        ProfilerFiller profilerfiller = this.getProfiler();
+//        ProfilerFiller profilerfiller = getProfiler();
 //
-//        profilerfiller.popPush("raid");
-//        this.floralWarfare$gardenInvasions.tick();
+//        profilerfiller.popPush("garden_raid");
+//        FW$gardenRaids.tick();
 //    }
 //}

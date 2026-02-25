@@ -3,8 +3,8 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.support;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Curendula;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 
 public class SunGuardianSupportGoal extends NearestAttackableTargetGoal<Mob> {
@@ -32,7 +32,7 @@ public class SunGuardianSupportGoal extends NearestAttackableTargetGoal<Mob> {
                 guardian.setSolarBank(guardian.getSolarBank() - 1);
                 if (guardian.tickCount % 30 == 0) {
                     guardian.particleType = 1;
-                    guardian.sendParticlesEvent();
+                    guardian.sendSyncedActionsEvent();
                     MobUtil.customHurt(target, FWDamageTypes.ENLIGHTEN, 5);
                 }
             }

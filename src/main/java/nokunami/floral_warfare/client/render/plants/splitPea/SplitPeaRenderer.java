@@ -11,7 +11,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.SplitPeaModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.appease.SplitPea;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.SplitPea;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)

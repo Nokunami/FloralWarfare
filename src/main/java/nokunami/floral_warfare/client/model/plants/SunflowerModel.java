@@ -1,24 +1,26 @@
 package nokunami.floral_warfare.client.model.plants;
 
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.SunflowerAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.Sunflower;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import java.util.ArrayList;
+import java.util.List;
+
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 
-public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T> {
+public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T> implements HeadedModel {
 	private final ModelPart stem;
 	private final ModelPart stemPart;
 	private final ModelPart head;
@@ -75,106 +77,29 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
                 PartPose.offsetAndRotation(0, -9, 0, -0.0873F, 0, 0));
 
         PartDefinition petals = head.addOrReplaceChild("petals", CubeListBuilder.create(), PartPose.ZERO);
-        
+
         PartDefinition petalsTop = petals.addOrReplaceChild("petalsTop", CubeListBuilder.create(), PartPose.offset(0, -4, -1));
-        petalsTop.addOrReplaceChild("petalsTopRight", CubeListBuilder.create()
-                .texOffs(0, 12).addBox(-4, -3, -0.5F, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(-1.5F, 0, 0.25F, 0, 0, -0.3927F));
-        petalsTop.addOrReplaceChild("petalsTopMid", CubeListBuilder.create()
-                .texOffs(10, 12).addBox(-2, -3, -0.5F, 4, 4, 1, noDeform),
-                PartPose.ZERO);
-        petalsTop.addOrReplaceChild("petalsTopLeft", CubeListBuilder.create()
-                .texOffs(20, 12).addBox(0, -3, -0.5F, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(1.5F, 0, 0.25F, 0, 0, 0.3927F));
+        petalsTop.addOrReplaceChild("petalsTopLeft", CubeListBuilder.create().texOffs(20, 10).addBox(-2, -2.5F, -0.5F, 4, 4, 1, new CubeDeformation(-0.01F)), PartPose.offsetAndRotation(3.75F, 0, 0, 0, 0, 0.4363F));
+        petalsTop.addOrReplaceChild("petalsTopMid", CubeListBuilder.create().texOffs(10, 10).addBox(-2, -3.25F, -0.5F, 4, 4, 1, noDeform), PartPose.offset(0, 0, 0));
+        petalsTop.addOrReplaceChild("petalsTopRight", CubeListBuilder.create().texOffs(0, 10).mirror().addBox(-2, -2.5F, -0.5F, 4, 4, 1, new CubeDeformation(-0.01F)).mirror(false), PartPose.offsetAndRotation(-3.75F, 0, 0, 0, 0, -0.4363F));
 
-        PartDefinition petalsLeft = petals.addOrReplaceChild("petalsLeft", CubeListBuilder.create(), PartPose.offset(-5, 0, -1));
-        petalsLeft.addOrReplaceChild("petalsLeftTop", CubeListBuilder.create()
-                .texOffs(0, 17).addBox(0, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, -0.0436F, -1.4399F));
-        petalsLeft.addOrReplaceChild("petalsLeftBottom", CubeListBuilder.create()
-                .texOffs(10, 17).addBox(-4, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, 0.0436F, -1.7017F));
+        PartDefinition petalsLeft = petals.addOrReplaceChild("petalsLeft", CubeListBuilder.create(), PartPose.offsetAndRotation(5, 0, -1, 0, 0, 1.5708F));
+        petalsLeft.addOrReplaceChild("petalsLeftTop", CubeListBuilder.create().texOffs(0, 15).addBox(-2, -2.75F, -0.5F, 4, 4, 1, noDeform), PartPose.offsetAndRotation(-2, 0, 0, 0, 0, -0.1745F));
+        petalsLeft.addOrReplaceChild("petalsLeftBottom", CubeListBuilder.create().texOffs(10, 15).mirror().addBox(-2, -2.75F, -0.5F, 4, 4, 1, noDeform).mirror(false), PartPose.offsetAndRotation(2, 0, 0, 0, 0, 0.1745F));
 
-        PartDefinition petalsRight = petals.addOrReplaceChild("petalsRight", CubeListBuilder.create(), PartPose.offset(5, 0, -1));
-        petalsRight.addOrReplaceChild("petalsRightTop", CubeListBuilder.create()
-                .texOffs(0, 22).addBox(-4, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, 0.0436F, 1.4399F));
-        petalsRight.addOrReplaceChild("petalsRightBottom", CubeListBuilder.create()
-                .texOffs(10, 22).addBox(0, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, -0.0436F, 1.7017F));
+        PartDefinition petalsRight = petals.addOrReplaceChild("petalsRight", CubeListBuilder.create(), PartPose.offsetAndRotation(-5, 0, -1, 0, 0, -1.5708F));
+        petalsRight.addOrReplaceChild("petalsRightTop", CubeListBuilder.create().texOffs(0, 20).mirror().addBox(-2, -2.75F, -0.5F, 4, 4, 1, noDeform).mirror(false), PartPose.offsetAndRotation(2, 0, 0, 0, 0, 0.1745F));
+        petalsRight.addOrReplaceChild("petalsRightBottom", CubeListBuilder.create().texOffs(10, 20).addBox(-2, -2.75F, -0.5F, 4, 4, 1, noDeform), PartPose.offsetAndRotation(-2, 0, 0, 0, 0, -0.1745F));
 
-        PartDefinition petalsBottom = petals.addOrReplaceChild("petalsBottom", CubeListBuilder.create(), PartPose.offset(0, 4, -1));
-        petalsBottom.addOrReplaceChild("petalsBottomRight", CubeListBuilder.create()
-                .texOffs(0, 27).addBox(0, -3, -1, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(-1.5F, 0, 0.75F, 0, 0, -2.7925F));
-        petalsBottom.addOrReplaceChild("petalsBottomMid", CubeListBuilder.create()
-                .texOffs(10, 27).addBox(-2, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, 0, -3.1416F));
-        petalsBottom.addOrReplaceChild("petalsBottomLeft", CubeListBuilder.create()
-                .texOffs(20, 27).addBox(-4, -3, -1, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(1.5F, 0, 0.75F, 0, 0, 2.7925F));
+        PartDefinition petalsBottom = petals.addOrReplaceChild("petalsBottom", CubeListBuilder.create(), PartPose.offsetAndRotation(0, 4, -1, 0, 0, -3.1416F));
+        petalsBottom.addOrReplaceChild("petalsBottomLeft", CubeListBuilder.create().texOffs(20, 25).addBox(-2, -2.5F, -0.5F, 4, 4, 1, new CubeDeformation(-0.01F)), PartPose.offsetAndRotation(3.75F, 0, 0, 0, 0, 0.4363F));
+        petalsBottom.addOrReplaceChild("petalsBottomMid", CubeListBuilder.create().texOffs(10, 25).addBox(-2, -3.25F, -1, 4, 4, 1, noDeform), PartPose.offset(0, 0, 0.5F));
+        petalsBottom.addOrReplaceChild("petalsBottomRight", CubeListBuilder.create().texOffs(0, 25).mirror().addBox(-2, -2.5F, -0.5F, 4, 4, 1, new CubeDeformation(-0.01F)).mirror(false), PartPose.offsetAndRotation(-3.75F, 0, 0, 0, 0, -0.4363F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	public static LayerDefinition createGlowLayer() {
-		MeshDefinition meshdefinition = AbstractBaseLeafModel.createNoCubeMesh();
-		PartDefinition partdefinition = meshdefinition.getRoot();
-
-        PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
-        PartDefinition stem = stemBase.addOrReplaceChild("stem", CubeListBuilder.create(), PartPose.offset(0, -2, 0));
-
-        stem.addOrReplaceChild("stemPart", CubeListBuilder.create()
-                        .texOffs(56, 34).addBox(-1, -9, -1, 2, 10, 2, noDeform),
-                PartPose.rotation(-0.0873F, 0, 0));
-        PartDefinition head = stem.addOrReplaceChild("head", CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-5, -4, -2, 10, 8, 2, noDeform),
-                PartPose.offsetAndRotation(0, -9, 0, -0.0873F, 0, 0));
-
-        PartDefinition petals = head.addOrReplaceChild("petals", CubeListBuilder.create(), PartPose.ZERO);
-
-        PartDefinition petalsTop = petals.addOrReplaceChild("petalsTop", CubeListBuilder.create(), PartPose.offset(0, -4, -1));
-        petalsTop.addOrReplaceChild("petalsTopRight", CubeListBuilder.create()
-                        .texOffs(0, 12).addBox(-4, -3, -0.5F, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(-1.5F, 0, 0.25F, 0, 0, -0.3927F));
-        petalsTop.addOrReplaceChild("petalsTopMid", CubeListBuilder.create()
-                        .texOffs(10, 12).addBox(-2, -3, -0.5F, 4, 4, 1, noDeform),
-                PartPose.ZERO);
-        petalsTop.addOrReplaceChild("petalsTopLeft", CubeListBuilder.create()
-                        .texOffs(20, 12).addBox(0, -3, -0.5F, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(1.5F, 0, 0.25F, 0, 0, 0.3927F));
-
-        PartDefinition petalsLeft = petals.addOrReplaceChild("petalsLeft", CubeListBuilder.create(), PartPose.offset(-5, 0, -1));
-        petalsLeft.addOrReplaceChild("petalsLeftTop", CubeListBuilder.create()
-                        .texOffs(0, 17).addBox(0, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, -0.0436F, -1.4399F));
-        petalsLeft.addOrReplaceChild("petalsLeftBottom", CubeListBuilder.create()
-                        .texOffs(10, 17).addBox(-4, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, 0.0436F, -1.7017F));
-
-        PartDefinition petalsRight = petals.addOrReplaceChild("petalsRight", CubeListBuilder.create(), PartPose.offset(5, 0, -1));
-        petalsRight.addOrReplaceChild("petalsRightTop", CubeListBuilder.create()
-                        .texOffs(0, 22).addBox(-4, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, 0.0436F, 1.4399F));
-        petalsRight.addOrReplaceChild("petalsRightBottom", CubeListBuilder.create()
-                        .texOffs(10, 22).addBox(0, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, -0.0436F, 1.7017F));
-
-        PartDefinition petalsBottom = petals.addOrReplaceChild("petalsBottom", CubeListBuilder.create(), PartPose.offset(0, 4, -1));
-        petalsBottom.addOrReplaceChild("petalsBottomRight", CubeListBuilder.create()
-                        .texOffs(0, 27).addBox(0, -3, -1, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(-1.5F, 0, 0.75F, 0, 0, -2.7925F));
-        petalsBottom.addOrReplaceChild("petalsBottomMid", CubeListBuilder.create()
-                        .texOffs(10, 27).addBox(-2, -3, -1, 4, 4, 1, noDeform),
-                PartPose.offsetAndRotation(0, 0, 0.5F, 0, 0, -3.1416F));
-        petalsBottom.addOrReplaceChild("petalsBottomLeft", CubeListBuilder.create()
-                        .texOffs(20, 27).addBox(-4, -3, -1, 4, 3, 1, noDeform),
-                PartPose.offsetAndRotation(1.5F, 0, 0.75F, 0, 0, 2.7925F));
-
-        return LayerDefinition.create(meshdefinition, 64, 64);
-	}
-
-	@Override
+    @Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         boolean flag = entity.getFallFlyingTicks() > 4;
@@ -184,7 +109,7 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
             f /= 0.25F;
             f *= f * f;
         }
-        float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
+        float speed = entity.isMood(IS_DEPRESSED) ? 0.6F : entity.isMood(IS_SAD) ? 0.8F : 1;
 
         if (entity.canPerformActions() || !(entity.getActTick() < entity.getAnimDelay())) {
             float pitch = headPitch * ((float) Math.PI / 180F);
@@ -199,34 +124,62 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
             stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
+        animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks, speed);
         animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
         animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, speed);
         animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
-        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, speed);
+        if (!entity.isMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, speed);
         animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
         animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
         animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
     }
 
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.defaultPos(stem, 0, -2, 0);
-        FWModelUtils.defaultPos(stemPart, -0.0873, 0, 0);
-        FWModelUtils.setDefaults(head, 0, -9, 0, -0.0873, 0, 0);
-        FWModelUtils.setDefaults(petals);
-        FWModelUtils.defaultPos(petalsTop, 0, -4, -1);
-        FWModelUtils.setDefaults(petalsTopRight, -1.5, 0, 0.25, 0, 0, -0.3927);
-        FWModelUtils.setDefaults(petalsTopMid);
-        FWModelUtils.setDefaults(petalsTopLeft, 1.5, 0, 0.25, 0, 0, 0.3927);
-        FWModelUtils.defaultPos(petalsLeft, -5, 0, -1);
-        FWModelUtils.setDefaults(petalsLeftTop, 0, 0, 0.5, 0, -0.0436, -1.4399);
-        FWModelUtils.setDefaults(petalsLeftBottom, 0, 0, 0.5, 0, 0.0436, -1.7017);
-        FWModelUtils.defaultPos(petalsRight, 5, 0, -1);
-        FWModelUtils.setDefaults(petalsRightTop, 0, 0, 0.5, 0, 0.0436, 1.4399);
-        FWModelUtils.setDefaults(petalsRightBottom, 0, 0, 0.5, 0, -0.0436, 1.7017);
-        FWModelUtils.defaultPos(petalsBottom, 0, 4, -1);
-        FWModelUtils.setDefaults(petalsBottomRight, -1.5, 0, 0.75, 0, 0, -2.7925);
-        FWModelUtils.setDefaults(petalsBottomMid, 0, 0, 0.5, 0, 0, -3.1416);
-        FWModelUtils.setDefaults(petalsBottomLeft, 1.5, 0, 0.75, 0, 0, 2.7925);
+    @Override public @NotNull ModelPart getHead() { return head; }
+
+    @Override
+    public void extraAnim(T entity, FWModelProperties properties) {
+        super.extraAnim(entity, properties);
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
+
+        List<ModelPart> stemHead = List.of(stem, head);
+        List<ModelPart> petals = List.of(petalsTop, petalsLeft, petalsRight, petalsBottom);
+//        stemHead.forEach(p -> headStemSleepAnim(p, entity));
+        headStemSleepAnim(stem, entity, properties);
+        headStemSleepAnim(head, entity, properties);
+//        petals.forEach(p -> petalsSleepAnim(p, entity));
+        petalsSleepAnim(petalsTop, entity, properties);
+        petalsSleepAnim(petalsLeft, entity, properties);
+        petalsSleepAnim(petalsRight, entity, properties);
+        petalsSleepAnim(petalsBottom, entity, properties);
+    }
+
+    private void headStemSleepAnim(ModelPart modelPart, T entity, FWModelProperties properties) {
+        if (entity.isPlantSleeping() && entity.sleepDelay <= 0) {
+//            float a = (Math.max(1, Mth.catmullrom(entity.blinkInterval, 3, 7, 13, 17)) / 20) - 0.5F;
+            float a = entity.blinkInterval < 11 ? entity.blinkInterval : entity.blinkInterval - 10;
+            float b = Math.max(1, a) / 10;
+            float i = entity.blink ? 1 : -1;
+            float e = modelPart.getInitialPose().xRot;
+            setPart(modelPart, 1, 0.01).posRot();
+//            modelPart.xRot += Mth.rotLerp(0.1F, e, (float) (e + (Math.toRadians(5) * (i * b))));
+            modelPart.xRot += (float) Math.toRadians(0.1666) * (i * b);
+        }
+        modelPart.resetPose();
+    }
+
+    private void petalsSleepAnim(ModelPart modelPart, T entity, FWModelProperties properties) {
+        if (entity.isPlantSleeping() && entity.sleepDelay <= 0) {
+            float a = (Math.max(1, Mth.catmullrom(entity.blinkInterval, 3, 7, 13, 17)) / 20);
+            float i = entity.blink ? 1 : -1;
+            float e = modelPart.getInitialPose().xRot;
+            setPart(modelPart, 1, 0.5).posRot();
+            modelPart.xRot += Mth.rotLerp(0.1F, e, (float) (e + (Math.toRadians(2) * (i * a))));
+        }
     }
 }

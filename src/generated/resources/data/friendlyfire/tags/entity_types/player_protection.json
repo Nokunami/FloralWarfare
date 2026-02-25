@@ -5,7 +5,7 @@
     "floral_warfare:cherry_bomb",
     "floral_warfare:wall_nut",
     "floral_warfare:potato_mine",
-    "floral_warfare:snowpea",
+    "floral_warfare:snow_pea",
     "floral_warfare:chomper",
     "floral_warfare:repeater",
     "floral_warfare:puff_shroom",
@@ -19,13 +19,15 @@
     "floral_warfare:split_pea",
     "floral_warfare:split_pea_head",
     "floral_warfare:gatling_pea",
+    "floral_warfare:twin_sunflower",
     "floral_warfare:cattail",
     "floral_warfare:explode_o_nut",
     "floral_warfare:firepea",
     "floral_warfare:electro_pea",
-    "floral_warfare:scatter_tail",
     "floral_warfare:curendula",
     "floral_warfare:frost_pea",
-    "floral_warfare:ampliflower"
+    "floral_warfare:scatter_tail",
+    "floral_warfare:ampliflower",
+    "floral_warfare:solar_pea"
   ]
 }

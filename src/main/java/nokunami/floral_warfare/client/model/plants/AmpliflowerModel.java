@@ -3,17 +3,17 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 5.0.
 // Paste this class into your mod and generate all required imports
 
 
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.AmpliflowerAnimation;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Ampliflower;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Ampliflower;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
-public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafModel<T> {
+public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafModel<T> implements HeadedModel {
 	private final ModelPart stem;
 	private final ModelPart stemPart;
 	private final ModelPart head;
@@ -122,11 +122,6 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 		rightArm.addOrReplaceChild("rightArmStem", CubeListBuilder.create().texOffs(36, 47).addBox(-0.5F, -8, -0.5F, 1, 8, 1, noDeform), PartPose.ZERO);
 		rightArm.addOrReplaceChild("rightPomPom", CubeListBuilder.create().texOffs(40, 47).addBox(-2.5F, -13, -3.5F, 6, 6, 6, noDeform), PartPose.offset(-0.5F, 0, 0.5F));
 
-//		PartDefinition leaf1 = stemBase.addOrReplaceChild("leaf1", CubeListBuilder.create().texOffs(44, 0).addBox(-2.5F, -1, -6.5F, 5, 2, 5, noDeform), PartPose.rotation(-0.2618F, -0.7854F, 0));
-//		PartDefinition leaf2 = stemBase.addOrReplaceChild("leaf2", CubeListBuilder.create().texOffs(44, 0).addBox(-2.5F, -1, -6.5F, 5, 2, 5, noDeform), PartPose.rotation(-0.2618F, 0.7854F, 0));
-//		PartDefinition leaf3 = stemBase.addOrReplaceChild("leaf3", CubeListBuilder.create().texOffs(44, 0).addBox(-2.5F, -1, -6.5F, 5, 2, 5, noDeform), PartPose.rotation(-0.2618F, -2.3562F, 0));
-//		PartDefinition leaf4 = stemBase.addOrReplaceChild("leaf4", CubeListBuilder.create().texOffs(44, 0).addBox(-2.5F, -1, -6.5F, 5, 2, 5, noDeform), PartPose.rotation(-0.2618F, 2.3562F, 0));
-
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
@@ -151,31 +146,33 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 		animate(entity.actionAnim1, AmpliflowerAnimation.cheer, ageInTicks);
 	}
 
-	@Override
-	public void resetPosRot() {
-		super.resetPosRot();
-		setPart(stem).posRot(0, -2, 0, -0.2182F, 0, 0);
-		setPart(stemPart).pos(0, 2, 0);
-		setPart(head).posRot(0, -11, -1, 0.0873F, 0, 0);
-		setPart(ribbon).posRot(0, -5, -3, -0.0873F, 0, -0.1745F);
-		setPart(frontPetals).zero();
-		setPart(frontTopPetal).posRot(0, -4, -2, 0.1745F, 0, 0);
-		setPart(frontLeftPetal).posRot(4, -1, -1.5F, 0.2618F, 0, 1.1781F);
-		setPart(frontRightPetal).posRot(-4, -1, -1.5F, 0.2618F, 0, -1.1781F);
-		setPart(frontBottomLeftPetal).posRot(3, 4, -2, 0.1745F, 0, 2.4435F);
-		setPart(frontBottomRightPetal).posRot(-3, 4, -2, 0.1745F, 0, -2.4435F);
-		setPart(backPetals).zero();
-		setPart(backTopLeftPetal).posRot(3.5F, -4, -1, 0.2182F, 0, 0.5672F);
-		setPart(backTopRightPetal).posRot(-3.5F, -4, -1, 0.2182F, -0, -0.5672F);
-		setPart(backBottomLeftPetal).posRot(4, 2.5F, -1, 0, 0, 1.6581F);
-		setPart(backBottomRightPetal).posRot(-4, 2.5F, -1, 0, 0, -1.6581F);
-		setPart(backBottomPetal).posRot(0, 4, -1, 0.0873F, 0, -3.1416F);
-		setPart(arms).zero();
-		setPart(leftArmStem).zero();
-		setPart(leftArm).posRot(1.5F, 0, 0, 0.7418F, 0, 0.6109F);
-		setPart(leftPomPom).pos(-0.5F, 0, 0.5F);
-		setPart(rightArmStem).zero();
-		setPart(rightArm).posRot(-1.5F, 0, 0, 0.7418F, 0, -0.6109F);
-		setPart(rightPomPom).pos(-0.5F, 0, 0.5F);
-	}
+//	@Override
+//	public void resetPosRot(float partialTicks, T entity) {
+//		super.resetPosRot(partialTicks, entity);
+//		setPart(stem).posRot(0, -2, 0, -0.2182F, 0, 0);
+//		setPart(stemPart).pos(0, 2, 0);
+//		setPart(head).posRot(0, -11, -1, 0.0873F, 0, 0);
+//		setPart(ribbon).posRot(0, -5, -3, -0.0873F, 0, -0.1745F);
+//		setPart(frontPetals).zero();
+//		setPart(frontTopPetal).posRot(0, -4, -2, 0.1745F, 0, 0);
+//		setPart(frontLeftPetal).posRot(4, -1, -1.5F, 0.2618F, 0, 1.1781F);
+//		setPart(frontRightPetal).posRot(-4, -1, -1.5F, 0.2618F, 0, -1.1781F);
+//		setPart(frontBottomLeftPetal).posRot(3, 4, -2, 0.1745F, 0, 2.4435F);
+//		setPart(frontBottomRightPetal).posRot(-3, 4, -2, 0.1745F, 0, -2.4435F);
+//		setPart(backPetals).zero();
+//		setPart(backTopLeftPetal).posRot(3.5F, -4, -1, 0.2182F, 0, 0.5672F);
+//		setPart(backTopRightPetal).posRot(-3.5F, -4, -1, 0.2182F, -0, -0.5672F);
+//		setPart(backBottomLeftPetal).posRot(4, 2.5F, -1, 0, 0, 1.6581F);
+//		setPart(backBottomRightPetal).posRot(-4, 2.5F, -1, 0, 0, -1.6581F);
+//		setPart(backBottomPetal).posRot(0, 4, -1, 0.0873F, 0, -3.1416F);
+//		setPart(arms).zero();
+//		setPart(leftArmStem).zero();
+//		setPart(leftArm).posRot(1.5F, 0, 0, 0.7418F, 0, 0.6109F);
+//		setPart(leftPomPom).pos(-0.5F, 0, 0.5F);
+//		setPart(rightArmStem).zero();
+//		setPart(rightArm).posRot(-1.5F, 0, 0, 0.7418F, 0, -0.6109F);
+//		setPart(rightPomPom).pos(-0.5F, 0, 0.5F);
+//	}
+
+	@Override public @NotNull ModelPart getHead() { return head; }
 }

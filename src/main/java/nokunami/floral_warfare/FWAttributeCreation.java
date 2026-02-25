@@ -6,23 +6,27 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.living.plants.ail.FumeShroom;
-import nokunami.floral_warfare.common.entity.living.plants.ail.PuffShroom;
-import nokunami.floral_warfare.common.entity.living.plants.ail.ScaredyShroom;
-import nokunami.floral_warfare.common.entity.living.plants.arma.CabbagePult;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.DoomShroom;
-import nokunami.floral_warfare.common.entity.living.plants.enforce.Chomper;
-import nokunami.floral_warfare.common.entity.living.plants.fila.ElectroPea;
-import nokunami.floral_warfare.common.entity.living.plants.pepper.FirePea;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.AbstractWallPlant;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Ampliflower;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Curendula;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.TallNut;
-import nokunami.floral_warfare.common.entity.living.plants.spear.Cactus;
-import nokunami.floral_warfare.common.entity.living.plants.spear.Cattail;
-import nokunami.floral_warfare.common.entity.living.plants.special.ScatterTail;
-import nokunami.floral_warfare.common.entity.living.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.CabbagePult;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.KernelPult;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.MelonPult;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.enforce.Chomper;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SolarPea;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.TwinSunflower;
+import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.AbstractWallPlant;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Ampliflower;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.TallNut;
+import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
+import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
+import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 @Mod.EventBusSubscriber(modid = FloralWarfare.FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -41,7 +45,7 @@ public class FWAttributeCreation {
         event.put(FWEntityTypes.CHERRY_BOMB.get(), tier1Generic().build());
         event.put(FWEntityTypes.WALL_NUT.get(), AbstractWallPlant.createAttributes().build());
         event.put(FWEntityTypes.POTATO_MINE.get(), tier1Generic().build());
-        event.put(FWEntityTypes.SNOWPEA.get(), tier1Generic().build());
+        event.put(FWEntityTypes.SNOW_PEA.get(), tier1Generic().build());
         event.put(FWEntityTypes.CHOMPER.get(), Chomper.createAttributes().build());
         event.put(FWEntityTypes.REPEATER.get(), tier2Generic().build());
 
@@ -76,18 +80,18 @@ public class FWAttributeCreation {
 
         event.put(FWEntityTypes.CABBAGE_PULT.get(), CabbagePult.createAttributes().build());
 //        event.put(FWEntityTypes.FLOWER_POT.get(), tier1Attributes().build());
-//        event.put(FWEntityTypes.KERNAL_PULT.get(), tier1Attributes().build());
+        event.put(FWEntityTypes.KERNEL_PULT.get(), KernelPult.createAttributes().build());
 //        event.put(FWEntityTypes.COFFEE_BEAN.get(), tier1Attributes().build());
 //        event.put(FWEntityTypes.GARLIC.get(), tier1Attributes().build());
 //        event.put(FWEntityTypes.UMBRELLA.get(), tier1Attributes().build());
 //        event.put(FWEntityTypes.MARIGOLD.get(), tier1Attributes().build());
-//        event.put(FWEntityTypes.MELON_PULT.get(), tier1Attributes().build());
+        event.put(FWEntityTypes.MELON_PULT.get(), MelonPult.createAttributes().build());
 
         event.put(FWEntityTypes.GATLING_PEA.get(), tier3Generic().build());
-//        event.put(FWEntityTypes.TWIN_SUNFLOWER.get(), tier1Attributes().build());
+        event.put(FWEntityTypes.TWIN_SUNFLOWER.get(), TwinSunflower.createAttributes().build());
 //        event.put(FWEntityTypes.GLOOM_SHROOM.get(), tier1Attributes().build());
         event.put(FWEntityTypes.CATTAIL.get(), Cattail.createAttributes().build());
-//        event.put(FWEntityTypes.WINTER_MELON.get(), tier1Attributes().build());
+        event.put(FWEntityTypes.WINTER_MELON.get(), MelonPult.createAttributes().build());
 //        event.put(FWEntityTypes.GOLD_MAGNET.get(), tier1Attributes().build());
 //        event.put(FWEntityTypes.SPIKEROCK.get(), tier1Attributes().build());
 //        event.put(FWEntityTypes.COB_CANNON.get(), tier1Attributes().build());
@@ -103,9 +107,17 @@ public class FWAttributeCreation {
 
         event.put(FWEntityTypes.FROST_PEA.get(), tier2Generic().build());
 
+        event.put(FWEntityTypes.SNAPDRAGON.get(), Snapdragon.createAttributes().build());
+
         // DLC
         event.put(FWEntityTypes.AMPLIFLOWER.get(), Ampliflower.createAttributes().build());
+        // DLC
 
+        // Reflourish
+        event.put(FWEntityTypes.SOLAR_PEA.get(), SolarPea.createAttributes().build());
+        // Reflourish
+
+        //Zombies
         event.put(FWEntityTypes.BROWN_COAT.get(), AbstractBrainMuncher.createAttributes().build());
     }
 

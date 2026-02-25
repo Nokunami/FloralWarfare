@@ -1,0 +1,61 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"texture_size": [32, 32],
+	"textures": {
+		"particle": "floral_warfare:item/brain_flag_handheld",
+		"layer0": "floral_warfare:item/brain_flag_handheld"
+	},
+	"elements": [
+		{
+			"from": [7, 0, 7],
+			"to": [9, 24, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 7]},
+			"faces": {
+				"north": {"uv": [7, 0, 8, 12], "texture": "#layer0"},
+				"east": {"uv": [6, 0, 7, 12], "texture": "#layer0"},
+				"south": {"uv": [9, 0, 10, 12], "texture": "#layer0"},
+				"west": {"uv": [8, 0, 9, 12], "texture": "#layer0"},
+				"up": {"uv": [10, 0, 11, 1], "texture": "#layer0"},
+				"down": {"uv": [10, 1, 11, 2], "texture": "#layer0"}
+			}
+		},
+		{
+			"from": [8, 16, 9],
+			"to": [8, 24, 21],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 16, 9]},
+			"faces": {
+				"north": {"uv": [1, 2, 1, 6], "texture": "#layer0"},
+				"east": {"uv": [0, 0, 6, 4], "texture": "#layer0"},
+				"south": {"uv": [0, 2, 0, 6], "texture": "#layer0"},
+				"west": {"uv": [6, 4, 0, 8], "texture": "#layer0"},
+				"up": {"uv": [0, 0, 0, 6], "texture": "#layer0"},
+				"down": {"uv": [0, 1, 0, 7], "texture": "#layer0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, 1.5, 2]
+		},
+		"firstperson_righthand": {
+			"rotation": [-24, 0, 0],
+			"translation": [3.75, 4, -2]
+		},
+		"ground": {
+			"rotation": [-45, 0, 90],
+			"translation": [0, 2, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"gui": {
+			"rotation": [-90, 45, 90],
+			"translation": [1, -2.75, 0],
+			"scale": [0.5, 0.5, 0.5]
+		},
+		"fixed": {
+			"rotation": [0, 90, 0],
+			"translation": [-2.5, -2, 0],
+			"scale": [0.5, 0.5, 0.5]
+		}
+	}
+}

@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.ai.control;
 
 import net.minecraft.world.entity.ai.control.JumpControl;
 import nokunami.floral_warfare.api.IHopNavigation;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 public class HopJumpControl<T extends BasePlant & IHopNavigation> extends JumpControl {
     private final T plant;

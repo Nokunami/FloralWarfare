@@ -5,7 +5,6 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 4.12
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -13,13 +12,14 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.PumpkinAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Pumpkin;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Pumpkin;
+import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.deformCube;
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
-public class PumpkinModel<T extends Pumpkin> extends HierarchicalModel<T> {
+public class PumpkinModel<T extends Pumpkin> extends FWHierarchicalModel<T> {
 	private final ModelPart bone;
 	private final ModelPart head;
 
@@ -44,19 +44,35 @@ public class PumpkinModel<T extends Pumpkin> extends HierarchicalModel<T> {
 
 	@Override
 	public void setupAnim(Pumpkin entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        FWModelUtils.defaultBone(bone);
-        FWModelUtils.setDefaults(head);
-
         animate(entity.idleAnim, PumpkinAnimation.idle, ageInTicks);
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 
     @Override
-    public ModelPart root() {
+    public @NotNull ModelPart root() {
         return bone;
     }
+
+	@Override
+	public void resetPosRot(float partialTicks, T entity) {
+		setBone(bone);
+		setZero(head);
+	}
+
+	@Override
+	public void extraAnim(T entity, FWModelProperties properties) {
+		float partialTick = properties.partialTick();
+		float ageInTicks = properties.ageInTicks();
+		float limbSwing = properties.limbSwing();
+		float limbSwingAmount = properties.limbSwingAmount();
+		float bodyRot = properties.bodyRotation();
+		float bodyRotAmount = properties.bodyRotationAmount();
+		float fall = properties.fall();
+
+
+	}
 }

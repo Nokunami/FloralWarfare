@@ -11,13 +11,11 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.GatlingPeaAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.appease.GatlingPea;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.client.model.ModelPartUtils;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.GatlingPea;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
-
-import static nokunami.floral_warfare.client.model.FWModelUtils.*;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
 
 public class GatlingPeaModel<T extends GatlingPea> extends AbstractBaseLeafModel<T> {
     private final ModelPart stem;
@@ -69,48 +67,48 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractBaseLeafModel
 		MeshDefinition meshdefinition = AbstractBaseLeafModel.createMesh();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition stemBase = partdefinition.getChild("bone").addOrReplaceChild("stemBase", CubeListBuilder.create().texOffs(48, 32).addBox(-2, -2, -2, 4, 2, 4, noDeform), PartPose.ZERO);
+        PartDefinition stemBase = partdefinition.getChild("bone").addOrReplaceChild("stemBase", CubeListBuilder.create().texOffs(48, 32).addBox(-2, -2, -2, 4, 2, 4, ModelPartUtils.noDeform), PartPose.ZERO);
         PartDefinition stem = stemBase.addOrReplaceChild("stem", CubeListBuilder.create(), PartPose.offset(0, -2, 0));
-        stem.addOrReplaceChild("stemPart", CubeListBuilder.create().texOffs(56, 38).addBox(-1, -9, -1, 2, 10, 2, noDeform), PartPose.ZERO);
+        stem.addOrReplaceChild("stemPart", CubeListBuilder.create().texOffs(56, 38).addBox(-1, -9, -1, 2, 10, 2, ModelPartUtils.noDeform), PartPose.ZERO);
         PartDefinition head = stem.addOrReplaceChild("head", CubeListBuilder.create()
-                .texOffs(0, 23).addBox(-2, 0, -2, 4, 2, 4, noDeform)
-                .texOffs(0, 0).addBox(-3.5F, -6, -4, 7, 7, 9, noDeform), PartPose.offset(0, -9, 0));
+                .texOffs(0, 23).addBox(-2, 0, -2, 4, 2, 4, ModelPartUtils.noDeform)
+                .texOffs(0, 0).addBox(-3.5F, -6, -4, 7, 7, 9, ModelPartUtils.noDeform), PartPose.offset(0, -9, 0));
 
         PartDefinition helmet = head.addOrReplaceChild("helmet", CubeListBuilder.create()
-                .texOffs(0, 32).addBox(-4.5F, -6, -5, 9, 6, 10, noDeform)
-                .texOffs(0, 48).addBox(-4.5F, -3, -6, 9, 1, 1, noDeform)
-                .texOffs(0, 50).addBox(-5.5F, -1, 4, 11, 1, 2, noDeform)
-                .texOffs(0, 53).addBox(3.5F, -4, -1, 2, 4, 5, noDeform)
-                .texOffs(14, 53).addBox(-5.5F, -4, -1, 2, 4, 5, noDeform), PartPose.offsetAndRotation(0, -1.5F, 0.25F, -0.1658F, 0, 0));
-        helmet.addOrReplaceChild("helmetStrap", CubeListBuilder.create().texOffs(26, 51).addBox(-4, 0, -0.5F, 8, 6, 1, noDeform), PartPose.offsetAndRotation(0, -2, 0.5F, -0.48F, 0, 0));
+                .texOffs(0, 32).addBox(-4.5F, -6, -5, 9, 6, 10, ModelPartUtils.noDeform)
+                .texOffs(0, 48).addBox(-4.5F, -3, -6, 9, 1, 1, ModelPartUtils.noDeform)
+                .texOffs(0, 50).addBox(-5.5F, -1, 4, 11, 1, 2, ModelPartUtils.noDeform)
+                .texOffs(0, 53).addBox(3.5F, -4, -1, 2, 4, 5, ModelPartUtils.noDeform)
+                .texOffs(14, 53).addBox(-5.5F, -4, -1, 2, 4, 5, ModelPartUtils.noDeform), PartPose.offsetAndRotation(0, -1.5F, 0.25F, -0.1658F, 0, 0));
+        helmet.addOrReplaceChild("helmetStrap", CubeListBuilder.create().texOffs(26, 51).addBox(-4, 0, -0.5F, 8, 6, 1, ModelPartUtils.noDeform), PartPose.offsetAndRotation(0, -2, 0.5F, -0.48F, 0, 0));
 
         PartDefinition eyeBrows = head.addOrReplaceChild("eyeBrows", CubeListBuilder.create(), PartPose.offset(0, -1, 0));
-        eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(23, 0).addBox(-1.75F, -1, -0.25F, 2, 1, 3, noDeform), PartPose.offset(3.5F, -3, -4));
-        eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(23, 4).addBox(-0.25F, -1, -0.25F, 2, 1, 3, noDeform), PartPose.offset(-3.5F, -3, -4));
+        eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(23, 0).addBox(-1.75F, -1, -0.25F, 2, 1, 3, ModelPartUtils.noDeform), PartPose.offset(3.5F, -3, -4));
+        eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(23, 4).addBox(-0.25F, -1, -0.25F, 2, 1, 3, ModelPartUtils.noDeform), PartPose.offset(-3.5F, -3, -4));
 
         PartDefinition backLeaf = head.addOrReplaceChild("backLeaf", CubeListBuilder.create(), PartPose.offset(0, -1.25F, 5));
-        backLeaf.addOrReplaceChild("backLeafLeft", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, noDeform), PartPose.offsetAndRotation(2.5F, -0.25F, 0, -1.3963F, 0.2182F, -0.2182F));
-        backLeaf.addOrReplaceChild("backLeafMid", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, noDeform), PartPose.rotation(-1.0036F, 0, 0));
-        backLeaf.addOrReplaceChild("backLeafRight", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, noDeform), PartPose.offsetAndRotation(-2.5F, -0.25F, 0, -1.3963F, -0.2182F, 0.2182F));
+        backLeaf.addOrReplaceChild("backLeafLeft", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, ModelPartUtils.noDeform), PartPose.offsetAndRotation(2.5F, -0.25F, 0, -1.3963F, 0.2182F, -0.2182F));
+        backLeaf.addOrReplaceChild("backLeafMid", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, ModelPartUtils.noDeform), PartPose.rotation(-1.0036F, 0, 0));
+        backLeaf.addOrReplaceChild("backLeafRight", CubeListBuilder.create().texOffs(16, 23).addBox(-1.5F, 0, 0, 3, 2, 4, ModelPartUtils.noDeform), PartPose.offsetAndRotation(-2.5F, -0.25F, 0, -1.3963F, -0.2182F, 0.2182F));
 
-        PartDefinition barrel = head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(0, 16).addBox(-2, -2, -2, 4, 4, 2, noDeform), PartPose.offset(0, -1.25F, -3.75F));
-        barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(12, 16).addBox(-3, -3, -2, 5, 5, 2, noDeform), PartPose.offset(0.5F, 0.5F, -1.5F));
+        PartDefinition barrel = head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(0, 16).addBox(-2, -2, -2, 4, 4, 2, ModelPartUtils.noDeform), PartPose.offset(0, -1.25F, -3.75F));
+        barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(12, 16).addBox(-3, -3, -2, 5, 5, 2, ModelPartUtils.noDeform), PartPose.offset(0.5F, 0.5F, -1.5F));
 
         PartDefinition gatlingBarrel = head.addOrReplaceChild("gatlingBarrel", CubeListBuilder.create(), PartPose.offset(0, -1.25F, -7.25F));
 
         PartDefinition gatlingBarrel1 = gatlingBarrel.addOrReplaceChild("gatlingBarrel1", CubeListBuilder.create(), PartPose.offset(0, -1, 0));
-        gatlingBarrel1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, ModelPartUtils.noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
         PartDefinition gatlingBarrel2 = gatlingBarrel.addOrReplaceChild("gatlingBarrel2", CubeListBuilder.create(), PartPose.offset(1, 0, 0));
-        gatlingBarrel2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, ModelPartUtils.noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
         PartDefinition gatlingBarrel3 = gatlingBarrel.addOrReplaceChild("gatlingBarrel3", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
-        gatlingBarrel3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, ModelPartUtils.noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
         PartDefinition gatlingBarrel4 = gatlingBarrel.addOrReplaceChild("gatlingBarrel4", CubeListBuilder.create(), PartPose.offset(-1, 0, 0));
-        gatlingBarrel4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(26, 16).addBox(-0.5F, -0.5F, -1, 1, 1, 4, ModelPartUtils.noDeform), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
 
-        stemBase.addOrReplaceChild("leaf1", CubeListBuilder.create().texOffs(42, 0).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, -0.7854F, 0));
-        stemBase.addOrReplaceChild("leaf2", CubeListBuilder.create().texOffs(42, 8).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, 0.7854F, 0));
-        stemBase.addOrReplaceChild("leaf3", CubeListBuilder.create().texOffs(42, 16).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, -2.3562F, 0));
-        stemBase.addOrReplaceChild("leaf4", CubeListBuilder.create().texOffs(42, 24).addBox(-2.5F, -1, -7.5F, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, 2.3562F, 0));
+        stemBase.addOrReplaceChild("leaf1", CubeListBuilder.create().texOffs(42, 0).addBox(-2.5F, -1, -7.5F, 5, 2, 6, ModelPartUtils.noDeform), PartPose.rotation(-0.2618F, -0.7854F, 0));
+        stemBase.addOrReplaceChild("leaf2", CubeListBuilder.create().texOffs(42, 8).addBox(-2.5F, -1, -7.5F, 5, 2, 6, ModelPartUtils.noDeform), PartPose.rotation(-0.2618F, 0.7854F, 0));
+        stemBase.addOrReplaceChild("leaf3", CubeListBuilder.create().texOffs(42, 16).addBox(-2.5F, -1, -7.5F, 5, 2, 6, ModelPartUtils.noDeform), PartPose.rotation(-0.2618F, -2.3562F, 0));
+        stemBase.addOrReplaceChild("leaf4", CubeListBuilder.create().texOffs(42, 24).addBox(-2.5F, -1, -7.5F, 5, 2, 6, ModelPartUtils.noDeform), PartPose.rotation(-0.2618F, 2.3562F, 0));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
 	}
@@ -146,32 +144,43 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractBaseLeafModel
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
     }
 
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.defaultPos(stem, 0, -2, 0);
-        FWModelUtils.setDefaults(stemPart);
-        FWModelUtils.defaultPos(head, 0, -9, 0);
-        FWModelUtils.setDefaults(helmet, 0, -1.5, 0.25, -0.1658, 0, 0);
-        FWModelUtils.setDefaults(helmetStrap, 0, -2, 0.5F, -0.48F, 0, 0);
-        FWModelUtils.defaultPos(eyeBrows, 0, -1, 0);
-        FWModelUtils.defaultPos(leftBrow, 3.5, -3, -4);
-        FWModelUtils.defaultPos(rightBrow, -3.5, -3, -4);
-        FWModelUtils.defaultPos(backLeaf, 0, -1.25, 5);
-        FWModelUtils.setDefaults(backLeafLeft, 2.5, -0.25, 0, -1.3963, 0.2182, -0.2182);
-        setPart(backLeafMid).rot(-1.0036, 0, 0);
-        FWModelUtils.setDefaults(backLeafRight, -2.5, -0.25, 0, -1.3963, -0.2182, 0.2182);
-        FWModelUtils.defaultPos(barrel, 0, -1.25, -3.75);
-        FWModelUtils.defaultPos(barrelTrim, 0.5, 0.5, -1.5);
-        FWModelUtils.defaultPos(gatlingBarrel, 0, -1.25, -7.25);
-        FWModelUtils.defaultPos(gatlingBarrel1, 0, -1, 0);
-        FWModelUtils.defaultPos(gatlingBarrel2, 1, 0, 0);
-        FWModelUtils.defaultPos(gatlingBarrel3, 0, 1, 0);
-        FWModelUtils.defaultPos(gatlingBarrel4, -1, 0, 0);
-    }
+//    public void resetPosRot(float partialTicks, T entity) {
+//        super.resetPosRot(partialTicks, entity);
+//        setPart(stem).pos(0, -2, 0);
+//        setZero(stemPart);
+//        setPart(head).pos(0, -9, 0);
+//        setPart(helmet).posRot(0, -1.5, 0.25, -0.1658, 0, 0);
+//        setPart(helmetStrap).posRot(0, -2, 0.5F, -0.48F, 0, 0);
+//        setPart(eyeBrows).pos(0, -1, 0);
+//        setPart(leftBrow).pos(3.5, -3, -4);
+//        setPart(rightBrow).pos(-3.5, -3, -4);
+//        setPart(backLeaf).pos(0, -1.25, 5);
+//        setPart(backLeafLeft).posRot(2.5, -0.25, 0, -1.3963, 0.2182, -0.2182);
+//        setPart(backLeafMid).rot(-1.0036, 0, 0);
+//        setPart(backLeafRight).posRot(-2.5, -0.25, 0, -1.3963, -0.2182, 0.2182);
+//        setPart(barrel).pos(0, -1.25, -3.75);
+//        setPart(barrelTrim).pos(0.5, 0.5, -1.5);
+//        setPart(gatlingBarrel).pos(0, -1.25, -7.25);
+//        setPart(gatlingBarrel1).pos(0, -1, 0);
+//        setPart(gatlingBarrel2).pos(1, 0, 0);
+//        setPart(gatlingBarrel3).pos(0, 1, 0);
+//        setPart(gatlingBarrel4).pos(-1, 0, 0);
+//    }
 
     @Override
-    public void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks) {
-        super.extraAnim(entity, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
+    public @NotNull ModelPart getHead() { return head; }
+
+    @Override
+    public void extraAnim(T entity, FWModelProperties properties) {
+        super.extraAnim(entity, properties);
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
+
 //        ModelPart stemBase = modelRoot().getChild("stemBase");
 //        ModelPart leaf1 = stemBase.getChild("leaf1");
 //        ModelPart leaf2 = stemBase.getChild("leaf2");

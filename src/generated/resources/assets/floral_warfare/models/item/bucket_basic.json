@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:item/handheld",
+  "base": {
+    "parent": "floral_warfare:item/bucket_basic_handheld"
+  },
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "fixed": {
+      "parent": "floral_warfare:item/bucket_basic_gui"
+    },
+    "ground": {
+      "parent": "floral_warfare:item/bucket_basic_gui"
+    },
+    "gui": {
+      "parent": "floral_warfare:item/bucket_basic_gui"
+    }
+  }
+}

@@ -1,37 +1,24 @@
 package nokunami.floral_warfare.common.entity.projectile.lobbed;
 
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.projectile.BaseLobbingProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWEffects;
-import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public class KernelProjectile extends BaseLobbingProjectile {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.INT);
 
     public KernelProjectile(EntityType<? extends Projectile> type, Level level) {
         super(type, level);
-        this.setSplashRadius(0.25);
     }
 
     protected KernelProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
@@ -46,56 +33,42 @@ public class KernelProjectile extends BaseLobbingProjectile {
 
     public void lobProjectile(Entity shooter, float velocity, int type, double damage, double distanceToShooter) {
         super.lobProjectile(shooter, velocity, damage, distanceToShooter);
-        this.projectileSetup(type);
+        projectileSetup(type);
     }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(BUTTER_AMOUNT, 0);
+        entityData.define(BUTTER_AMOUNT, 0);
+    }
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        return super.getDimensions(pose);
+        float size = getButterAmount() > 0 ? 0.6F : 0.3F;
+        return EntityDimensions.scalable(size, size);
     }
 
     public void projectileSetup(int type) {
-        this.setButterAmount(type);
+        setButterAmount(type);
+        shouldSplash(false);
 
-        this.setImpactSound(FWSounds.KERNEL_IMPACT.get());
-        this.setDamageSource(FWDamageTypes.ARMA);
-        this.setSplashRadius(0.25 * this.getButterAmount() + 1);
-//        if (getButterAmount() > 0)
-//            this.setSoundEvent(FWSounds.BUTTER_IMPACT.get());
+        setImpactSound(FWSounds.KERNEL_IMPACT.get());
+        setDamageSource(FWDamageTypes.ARMA);
+        setSplashRadius(0.25 * getButterAmount());
+        if (getButterAmount() > 0) {
+            shouldSplash(true);
+            if (Mth.randomBetweenInclusive(random, 0, 10) == 10) setImpactSound(FWSounds.LANCER_IMPACT.get());
+            else setImpactSound(FWSounds.BUTTER_IMPACT.get());
+        }
     }
 
-    public int getButterAmount() {
-        return this.entityData.get(BUTTER_AMOUNT);
-    }
-
-    public void setButterAmount(int type) {
-        this.entityData.set(BUTTER_AMOUNT, type);
-    }
-
-    @Override
-    public void tick() {
-        Vec3 vec3 = this.getDeltaMovement();
-        ParticleOptions trail = FWParticles.SPORE_TRAIL_0.get();
-        if (this.getButterAmount() >= 1) trail = ParticleTypes.FLAME;
-        double f = 16;
-
-        if (this.tickCount >= 3)
-            this.level().addParticle(trail, this.getX() + vec3.x / f, this.getY() + vec3.y / f, this.getZ() + vec3.z / f, 0, 0, 0);
-
-        super.tick();
-    }
+    public int getButterAmount() { return this.entityData.get(BUTTER_AMOUNT); }
+    public void setButterAmount(int type) { this.entityData.set(BUTTER_AMOUNT, type); }
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
-        this.setBaseDamage(this.getBaseDamage() * this.getButterAmount() > 0 ? this.getButterAmount() + 1 : 1);
-        List<Mob> list = this.level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(this.getSplashRadius()), c -> MobUtil.isSeenAsEnemy(this, c));
-        for (Mob mob : list)
-            if (this.getButterAmount() > 0) {
-                mob.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 100 * this.getButterAmount(), 0, true, false));
-                this.setImpactSound(FWSounds.BUZZER.get());
-            }
-
+        setBaseDamage(getBaseDamage() + getButterAmount());
         super.onHitEntity(result);
     }
 

@@ -10,10 +10,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.FumeShroomAnimation;
-import nokunami.floral_warfare.common.entity.living.plants.ail.FumeShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
+import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T> {
     private final ModelPart head;
@@ -45,7 +45,7 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         if (entity.canPerformActions()) {
             bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
             bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
@@ -60,12 +60,12 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
         animate(entity.sleepIdleAnim, FumeShroomAnimation.sleepIdle, ageInTicks);
     }
 
-    @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        setPart(head).zero();
-        setPart(cap).pos(0, -5.5, 0);
-        setPart(barrel).pos(0, -3.25, -5.75);
-        setPart(barrelTrim).pos(0.5, 0.5, -1);
-    }
+//    @Override
+//    public void resetPosRot(float partialTicks, T entity) {
+//        super.resetPosRot(partialTicks, entity);
+//        setPart(head).zero();
+//        setPart(cap).pos(0, -5.5, 0);
+//        setPart(barrel).pos(0, -3.25, -5.75);
+//        setPart(barrelTrim).pos(0.5, 0.5, -1);
+//    }
 }

@@ -8,7 +8,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.PeashooterModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.appease.Peashooter;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.Peashooter;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
@@ -20,6 +20,6 @@ public class PeashooterRenderer<T extends Peashooter> extends PlantRenderer<T, P
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        return FWTextureUtils.PEASHOOTER;
+        return FWTextureUtils.PEASHOOTER[entity.blink ? 1 : 0];
     }
 }

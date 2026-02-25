@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
-import nokunami.floral_warfare.common.entity.living.plants.appease.SplitPeaHead;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.SplitPeaHead;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)

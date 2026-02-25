@@ -4,12 +4,12 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.RegistryManager;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWPersonality;
 
 import java.util.*;
 
-import static nokunami.floral_warfare.common.registries.FWPersonality.PERSONALITY_KEY;
+import static nokunami.floral_warfare.common.registries.FWCustomRegistries.PERSONALITY_KEY;
 
 public class Personality {
     public static final List<Personality> PERSONALITIES = new ArrayList<>();

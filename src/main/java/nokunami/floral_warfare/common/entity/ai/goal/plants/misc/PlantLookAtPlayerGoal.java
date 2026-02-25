@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 
@@ -17,6 +17,6 @@ public class PlantLookAtPlayerGoal extends LookAtPlayerGoal {
     @Override
     public boolean canUse() {
         boolean act = plant.canPerformActions();
-        return act && !plant.getMood(IS_DEPRESSED) && super.canUse();
+        return act && !plant.isMood(IS_DEPRESSED) && super.canUse();
     }
 }

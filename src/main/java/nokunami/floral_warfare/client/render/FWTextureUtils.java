@@ -2,177 +2,261 @@ package nokunami.floral_warfare.client.render;
 
 import net.minecraft.resources.ResourceLocation;
 
-import static nokunami.floral_warfare.FloralWarfare.FWResLoc;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWTextureUtils {
+    private static ResourceLocation entity(String path) { return id("textures/entity/" + path); }
+    private static ResourceLocation projectile(String path) { return entity("projectile/" + path); }
+    private static ResourceLocation plant(String path) { return entity("plants/" + path); }
+    private static ResourceLocation zombie(String path) { return entity("zombies/" + path); }
+
     public static ResourceLocation[] SUN_ORB = {
-            FWResLoc("textures/entity/sun_orb_core.png"),
-            FWResLoc("textures/entity/sun_orb_emissive.png")
+            id("textures/entity/sun_orb_core.png"),
+            id("textures/entity/sun_orb_emissive.png")
     };
-    public static ResourceLocation CABBAGE_PROJECTILE = FWResLoc("textures/entity/projectile/cabbage_projectile.png");
-    public static ResourceLocation ELECTRO_PEA_PROJECTILE = FWResLoc("textures/entity/projectile/electro_pea_projectile.png");
-    public static ResourceLocation STINGER_PROJECTILE = FWResLoc("textures/entity/projectile/stinger_projectile.png");
-    public static ResourceLocation PUMPKAT = FWResLoc("textures/entity/projectile/pumpkat_projectile.png");
-    public static ResourceLocation PUMPKAT_SEED = FWResLoc("textures/entity/projectile/pumpkat_seed_projectile.png");
+    public static ResourceLocation PEA_PROJECTILE = projectile("cabbage_projectile.png");
+    public static ResourceLocation CABBAGE_PROJECTILE = projectile("cabbage_projectile.png");
+    public static ResourceLocation KERNEL_PROJECTILE = projectile("kernel_projectile.png");
+    public static ResourceLocation[] MELON_PROJECTILE = {
+            projectile("winter_melon_projectile.png"),
+            projectile("melon_projectile.png")
+    };
+    public static ResourceLocation ELECTRO_PEA_PROJECTILE = projectile("electro_pea_projectile.png");
+    public static ResourceLocation STINGER_PROJECTILE = projectile("stinger_projectile.png");
+    public static ResourceLocation PUMPKIN_BOMB = projectile("pumpkat_projectile.png");
+    public static ResourceLocation PUMPKIN_BOMB_FRAG = projectile("pumpkat_seed_projectile.png");
 
-    public static ResourceLocation SPROUT = FWResLoc("textures/entity/plants/sprout.png");
-    public static ResourceLocation PEA_SPROUT = FWResLoc("textures/entity/plants/pea_sprout.png");
-    public static ResourceLocation SUN_SPROUT = FWResLoc("textures/entity/plants/sun_sprout.png");
-    public static ResourceLocation LATENT_SPROUT = FWResLoc("textures/entity/plants/latent_sprout.png");
-    public static ResourceLocation SHROOM_SPROUT = FWResLoc("textures/entity/plants/shroom_sprout.png");
+    public static ResourceLocation SPROUT = plant("sprout.png");
+    public static ResourceLocation PEA_SPROUT = plant("pea_sprout.png");
+    public static ResourceLocation SUN_SPROUT = plant("sun_sprout.png");
+    public static ResourceLocation LATENT_SPROUT = plant("latent_sprout.png");
+    public static ResourceLocation SHROOM_SPROUT = plant("shroom_sprout.png");
 
-    public static ResourceLocation PEASHOOTER = FWResLoc("textures/entity/plants/peashooter/peashooter.png");
-    public static ResourceLocation SUNFLOWER = FWResLoc("textures/entity/plants/sunflower/sunflower.png");
-    public static ResourceLocation CHERRY_BOMB = FWResLoc("textures/entity/plants/cherry_bomb/cherry_bomb.png");
+    public static ResourceLocation[] PEASHOOTER = {
+            plant("peashooter/peashooter.png"),
+            plant("peashooter/peashooter_blink.png")
+    };
+    public static ResourceLocation SUNFLOWER = plant("sunflower/sunflower.png");
+//    public static List<ResourceLocation> sunflower() {
+//        return List.of(
+//                FWResLoc("textures/entity/plants/sunflower/sunflower.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_base.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_base_blink.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_sad.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_sad_blink.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_base_sun_0.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_base_sun_1.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_sad_sun_0.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_sad_sun_1.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_sleep_0.png"),
+//                FWResLoc("textures/entity/plants/sunflower/sunflower_sleep_1.png")
+//        );
+//    }
+    public static ResourceLocation sunflower(int value) {
+        return switch (value) {
+            case 1 -> plant("sunflower/sunflower_base.png");
+            case 2 -> plant("sunflower/sunflower_base_blink.png");
+            case 3 -> plant("sunflower/sunflower_sad.png");
+            case 4 -> plant("sunflower/sunflower_sad_blink.png");
+            case 5 -> plant("sunflower/sunflower_base_sun_0.png");
+            case 6 -> plant("sunflower/sunflower_base_sun_1.png");
+            case 7 -> plant("sunflower/sunflower_sad_sun_0.png");
+            case 8 -> plant("sunflower/sunflower_sad_sun_1.png");
+            case 9 -> plant("sunflower/sunflower_sleep_0.png");
+            case 10 -> plant("sunflower/sunflower_sleep_1.png");
+            case 11 -> plant("sunflower/sunflower_dying.png");
+            default -> plant("sunflower/sunflower.png");
+        };
+    }
+    public static ResourceLocation CHERRY_BOMB = plant("cherry_bomb/cherry_bomb.png");
     public static ResourceLocation[] WALL_NUT = {
-            FWResLoc("textures/entity/plants/wall_nut/wall_nut_shell.png"),
-            FWResLoc("textures/entity/plants/wall_nut/wall_nut_shell_damaged.png"),
-            FWResLoc("textures/entity/plants/wall_nut/wall_nut_shell_heavily_damaged.png")
+            plant("wall_nut/wall_nut_shell.png"),
+            plant("wall_nut/wall_nut_shell_damaged.png"),
+            plant("wall_nut/wall_nut_shell_heavily_damaged.png")
     };
-    public static ResourceLocation POTATO_MINE = FWResLoc("textures/entity/plants/potato_mine/potato_mine.png");
-    public static ResourceLocation SNOWPEA = FWResLoc("textures/entity/plants/snowpea/snowpea.png");
-    public static ResourceLocation CHOMPER = FWResLoc("textures/entity/plants/chomper/chomper.png");
-    public static ResourceLocation REPEATER = FWResLoc("textures/entity/plants/repeater/repeater.png");
+    public static ResourceLocation POTATO_MINE = plant("potato_mine/potato_mine.png");
+    public static ResourceLocation[] SNOW_PEA = {
+            plant("snow_pea/snow_pea.png"),
+            plant("snow_pea/snow_pea_blink.png")
+    };
+    public static ResourceLocation CHOMPER = plant("chomper/chomper.png");
+    public static ResourceLocation[] REPEATER = {
+            plant("repeater/repeater.png"),
+            plant("repeater/repeater_blink.png")
+    };
 
     public static ResourceLocation[] PUFF_SHROOM = {
-            FWResLoc("textures/entity/plants/puff_shroom/puff_shroom.png"),
-            FWResLoc("textures/entity/plants/puff_shroom/puff_shroom_eyes_closed.png")
+            plant("puff_shroom/puff_shroom.png"),
+            plant("puff_shroom/puff_shroom_eyes_closed.png")
     };
     public static ResourceLocation[] PUFF_SHROOM_AIL = {
-            FWResLoc("textures/entity/plants/puff_shroom/puff_shroom_toxic.png"),
-            FWResLoc("textures/entity/plants/puff_shroom/puff_shroom_toxic_eyes_closed.png")
+            plant("puff_shroom/puff_shroom_toxic.png"),
+            plant("puff_shroom/puff_shroom_toxic_eyes_closed.png")
     };
     public static ResourceLocation[] SUN_SHROOM = {
-            FWResLoc("textures/entity/plants/sun_shroom/sun_shroom.png"),
-            FWResLoc("textures/entity/plants/sun_shroom/sun_shroom_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/sun_shroom/sun_shroom_sleep.png")
+            plant("sun_shroom/sun_shroom.png"),
+            plant("sun_shroom/sun_shroom_eyes_closed.png"),
+            plant("sun_shroom/sun_shroom_sleep.png")
     };
     public static ResourceLocation[] FUME_SHROOM = {
-            FWResLoc("textures/entity/plants/fume_shroom/fume_shroom.png"),
-            FWResLoc("textures/entity/plants/fume_shroom/fume_shroom_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/fume_shroom/fume_shroom_eyes_closed.png")
+            plant("fume_shroom/fume_shroom.png"),
+            plant("fume_shroom/fume_shroom_eyes_closed.png"),
+            plant("fume_shroom/fume_shroom_eyes_closed.png")
     };
     public static ResourceLocation[] FUME_SHROOM_AIL = {
-            FWResLoc("textures/entity/plants/fume_shroom/fume_shroom_toxic.png"),
-            FWResLoc("textures/entity/plants/fume_shroom/fume_shroom_toxic_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/fume_shroom/fume_shroom_toxic_eyes_closed.png")
+            plant("fume_shroom/fume_shroom_toxic.png"),
+            plant("fume_shroom/fume_shroom_toxic_eyes_closed.png"),
+            plant("fume_shroom/fume_shroom_toxic_eyes_closed.png")
     };
-    public static ResourceLocation GRAVE_BUSTER = FWResLoc("textures/entity/plants/grave_buster/grave_buster.png");
-    public static ResourceLocation HYPNO_SHROOM = FWResLoc("textures/entity/plants/hypno_shroom/hypno_shroom.png");
+    public static ResourceLocation GRAVE_BUSTER = plant("grave_buster/grave_buster.png");
+    public static ResourceLocation HYPNO_SHROOM = plant("hypno_shroom/hypno_shroom.png");
     public static ResourceLocation[] SCAREDY_SHROOM = {
-            FWResLoc("textures/entity/plants/scaredy_shroom/scaredy_shroom.png"),
-            FWResLoc("textures/entity/plants/scaredy_shroom/scaredy_shroom_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/scaredy_shroom/scaredy_shroom_sleep.png")
+            plant("scaredy_shroom/scaredy_shroom.png"),
+            plant("scaredy_shroom/scaredy_shroom_eyes_closed.png"),
+            plant("scaredy_shroom/scaredy_shroom_sleep.png")
     };
     public static ResourceLocation[] ICE_SHROOM = {
-            FWResLoc("textures/entity/plants/ice_shroom/ice_shroom.png"),
-            FWResLoc("textures/entity/plants/ice_shroom/ice_shroom_eyes_closed.png")
+            plant("ice_shroom/ice_shroom.png"),
+            plant("ice_shroom/ice_shroom_eyes_closed.png")
     };
     public static ResourceLocation[] DOOM_SHROOM = {
-            FWResLoc("textures/entity/plants/doom_shroom/doom_shroom.png"),
-            FWResLoc("textures/entity/plants/doom_shroom/doom_shroom_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/doom_shroom/doom_shroom_emissive.png")
+            plant("doom_shroom/doom_shroom.png"),
+            plant("doom_shroom/doom_shroom_eyes_closed.png"),
+            plant("doom_shroom/doom_shroom_emissive.png")
     };
 
-    public static ResourceLocation LILY_PAD = FWResLoc("textures/entity/plants/lily_pad/lily_pad.png");
-    public static ResourceLocation SQUASH = FWResLoc("textures/entity/plants/squash/squash.png");
-    public static ResourceLocation THREEPEATER = FWResLoc("textures/entity/plants/threepeater/threepeater.png");
-    public static ResourceLocation TANGLE_KELP = FWResLoc("textures/entity/plants/tangle_kelp/tangle_kelp.png");
-    public static ResourceLocation JALAPENO = FWResLoc("textures/entity/plants/jalapeno/jalapeno.png");
-    public static ResourceLocation SPIKEWEED = FWResLoc("textures/entity/plants/spikeweed/spikeweed.png");
-    public static ResourceLocation TORCHWOOD = FWResLoc("textures/entity/plants/touchwood/touchwood.png");
+    public static ResourceLocation LILY_PAD = plant("lily_pad/lily_pad.png");
+    public static ResourceLocation SQUASH = plant("squash/squash.png");
+    public static ResourceLocation THREEPEATER = plant("threepeater/threepeater.png");
+    public static ResourceLocation TANGLE_KELP = plant("tangle_kelp/tangle_kelp.png");
+    public static ResourceLocation JALAPENO = plant("jalapeno/jalapeno.png");
+    public static ResourceLocation SPIKEWEED = plant("spikeweed/spikeweed.png");
+    public static ResourceLocation TORCHWOOD = plant("touchwood/touchwood.png");
     public static ResourceLocation[] TALL_NUT = {
-            FWResLoc("textures/entity/plants/tall_nut/tall_nut.png"),
-            FWResLoc("textures/entity/plants/tall_nut/tall_nut_damaged.png"),
-            FWResLoc("textures/entity/plants/tall_nut/tall_nut_heavily_damaged.png")
+            plant("tall_nut/tall_nut.png"),
+            plant("tall_nut/tall_nut_damaged.png"),
+            plant("tall_nut/tall_nut_heavily_damaged.png")
     };
 
-    public static ResourceLocation SEA_SHROOM = FWResLoc("textures/entity/plants/sea_shroom/sea_shroom.png");
+    public static ResourceLocation SEA_SHROOM = plant("sea_shroom/sea_shroom.png");
     public static ResourceLocation[] PLANTERN = {
-            FWResLoc("textures/entity/plants/plantern/plantern_base.png"),
-            FWResLoc("textures/entity/plants/plantern/plantern_core.png"),
-            FWResLoc("textures/entity/plants/plantern/plantern_core_eyes_closed.png")
+            plant("plantern/plantern_base.png"),
+            plant("plantern/plantern_core.png"),
+            plant("plantern/plantern_core_eyes_closed.png")
     };
-    public static ResourceLocation PLANTERN_EMISSIVE = FWResLoc("textures/entity/plants/plantern/plantern_emissive.png");
-    public static ResourceLocation CACTUS = FWResLoc("textures/entity/plants/cactus/cactus.png");
-    public static ResourceLocation SPLIT_PEA = FWResLoc("textures/entity/plants/split_pea/split_pea.png");
-    public static ResourceLocation STARFRUIT = FWResLoc("textures/entity/plants/starfruit/starfruit.png");
+    public static ResourceLocation PLANTERN_EMISSIVE = plant("plantern/plantern_emissive.png");
+    public static ResourceLocation CACTUS = plant("cactus/cactus.png");
+    public static ResourceLocation SPLIT_PEA = plant("split_pea/split_pea.png");
+    public static ResourceLocation STARFRUIT = plant("starfruit/starfruit.png");
     public static ResourceLocation[] PUMPKIN = {
-            FWResLoc("textures/entity/plants/pumpkin/pumpkin.png"),
-            FWResLoc("textures/entity/plants/pumpkin/pumpkin_damaged.png"),
-            FWResLoc("textures/entity/plants/pumpkin/pumpkin_heavily_damaged.png")
+            plant("pumpkin/pumpkin.png"),
+            plant("pumpkin/pumpkin_damaged.png"),
+            plant("pumpkin/pumpkin_heavily_damaged.png")
     };
-    public static ResourceLocation MAGNET_SHROOM = FWResLoc("textures/entity/plants/magnet_shroom/magnet_shroom.png");
+    public static ResourceLocation MAGNET_SHROOM = plant("magnet_shroom/magnet_shroom.png");
 
     public static ResourceLocation[] CABBAGE_PULT = {
-            FWResLoc("textures/entity/plants/cabbage_pult/cabbage_pult.png"),
-            FWResLoc("textures/entity/plants/cabbage_pult/cabbage_pult_blink.png")
+            plant("cabbage_pult/cabbage_pult.png"),
+            plant("cabbage_pult/cabbage_pult_eyes_closed.png")
     };
-    public static ResourceLocation FLOWER_POT = FWResLoc("textures/entity/plants/flower_pot/flower_pot.png");
-    public static ResourceLocation KERNEL_PULT = FWResLoc("textures/entity/plants/kernel_pult/kernel_pult.png");
-    public static ResourceLocation COFFEE_BEAN = FWResLoc("textures/entity/plants/coffee_bean/coffee_bean.png");
-    public static ResourceLocation GARLIC = FWResLoc("textures/entity/plants/garlic/garlic.png");
-    public static ResourceLocation UMBRELLA_LEAF = FWResLoc("textures/entity/plants/umbrella_leaf/umbrella_leaf.png");
-    public static ResourceLocation MARIGOLD = FWResLoc("textures/entity/plants/marigold/marigold.png");
-    public static ResourceLocation MELON_PULT = FWResLoc("textures/entity/plants/melon_pult/melon_pult.png");
+    public static ResourceLocation FLOWER_POT = plant("flower_pot/flower_pot.png");
+    public static ResourceLocation[] KERNEL_PULT = {
+            plant("kernel_pult/kernel_pult.png"),
+            plant("kernel_pult/kernel_pult_eyes_closed.png")
+    };
+    public static ResourceLocation COFFEE_BEAN = plant("coffee_bean/coffee_bean.png");
+    public static ResourceLocation GARLIC = plant("garlic/garlic.png");
+    public static ResourceLocation UMBRELLA_LEAF = plant("umbrella_leaf/umbrella_leaf.png");
+    public static ResourceLocation MARIGOLD = plant("marigold/marigold.png");
+    public static ResourceLocation[] MELON_PULT = {
+            plant("melon_pult/melon_pult.png"),
+            plant("melon_pult/melon_pult_blink.png")
+    };
 
-    public static ResourceLocation GATLING_PEA = FWResLoc("textures/entity/plants/gatling_pea/gatling_pea.png");
-    public static ResourceLocation TWIN_SUNFLOWER = FWResLoc("textures/entity/plants/twin_sunflower/twin_sunflower.png");
-    public static ResourceLocation GLOOM_SHROOM = FWResLoc("textures/entity/plants/gloom_shroom/gloom_shroom.png");
+    public static ResourceLocation GATLING_PEA = plant("gatling_pea/gatling_pea.png");
+    public static ResourceLocation TWIN_SUNFLOWER = plant("twin_sunflower/twin_sunflower.png");
+    public static ResourceLocation twinSunflower(int value) {
+        return switch (value) {
+            case 1 -> plant("twin_sunflower/twin_sunflower_base.png");
+            case 2 -> plant("twin_sunflower/twin_sunflower_base_blink.png");
+            case 3 -> plant("twin_sunflower/twin_sunflower_sad.png");
+            case 4 -> plant("twin_sunflower/twin_sunflower_sad_blink.png");
+            case 5 -> plant("twin_sunflower/twin_sunflower_base_sun_0.png");
+            case 6 -> plant("twin_sunflower/twin_sunflower_base_sun_1.png");
+            case 7 -> plant("twin_sunflower/twin_sunflower_sad_sun_0.png");
+            case 8 -> plant("twin_sunflower/twin_sunflower_sad_sun_1.png");
+            case 9 -> plant("twin_sunflower/twin_sunflower_sleep_0.png");
+            case 10 -> plant("twin_sunflower/twin_sunflower_sleep_1.png");
+            case 11 -> plant("twin_sunflower/twin_sunflower_dying.png");
+            default -> plant("twin_sunflower/twin_sunflower.png");
+        };
+    }
+    public static ResourceLocation GLOOM_SHROOM = plant("gloom_shroom/gloom_shroom.png");
     public static ResourceLocation[] CATTAIL = {
-            FWResLoc("textures/entity/plants/cattail/cattail.png"),
-            FWResLoc("textures/entity/plants/cattail/cattail_blink.png"),
+            plant("cattail/cattail.png"),
+            plant("cattail/cattail_blink.png"),
     };
-    public static ResourceLocation WINTER_MELON = FWResLoc("textures/entity/plants/winter_melon/winter_melon.png");
-    public static ResourceLocation GOLD_MAGNET = FWResLoc("textures/entity/plants/gold_magnet/gold_magnet.png");
-    public static ResourceLocation SPIKEROCK = FWResLoc("textures/entity/plants/spikerock/spikerock.png");
-    public static ResourceLocation COB_CANNON = FWResLoc("textures/entity/plants/cob_cannon/cob_cannon.png");
+    public static ResourceLocation[] WINTER_MELON = {
+            plant("winter_melon/winter_melon.png"),
+            plant("winter_melon/winter_melon_blink.png")
+    };
+    public static ResourceLocation GOLD_MAGNET = plant("gold_magnet/gold_magnet.png");
+    public static ResourceLocation SPIKEROCK = plant("spikerock/spikerock.png");
+    public static ResourceLocation COB_CANNON = plant("cob_cannon/cob_cannon.png");
 
     public static ResourceLocation[] EXPLODE_O_NUT = {
-            FWResLoc("textures/entity/plants/explode_o_nut/explode_o_nut_shell.png"),
-            FWResLoc("textures/entity/plants/explode_o_nut/explode_o_nut_shell_damaged.png"),
-            FWResLoc("textures/entity/plants/explode_o_nut/explode_o_nut_shell_heavily_damaged.png")
+            plant("explode_o_nut/explode_o_nut_shell.png"),
+            plant("explode_o_nut/explode_o_nut_shell_damaged.png"),
+            plant("explode_o_nut/explode_o_nut_shell_heavily_damaged.png")
     };
 
-    public static ResourceLocation FIREPEA = FWResLoc("textures/entity/plants/firepea/firepea.png");
-    public static ResourceLocation FIREPEA_EMISSIVE = FWResLoc("textures/entity/plants/firepea/firepea_emissive.png");
-    public static ResourceLocation[] FIREPEA_FIRE = {
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_0.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_1.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_2.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_3.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_4.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_5.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_6.png"),
-            FWResLoc("textures/entity/plants/firepea/firepea_flame_7.png"),
+    public static ResourceLocation FIRE_PEA = plant("fire_pea/fire_pea.png");
+    public static ResourceLocation FIRE_PEA_EMISSIVE = plant("fire_pea/fire_pea_emissive.png");
+    public static ResourceLocation[] FIRE_PEA_FIRE = {
+            plant("fire_pea/fire_pea_flame_0.png"),
+            plant("fire_pea/fire_pea_flame_1.png"),
+            plant("fire_pea/fire_pea_flame_2.png"),
+            plant("fire_pea/fire_pea_flame_3.png"),
+            plant("fire_pea/fire_pea_flame_4.png"),
+            plant("fire_pea/fire_pea_flame_5.png"),
+            plant("fire_pea/fire_pea_flame_6.png"),
+            plant("fire_pea/fire_pea_flame_7.png"),
     };
-    public static ResourceLocation ELECTRO_PEA = FWResLoc("textures/entity/plants/electro_pea/electro_pea.png");
-    public static ResourceLocation ELECTRO_PEA_OUTLINE = FWResLoc("textures/entity/plants/electro_pea/electro_pea_outline.png");
-    public static ResourceLocation ELECTRO_PEA_EMISSIVE = FWResLoc("textures/entity/plants/electro_pea/electro_pea_emissive.png");
+    public static ResourceLocation ELECTRO_PEA = plant("electro_pea/electro_pea.png");
+    public static ResourceLocation ELECTRO_PEA_OUTLINE = plant("electro_pea/electro_pea_outline.png");
+    public static ResourceLocation ELECTRO_PEA_EMISSIVE = plant("electro_pea/electro_pea_emissive.png");
 
     public static ResourceLocation[] CURENDULA = {
-            FWResLoc("textures/entity/plants/curendula/curendula.png"),
-            FWResLoc("textures/entity/plants/curendula/curendula_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/curendula/curendula_glow.png")
+            plant("curendula/curendula.png"),
+            plant("curendula/curendula_eyes_closed.png"),
+            plant("curendula/curendula_glow.png")
     };
 
-    public static ResourceLocation FROST_PEA = FWResLoc("textures/entity/plants/frost_pea/frost_pea.png");
+    public static ResourceLocation[] FROST_PEA = {
+            plant("frost_pea/frost_pea.png"),
+            plant("frost_pea/frost_pea_blink.png")
+    };
 
     public static ResourceLocation[] SCATTER_TAIL = {
-            FWResLoc("textures/entity/special/scatter_tail/scatter_tail.png"),
-            FWResLoc("textures/entity/special/scatter_tail/scatter_tail_eyes_closed.png"),
+            id("textures/entity/special/scatter_tail/scatter_tail.png"),
+            id("textures/entity/special/scatter_tail/scatter_tail_eyes_closed.png"),
     };
 
     public static ResourceLocation[] AMPLIFLOWER = {
-            FWResLoc("textures/entity/plants/ampliflower/ampliflower.png"),
-            FWResLoc("textures/entity/plants/ampliflower/ampliflower_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/ampliflower/ampliflower_alt.png"),
-            FWResLoc("textures/entity/plants/ampliflower/ampliflower_alt_eyes_closed.png"),
-            FWResLoc("textures/entity/plants/ampliflower/ampliflower_sad.png"),
-            FWResLoc("textures/entity/plants/ampliflower/ampliflower_cheer.png")
+            plant("ampliflower/ampliflower.png"),
+            plant("ampliflower/ampliflower_eyes_closed.png"),
+            plant("ampliflower/ampliflower_alt.png"),
+            plant("ampliflower/ampliflower_alt_eyes_closed.png"),
+            plant("ampliflower/ampliflower_sad.png"),
+            plant("ampliflower/ampliflower_cheer.png")
+    };
+
+    public static ResourceLocation[] SOLAR_PEA = {
+            plant("solar_pea/solar_pea.png"),
+            plant("solar_pea/solar_pea_emissive.png")
     };
 
 
 
-    public static ResourceLocation BROWNCOAT = FWResLoc("textures/entity/zombies/browncoat/browncoat.png");
+    public static ResourceLocation BROWNCOAT = zombie("browncoat/browncoat.png");
 }

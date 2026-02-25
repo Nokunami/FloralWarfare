@@ -11,10 +11,10 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.SunflowerAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Curendula;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import org.joml.Vector3f;
 
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 
@@ -176,7 +176,7 @@ public class MendingSunflowerModel<T extends Curendula> extends HierarchicalMode
             f *= f * f;
         }
         resetPosRot();
-        float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
+        float speed = entity.isMood(IS_DEPRESSED) ? 0.6F : entity.isMood(IS_SAD) ? 0.8F : 1;
 
         if (entity.canPerformActions()) {
             this.head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
@@ -189,7 +189,7 @@ public class MendingSunflowerModel<T extends Curendula> extends HierarchicalMode
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 //            FWModelUtils.leafWalkingAnimation(stemBase, limbSwing, limbSwingAmount, f);
         }
-        if (!entity.getMood(IS_DEPRESSED)) {
+        if (!entity.isMood(IS_DEPRESSED)) {
             this.animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, speed);
         }
         this.animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
@@ -201,36 +201,36 @@ public class MendingSunflowerModel<T extends Curendula> extends HierarchicalMode
     }
 
     public void resetPosRot() {
-        FWModelUtils.defaultPos(bone, 0, 24, 0);
-        FWModelUtils.setDefaults(stemBase);
-        FWModelUtils.defaultPos(stem, 0, -2, 0);
-        FWModelUtils.setDefaults(stemPart, 0, 0, 0, -0.0873, 0, 0);
-        FWModelUtils.defaultPos(backPetals, 0, -8, 0);
-        FWModelUtils.setDefaults(leftTopBackPetal, 1, 0, 0, -1.309, -0.3491, 0.4363);
-        FWModelUtils.setDefaults(rightTopBackPetal, -1, 0, 0, -1.309, 0.3491, -0.4363);
-        FWModelUtils.defaultPos(leafArms, 0, -4, 0);
-        FWModelUtils.defaultPos(leftLeafArm, 1, 0, 0);
-        FWModelUtils.defaultPos(rightLeafArm, -1, 0, 0);
-        FWModelUtils.setDefaults(head, 0, -11, 0, -0.0873, 0, 0);
-        FWModelUtils.setDefaults(petals);
-        FWModelUtils.defaultPos(petalsTop, 0, -4, -0.5);
-        FWModelUtils.setDefaults(petalsTopRight, -2, 0, 0.25, 0.0F, 0.0F, -0.1745);
-        FWModelUtils.setDefaults(petalsTopMid);
-        FWModelUtils.setDefaults(petalsTopLeft, 2, 0, 0.25, 0, 0.0F, 0.1745);
-        FWModelUtils.defaultPos(petalsLeft, -5, 0, -0.5);
-        FWModelUtils.setDefaults(petalsLeftTop, 0, 0, 0, 0, 0, 0.1309F);
-        FWModelUtils.setDefaults(petalsLeftBottom, 0, 0, 0, 0, 0, -0.1309F);
-        FWModelUtils.setDefaults(petalsRight, 5, 0, -0.5, 0, 0, 0);
-        FWModelUtils.setDefaults(petalsRightTop, 0, 0, 0, 0, 0, -0.1309F);
-        FWModelUtils.setDefaults(petalsRightBottom, 0, 0, 0, 0, 0, 0.1309F);
-        FWModelUtils.defaultPos(petalsBottom, 0, 4, -0.5);
-        FWModelUtils.setDefaults(petalsBottomRight, -2, 0, 0.25, 0, 0, 0.1745);
-        FWModelUtils.defaultPos(petalsBottomMid, 0, 3, 0);
-        FWModelUtils.setDefaults(petalsBottomLeft, 2, 0, 0.25, 0, 0, -0.1745);
-        FWModelUtils.setDefaults(leaf1, 0, 0, 0, -0.1745, 0, 0.1745);
-        FWModelUtils.setDefaults(leaf2, 0, 0, 0, -0.1745, 0, -0.1745);
-        FWModelUtils.setDefaults(leaf3, 0, 0, 0, 0.1745, 0, 0.1745);
-        FWModelUtils.setDefaults(leaf4, 0, 0, 0, 0.1745, 0, -0.1745);
+        setBone(bone);
+        setZero(stemBase);
+        setPart(stem).pos(0, -2, 0);
+        setPart(stemPart).rot(-0.0873, 0, 0);
+        setPart(backPetals).pos(0, -8, 0);
+        setPart(leftTopBackPetal).posRot(1, 0, 0, -1.309, -0.3491, 0.4363);
+        setPart(rightTopBackPetal).posRot(-1, 0, 0, -1.309, 0.3491, -0.4363);
+        setPart(leafArms).pos(0, -4, 0);
+        setPart(leftLeafArm).pos(1, 0, 0);
+        setPart(rightLeafArm).pos(-1, 0, 0);
+        setPart(head).posRot(0, -11, 0, -0.0873, 0, 0);
+        setZero(petals);
+        setPart(petalsTop).pos(0, -4, -0.5);
+        setPart(petalsTopRight).posRot(-2, 0, 0.25, 0.0F, 0.0F, -0.1745);
+        setZero(petalsTopMid);
+        setPart(petalsTopLeft).posRot(2, 0, 0.25, 0, 0.0F, 0.1745);
+        setPart(petalsLeft).pos(-5, 0, -0.5);
+        setPart(petalsLeftTop).rot(0, 0, 0.1309F);
+        setPart(petalsLeftBottom).rot(0, 0, -0.1309F);
+        setPart(petalsRight).posRot(5, 0, -0.5, 0, 0, 0);
+        setPart(petalsRightTop).rot(0, 0, -0.1309F);
+        setPart(petalsRightBottom).rot(0, 0, 0.1309F);
+        setPart(petalsBottom).pos(0, 4, -0.5);
+        setPart(petalsBottomRight).posRot(-2, 0, 0.25, 0, 0, 0.1745);
+        setPart(petalsBottomMid).pos(0, 3, 0);
+        setPart(petalsBottomLeft).posRot(2, 0, 0.25, 0, 0, -0.1745);
+        setPart(leaf1).rot(-0.1745, 0, 0.1745);
+        setPart(leaf2).rot(-0.1745, 0, -0.1745);
+        setPart(leaf3).rot(0.1745, 0, 0.1745);
+        setPart(leaf4).rot(0.1745, 0, -0.1745);
     }
 
 	@Override

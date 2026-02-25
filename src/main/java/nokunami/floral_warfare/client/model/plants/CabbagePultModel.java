@@ -8,12 +8,11 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.CabbagePultAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.arma.CabbagePult;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.CabbagePult;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
 public class CabbagePultModel<T extends CabbagePult> extends AbstractBaseLeafModel<T> {
     private final ModelPart stemBase;
@@ -45,8 +44,7 @@ public class CabbagePultModel<T extends CabbagePult> extends AbstractBaseLeafMod
 		MeshDefinition meshdefinition = AbstractBaseLeafModel.createMesh();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition bone = partdefinition.getChild("bone");
-		PartDefinition stemBase = bone.getChild("stemBase");
+		PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
 
 		PartDefinition headBase = stemBase.addOrReplaceChild("headBase", CubeListBuilder.create(), PartPose.offset(0, -2, 0));
 		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create()
@@ -76,6 +74,11 @@ public class CabbagePultModel<T extends CabbagePult> extends AbstractBaseLeafMod
                 .texOffs(24, 42).addBox(-3, -4.5F, -3, 6, 6, 6, new CubeDeformation(-0.5F)),
                 PartPose.offsetAndRotation(0, -3.5F, -0.75F, 1.3963F, 0, 0));
 
+		stemBase.addOrReplaceChild("leaf1", CubeListBuilder.create().texOffs(42, 0).addBox(-2.5F, -1, -7, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, -0.7854F, 0));
+		stemBase.addOrReplaceChild("leaf2", CubeListBuilder.create().texOffs(42, 8).addBox(-2.5F, -1, -7, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, 0.7854F, 0));
+		stemBase.addOrReplaceChild("leaf3", CubeListBuilder.create().texOffs(42, 16).addBox(-2.5F, -1, -7, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, -2.3562F, 0));
+		stemBase.addOrReplaceChild("leaf4", CubeListBuilder.create().texOffs(42, 24).addBox(-2.5F, -1, -7, 5, 2, 6, noDeform), PartPose.rotation(-0.2618F, 2.3562F, 0));
+
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
@@ -99,21 +102,23 @@ public class CabbagePultModel<T extends CabbagePult> extends AbstractBaseLeafMod
         if (entity.walkAnimation.speed() > 0.01) {
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
-        FWModelUtils.setLeafDefaults(stemBase, 0.1745F, 0, 0.1745F);
+//        FWModelUtils.setLeafDefaults(stemBase, 0.1745F, 0, 0.1745F);
 //        animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks);
 	}
 
     @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.defaultPos(headBase, 0, -2, 0);
-        FWModelUtils.setDefaults(head);
-        FWModelUtils.defaultPos(eyeBrows, 0, -5, -4);
-        FWModelUtils.defaultPos(leftBrow, 1, 1, 0);
-        FWModelUtils.defaultPos(rightBrow, -1, 1, 0);
-        FWModelUtils.setDefaults(pultArm, 0, -7.5, 0, -0.8727, 0, 0);
-        FWModelUtils.setDefaults(armSeg, 0, -6.375, -0.49, -1.1781, 0, 0);
-        FWModelUtils.setDefaults(hand, 0, -4.125, 0.49, 0.5672, 0, 0);
-        FWModelUtils.setDefaults(projectile, 0, -3.5, -0.75, 1.3963, 0, 0);
+    public void resetPosRot(float partialTicks, T entity) {
+        super.resetPosRot(partialTicks, entity);
+		setPart(headBase).pos(0, -2, 0);
+		setZero(head);
+		setPart(eyeBrows).pos(0, -5, -4);
+		setPart(leftBrow).pos(1, 1, 0);
+		setPart(rightBrow).pos(-1, 1, 0);
+		setPart(pultArm).posRot(0, -7.5, 0, -0.8727, 0, 0);
+		setPart(armSeg).posRot(0, -6.375, -0.49, -1.1781, 0, 0);
+		setPart(hand).posRot(0, -4.125, 0.49, 0.5672, 0, 0);
+		setPart(projectile).posRot(0, -3.5, -0.75, 1.3963, 0, 0);
     }
+
+	@Override public @NotNull ModelPart getHead() { return head; }
 }

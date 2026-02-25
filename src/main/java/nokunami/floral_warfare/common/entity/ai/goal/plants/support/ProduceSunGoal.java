@@ -1,18 +1,17 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.support;
 
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import nokunami.floral_warfare.api.ISolarPower;
 import nokunami.floral_warfare.api.plantTypes.ISunProducer;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
-import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 public class ProduceSunGoal<T extends BasePlant & ISunProducer> extends Goal {
     private final T plant;
     private boolean isAnimStarted;
-    private final SoundEvent soundEvent = FWSounds.PRODUCE_SUN.get();
+    private final double horizontalRange;
 
     private final double speedModifier;
     private final boolean followingEvenIfNotSeen;
@@ -26,9 +25,14 @@ public class ProduceSunGoal<T extends BasePlant & ISunProducer> extends Goal {
     }
 
     public ProduceSunGoal(T sunProducer, double speed, boolean mustSee) {
+        this(sunProducer, speed, mustSee, 8);
+    }
+
+    public ProduceSunGoal(T sunProducer, double speed, boolean mustSee, double range) {
         plant = sunProducer;
         speedModifier = speed;
         followingEvenIfNotSeen = mustSee;
+        horizontalRange = range;
     }
 
     public boolean canUse() { return plant.canPerformActions() || plant.getSunTarget() != null && plant.getSolarBank() > 0; }
@@ -38,12 +42,12 @@ public class ProduceSunGoal<T extends BasePlant & ISunProducer> extends Goal {
         isAnimStarted = false;
     }
 
-    public boolean requiresUpdateEveryTick() { return plant.canPerformActions(); }
+    public boolean requiresUpdateEveryTick() { return plant.getSunTarget() != null; }
 
     public void tick() {
         LivingEntity target = plant.getSunTarget();
         if (target != null) {
-            if (target instanceof ISolarPower sun && !sun.requestForSun()) plant.setSunTarget(null);
+            if (target instanceof ISolarPower sun && !sun.requestForSun() || plant.distanceToSqr(target) > Mth.square(horizontalRange) || target.isSpectator()) plant.setSunTarget(null);
             plant.getLookControl().setLookAt(target);
             if (!plant.isRooted()) {
                 double d0 = plant.getPerceivedTargetDistanceSquareForMeleeAttack(target);
@@ -76,7 +80,7 @@ public class ProduceSunGoal<T extends BasePlant & ISunProducer> extends Goal {
     private void checkAndPerformActions() {
 //        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
         double attackSpeed = plant.getActionSpeed();
-        if (!plant.pauseSunProduction() || plant.getSunTarget() != null) {
+        if (!plant.pauseSunProduction()) {
             float tick = (float) (plant.getActTick() - plant.getAttributeValue(Attributes.ATTACK_SPEED));
             if (tick < plant.getAnimDelay()) tick = plant.getActTick() - 1;
             plant.setActTick(tick);
@@ -88,7 +92,7 @@ public class ProduceSunGoal<T extends BasePlant & ISunProducer> extends Goal {
         }
         if (timeToProduceSun()) {
             plant.dropSun();
-            plant.playSound(soundEvent);
+            plant.playAttackSound();
             plant.setActTick((float) (plant.getDefaultActionDelay()/attackSpeed));
             if (plant.level().isNight()) plant.setSolarBank(Math.max(plant.getSolarBank() - 1, 0));
             isAnimStarted = false;

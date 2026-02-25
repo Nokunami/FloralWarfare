@@ -6,12 +6,9 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.AmpliflowerModel;
-import nokunami.floral_warfare.client.model.plants.CurendulaModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.client.render.plants.curendula.CurendulaGlowLayer;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Ampliflower;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.Curendula;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Ampliflower;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)

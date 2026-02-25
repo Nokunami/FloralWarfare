@@ -10,11 +10,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.ScaredyShroomAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.ail.ScaredyShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
 public class ScaredyShroomModel<T extends ScaredyShroom> extends AbstractShroomModel<T> {
     private final ModelPart head;
@@ -74,14 +73,14 @@ public class ScaredyShroomModel<T extends ScaredyShroom> extends AbstractShroomM
 	}
 
     @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.setDefaults(head);
-        FWModelUtils.defaultPos(barrel, -0.5, -6.5, -1);
-        FWModelUtils.setDefaults(headScared);
-        FWModelUtils.setDefaults(cap, 0, -11.5, 0, -0.2182, 0, 0);
-        FWModelUtils.defaultPos(eyeBrows, 0, 0, -5);
-        FWModelUtils.defaultPos(leftBrow, 1, 0, -0.25);
-        FWModelUtils.defaultPos(rightBrow, -1, 0, -0.25);
+    public void resetPosRot(float partialTicks, T entity) {
+        super.resetPosRot(partialTicks, entity);
+        setZero(head);
+        setPart(barrel).pos(-0.5, -6.5, -1);
+        setZero(headScared);
+        setPart(cap).posRot(0, -11.5, 0, -0.2182, 0, 0);
+        setPart(eyeBrows).pos(0, 0, -5);
+        setPart(leftBrow).pos(1, 0, -0.25);
+        setPart(rightBrow).pos(-1, 0, -0.25);
     }
 }

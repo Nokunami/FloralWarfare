@@ -8,24 +8,26 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
 public class BaseLobbingProjectile extends BasePlantProjectile {
-    private static final EntityDataAccessor<BlockPos> TARGET_POS = SynchedEntityData.defineId(BaseLobbingProjectile.class, EntityDataSerializers.BLOCK_POS);
+    private static final EntityDataAccessor<Float> TARGET_POS_X = SynchedEntityData.defineId(BaseLobbingProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> TARGET_POS_Y = SynchedEntityData.defineId(BaseLobbingProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> TARGET_POS_Z = SynchedEntityData.defineId(BaseLobbingProjectile.class, EntityDataSerializers.FLOAT);
     private boolean isSplash = false;
     private double splashDamage = 1;
     private double splashRadius = 1;
@@ -49,15 +51,17 @@ public class BaseLobbingProjectile extends BasePlantProjectile {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(TARGET_POS, BlockPos.ZERO);
+        entityData.define(TARGET_POS_X, 0F);
+        entityData.define(TARGET_POS_Y, 0F);
+        entityData.define(TARGET_POS_Z, 0F);
     }
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("TargetPosX", getTargetPos().getX());
-        tag.putInt("TargetPosY", getTargetPos().getY());
-        tag.putInt("TargetPosZ", getTargetPos().getZ());
+        tag.putFloat("TargetPosX", (float) getTargetPos().x());
+        tag.putFloat("TargetPosY", (float) getTargetPos().y());
+        tag.putFloat("TargetPosZ", (float) getTargetPos().z());
         tag.putBoolean("SplashProjectile", isSplash());
         tag.putDouble("SplashDamage", getSplashDamage());
         tag.putDouble("SplashRadius", getSplashRadius());
@@ -68,10 +72,10 @@ public class BaseLobbingProjectile extends BasePlantProjectile {
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        int tX = tag.getInt("TargetPosX");
-        int tY = tag.getInt("TargetPosY");
-        int tZ = tag.getInt("TargetPosZ");
-        setTargetPos(new BlockPos(tX, tY, tZ));
+        float tX = tag.getFloat("TargetPosX");
+        float tY = tag.getInt("TargetPosY");
+        float tZ = tag.getInt("TargetPosZ");
+        setTargetPos(new Vec3(tX, tY, tZ));
         shouldSplash(tag.getBoolean("SplashProjectile"));
         setSplashDamage(tag.getDouble("SplashDamage"));
         setSplashRadius(tag.getDouble("SplashRadius"));
@@ -91,43 +95,68 @@ public class BaseLobbingProjectile extends BasePlantProjectile {
 
         double scale = 0;
         double range = 1;
+        double height = 0;
 
         if (shooter instanceof BasePlant plant) {
-            double f = plant.getAttributeValue(Attributes.FOLLOW_RANGE);
-            range = (f / 2);
-            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(1)) {
-                scale = -0.5;
+            double f = plant.getFollowRange();
+            range = distToShooter / (f / 2);
+            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(2)) {
+                scale = -1;
                 setBlockCollision(false);
             }
-//            range *= getWeight();
+            if (plant.getTarget() != null) {
+                LivingEntity entity = plant.getTarget();
+                setTargetPos(new Vec3(
+                        entity.getX() + entity.getDeltaMovement().x,
+                        entity.getY() + entity.getDeltaMovement().y,
+                        entity.getZ() + entity.getDeltaMovement().z
+                ));
+                double tY = entity.getY() + entity.getDeltaMovement().y;
+                height = tY - shooter.getY();
+            }
         }
+        velocity = (float) Mth.clamp(velocity * range, 1, 10);
 
-        Vec3 pos = eyePos.add(offsetToTarget.normalize().scale(scale));
-//        float pX = shooter.getViewXRot(shooter.tickCount);
-//        float pX = (float) (shooter.getViewXRot(shooter.tickCount) - (range));
-        float pX = (float) (shooter.getViewXRot(shooter.tickCount) - (distToShooter));
-//        pX = (float) (-85 + (distToShooter * 2));
+        Vec3 pos = eyePos.add(offsetToTarget.normalize().multiply(scale, 0, scale));
 
-//        pX = Mth.clamp(pX, -85, 0);
+        float pX = shooter.getViewXRot(shooter.tickCount);
+//        pX = -90 + shooter.getViewXRot(shooter.tickCount);
+//        pX = -82.8F; // Dist: 5
+//        pX = -75F; // Dist: 10
+//        pX = -66F; // Dist: 15
+//        pX = -49.8F; // Dist: 20
+//        pX = (float) launchAngle(distToShooter, velocity, height);
+        pX = (float) MinecraftPhysics.findAngle(distToShooter, height, velocity, getWeight(), 0);
+//        pX = Mth.clamp(pX, -90, 90);
+        float pX1 = shooter.getViewXRot(shooter.tickCount);
         float pY = shooter.getViewYRot(shooter.tickCount);
         float pZ = 0;
+        float f = -Mth.sin(pY * ((float) Math.PI / 180)) * Mth.cos(pX * ((float) Math.PI / 180));
+        float f1 = -Mth.sin((pX + pZ) * ((float)Math.PI / 180));
+        float f2 = Mth.cos(pY * ((float) Math.PI / 180)) * Mth.cos(pX * ((float) Math.PI / 180));
+        shoot(f, f1, f2, velocity, 0);
 
-        float vX = -Mth.sin(pY * ((float) Math.PI / 180)) * Mth.cos(pX * ((float) Math.PI / 180));
-        float vY = -Mth.sin((pX + pZ) * ((float)Math.PI / 180));
-        float vZ = Mth.cos(pY * ((float) Math.PI / 180)) * Mth.cos(pX * ((float) Math.PI / 180));
-        shoot(vX, vY, vZ, (float) Math.max(velocity * (distToShooter / range), 0.5), 0);
-        Vec3 vec3 = shooter.getDeltaMovement();
-        setDeltaMovement(getDeltaMovement().add(vec3.x, 0, vec3.z));
-        setPos(pos.x(), pos.add(0, 0.5, 0).y(), pos.z());
+        setPos(pos.x(), pos.add(0, 0.75, 0).y(), pos.z());
         setXRot(pX);
         setYRot(pY);
+    }
+
+    protected double launchAngle(double distance, double velocity, double height) {
+        double initialAngle = -90;
+        double weight = -getWeight();
+
+        return initialAngle + distance + velocity + weight;
     }
 
     public void setup(int i) {
     }
 
-    public BlockPos getTargetPos() { return entityData.get(TARGET_POS); }
-    public void setTargetPos(BlockPos pos) { entityData.set(TARGET_POS, pos); }
+    public Vec3 getTargetPos() { return new Vec3(entityData.get(TARGET_POS_X), entityData.get(TARGET_POS_Y), entityData.get(TARGET_POS_Z)); }
+    public void setTargetPos(Vec3 pos) {
+        entityData.set(TARGET_POS_X, (float) pos.x);
+        entityData.set(TARGET_POS_Y, (float) pos.y);
+        entityData.set(TARGET_POS_Z, (float) pos.z);
+    }
 
     public boolean isSplash() { return isSplash; }
     public void shouldSplash(boolean splash) { isSplash = splash; }
@@ -207,15 +236,12 @@ public class BaseLobbingProjectile extends BasePlantProjectile {
 
             setDeltaMovement(vec3.scale(f));
             if (!isNoGravity() && !isNoPhysics()) {
-                Vec3 vec34 = getDeltaMovement();
-                Vec3 vec35 = new Vec3(0, vec34.y - (vec34.y + getWeight()), 0);
-//                Vec3 vec35 = new Vec3(0, getWeight(), 0);
-//                setDeltaMovement(vec34.x, vec34.y - getWeight(), vec34.z);
-                setDeltaMovement(vec34.scale(1).add(vec35.normalize().scale(0.05)));
+                Vec3 vec4 = new Vec3(0, -getWeight(), 0);
+                setDeltaMovement(getDeltaMovement().add(vec4.normalize().scale(0.05)));
             }
-
-            setPos(d7, d2, d3);
-//            setPos(position().add(getDeltaMovement()));
+//            else setPos(d7, d2, d3);
+//            setPos(d7, d2, d3);
+            setPos(position().add(getDeltaMovement()));
             checkInsideBlocks();
         }
 
@@ -228,22 +254,34 @@ public class BaseLobbingProjectile extends BasePlantProjectile {
 
     @Override
     protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
-        return ProjectileUtil.getEntityHitResult(level(), this, startVec, endVec, getBoundingBox().expandTowards(getDeltaMovement()).inflate(1), this::canHitEntity);
+        return ProjectileUtil.getEntityHitResult(level(), this, startVec, endVec, getBoundingBox().inflate(0.75).expandTowards(getDeltaMovement()).inflate(1), this::canHitEntity);
     }
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
         if (!getHitTrigger()) {
-//            setBaseDamage(4);
+            super.onHitEntity(result);
+            double damage = getBaseDamage();
             Entity entity = result.getEntity();
             if (isSplash()) {
                 List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(getSplashRadius()), c -> MobUtil.canHitTarget(this, c));
                 for (Mob mob : list)
-                    if (mob != entity)
+                    if (mob != entity) {
                         MobUtil.customHurt(mob, getDamageSource(), (float) getSplashDamage());
+                    }
             }
-            MobUtil.customHurt(entity, getDamageSource(), (float) getBaseDamage());
-            super.onHitEntity(result);
+            MobUtil.customHurt(entity, getDamageSource(), (float) damage);
+        }
+    }
+
+    @Override
+    protected void onHitBlock(@NotNull BlockHitResult result) {
+        if (!getHitTrigger()) {
+            super.onHitBlock(result);
+            if (isSplash()) {
+                List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(getSplashRadius()), c -> MobUtil.canHitTarget(this, c));
+                for (Mob mob : list) MobUtil.customHurt(mob, getDamageSource(), (float) getSplashDamage());
+            }
         }
     }
 }

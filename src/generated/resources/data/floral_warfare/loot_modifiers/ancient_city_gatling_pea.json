@@ -1,0 +1,14 @@
+{
+  "type": "floral_warfare:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:chests/ancient_city"
+    },
+    {
+      "chance": 0.18,
+      "condition": "minecraft:random_chance"
+    }
+  ],
+  "item": "floral_warfare:gatling_pea_seed_packet"
+}

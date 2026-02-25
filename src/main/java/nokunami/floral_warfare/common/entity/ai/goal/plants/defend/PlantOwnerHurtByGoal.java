@@ -4,25 +4,23 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.EnumSet;
 
 public class PlantOwnerHurtByGoal extends TargetGoal {
     private final BasePlant plant;
     private LivingEntity ownerLastHurtBy;
-    private boolean shouldStand;
+    private final boolean shouldStand;
+    private boolean lastShouldStand;
     private int timestamp;
 
-    public PlantOwnerHurtByGoal(BasePlant abstractPlant) {
-        this(abstractPlant, true);
-    }
+    public PlantOwnerHurtByGoal(BasePlant abstractPlant) { this(abstractPlant, false); }
 
-    public PlantOwnerHurtByGoal(BasePlant abstractPlant, boolean shouldStand) {
+    public PlantOwnerHurtByGoal(BasePlant abstractPlant, boolean shouldSitWhenTriggered) {
         super(abstractPlant, false);
         plant = abstractPlant;
-        this.shouldStand = shouldStand;
+        shouldStand = shouldSitWhenTriggered;
         setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 
@@ -36,22 +34,30 @@ public class PlantOwnerHurtByGoal extends TargetGoal {
                 int i = livingentity.getLastHurtByMobTimestamp();
                 return i != timestamp && canAttack(ownerLastHurtBy, TargetingConditions.DEFAULT) && plant.wantsToAttack(ownerLastHurtBy, livingentity);
             }
-        } else {
-            return false;
-        }
+        } else return false;
     }
 
-    /**
-     * Execute a one shot task or start executing a continuous task
-     */
     public void start() {
+        lastShouldStand = plant.isOrderedToSit();
         mob.setTarget(ownerLastHurtBy);
         LivingEntity livingentity = plant.getOwner();
         if (livingentity != null) {
-            plant.setOrderedToSit(shouldStand);
-            plant.setRooted(!shouldStand);
+            setSitRooted(shouldStand);
             timestamp = livingentity.getLastHurtByMobTimestamp();
         }
         super.start();
+    }
+
+    @Override
+    public void stop() {
+        setSitRooted(lastShouldStand);
+        super.stop();
+    }
+
+    void setSitRooted(boolean set) {
+        if (plant.isTamed()) {
+            plant.setOrderedToSit(set);
+            plant.setRooted(set);
+        }
     }
 }

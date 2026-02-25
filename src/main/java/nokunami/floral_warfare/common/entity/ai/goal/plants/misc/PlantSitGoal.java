@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 import java.util.EnumSet;
 
@@ -32,7 +32,11 @@ public class PlantSitGoal extends Goal {
     public void start() {
         plant.getNavigation().stop();
         plant.setOrderedToSit(true);
+        plant.setJumping(false);
     }
 
-    public void stop() { plant.setOrderedToSit(false); }
+    public void stop() {
+        plant.setOrderedToSit(false);
+        plant.setJumping(false);
+    }
 }

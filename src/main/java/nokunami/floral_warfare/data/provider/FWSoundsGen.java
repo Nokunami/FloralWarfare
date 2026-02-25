@@ -18,6 +18,7 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
     @Override
     public void registerSounds() {
         String entitySub = "subtitle.entity." + FWID;
+        String eventSub = "subtitle.event." + FWID;
         String itemSub = "subtitle.item." + FWID;
 
         add(FWSounds.FERTILIZE, definition().subtitle(entitySub + ".fertilize").with(plant("fertilize")));
@@ -25,14 +26,23 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
 
         add(FWSounds.PLANTING, definition().subtitle(entitySub + ".planting").with(plant("plant1"), plant("plant2")));
         add(FWSounds.PLANTING_ALT, definition().subtitle(entitySub + ".planting_alt").with(plant("plant2")));
-        add(FWSounds.BUZZER, definition().subtitle(itemSub + ".buzzer").with(modSound("item/seed_packet/buzzer")));
+        add(FWSounds.BUZZER, definition().subtitle(itemSub + ".buzzer").with(item("seed_packet/buzzer")));
         add(FWSounds.GENERIC_SPLAT, definition().subtitle(entitySub + ".generic_splat")
                 .with(plant("splat1"), plant("splat2"), plant("splat3")));
         add(FWSounds.COLLECT_SUN, definition().subtitle(entitySub + ".collect_sun").with(plant("collect_sun")));
         add(FWSounds.THROW, definition().subtitle(entitySub + ".throw").with(plant("throw1"), plant("throw2")));
         add(FWSounds.PRODUCE_SUN, definition().subtitle(entitySub + ".produce_sun").with(plant("throw1")));
-        add(FWSounds.LIMBS_POP, definition().subtitle(entitySub + ".limb_pop").with(plant("limb_pop")));
+        add(FWSounds.LIMBS_POP, definition().subtitle(entitySub + ".limb_pop").with(zombie("limb_pop")));
 
+        add(FWSounds.RAID_SIREN, definition().subtitle(eventSub + ".raid_siren").with(event("garden_raid/siren")));
+        add(FWSounds.ZOMBIE_GROAN, definition().subtitle(entitySub + ".zombie_groan").with(
+                zombie("zombie_groan1"), zombie("zombie_groan2"), zombie("zombie_groan3"), zombie("zombie_groan4"), zombie("zombie_groan5"), zombie("zombie_groan6")));
+        add(FWSounds.ZOMBIE_BRAINS, definition().subtitle(entitySub + ".zombie_brains").with(
+                zombie("zombie_brains1"), zombie("zombie_brains2"), zombie("zombie_brains3")));
+        add(FWSounds.ZOMBIE_GULP, definition().subtitle(entitySub + ".zombie_gulp").with(zombie("zombie_gulp")));
+
+        add(FWSounds.PLASTIC_HIT, definition().subtitle(itemSub + ".plastic_hit").with(item("zombie_item/plastic_hit1"), item("zombie_item/plastic_hit2")));
+        add(FWSounds.METAL_HIT, definition().subtitle(itemSub + ".metal_hit").with(item("zombie_item/metal_hit1"), item("zombie_item/metal_hit2")));
         add(FWSounds.DIRT_RISE, definition().subtitle(entitySub + ".dirt_rise").with(plant("dirt_rise")));
         add(FWSounds.SPUDOW, definition().subtitle(entitySub + ".spudow").with(plant("spudow")));
         add(FWSounds.SHOOT_SNOW_PEA, definition().subtitle(entitySub + ".snow_pea").with(plant("pea/snow_pea")));
@@ -60,6 +70,8 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
 
         add(FWSounds.KERNEL_IMPACT, definition().subtitle(entitySub + ".kernel_impact")
                 .with(plant("pult/kernel_impact1"), plant("pult/kernel_impact2")));
+        add(FWSounds.BUTTER_IMPACT, definition().subtitle(entitySub + ".butter_impact").with(plant("pult/butter_impact")));
+        add(FWSounds.LANCER_IMPACT, definition().subtitle(entitySub + ".lancer_splat").with(plant("pult/lancer_splat")));
         add(FWSounds.MELON_IMPACT, definition().subtitle(entitySub + ".melon_impact")
                 .with(plant("pult/melon_impact1"), plant("pult/melon_impact2")));
 
@@ -67,6 +79,9 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
     }
 
     public static SoundDefinition.Sound plant(String name) { return modSound("entity/plants/" + name); }
+    public static SoundDefinition.Sound zombie(String name) { return modSound("entity/zombies/" + name); }
+    public static SoundDefinition.Sound event(String name) { return modSound("event/" + name); }
+    public static SoundDefinition.Sound item(String name) { return modSound("item/" + name); }
 
     public static SoundDefinition.Sound modSound(String name) { return sound(new ResourceLocation(FWID, name)); }
 }

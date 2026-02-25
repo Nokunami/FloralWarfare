@@ -3,7 +3,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.defend;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 public class StrafeFromDangerGoal extends Goal {
     BasePlant plant;

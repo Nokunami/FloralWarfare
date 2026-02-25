@@ -17,6 +17,8 @@ public class FWEffects {
     public static final RegistryObject<MobEffect> HYPNOTIZED = EFFECT.register("hypnotized", HypnotizedEffect::new);
     public static final RegistryObject<MobEffect> AILMENT = EFFECT.register("ailment", AilmentEffect::new);
     public static final RegistryObject<MobEffect> FLORAL_CHEER = EFFECT.register("floral_cheer", FloralCheerEffect::new);
+    public static final RegistryObject<MobEffect> CURENDULAS_BLESSINGS = EFFECT.register("curendulas_blessings", CurendulasBlessingsEffect::new);
+    public static final RegistryObject<MobEffect> Z_SIGNAL = EFFECT.register("z_signal", ZSignalEffect::new);
 
     public static void register(IEventBus eventBus) {
         EFFECT.register(eventBus);

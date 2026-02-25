@@ -14,7 +14,7 @@
       "condition": "minecraft:block_state_property"
     }
   ],
-  "numSeeds": 3,
+  "numSeeds": 2,
   "replacement": "floral_warfare:sproutential",
   "seedItem": "minecraft:nether_wart"
 }

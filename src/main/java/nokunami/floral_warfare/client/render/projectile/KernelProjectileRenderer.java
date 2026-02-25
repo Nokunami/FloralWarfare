@@ -1,0 +1,55 @@
+package nokunami.floral_warfare.client.render.projectile;// Made with Blockbench 4.12.6
+// Exported for Minecraft version 1.17 or later with Mojang mappings
+// Paste this class into your mod and generate all required imports
+
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.model.geom.FWModelLayers;
+import nokunami.floral_warfare.client.model.projectile.KernelProjectileModel;
+import nokunami.floral_warfare.client.render.FWTextureUtils;
+import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
+import org.jetbrains.annotations.NotNull;
+
+public class KernelProjectileRenderer<T extends KernelProjectile> extends EntityRenderer<T> {
+    public KernelProjectileModel<T> model;
+
+    public KernelProjectileRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        model = new KernelProjectileModel<>(context.bakeLayer(FWModelLayers.KERNEL_PROJECTILE));
+    }
+
+    @Override
+    public void render(@NotNull T entity, float entityYaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
+        if (entity.tickCount >= 1 || !(entity.getOwner() == null || entity.getOwner().distanceToSqr(entity) < 12.25D)) {
+            poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) - 90));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot())));
+            float f1 = ((float) entity.tickCount + partialTick) * 12;
+//            poseStack.mulPose(Axis.YP.rotationDegrees(f1));
+//            poseStack.translate(0, 1.5, 0);
+            poseStack.translate(0, 0.125, 0);
+            poseStack.mulPose(Axis.ZP.rotationDegrees(-f1));
+            model.setVisible(entity.getButterAmount() <= 0, entity.getButterAmount() > 0);
+
+            VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
+            model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+            poseStack.popPose();
+            super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+        }
+    }
+
+    @Override
+    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+        return FWTextureUtils.KERNEL_PROJECTILE;
+    }
+}
+

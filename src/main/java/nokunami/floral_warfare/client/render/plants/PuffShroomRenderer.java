@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.PuffShroomModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.ail.PuffShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
 import org.jetbrains.annotations.NotNull;
 
 public class PuffShroomRenderer<T extends PuffShroom> extends PlantRenderer<T, PuffShroomModel<T>> {
@@ -17,7 +17,7 @@ public class PuffShroomRenderer<T extends PuffShroom> extends PlantRenderer<T, P
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = entity.isSleeping() ? 1 : 0;
+        int i = entity.isPlantSleeping() ? 1 : 0;
         if (entity.getSporeType() > 0) return FWTextureUtils.PUFF_SHROOM_AIL[i];
         return FWTextureUtils.PUFF_SHROOM[i];
     }

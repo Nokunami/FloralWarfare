@@ -3,7 +3,7 @@ package nokunami.floral_warfare.client.render;
 import nokunami.floral_warfare.common.entity.MoraleEventType;
 import nokunami.floral_warfare.common.entity.ai.PlantMood;
 import nokunami.floral_warfare.common.entity.ai.PlantPersonality;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.common.entity.MoraleEventType.EXTRINSIC;
@@ -64,19 +64,19 @@ public class EmotionUtils {
     }
 
     public static boolean isFeelingSad(BasePlant plant) {
-        return plant.getMood(IS_SAD) || plant.getMood(IS_DEPRESSED);
+        return plant.isMood(IS_SAD) || plant.isMood(IS_DEPRESSED);
     }
 
     public static boolean isFeelingHappy(BasePlant plant) {
-        return plant.getMood(IS_HAPPY) || plant.getMood(IS_VERY_HAPPY);
+        return plant.isMood(IS_HAPPY) || plant.isMood(IS_VERY_HAPPY);
     }
 
     public static boolean isMoodOppositeExtremes(BasePlant plant) {
-        return plant.getMood(IS_VERY_HAPPY) || plant.getMood(IS_DEPRESSED);
+        return plant.isMood(IS_VERY_HAPPY) || plant.isMood(IS_DEPRESSED);
     }
 
     public static boolean isMoodOpposite(BasePlant plant) {
-        return plant.getMood(IS_HAPPY) || plant.getMood(IS_SAD);
+        return plant.isMood(IS_HAPPY) || plant.isMood(IS_SAD);
     }
 
 //    public static @NotNull PlantPersonality getPlantPersonality(AbstractPlant plant) {
@@ -109,8 +109,8 @@ public class EmotionUtils {
 
     public static boolean moodInteraction(BasePlant plant) {
         int random = plant.getRandom().nextIntBetweenInclusive(0, 10);
-        if (plant.getMood(PlantMood.IS_DEPRESSED)) return false;
-        else if (plant.getMood(PlantMood.IS_SAD)) return plant.getRandom().nextBoolean();
+        if (plant.isMood(PlantMood.IS_DEPRESSED)) return false;
+        else if (plant.isMood(PlantMood.IS_SAD)) return plant.getRandom().nextBoolean();
 
         return true;
     }

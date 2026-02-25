@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.ScaredyShroomModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.ail.ScaredyShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
 import org.jetbrains.annotations.NotNull;
 
 public class ScaredyShroomRenderer<T extends ScaredyShroom> extends PlantRenderer<T, ScaredyShroomModel<T>> {

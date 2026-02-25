@@ -8,17 +8,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.client.model.plants.WallnutModel;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.WallNut;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.FWResLoc;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 @OnlyIn(Dist.CLIENT)
 public class WallNutEyesLayer<T extends WallNut> extends RenderLayer<T, WallnutModel<T>> {
     public static ResourceLocation eyes(int value, boolean shouldBlink) {
         String degradation = value == 2 ? "_heavily_damaged" : value == 1 ? "_damaged" : "";
         String blink = shouldBlink ? "_blink" : "_base";
-        return FWResLoc("textures/entity/plants/wall_nut/wall_nut_eye" + blink + degradation + ".png");
+        return id("textures/entity/plants/wall_nut/wall_nut_eye" + blink + degradation + ".png");
     }
 
     public WallNutEyesLayer(RenderLayerParent<T, WallnutModel<T>> renderer) {

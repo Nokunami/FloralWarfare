@@ -50,10 +50,8 @@ public class CabbageProjectile extends BaseLobbingProjectile {
     public void setup(int type) {
         setCabbageType(type);
         setDamageSource(FWDamageTypes.ARMA);
-        if (type <= -1)
-            setDamageSource(FWDamageTypes.WINTER);
-        if (type >= 1)
-            setDamageSource(FWDamageTypes.PEPPER);
+        if (type <= -1) setDamageSource(FWDamageTypes.WINTER);
+        if (type >= 1) setDamageSource(FWDamageTypes.PEPPER);
     }
 
     public int getCabbageType() { return entityData.get(CABBAGE_TYPE); }
@@ -85,13 +83,14 @@ public class CabbageProjectile extends BaseLobbingProjectile {
 
     @Override
     public void makeParticles() {
-        level().addParticle(getParticle(true), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
-        level().addParticle(getParticle(false), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+        Vec3 vec3 = getDeltaMovement();
+        level().addParticle(getParticle(true), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
+        level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
     }
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult result) {
-        setBaseDamage(getBaseDamage() * getCabbageType() > 0 ? getCabbageType() + 1 : 1);
+        setBaseDamage(getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1));
         super.onHitEntity(result);
     }
 

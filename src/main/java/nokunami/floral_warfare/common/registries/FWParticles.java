@@ -43,6 +43,7 @@ public class FWParticles {
     public static final RegistryObject<SimpleParticleType> NUT_SHELL_PARTICLE = PARTICLE.register("nut_shell_particle", () -> new SimpleParticleType(true));
 
     public static final RegistryObject<SimpleParticleType> SPUDOW = PARTICLE.register("spudow", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> SOLAR_SPARK = PARTICLE.register("solar_spark", () -> new SimpleParticleType(true));
 
     public static void register(IEventBus eventBus) {
         PARTICLE.register(eventBus);

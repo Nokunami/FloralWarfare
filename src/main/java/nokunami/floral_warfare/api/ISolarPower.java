@@ -16,11 +16,7 @@ public interface ISolarPower {
 
     void setAccumulateTick(int accumulateTick);
 
-    default boolean pauseSolarGeneration() {
-        return false;
-    }
+    default boolean pauseSolarGeneration() { return false; }
 
-    default boolean requestForSun() {
-        return false;
-    }
+    default boolean requestForSun() { return false; }
 }

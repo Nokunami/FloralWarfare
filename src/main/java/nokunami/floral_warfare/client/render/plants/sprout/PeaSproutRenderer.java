@@ -8,11 +8,11 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.SproutModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.sprout.Sprout;
+import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
-public class PeaSproutRenderer<T extends Sprout> extends PlantRenderer<T, SproutModel<T>> {
+public class PeaSproutRenderer<T extends AbstractSprout> extends PlantRenderer<T, SproutModel<T>> {
 
     public PeaSproutRenderer(EntityRendererProvider.Context context) {
         super(context, new SproutModel<>(context.bakeLayer(FWModelLayers.SPROUT)), 0.25F);

@@ -13,13 +13,12 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.SproutAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.sprout.Sprout;
+import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
-public class SproutModel<T extends Sprout> extends HierarchicalModel<T> {
+public class SproutModel<T extends AbstractSprout> extends HierarchicalModel<T> {
 	private final ModelPart bone;
 	private final ModelPart dirt;
 	private final ModelPart stem;
@@ -73,13 +72,13 @@ public class SproutModel<T extends Sprout> extends HierarchicalModel<T> {
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        FWModelUtils.defaultPos(bone, 0, 24, 0);
-        FWModelUtils.defaultPos(dirt, 0.5, 0, 0);
-        FWModelUtils.setDefaults(stem);
-        FWModelUtils.setDefaults(petals);
-        FWModelUtils.setDefaults(petal1, 0, -6, 0, 0.3927, 0, 0);
-        FWModelUtils.setDefaults(petal2, 0, -6, 0, -2.7489F, -1.0472, 3.1416);
-        FWModelUtils.setDefaults(petal3, 0, -6, 0, -2.7489F, 1.0472, 3.1416);
+		setBone(bone);
+		setPart(dirt).pos(0.5, 0, 0);
+		setZero(stem);
+		setZero(petals);
+		setPart(petal1).posRot(0, -6, 0, 0.3927, 0, 0);
+		setPart(petal2).posRot(0, -6, 0, -2.7489F, -1.0472, 3.1416);
+		setPart(petal3).posRot(0, -6, 0, -2.7489F, 1.0472, 3.1416);
 
         animate(entity.idleAnim, SproutAnimation.idle, ageInTicks, 0.25F);
         animate(entity.actionAnim1, SproutAnimation.growthStage0, ageInTicks);

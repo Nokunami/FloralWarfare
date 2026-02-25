@@ -10,15 +10,15 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import nokunami.floral_warfare.client.model.SunOrbModel;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 
-public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> {
+public class SunOrbRenderer<T extends Entity> extends EntityRenderer<T> {
     private final ItemRenderer itemRenderer;
     private final SunOrbModel<?> model;
     private final SunOrbModel<?> modelEmissive;
@@ -39,7 +39,7 @@ public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> 
         modelRenderer(entity, partialTick, poseStack, buffer);
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
-    
+
     private void twoDeeRenderer(T entity, PoseStack poseStack, @NotNull MultiBufferSource buffer) {
         poseStack.pushPose();
         poseStack.translate(0, 0.375, 0);
@@ -71,7 +71,7 @@ public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> 
         float f1 = ((float) entity.tickCount + partialTick) * 3.0F;
         poseStack.mulPose(Axis.YP.rotationDegrees(f1));
 //        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
-        VertexConsumer consumer = buffer.getBuffer(FWRenderType.eyesNoAlpha(getTextureLocation(entity)));
+        VertexConsumer consumer = buffer.getBuffer(FWRenderType.noShading(getTextureLocation(entity)));
         model.renderToBuffer(poseStack, consumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         poseStack.popPose();
 
@@ -83,13 +83,13 @@ public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> 
         poseStack.mulPose(Axis.XP.rotationDegrees(180));
         poseStack.scale(-1.5F, -1.5F, -1.5F);
         poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
-        VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.eyesNoAlpha(FWTextureUtils.SUN_ORB[1]));
+        VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.SUN_ORB[1]));
         model.renderToBuffer(poseStack, vertexconsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         poseStack.popPose();
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull AbstractSunOrb pEntity) {
+    public @NotNull ResourceLocation getTextureLocation(@NotNull T pEntity) {
         return FWTextureUtils.SUN_ORB[0];
     }
 }

@@ -11,10 +11,10 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.DoomShroomAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.DoomShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
+import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T> {
 	private final ModelPart head;
@@ -39,7 +39,7 @@ public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         if (entity.canPerformActions()) {
             boolean lookingDown = headPitch > 0;
             bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
@@ -61,11 +61,4 @@ public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T
         animate(entity.sleepStopAnim, DoomShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, DoomShroomAnimation.sleepIdle, ageInTicks);
 	}
-
-    @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.setDefaults(head);
-        FWModelUtils.defaultPos(cap, 0, -9.5, 0);
-    }
 }

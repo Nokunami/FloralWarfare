@@ -4,8 +4,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.SunShroomAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.SunShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import org.jetbrains.annotations.NotNull;
 
 public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> {
@@ -48,12 +47,12 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
         if (entity.canPerformActions()) {
             if (entity.isGrown()) {
                 capBig.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
-                headBig.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                headBig.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+                boneBig.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+                boneBig.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
             } else {
                 capSmall.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
-                headSmall.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-                headSmall.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+                boneSmall.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
+                boneSmall.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
             }
         }
         animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, !entity.isGrown() ? 1.67F : 1);
@@ -67,14 +66,14 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
         animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks);
     }
 
-    @Override
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.setDefaults(boneBig);
-        FWModelUtils.setDefaults(headBig);
-        FWModelUtils.defaultPos(capBig, 0, -7.5, 0);
-        FWModelUtils.setDefaults(boneSmall);
-        FWModelUtils.setDefaults(headSmall);
-        FWModelUtils.defaultPos(capSmall, 0, -5.5, 0);
-    }
+//    @Override
+//    public void resetPosRot(float partialTicks, T entity) {
+//        super.resetPosRot(partialTicks, entity);
+//        setZero(boneBig);
+//        setZero(headBig);
+//        setPart(capBig).pos(0, -7.5, 0);
+//        setZero(boneSmall);
+//        setZero(headSmall);
+//        setPart(capSmall).pos(0, -5.5, 0);
+//    }
 }

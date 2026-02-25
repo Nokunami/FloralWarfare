@@ -7,32 +7,36 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import nokunami.floral_warfare.common.entity.CameraShake;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.*;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.KernelPult;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.MelonPult;
+import nokunami.floral_warfare.common.entity.plants.basic.contain.LilyPad;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.*;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
+import nokunami.floral_warfare.common.entity.plants.basic.reinforce.*;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.WinterMelon;
+import nokunami.floral_warfare.common.entity.plants.sprout.*;
 import nokunami.floral_warfare.common.entity.projectile.*;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
-import nokunami.floral_warfare.common.entity.living.plants.ail.*;
-import nokunami.floral_warfare.common.entity.living.plants.appease.*;
-import nokunami.floral_warfare.common.entity.living.plants.arma.CabbagePult;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.CherryBomb;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.DoomShroom;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.ExplodeONut;
-import nokunami.floral_warfare.common.entity.living.plants.bombard.PotatoMine;
-import nokunami.floral_warfare.common.entity.living.plants.contain.*;
-import nokunami.floral_warfare.common.entity.living.plants.enforce.Chomper;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.Plantern;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.SunShroom;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.Sunflower;
-import nokunami.floral_warfare.common.entity.living.plants.fila.ElectroPea;
-import nokunami.floral_warfare.common.entity.living.plants.pepper.FirePea;
-import nokunami.floral_warfare.common.entity.living.plants.reinforce.*;
-import nokunami.floral_warfare.common.entity.living.plants.spear.Cattail;
-import nokunami.floral_warfare.common.entity.living.plants.special.ScatterTail;
-import nokunami.floral_warfare.common.entity.living.plants.sprout.*;
-import nokunami.floral_warfare.common.entity.living.plants.winter.FrostPea;
-import nokunami.floral_warfare.common.entity.living.plants.winter.IceShroom;
-import nokunami.floral_warfare.common.entity.living.plants.winter.Snowpea;
-import nokunami.floral_warfare.common.entity.living.zombies.basic.Browncoat;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.CabbagePult;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.CherryBomb;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.ExplodeONut;
+import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
+import nokunami.floral_warfare.common.entity.plants.basic.enforce.Chomper;
+import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
+import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
+import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.FrostPea;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.SnowPea;
+import nokunami.floral_warfare.common.entity.zombies.basic.Browncoat;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.CabbageProjectile;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
@@ -74,7 +78,7 @@ public class FWEntityTypes {
             () -> EntityType.Builder.<KernelProjectile>of(KernelProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).build("kernel_projectile"));
 
     public static final RegistryObject<EntityType<MelonProjectile>> MELON_PROJECTILE = ENTITY.register("melon_projectile",
-            () -> EntityType.Builder.<MelonProjectile>of(MelonProjectile::new, MobCategory.MISC).sized(0.4F, 0.4F).build("melon_projectile"));
+            () -> EntityType.Builder.<MelonProjectile>of(MelonProjectile::new, MobCategory.MISC).sized(0.45F, 0.45F).build("melon_projectile"));
 
     public static final RegistryObject<EntityType<ElectroPeaProjectile>> ELECTRO_PEA_PROJECTILE = ENTITY.register("electro_pea_projectile",
             () -> EntityType.Builder.<ElectroPeaProjectile>of(ElectroPeaProjectile::new, MobCategory.MISC).sized(0.2F, 0.2F).build("electro_pea_projectile"));
@@ -87,6 +91,9 @@ public class FWEntityTypes {
 
     public static final RegistryObject<EntityType<ScatterPumpkinSeedProjectile>> SCATTER_PUMPKAT_SEED = ENTITY.register("scatter_pumpkin_seed",
             () -> EntityType.Builder.<ScatterPumpkinSeedProjectile>of(ScatterPumpkinSeedProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).build("scatter_pumpkin_seed"));
+
+    public static final RegistryObject<EntityType<SolarPeaProjectile>> SOLAR_PEA_PROJECTILE = ENTITY.register("solar_pea_projectile",
+            () -> EntityType.Builder.<SolarPeaProjectile>of(SolarPeaProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).build("solar_pea_projectile"));
 
     public static final RegistryObject<EntityType<SunBombProjectile>> SUN_BOMB = ENTITY.register("sun_bomb",
             () -> EntityType.Builder.<SunBombProjectile>of(SunBombProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("sun_bomb"));
@@ -115,10 +122,10 @@ public class FWEntityTypes {
             () -> EntityType.Builder.of(WallNut::new, MobCategory.MISC).sized(0.75F, 0.9F).build("wall_nut"));
     public static final RegistryObject<EntityType<PotatoMine>> POTATO_MINE = ENTITY.register("potato_mine",
             () -> EntityType.Builder.of(PotatoMine::new, MobCategory.MISC).sized(0.75F, 0.9F).build("potato_mine"));
-    public static final RegistryObject<EntityType<Snowpea>> SNOWPEA = ENTITY.register("snowpea",
-            () -> EntityType.Builder.of(Snowpea::new, MobCategory.MISC).sized(0.75F, 0.9F).build("snowpea"));
+    public static final RegistryObject<EntityType<SnowPea>> SNOW_PEA = ENTITY.register("snow_pea",
+            () -> EntityType.Builder.of(SnowPea::new, MobCategory.MISC).sized(0.75F, 0.9F).build("snow_pea"));
     public static final RegistryObject<EntityType<Chomper>> CHOMPER = ENTITY.register("chomper",
-            () -> EntityType.Builder.of(Chomper::new, MobCategory.MISC).sized(0.75F, 0.9F).build("chomper"));
+            () -> EntityType.Builder.of(Chomper::new, MobCategory.MISC).sized(0.9F, 1.2F).build("chomper"));
     public static final RegistryObject<EntityType<Repeater>> REPEATER = ENTITY.register("repeater",
             () -> EntityType.Builder.of(Repeater::new, MobCategory.MISC).sized(0.75F, 0.9F).build("repeater"));
 
@@ -178,11 +185,11 @@ public class FWEntityTypes {
 //            () -> EntityType.Builder.of(MagnetShroom::new, MobCategory.MISC).sized(0.75F, 0.9F).build("magnet_shroom"));
 
     public static final RegistryObject<EntityType<CabbagePult>> CABBAGE_PULT = ENTITY.register("cabbage_pult",
-            () -> EntityType.Builder.of(CabbagePult::new, MobCategory.MISC).sized(0.75F, 0.9F).build("cabbage_pult"));
+            () -> EntityType.Builder.of(CabbagePult::new, MobCategory.MISC).sized(0.5F, 0.8F).build("cabbage_pult"));
 //    public static final RegistryObject<EntityType<FlowerPot>> FLOWER_POT = ENTITY.register("flower_pot",
 //            () -> EntityType.Builder.of(FlowerPot::new, MobCategory.MISC).sized(0.8F, 0.5F).build("flower_pot"));
-//    public static final RegistryObject<EntityType<KernelPult>> KERNEL_PULT = ENTITY.register("kernel_pult",
-//            () -> EntityType.Builder.of(KernelPult::new, MobCategory.MISC).sized(0.75F, 0.9F).build("kernel_pult"));
+    public static final RegistryObject<EntityType<KernelPult>> KERNEL_PULT = ENTITY.register("kernel_pult",
+            () -> EntityType.Builder.of(KernelPult::new, MobCategory.MISC).sized(0.5F, 0.8F).build("kernel_pult"));
 //    public static final RegistryObject<EntityType<CoffeeBean>> COFFEE_BEAN = ENTITY.register("coffee_bean",
 //            () -> EntityType.Builder.of(CoffeeBean::new, MobCategory.MISC).sized(0.5F, 0.4F).build("coffee_bean"));
 //    public static final RegistryObject<EntityType<Garlic>> GARLIC = ENTITY.register("garlic",
@@ -191,19 +198,19 @@ public class FWEntityTypes {
 //            () -> EntityType.Builder.of(UmbrellaLeaf::new, MobCategory.MISC).sized(0.75F, 0.9F).build("umbrella_leaf"));
 //    public static final RegistryObject<EntityType<Marigold>> MARIGOLD = ENTITY.register("marigold",
 //            () -> EntityType.Builder.of(Marigold::new, MobCategory.MISC).sized(0.75F, 0.9F).build("marigold"));
-//    public static final RegistryObject<EntityType<MelonPult>> MELON_PULT = ENTITY.register("melon_pult",
-//            () -> EntityType.Builder.of(MelonPult::new, MobCategory.MISC).sized(0.75F, 0.9F).build("melon_pult"));
+    public static final RegistryObject<EntityType<MelonPult>> MELON_PULT = ENTITY.register("melon_pult",
+            () -> EntityType.Builder.of(MelonPult::new, MobCategory.MISC).sized(0.6F, 0.75F).build("melon_pult"));
 
     public static final RegistryObject<EntityType<GatlingPea>> GATLING_PEA = ENTITY.register("gatling_pea",
             () -> EntityType.Builder.of(GatlingPea::new, MobCategory.MISC).sized(0.75F, 1.2F).build("gatling_pea"));
-//    public static final RegistryObject<EntityType<TwinSunflower>> TWIN_SUNFLOWER = ENTITY.register("twin_sunflower",
-//            () -> EntityType.Builder.of(TwinSunflower::new, MobCategory.MISC).sized(0.75F, 0.9F).build("twin_sunflower"));
+    public static final RegistryObject<EntityType<TwinSunflower>> TWIN_SUNFLOWER = ENTITY.register("twin_sunflower",
+            () -> EntityType.Builder.of(TwinSunflower::new, MobCategory.MISC).sized(0.75F, 0.9F).build("twin_sunflower"));
 //    public static final RegistryObject<EntityType<GloomShroom>> GLOOM_SHROOM = ENTITY.register("gloom_shroom",
 //            () -> EntityType.Builder.of(GloomShroom::new, MobCategory.MISC).sized(0.75F, 0.6F).build("gloom_shroom"));
     public static final RegistryObject<EntityType<Cattail>> CATTAIL = ENTITY.register("cattail",
             () -> EntityType.Builder.of(Cattail::new, MobCategory.MISC).sized(0.75F, 0.6F).build("cattail"));
-//    public static final RegistryObject<EntityType<WinterMelon>> WINTER_MELON = ENTITY.register("winter_melon",
-//            () -> EntityType.Builder.of(WinterMelon::new, MobCategory.MISC).sized(0.75F, 0.6F).build("winter_melon"));
+    public static final RegistryObject<EntityType<WinterMelon>> WINTER_MELON = ENTITY.register("winter_melon",
+            () -> EntityType.Builder.of(WinterMelon::new, MobCategory.MISC).sized(0.6F, 0.75F).build("winter_melon"));
 //    public static final RegistryObject<EntityType<GoldMagnet>> GOLD_MAGNET = ENTITY.register("gold_magnet",
 //            () -> EntityType.Builder.of(GoldMagnet::new, MobCategory.MISC).sized(0.75F, 0.9F).build("gold_magnet"));
 //    public static final RegistryObject<EntityType<Spikerock>> SPIKEROCK = ENTITY.register("spikerock",
@@ -233,7 +240,15 @@ public class FWEntityTypes {
     public static final RegistryObject<EntityType<Ampliflower>> AMPLIFLOWER = ENTITY.register("ampliflower",
             () -> EntityType.Builder.of(Ampliflower::new, MobCategory.MISC).sized(0.75F, 1.1F).build("ampliflower"));
 
+    public static final RegistryObject<EntityType<SolarPea>> SOLAR_PEA = ENTITY.register("solar_pea",
+            () -> EntityType.Builder.of(SolarPea::new, MobCategory.MISC).sized(0.75F, 0.9F).build("solar_pea"));
 
+    public static final RegistryObject<EntityType<Snapdragon>> SNAPDRAGON = ENTITY.register("snapdragon",
+            () -> EntityType.Builder.of(Snapdragon::new, MobCategory.MISC).sized(0.9F, 1.65F).build("snapdragon"));
+
+
+
+    // Zombies
     public static final RegistryObject<EntityType<Browncoat>> BROWN_COAT = ENTITY.register("brown_coat",
             () -> EntityType.Builder.of(Browncoat::new, MobCategory.MISC).sized(0.6F, 1.8F).build("brown_coat"));
 

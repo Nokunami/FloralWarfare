@@ -6,10 +6,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.appease.Repeater;
+import nokunami.floral_warfare.client.animations.RepeaterAnimation;
+import nokunami.floral_warfare.common.entity.plants.basic.appease.Repeater;
+import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
 public class RepeaterModel<T extends Repeater> extends AbstractPeashooterModel<T> {
 	private final ModelPart eyeBrows;
@@ -28,10 +29,10 @@ public class RepeaterModel<T extends Repeater> extends AbstractPeashooterModel<T
 	}
 
 	public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshdefinition = AbstractPeashooterModel.createMesh();
+        MeshDefinition meshdefinition = AbstractPeashooterModel.createMesh(ModelType.DEFAULT);
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition head = partdefinition.getChild("bone").getChild("stemBase").getChild("stem").getChild("head");
+        PartDefinition head = partdefinition.getChild("bone").getChild("stemBase").getChild("stem").getChild("neckBase").getChild("head");
         PartDefinition eyeBrows = head.addOrReplaceChild("eyeBrows", CubeListBuilder.create(), PartPose.ZERO);
         eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create()
                 .texOffs(0, 20).addBox(-1.75F, -1, -0.25F, 2, 1, 3, noDeform), PartPose.offset(3, -3, -4));
@@ -50,12 +51,18 @@ public class RepeaterModel<T extends Repeater> extends AbstractPeashooterModel<T
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-    public void resetPosRot() {
-        super.resetPosRot();
-        FWModelUtils.setDefaults(eyeBrows);
-        FWModelUtils.defaultPos(leftBrow, 3, -3, -4);
-        FWModelUtils.defaultPos(rightBrow, -3, -3, -4);
-        FWModelUtils.defaultPos(backLeafTop, 0, -4, 4);
-        FWModelUtils.setDefaults(backLeafBottom, 0, -2.25, 4, -0.9599, 0, 0);
-    }
+	@Override
+	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+		super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+		animate(entity.spawnAnim, RepeaterAnimation.spawnUnique, ageInTicks);
+	}
+
+	public void resetPosRot(float partialTicks, T entity) {
+        super.resetPosRot(partialTicks, entity);
+		setZero(eyeBrows);
+		setPart(leftBrow).pos(3, -3, -4);
+		setPart(rightBrow).pos(-3, -3, -4);
+		setPart(backLeafTop).pos(0, -4, 4);
+		setPart(backLeafBottom).posRot(0, -2.25, 4, -0.9599, 0, 0);
+	}
 }

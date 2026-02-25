@@ -5,18 +5,19 @@ package nokunami.floral_warfare.client.model.plants;// Made with Blockbench 5.0.
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.HierarchicalModel;
+import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.PlanternAnimation;
-import nokunami.floral_warfare.client.model.FWModelUtils;
-import nokunami.floral_warfare.common.entity.living.plants.enlighten.Plantern;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
+import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.FWModelUtils.noDeform;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
 
-public class PlanternModel<T extends Plantern> extends HierarchicalModel<T> {
+public class PlanternModel<T extends Plantern> extends FWHierarchicalModel<T> implements HeadedModel {
     private final ModelPart bone;
     private final ModelPart stem;
     private final ModelPart frame;
@@ -123,21 +124,6 @@ public class PlanternModel<T extends Plantern> extends HierarchicalModel<T> {
 
 	@Override
 	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        FWModelUtils.defaultBone(bone);
-        FWModelUtils.setDefaults(stem);
-        FWModelUtils.setDefaults(frame);
-        FWModelUtils.defaultPos(head, 0, -12.5, 0);
-        FWModelUtils.setDefaults(eyes);
-        FWModelUtils.defaultPos(leaves, 0, -16, 0);
-        FWModelUtils.defaultPos(frameLeaf1, 0, 1, 0);
-        FWModelUtils.defaultPos(leaf1, -4, -0.5, -4);
-        FWModelUtils.setDefaults(frameLeaf2, 0, 1, 0, 0, -1.5708, 0);
-        FWModelUtils.defaultPos(leaf2, -4, -0.5, -4);
-        FWModelUtils.setDefaults(frameLeaf3, 0, 1, 0, 0, 1.5708, 0);
-        FWModelUtils.defaultPos(leaf3, -4, -0.5, -4);
-        FWModelUtils.setDefaults(frameLeaf4, 0, 1, 0, 0, 3.1416, 0);
-        FWModelUtils.defaultPos(leaf4, -4, -0.5, -4);
-
         if (entity.isPlantAlive()) {
             head.yRot = netHeadYaw * ((float)Math.PI / 180F);
             head.xRot = headPitch * ((float)Math.PI / 180F);
@@ -149,12 +135,41 @@ public class PlanternModel<T extends Plantern> extends HierarchicalModel<T> {
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 
+    @Override public @NotNull ModelPart root() { return bone; }
+
+    @Override public @NotNull ModelPart getHead() { return frame; }
+
     @Override
-    public @NotNull ModelPart root() {
-        return bone;
+    public void resetPosRot(float partialTicks, T entity) {
+        setBone(bone);
+        setZero(stem);
+        setZero(frame);
+        setPart(head).pos(0, -12.5, 0);
+        setZero(eyes);
+        setPart(leaves).pos(0, -16, 0);
+        setPart(frameLeaf1).pos(0, 1, 0);
+        setPart(leaf1).pos(-4, -0.5, -4);
+        setPart(frameLeaf2).posRot(0, 1, 0, 0, -1.5708, 0);
+        setPart(leaf2).pos(-4, -0.5, -4);
+        setPart(frameLeaf3).posRot(0, 1, 0, 0, 1.5708, 0);
+        setPart(leaf3).pos(-4, -0.5, -4);
+        setPart(frameLeaf4).posRot(0, 1, 0, 0, 3.1416, 0);
+        setPart(leaf4).pos(-4, -0.5, -4);
+    }
+
+    @Override
+    public void extraAnim(T entity, FWModelProperties properties) {
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
+
     }
 }

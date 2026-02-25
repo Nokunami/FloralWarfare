@@ -3,10 +3,10 @@ package nokunami.floral_warfare.common.item;
 import com.google.common.collect.Maps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -29,9 +29,11 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.living.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.living.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.registries.FWGameRules;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -104,29 +106,28 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
-//        if (getSunCost() > 0) tooltip.add(Component.translatableWithFallback("desc." + FWID + ".packet.sun_cost", "Sun Cost: ", getSunCost()).withStyle(ChatFormatting.GOLD));
-
-        if (level != null) {
-            if (defaultType != null) {
-                var packetPlant = getType(stack.getOrCreateTag()).create(level);
-                if (packetPlant instanceof BasePlant plant/* && plant.getSunCost() > 0*/)
-                    tooltip.add(Component.translatableWithFallback("desc." + FWID + ".packet.sun_cost", "Sun Cost: ", plant.getSunCost()).withStyle(ChatFormatting.GOLD));
+        if (level != null && defaultType != null) {
+            var packetPlant = getType(stack.getOrCreateTag()).create(level);
+            if (packetPlant instanceof BasePlant plant) {
+                tooltip.add(Component.translatableWithFallback("desc." + FWID + ".packet.sun_cost", "Sun Cost: ", plant.getSunCost()).withStyle(ChatFormatting.GOLD));
+                if (!MobUtil.famTLid(plant.getType()).equals("none")) tooltip.add(MobUtil.plantFam(plant.getType()));
             }
         }
 
         CompoundTag tag = stack.getOrCreateTag();
-        Minecraft mc = Minecraft.getInstance();
-        boolean hasShiftDown = mc.player != null && mc.player.isSecondaryUseActive();
+        boolean hasShiftDown = Screen.hasShiftDown();
         if (tag.getBoolean("ModifiedPacket")) {
-            if (tag.contains("Gardener"))
-                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.gardener", "Grown by %s", tag.getString("Gardener")).withStyle(ChatFormatting.GRAY));
-            if (tag.contains("GardenerUUID") && hasShiftDown)
-                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.gardener_uuid", "GardenerUUID: %s", tag.getUUID("GardenerUUID")).withStyle(ChatFormatting.DARK_GRAY));
-            if (tag.contains("Owner"))
-                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.owner", "Owned by %s", tag.getString("Owner")).withStyle(ChatFormatting.GRAY));
-            if (tag.contains("OwnerUUID") && hasShiftDown)
-                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.owner_uuid", "OwnerUUID: %s", tag.getUUID("OwnerUUID")).withStyle(ChatFormatting.DARK_GRAY));
-            if (tag.contains("Gardener") || tag.contains("Owner")) tooltip.add(CommonComponents.space());
+            if (tag.contains("GardenerName"))
+                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.gardener", "Grown by %s", tag.getString("GardenerName")).withStyle(ChatFormatting.GRAY));
+            if (tag.contains("Gardener") && hasShiftDown)
+                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.gardener_uuid", "GardenerUUID: %s", tag.getUUID("Gardener")).withStyle(ChatFormatting.DARK_GRAY));
+            if (tag.contains("OwnerName"))
+                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.owner", "Owner: %s", tag.getString("OwnerName")).withStyle(ChatFormatting.GRAY));
+            if (tag.contains("Owner") && hasShiftDown)
+                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.owner_uuid", "OwnerUUID: %s", tag.getUUID("Owner")).withStyle(ChatFormatting.DARK_GRAY));
+            if (tag.contains("Gardener") || tag.contains("Owner")) tooltip.add(Component.literal("===").withStyle(ChatFormatting.BLUE));
+            if (tag.contains("PlantExp"))
+                tooltip.add(Component.literal("|").append(Component.translatableWithFallback("desc.floral_warfare.packet.plant_exp", "Exp: %s", tag.getInt("PlantExp"))).withStyle(ChatFormatting.GRAY));
             if (tag.contains("Caffeinated"))
                 tooltip.add(Component.literal("|").append(Component.translatableWithFallback("desc.floral_warfare.packet.caffeinated", "Caffeinated")).withStyle(ChatFormatting.GRAY));
             if (tag.contains("Morale"))
@@ -212,10 +213,7 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
                 if (deductSun(player, plant.getSunCost())) {
                     if (stack.getOrCreateTag().contains("ModifiedPacket")) plantWithData((ServerLevel) level, stack, pos);
                     else entityType.spawn((ServerLevel) level, stack.getTag(), getConsumer((ServerLevel) level, stack, player, hand), pos, MobSpawnType.SPAWN_EGG, true, true);
-                    if (!player.getAbilities().instabuild) {
-//                        stack.shrink(1);
-                        player.getCooldowns().addCooldown(this, getCooldown());
-                    }
+                    addCooldown(player, this);
                     SoundEvent soundEvent = plant.getPacketSound();
                     level.playSound(null, pos, soundEvent, SoundSource.PLAYERS, 0.5F, 1);
                     return InteractionResultHolder.sidedSuccess(createEmptyPacket(stack, player, new ItemStack(FWItems.SEED_PACKET.get())), level.isClientSide());
@@ -257,6 +255,10 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
 //        return plantingFailed(player, hand, true);
 //    }
 
+    public void addCooldown(Player player, Item item) {
+        if (!(player.getAbilities().instabuild || FWGameRules.disableSeedPacketCooldown(player.level()))) player.getCooldowns().addCooldown(item, getCooldown());
+    }
+
     protected ItemStack createEmptyPacket(ItemStack pBottleStack, Player pPlayer, ItemStack pFilledBottleStack) {
         pPlayer.awardStat(Stats.ITEM_USED.get(this));
         if (pPlayer.getAbilities().instabuild) return pBottleStack;
@@ -265,11 +267,12 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
 
     public InteractionResult plantOnPlant(Level level, Player player, InteractionHand hand, ItemStack stack, Entity plant, Entity target, EntityType<?> entityType, boolean pot) {
         entityType.spawn((ServerLevel)level, stack.getTag(), getConsumer((ServerLevel) level, stack, player, hand), target.blockPosition(), MobSpawnType.SPAWN_EGG, pot, false);
-        if (!player.getAbilities().instabuild) {
-            player.getUseItem().shrink(1);
-            player.getCooldowns().addCooldown(this, getCooldown());
-            player.addItem(new ItemStack(FWItems.SEED_PACKET.get()));
-        }
+//        if (!player.getAbilities().instabuild) {
+//            player.getUseItem().shrink(1);
+//            player.getCooldowns().addCooldown(this, getCooldown());
+//            player.addItem(new ItemStack(FWItems.SEED_PACKET.get()));
+//        }
+        addCooldown(player, this);
         level.playSound(null, plant.blockPosition(), FWSounds.PLANTING.get(), SoundSource.PLAYERS, 0.5F, 1);
         return InteractionResult.SUCCESS;
     }
@@ -287,33 +290,28 @@ public class SeedPacketItem extends Item /*implements PacketItem*/ {
         return InteractionResultHolder.fail(player.getItemInHand(hand));
     }
 
-    public int getCooldown() {
-        return cooldown;
-    }
-
-//    public boolean deductSun(Player player) {
-//        return deductSun(player, sunCost);
-//    }
+    public int getCooldown() { return cooldown; }
 
     public boolean deductSun(Player player, int cost) {
-        return tryTakeItems(player, new ItemStack(FWItems.SUN.get(), cost));
+        return tryTakeItems(player, cost);
     }
 
     /// Credits: Crops 'n' Corpses ItemUtils
-    public static boolean tryTakeItems(Player player, ItemStack stack) {
+    public static boolean tryTakeItems(Player player, int cost) {
+        ItemStack sun = new ItemStack(FWItems.SUN.get(), cost);
         if (player.getAbilities().instabuild) return true;
         List<ItemStack> stacks = new ArrayList<>();
         for (ItemStack item : player.getInventory().items) {
-            if (ItemStack.isSameItem(item, stack)) {
+            if (ItemStack.isSameItem(item, sun)) {
                 stacks.add(item);
             }
         }
-        if (stacks.stream().mapToInt(ItemStack::getCount).sum() >= stack.getCount()) {
-            int count = stack.getCount();
+        if (stacks.stream().mapToInt(ItemStack::getCount).sum() >= sun.getCount()) {
+            int count = sun.getCount();
             int iteration = 0;
             while (count > 0) {
                 count -= stacks.get(iteration).getCount();
-                player.getInventory().removeItem(player.getInventory().findSlotMatchingItem(stacks.get(iteration)), Math.min(stack.getCount(), stacks.get(iteration).getCount()));
+                player.getInventory().removeItem(player.getInventory().findSlotMatchingItem(stacks.get(iteration)), Math.min(sun.getCount(), stacks.get(iteration).getCount()));
                 iteration++;
             }
             return true;

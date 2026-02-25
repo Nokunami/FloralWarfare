@@ -8,7 +8,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.ScatterTailModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.special.ScatterTail;
+import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
 import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)

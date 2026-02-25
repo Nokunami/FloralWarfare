@@ -6,7 +6,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.FumeShroomModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
-import nokunami.floral_warfare.common.entity.living.plants.ail.FumeShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import org.jetbrains.annotations.NotNull;
 
 public class FumeShroomRenderer<T extends FumeShroom> extends PlantRenderer<T, FumeShroomModel<T>> {
@@ -19,7 +19,7 @@ public class FumeShroomRenderer<T extends FumeShroom> extends PlantRenderer<T, F
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
 //        boolean attacking = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5)) && entity.isAggressive();
         boolean attacking = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 15)) && entity.isAggressive();
-        int i = entity.isSleeping() || attacking ? 1 : 0;
+        int i = entity.isPlantSleeping() || attacking ? 1 : 0;
         if (entity.getSporeType() > 0) return FWTextureUtils.FUME_SHROOM_AIL[i];
         return FWTextureUtils.FUME_SHROOM[i];
     }
