@@ -8,8 +8,10 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.CameraShake;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSitGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
@@ -28,7 +30,6 @@ public class PotatoMine extends AbstractExplodingPlant {
 
     public PotatoMine(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.potatoMine);
         setFuseTime(280);
     }
 
@@ -60,7 +61,7 @@ public class PotatoMine extends AbstractExplodingPlant {
         super.tick();
         setFuseTime(Math.max(getFuseTime() - 1, 0));
         if (getFuseTime() <= 0 && !isPrimed()) {
-            sendAnimEvent(4);
+            broadcastAnimEvent(4);
             setPrimed(true);
             playSound(FWSounds.DIRT_RISE.get());
         }
@@ -68,11 +69,12 @@ public class PotatoMine extends AbstractExplodingPlant {
         Set<Mob> hitSet = new HashSet<>(level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(10), c -> c instanceof Enemy || getTarget() == c));
         if (isPrimed()) {
             if (detectorTick == 1) delayTick = 1; else if (detectorTick == 0) delayTick = 0;
-            float step = detectorTick < 1 && delayTick != 1 ? 0.1F : -0.1F;
+            float step = detectorTick < 1 && delayTick != 1 ? -0.1F : 0.1F;
             if (!hitSet.isEmpty()) {
                 for (Mob target : hitSet) {
                     float mobDist = Math.max(target.distanceTo(this)/10, 0.1F);
-                    step = detectorTick < 1 && delayTick != 1 ? mobDist : -mobDist;
+//                    step = detectorTick < 1 && delayTick != 1 ? mobDist : -mobDist;
+                    step = detectorTick < 1 && delayTick != 1 ? -mobDist : mobDist;
                 }
             }
             detectorTick = Mth.clampedLerp(0, 1, detectorTick + step);
@@ -85,14 +87,21 @@ public class PotatoMine extends AbstractExplodingPlant {
     }
 
     @Override
-    public void syncedActions() {
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.potatoMine, PacketCooldown.potatoMine);
+    }
+
+    @Override
+    public void syncedActions(int id) {
         level().addParticle(FWParticles.SPUDOW.get(), getX(), getY(), getZ(), 0, 0, 0);
+        super.syncedActions(id);
     }
 
     @Override
     public void explode(double damage) {
         super.explode(damage);
-        sendSyncedActionsEvent();
+        broadcastSyncedActionsEvent();
         CameraShake.cameraShake(level(), position(), 6, 0.1, 5, 6);
         genericExplode(1.5, 3, 1.5, FWDamageTypes.BOMBARD, (float) damage, FWSounds.SPUDOW, 1, (random.nextFloat() - random.nextFloat()) * 0.15F + 1, true);
     }

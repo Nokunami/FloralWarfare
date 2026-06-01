@@ -33,6 +33,7 @@ public class PoiSearcher {
                 searchOrigin,
                 128,
                 PoiManager.Occupancy.ANY
+//                PoiManager.Occupancy.IS_OCCUPIED
         );
 
         // 3. Calculate distance if found

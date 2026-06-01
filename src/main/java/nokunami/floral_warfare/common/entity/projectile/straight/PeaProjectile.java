@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,33 +14,43 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
-import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWEffects;
-import nokunami.floral_warfare.common.registries.FWParticles;
-import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
+import nokunami.floral_warfare.common.registries.*;
 import org.jetbrains.annotations.NotNull;
 
-public class PeaProjectile extends BasePlantProjectile {
+import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
+
+public class PeaProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> PEA_TYPE = SynchedEntityData.defineId(PeaProjectile.class, EntityDataSerializers.INT);
 
-    public PeaProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
+    public PeaProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
+
+    public static PeaProjectile instance(LivingEntity pShooter, Level level) {
+        PeaProjectile projectile = new PeaProjectile(FWEntityTypes.Projectiles.PEA.get(), level);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - 0.1, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        return projectile;
     }
 
-    public PeaProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
-        this(type, level);
-        setPos(pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ());
-        setOwner(pShooter);
+    @Override
+    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("PeaType", getPeaType());
     }
+
+    @Override
+    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setPeaType(tag.getInt("PeaType"));
+    }
+
+    public int getPeaType() { return entityData.get(PEA_TYPE); }
+    public void setPeaType(int type) { entityData.set(PEA_TYPE, type); }
 
     public void shootPea(BasePlant pShooter, int type, float velocity, double damage) {
-        setBaseDamage(damage);
-        setType(type);
+        setType(type, damage, pShooter);
         shootStraightProjectile(pShooter, velocity, -0.2);
     }
 
@@ -51,27 +60,23 @@ public class PeaProjectile extends BasePlantProjectile {
         entityData.define(PEA_TYPE, 0);
     }
 
-    public void setType(int type) {
+    public void setType(int type, double damage, Entity entity) {
         setPeaType(getPeaType() + type);
+        int bonus = 0;
 
         setDamageSource(FWDamageTypes.APPEASE);
         if (getPeaType() <= -1) {
+            bonus = Mth.clamp(entity.getTicksFrozen() / entity.getTicksRequiredToFreeze(), 0, 3);
             setDamageSource(FWDamageTypes.WINTER);
-        }
-        if (getPeaType() >= 1) {
+            setImpactSound(FWSounds.PEA_SPLAT_FREEZE);
+        } else if (getPeaType() >= 1) {
+            bonus = type;
             setDamageSource(FWDamageTypes.PEPPER);
-            setImpactSound(FWSounds.FIRE_PEA_IGNITE.get());
+            setImpactSound(FWSounds.FIRE_PEA_IGNITE);
         } else {
-            setImpactSound(FWSounds.GENERIC_SPLAT.get());
+            setImpactSound(FWSounds.PEA_SPLAT);
         }
-    }
-
-    public int getPeaType() {
-        return entityData.get(PEA_TYPE);
-    }
-
-    public void setPeaType(int type) {
-        entityData.set(PEA_TYPE, type);
+        setBaseDamage(damage + bonus);
     }
 
     @Override
@@ -93,23 +98,20 @@ public class PeaProjectile extends BasePlantProjectile {
                         -vec3.x/f, -vec3.y/f, -vec3.z/f);
 
         if (isOnFire() && peaType < 2) {
-            setType(getPeaType() + 1);
+            setType(getPeaType() + 1, getBaseDamage(), getBackupOwner());
             setRemainingFireTicks(0);
         }
 
         BlockState blockstate = level().getBlockState(blockPosition());
         if ((peaType > 0 && (isInWaterOrRain() || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType)))) || blockstate.is(Blocks.POWDER_SNOW)) {
             clearFire();
-            setType(-1);
+            setType(-1, getBaseDamage(), getBackupOwner());
         }
 
         setPos(position().add(getDeltaMovement()));
     }
 
-    @Override
-    public boolean fireImmune() {
-        return getPeaType() > 0;
-    }
+    @Override public boolean fireImmune() { return getPeaType() > 0; }
 
     private ParticleOptions getParticle(boolean type) {
         boolean isCold = getPeaType() <= -1;
@@ -121,55 +123,33 @@ public class PeaProjectile extends BasePlantProjectile {
     @Override
     public void makeParticles() {
         Vec3 vec3 = getDeltaMovement();
-        level().addParticle(getParticle(true), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
-        level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
+        level().addParticle(getParticle(true), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0, 0, 0);
+        level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0, 0, 0);
     }
 
     @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        if (!getHitTrigger()) {
-            super.onHitEntity(result);
-            Entity entity = result.getEntity();
-            double damage = getBaseDamage();
-            if (getPeaType() <= -2) {
-                if (entity instanceof LivingEntity living) {
-                    MobEffectInstance blazingBrand = living.getEffect(FWEffects.CHILLED_EFFECT.get());
-                    int i = 1;
-                    if (blazingBrand != null) {
-                        i += blazingBrand.getAmplifier();
-                        living.removeEffectNoUpdate(FWEffects.CHILLED_EFFECT.get());
-                    } else --i;
-
-                    i = Mth.clamp(i, 0, 6);
-                    MobEffectInstance effectinstance = new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 100, i, false, false, true);
-                    living.addEffect(effectinstance);
-                }
-            }
-            if (getPeaType() >= 1) damage *= (getPeaType() + 1);
-            if (getPeaType() >= 1) {
-                if (entity instanceof LivingEntity living) {
-                    living.setTicksFrozen(Math.max(entity.getTicksFrozen() - 140, 0));
-                    living.removeEffect(FWEffects.CHILLED_EFFECT.get());
-                    living.removeEffect(FWEffects.FREEZE_EFFECT.get());
-                }
-            }
-            if (entity instanceof LivingEntity l && l.isInvulnerableTo(getDamageSource())) {
-                damage = getBaseDamage();
-                setDamageSource(FWDamageTypes.APPEASE);
-            }
-            MobUtil.customHurt(entity, getDamageSource(), (float) damage);
+    public void handleDamageInvulnerability(Entity entity) {
+        if (entity.isInvulnerableTo(getDamageSource())) {
+            setType(0, getBaseDamage(), getBackupOwner());
+            setDamageSource(FWDamageTypes.APPEASE);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("PeaType", getPeaType());
-    }
+    public void doPostHurtEffects(LivingEntity target) {
+        super.doPostHurtEffects(target);
+        if (getPeaType() <= -2) {
+//            MobEffectInstance effect = target.getEffect(FWEffects.CHILLED_EFFECT.get());
+//            int i = 1;
+//            if (effect != null) {
+//                i += effect.getAmplifier();
+//                target.removeEffectNoUpdate(FWEffects.CHILLED_EFFECT.get());
+//            } else --i;
 
-    @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        setPeaType(tag.getInt("PeaType"));
+//            i = Mth.clamp(i, 0, 6);
+//            MobEffectInstance effectInst = new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 100, i, false, false, true);
+//            target.addEffect(effectInst);
+            effectUtil(target, FWEffects.CHILLED_EFFECT).increment(0, 6);
+        }
     }
 }

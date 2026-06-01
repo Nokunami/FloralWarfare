@@ -5,28 +5,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.StrafeFromDangerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.straight.ElectroPeaProjectile;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 public class ElectroPea extends AbstractPeashooter {
 
-    public ElectroPea(EntityType<? extends AbstractPeashooter> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.electroPea);
-    }
-
-    @Override
-    public void attackingGoals() {
-        goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this));
-        goalSelector.addGoal(1, new StrafeFromDangerGoal(this, 8));
-    }
+    public ElectroPea(EntityType<? extends AbstractPeashooter> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -40,24 +29,31 @@ public class ElectroPea extends AbstractPeashooter {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, 20, 30);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, tamed, 5, 8);
+        MobUtil.tamedHealthStat(this, 20, 30);
+        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 5, 8);
     }
 
     @Override
-    public boolean playIdleAnim() {
-        return !isAct() && super.playIdleAnim();
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.electroPea, PacketCooldown.electroPea);
+    }
+
+    @Override public boolean playIdleAnim() { return !isAct() && super.playIdleAnim(); }
+
+    @Override
+    public ActionConfig actConfig() {
+        return new ActionConfig(this)
+                .action(45, 20, 20)
+                .actStatus(true)
+//                .animDelay(12)
+//                .actionDelay(24, 24, 42)
+                ;
     }
 
     @Override
-    public ActionProperties actConfig() {
-//        return new ActionProperties(new ActionProperties.builder().animDelay(12).actStatus(true).actionDelay(24, 42));
-        return new ActionProperties().animDelay(12).actStatus(true).actionDelay(24, 24, 42);
-    }
-
-    @Override
-    public void performAttack(double damage) {
-        ElectroPeaProjectile pea = new ElectroPeaProjectile(FWEntityTypes.ELECTRO_PEA_PROJECTILE.get(), this, level());
+    public void performAction(double damage) {
+        ElectroPeaProjectile pea = ElectroPeaProjectile.instance(this, level());
         pea.setKnockback(0);
         pea.setPierceLevel((byte) 0);
         pea.shootPea(this, 0, 0.3F, damage);

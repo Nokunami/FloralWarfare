@@ -6,9 +6,12 @@ import net.minecraft.data.tags.FluidTagsProvider;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import nokunami.floral_warfare.common.tag.FWFluidTags;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
+
+import static nokunami.floral_warfare.compat.ModCheck.alexsCavesRL;
 
 public class FWFluidTagsGen extends FluidTagsProvider {
 
@@ -17,8 +20,9 @@ public class FWFluidTagsGen extends FluidTagsProvider {
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider pProvider) {
-        tag(FWFluidTags.FLUID_PLANT_TELEPORT_BLOCKLIST)
-                .add(Fluids.LAVA);
+    protected void addTags(HolderLookup.@NotNull Provider provider) {
+        tag(FWFluidTags.FLUID_PLANT_TELEPORT_BLACKLIST)
+                .add(Fluids.LAVA)
+                .addOptional(alexsCavesRL("acid"));
     }
 }

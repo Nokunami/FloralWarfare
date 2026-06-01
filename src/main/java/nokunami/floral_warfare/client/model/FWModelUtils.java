@@ -1,6 +1,8 @@
 package nokunami.floral_warfare.client.model;
 
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 public class FWModelUtils {
 
@@ -92,7 +94,6 @@ public class FWModelUtils {
 //    float cosRot12 = (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
 //    float cosRot2 = (Math.max(0, Mth.cos(limbSwing * swingM1 + Mth.PI)) + Math.min(0, Mth.cos(-limbSwing * swingM1 + Mth.PI))) * 2 * limbSwingAmount * rot2 / limit;
 
-
     /**
      * @param limbSwing1 model's limbSwing
      * @param swingModifier1 limbSwing modifier
@@ -134,5 +135,15 @@ public class FWModelUtils {
                 (Math.max(0, Mth.cos(limbSwing1 * swingModifier1 + Mth.PI)) + Math.max(0, Mth.cos(limbSwing2 * swingModifier2 + Mth.PI))) * mod * limbSwingAmount * swingAmountModifier / limit
         };
 //        (Math.max(0, Mth.cos(-limbSwing * swingM1)) + Math.min(0, Mth.cos(-limbSwing * swingM1))) * 2 * limbSwingAmount * rot12 / limit;
+    }
+
+    public static void baseLeafPhysicsAnim(ModelPart leaf, AbstractPlant entity, FWModelProperties properties) {
+        baseLeafPhysicsAnim(leaf, entity, properties, 30);
+    }
+    public static void baseLeafPhysicsAnim(ModelPart leaf, AbstractPlant entity, FWModelProperties properties, double limit) {
+        float fall = properties.fall();
+        float fallX = (float) (fall * Math.toRadians(limit));
+        leaf.xRot += fallX;
+        leaf.getAllParts().forEach(c -> c.xRot += fallX);
     }
 }

@@ -1,8 +1,19 @@
 package nokunami.floral_warfare.data.provider;
 
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
+import net.minecraftforge.client.model.generators.ConfiguredModel;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.registries.ForgeRegistries;
+import nokunami.floral_warfare.common.registries.FWBlocks;
+
+import java.util.function.Supplier;
+
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWBlockstateGen extends BlockStateProvider {
 
@@ -12,6 +23,66 @@ public class FWBlockstateGen extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+//        simpleBlock(FWBlocks.GARDEN_POT.get(), pot("garden_pot", id("block/garden_pot")));
+//        simpleBlock(FWBlocks.DIRT_GARDEN_POT.get(), pot("dirt_garden_pot", id("block/water_garden_pot")));
+//        simpleBlock(FWBlocks.WATER_GARDEN_POT.get(), pot("water_garden_pot", mcLoc("water_still")));
+        pot(FWBlocks.GARDEN_POT);
+        simpleBlockItem(FWBlocks.GARDEN_POT.get(), emptyPot(blockName(FWBlocks.GARDEN_POT)));
+        pot(FWBlocks.DIRT_GARDEN_POT, id("block/dirt_pot"));
+        pot(FWBlocks.WATER_GARDEN_POT, mcLoc("block/water_still"));
+//        simpleBlock(FWBlocks.ZEN_BEACON.get());
+        justParticle(FWBlocks.ZEN_BEACON);
+        builtinModel(FWBlocks.ZEN_BEACON);
+    }
 
+    public String itemName(Supplier<? extends Item> item) { return ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
+    public String blockName(Supplier<? extends Block> block) { return ForgeRegistries.BLOCKS.getKey(block.get()).getPath(); }
+
+    public void builtinModel(Supplier<? extends Block> block) {
+        itemModels().getBuilder(blockName(block)).parent(new ModelFile.UncheckedModelFile("builtin/entity"));
+    }
+
+    public void justParticle(Supplier<? extends Block> block) {
+        justParticle(block, id("block/" + blockName(block)), id("block/" + blockName(block) + "_particle"));
+    }
+    public void justParticle(Supplier<? extends Block> block, ResourceLocation particle) {
+        justParticle(block, id("block/" + blockName(block)), particle);
+    }
+    public void justParticle(Supplier<? extends Block> block, ResourceLocation blockModel, ResourceLocation particle) {
+        justParticle(block, blockModel.toString(), particle.toString());
+    }
+    public void justParticle(Supplier<? extends Block> block, String blockModel, String particle) {
+//        itemModels().getBuilder(blockName(block))
+////                .parent(new ModelFile.UncheckedModelFile("builtin/entity"))
+//                .texture("particle", particle)
+//        ;
+        getVariantBuilder(block.get()).partialState().setModels(new ConfiguredModel(new ModelFile.UncheckedModelFile(blockModel)));
+        models().getBuilder(blockName(block)).texture("particle", particle);
+    }
+
+    public void pot(Supplier<? extends Block> block) {
+        simpleBlock(block.get(), emptyPot(blockName(block)));
+    }
+    public void pot(Supplier<? extends Block> block, ResourceLocation content) {
+        simpleBlock(block.get(), contentPot(blockName(block), content));
+    }
+
+    public ModelFile emptyPot(String name) {
+        return models().withExistingParent(name, id("template_garden_pot"))
+                .texture("particle", id("block/garden_pot_particle"))
+                .texture("bottom", id("block/garden_pot_bottom"))
+                .texture("inside", id("block/garden_pot_inner"))
+                .texture("side", id("block/garden_pot_side"))
+                .texture("top", id("block/garden_pot_top"));
+    }
+
+    public ModelFile contentPot(String name, ResourceLocation texture) {
+        return models().withExistingParent(name, id("template_content_garden_pot"))
+                .texture("particle", id("block/garden_pot_particle"))
+                .texture("bottom", id("block/garden_pot_bottom"))
+                .texture("inside", id("block/garden_pot_inner"))
+                .texture("side", id("block/garden_pot_side"))
+                .texture("top", id("block/garden_pot_top"))
+                .texture("content", texture);
     }
 }

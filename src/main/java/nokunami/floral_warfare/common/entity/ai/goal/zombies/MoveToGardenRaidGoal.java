@@ -6,14 +6,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.gardenOps.FWServerLevelAccessor;
-import nokunami.floral_warfare.common.gardenOps.GardenRaids;
-import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.gardenOps.GardenRaid;
+import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+
+import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
 
 public class MoveToGardenRaidGoal<T extends AbstractBrainMuncher> extends Goal {
     private static final int RECRUITMENT_SEARCH_TICK_DELAY = 20;
@@ -33,7 +34,8 @@ public class MoveToGardenRaidGoal<T extends AbstractBrainMuncher> extends Goal {
     public boolean canUse() {
         return zombie.getTarget() == null && !zombie.isVehicle() && zombie.hasActiveRaid() && !zombie.getCurrentRaid().isOver() &&
 //                !((ServerLevel)zombie.level()).isVillage(zombie.blockPosition());
-                !((FWServerLevelAccessor) zombie.level()).FW$isGarden(zombie.blockPosition());
+//                !((FWServerLevelAccessor) zombie.level()).FW$isGarden(zombie.blockPosition());
+                !GRUtil((ServerLevel) zombie.level()).isGarden(zombie.blockPosition());
     }
 
     /**
@@ -41,7 +43,8 @@ public class MoveToGardenRaidGoal<T extends AbstractBrainMuncher> extends Goal {
      */
     public boolean canContinueToUse() {
         return zombie.hasActiveRaid() && !zombie.getCurrentRaid().isOver() && zombie.level() instanceof ServerLevel &&
-                !((FWServerLevelAccessor)zombie.level()).FW$isGarden(zombie.blockPosition());
+//                !((FWServerLevelAccessor)zombie.level()).FW$isGarden(zombie.blockPosition());
+                !GRUtil((ServerLevel) zombie.level()).isGarden(zombie.blockPosition());
     }
 
     /**
@@ -70,11 +73,11 @@ public class MoveToGardenRaidGoal<T extends AbstractBrainMuncher> extends Goal {
         if (pRaid.isActive()) {
             Set<AbstractBrainMuncher> set = Sets.newHashSet();
             List<AbstractBrainMuncher> list = zombie.level().getEntitiesOfClass(AbstractBrainMuncher.class, zombie.getBoundingBox().inflate(16.0D), (p_25712_)
-                    -> !p_25712_.hasActiveRaid() && GardenRaids.canJoinRaid(p_25712_, pRaid));
+                    -> !p_25712_.hasActiveRaid() && GardenRaidSavedData.canJoinRaid(p_25712_, pRaid));
             set.addAll(list);
 
             for(AbstractBrainMuncher raider : set) {
-                pRaid.joinRaid(pRaid.getCurrentWaveCount(), raider, null, true);
+                pRaid.joinRaid(pRaid.getWaveManagement().getCurrentWaveCount(), raider, null, true);
             }
         }
 

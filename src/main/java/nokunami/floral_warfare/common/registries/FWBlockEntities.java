@@ -16,7 +16,5 @@ public class FWBlockEntities {
     public static final RegistryObject<BlockEntityType<ZenBeaconBlockEntity>> ZEN_BEACON = BLOCK.register("zen_beacon",
             () -> BlockEntityType.Builder.of(ZenBeaconBlockEntity::new, FWBlocks.ZEN_BEACON.get()).build(null));
 
-    public static void register(IEventBus eventBus) {
-        BLOCK.register(eventBus);
-    }
+    public static void register(IEventBus eventBus) { BLOCK.register(eventBus); }
 }

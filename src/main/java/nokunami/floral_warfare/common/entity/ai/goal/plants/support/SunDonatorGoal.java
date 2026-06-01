@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.api.plantTypes.ISunProducer;
+import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

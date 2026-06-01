@@ -15,9 +15,9 @@ public class PeaSprout extends AbstractSprout {
     @Override
     public List<EntityType<?>> getRandomPlant() {
         return List.of(
-                FWEntityTypes.PEASHOOTER.get(),
-                FWEntityTypes.SNOW_PEA.get(),
-                FWEntityTypes.REPEATER.get()
+                FWEntityTypes.Plants.PEASHOOTER.get(),
+                FWEntityTypes.Plants.SNOW_PEA.get(),
+                FWEntityTypes.Plants.REPEATER.get()
         );
     }
 }

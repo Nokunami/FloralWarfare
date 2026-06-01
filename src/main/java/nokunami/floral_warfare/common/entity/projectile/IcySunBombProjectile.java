@@ -4,18 +4,19 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.ModParticleUtil;
+import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,19 +28,19 @@ public class IcySunBombProjectile extends AbstractSunBombProjectile {
         super(type, level);
     }
 
-    public IcySunBombProjectile(LivingEntity pShooter, Level pLevel) {
-        super(FWEntityTypes.ICY_SUN_BOMB.get(), pShooter, pLevel);
+    public static IcySunBombProjectile instance(LivingEntity pShooter, Level pLevel) {
+        IcySunBombProjectile projectile = new IcySunBombProjectile(FWEntityTypes.Projectiles.ICY_SUN_BOMB.get(), pLevel);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - 0.1, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        return projectile;
     }
 
     public void handleEntityEvent(byte pId) {
         if (pId == 3) {
-//            ParticleOptions particleoptions = this.getParticle();
-
             for(int i = 0; i < 8; ++i) {
-//                this.level().addParticle(particleoptions, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
-                ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
-                ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
-                ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
+                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
+                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
             }
         }
 
@@ -52,27 +53,23 @@ public class IcySunBombProjectile extends AbstractSunBombProjectile {
     @Override
     public void splash(List<Entity> entityList) {
         for (int j = 0; j < 6; j++) {
-            PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), true, 1);
+            PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), null, true, 1, 1);
         }
         for(Entity entity : entityList) {
-//            if (entity instanceof LivingEntity livingEntity && !(entity instanceof AbstractPlant)) {
-//                Entity var6 = getOwner();
-//                if (var6 instanceof LivingEntity living) {
-//                    MobUtil.customHurt(livingEntity, level().damageSources().mobProjectile(this, living), 2);
-//                }
-//            }
             if (entity instanceof AbstractPlant plant) {
                 if (plant.isPlantAlive()) {
                     plant.heal(plant.getMaxHealth() / 2);
-//                    plant.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 2));
-                } else if (plant instanceof BasePlant basePlant) {
-                    basePlant.revivePlant(4);
+                } else if (!plant.isPlantAlive()) {
+                    plant.revivePlant(4);
+                }
+                if (plant.getType().is(FWEntityTypeTags.WINTER_MINT)) {
+                    plant.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 400, 0));
+                    plant.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 400, 1));
                 }
             }
         }
         for(Entity entity : entityList) {
             if (entity instanceof LivingEntity livingEntity && !(entity instanceof AbstractPlant) && entity != getOwner()) {
-//                MobUtil.customHurt(livingEntity, FWDamageTypes.WINTER, getOwner() != null ? getOwner() : this, 0.25F);
                 livingEntity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 1200, 1));
             }
         }

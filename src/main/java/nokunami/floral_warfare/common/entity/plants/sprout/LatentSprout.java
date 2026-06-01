@@ -14,20 +14,20 @@ public class LatentSprout extends AbstractSprout {
 
     public List<EntityType<?>> getRandomPlant() {
         return List.of(
-                FWEntityTypes.SPROUT.get(),
-                FWEntityTypes.PEA_SPROUT.get(),
-                FWEntityTypes.SUN_SPROUT.get(),
-                FWEntityTypes.SNOW_PEA.get(),
-                FWEntityTypes.PLANTERN.get(),
-                FWEntityTypes.CATTAIL.get(),
-                FWEntityTypes.EXPLODE_O_NUT.get(),
-                FWEntityTypes.FIRE_PEA.get(),
-                FWEntityTypes.ELECTRO_PEA.get(),
-                FWEntityTypes.SCATTER_TAIL.get(),
-                FWEntityTypes.CURENDULA.get(),
-                FWEntityTypes.FROST_PEA.get(),
-                FWEntityTypes.AMPLIFLOWER.get(),
-                FWEntityTypes.SOLAR_PEA.get()
+                FWEntityTypes.Plants.SPROUT.get(),
+                FWEntityTypes.Plants.PEA_SPROUT.get(),
+                FWEntityTypes.Plants.SUN_SPROUT.get(),
+                FWEntityTypes.Plants.SNOW_PEA.get(),
+                FWEntityTypes.Plants.PLANTERN.get(),
+                FWEntityTypes.Plants.CATTAIL.get(),
+                FWEntityTypes.Plants.EXPLODE_O_NUT.get(),
+                FWEntityTypes.Plants.FIRE_PEA.get(),
+                FWEntityTypes.Plants.ELECTRO_PEA.get(),
+                FWEntityTypes.Plants.SCATTER_TAIL.get(),
+                FWEntityTypes.Plants.CURENDULA.get(),
+                FWEntityTypes.Plants.FROST_PEA.get(),
+                FWEntityTypes.Plants.AMPLIFLOWER.get(),
+                FWEntityTypes.Plants.SOLAR_PEA.get()
                 );
     }
 }

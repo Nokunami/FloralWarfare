@@ -1,13 +1,16 @@
 package nokunami.floral_warfare.data.provider;
 
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.common.data.SoundDefinition;
 import net.minecraftforge.common.data.SoundDefinitionsProvider;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
+import java.util.function.Supplier;
+
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWSoundsGen extends SoundDefinitionsProvider {
 
@@ -21,25 +24,29 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
         String eventSub = "subtitle.event." + FWID;
         String itemSub = "subtitle.item." + FWID;
 
-        add(FWSounds.FERTILIZE, definition().subtitle(entitySub + ".fertilize").with(plant("fertilize")));
-        add(FWSounds.GROWTH, definition().subtitle(entitySub + ".growth").with(plant("growth")));
+        add(FWSounds.FERTILIZE, definition().subtitle(getSub(FWSounds.FERTILIZE)).with(plant("fertilize")));
+        add(FWSounds.GROWTH, definition().subtitle(getSub(FWSounds.GROWTH)).with(plant("growth")));
 
-        add(FWSounds.PLANTING, definition().subtitle(entitySub + ".planting").with(plant("plant1"), plant("plant2")));
-        add(FWSounds.PLANTING_ALT, definition().subtitle(entitySub + ".planting_alt").with(plant("plant2")));
-        add(FWSounds.BUZZER, definition().subtitle(itemSub + ".buzzer").with(item("seed_packet/buzzer")));
-        add(FWSounds.GENERIC_SPLAT, definition().subtitle(entitySub + ".generic_splat")
+        add(FWSounds.PLANTING, definition().subtitle(getSub(FWSounds.PLANTING)).with(plant("plant1"), plant("plant2")));
+        add(FWSounds.SHOVELING, definition().subtitle(getSub(FWSounds.SHOVELING)).with(plant("plant2")));
+        add(FWSounds.BUZZER, definition().subtitle(getSub(FWSounds.BUZZER)).with(item("seed_packet/buzzer")));
+        add(FWSounds.GENERIC_SPLAT, definition().subtitle(getSub(FWSounds.GENERIC_SPLAT))
                 .with(plant("splat1"), plant("splat2"), plant("splat3")));
-        add(FWSounds.COLLECT_SUN, definition().subtitle(entitySub + ".collect_sun").with(plant("collect_sun")));
-        add(FWSounds.THROW, definition().subtitle(entitySub + ".throw").with(plant("throw1"), plant("throw2")));
-        add(FWSounds.PRODUCE_SUN, definition().subtitle(entitySub + ".produce_sun").with(plant("throw1")));
-        add(FWSounds.LIMBS_POP, definition().subtitle(entitySub + ".limb_pop").with(zombie("limb_pop")));
+        add(FWSounds.PEA_SPLAT, definition().subtitle(getSub(FWSounds.PEA_SPLAT))
+                .with(plant("pea/pea_splat1"), plant("pea/pea_splat2"), plant("pea/pea_splat3")));
+        add(FWSounds.PEA_SPLAT_FREEZE, definition().subtitle(getSub(FWSounds.PEA_SPLAT_FREEZE))
+                .with(plant("pea/pea_splat_freeze1"), plant("pea/pea_splat_freeze2"), plant("pea/pea_splat_freeze3")));
+        add(FWSounds.COLLECT_SUN, definition().subtitle(getSub(FWSounds.COLLECT_SUN)).with(plant("collect_sun")));
+        add(FWSounds.THROW, definition().subtitle(getSub(FWSounds.THROW)).with(plant("throw1"), plant("throw2")));
+        add(FWSounds.PRODUCE_SUN, definition().subtitle(getSub(FWSounds.PRODUCE_SUN)).with(plant("throw1")));
+        add(FWSounds.LIMBS_POP, definition().subtitle(getSub(FWSounds.LIMBS_POP)).with(zombie("limb_pop")));
 
-        add(FWSounds.RAID_SIREN, definition().subtitle(eventSub + ".raid_siren").with(event("garden_raid/siren")));
-        add(FWSounds.ZOMBIE_GROAN, definition().subtitle(entitySub + ".zombie_groan").with(
+        add(FWSounds.RAID_SIREN, definition().subtitle(getSub(FWSounds.RAID_SIREN)).with(event("garden_raid/siren")));
+        add(FWSounds.ZOMBIE_GROAN, definition().subtitle(getSub(FWSounds.ZOMBIE_GROAN)).with(
                 zombie("zombie_groan1"), zombie("zombie_groan2"), zombie("zombie_groan3"), zombie("zombie_groan4"), zombie("zombie_groan5"), zombie("zombie_groan6")));
-        add(FWSounds.ZOMBIE_BRAINS, definition().subtitle(entitySub + ".zombie_brains").with(
+        add(FWSounds.ZOMBIE_BRAINS, definition().subtitle(getSub(FWSounds.ZOMBIE_BRAINS)).with(
                 zombie("zombie_brains1"), zombie("zombie_brains2"), zombie("zombie_brains3")));
-        add(FWSounds.ZOMBIE_GULP, definition().subtitle(entitySub + ".zombie_gulp").with(zombie("zombie_gulp")));
+        add(FWSounds.ZOMBIE_GULP, definition().subtitle(getSub(FWSounds.ZOMBIE_GULP)).with(zombie("zombie_gulp")));
 
         add(FWSounds.PLASTIC_HIT, definition().subtitle(itemSub + ".plastic_hit").with(item("zombie_item/plastic_hit1"), item("zombie_item/plastic_hit2")));
         add(FWSounds.METAL_HIT, definition().subtitle(itemSub + ".metal_hit").with(item("zombie_item/metal_hit1"), item("zombie_item/metal_hit2")));
@@ -72,16 +79,23 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
                 .with(plant("pult/kernel_impact1"), plant("pult/kernel_impact2")));
         add(FWSounds.BUTTER_IMPACT, definition().subtitle(entitySub + ".butter_impact").with(plant("pult/butter_impact")));
         add(FWSounds.LANCER_IMPACT, definition().subtitle(entitySub + ".lancer_splat").with(plant("pult/lancer_splat")));
-        add(FWSounds.MELON_IMPACT, definition().subtitle(entitySub + ".melon_impact")
+        add(FWSounds.MELON_IMPACT_OLD, definition().subtitle(getSub(FWSounds.MELON_IMPACT_OLD))
+                .with(plant("pult/melon_impact_old1"), plant("pult/melon_impact_old2")));
+        add(FWSounds.MELON_IMPACT, definition().subtitle(getSub(FWSounds.MELON_IMPACT))
                 .with(plant("pult/melon_impact1"), plant("pult/melon_impact2")));
+        add(FWSounds.MELON_IMPACT_FREEZE, definition().subtitle(getSub(FWSounds.MELON_IMPACT_FREEZE))
+                .with(plant("pult/melon_impact_freeze1"), plant("pult/melon_impact_freeze2")));
 
         add(FWSounds.GATLING_PEA_SHOT, definition().subtitle(entitySub + ".gatling_pea_shot").with(plant("pea/gatling_pea_shot")));
     }
 
+
+    public static String getSub(Supplier<SoundEvent> soundEvent) { return getSub(soundEvent.get()); }
+    public static String getSub(SoundEvent soundEvent) { return "subtitles." + FWID + "." + soundEvent.getLocation().getPath(); }
     public static SoundDefinition.Sound plant(String name) { return modSound("entity/plants/" + name); }
     public static SoundDefinition.Sound zombie(String name) { return modSound("entity/zombies/" + name); }
     public static SoundDefinition.Sound event(String name) { return modSound("event/" + name); }
     public static SoundDefinition.Sound item(String name) { return modSound("item/" + name); }
 
-    public static SoundDefinition.Sound modSound(String name) { return sound(new ResourceLocation(FWID, name)); }
+    public static SoundDefinition.Sound modSound(String name) { return sound(id(name)); }
 }

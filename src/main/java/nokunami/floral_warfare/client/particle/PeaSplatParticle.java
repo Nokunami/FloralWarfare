@@ -37,7 +37,7 @@ public class PeaSplatParticle extends TextureSheetParticle {
 
         public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
             PeaSplatParticle particle = new PeaSplatParticle(level, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
-            particle.pickSprite(this.sprite);
+            particle.pickSprite(sprite);
             particle.scale(0.5F);
             return particle;
         }
@@ -48,7 +48,7 @@ public class PeaSplatParticle extends TextureSheetParticle {
 
         public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
             PeaSplatParticle particle = new PeaSplatParticle(level, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed);
-            particle.pickSprite(this.sprite);
+            particle.pickSprite(sprite);
             particle.scale(0.25F);
             return particle;
         }

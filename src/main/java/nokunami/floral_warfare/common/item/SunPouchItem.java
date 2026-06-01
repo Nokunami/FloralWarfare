@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.FWIdentifiers;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -22,9 +23,7 @@ public class SunPouchItem extends Item {
     static String tagName = "SunAmount";
     static int maxAmount = 1024;
 
-    public SunPouchItem() {
-        super(new Properties().stacksTo(1));
-    }
+    public SunPouchItem() { super(new Properties().stacksTo(1)); }
 
     @Override
     public boolean overrideStackedOnOther(@NotNull ItemStack stack, Slot slot, @NotNull ClickAction action, @NotNull Player player) {
@@ -65,11 +64,12 @@ public class SunPouchItem extends Item {
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag advanced) {
         if (getSun(stack) > 0)
 //            tooltip.add(Component.translatableWithFallback("item.floral_warfare.sun_pouch.sun_count_desc", "Sun: %s", getSun(stack)).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD).append(Component.translatableWithFallback()));
-            tooltip.add(Component.translatableWithFallback("item.floral_warfare.sun_pouch.sun_count", "Sun: ").withStyle(ChatFormatting.GRAY)
-                    .append(Component.translatableWithFallback("item.floral_warfare.sun_pouch.sun_count_", "%s", getSun(stack), maxAmount).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD))
-                    .append(Component.translatableWithFallback("item.floral_warfare.sun_pouch.sun_count_1", "/%s", maxAmount).withStyle(ChatFormatting.GOLD)));
-        tooltip.add(Component.translatableWithFallback("item.floral_warfare.sun_pouch.insert_desc", "[Left Click] to insert.").withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatableWithFallback("item.floral_warfare.sun_pouch.take_out_desc", "[Right Click] to take out.").withStyle(ChatFormatting.BLUE));
+//            tooltip.add(Component.translatableWithFallback(FWIdentifiers.sunPouchCountDesc, "Sun: ").withStyle(ChatFormatting.GRAY)
+//                    .append(Component.translatableWithFallback(FWIdentifiers.sunPouchCountDesc_, "%s", getSun(stack), maxAmount).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD))
+//                    .append(Component.translatableWithFallback(FWIdentifiers.sunPouchCountDesc_1, "/%s", maxAmount).withStyle(ChatFormatting.GOLD)));
+            tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.sunPouchCount, "Sun: %s / %s", getSun(stack), maxAmount).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.sunPouchInsert, "[Left Click] to insert.").withStyle(ChatFormatting.BLUE));
+        tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.sunPouchTake, "[Right Click] to take out.").withStyle(ChatFormatting.BLUE));
     }
 
     public static void addSun(ItemStack stack, int amount) {
@@ -91,10 +91,7 @@ public class SunPouchItem extends Item {
         return tag.getInt(tagName);
     }
 
-    @Override
-    public boolean isBarVisible(ItemStack stack) {
-        return getSun(stack) > 0;
-    }
+    @Override public boolean isBarVisible(@NotNull ItemStack stack) { return getSun(stack) > 0; }
 
     @Override
     public int getBarWidth(@NotNull ItemStack stack) {

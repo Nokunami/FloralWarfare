@@ -4,25 +4,26 @@ import com.google.gson.JsonObject;
 import net.minecraft.advancements.critereon.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.loot.LootContext;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 
 public class TamePlantTrigger  extends SimpleCriterionTrigger<TamePlantTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("tame_plant");
+    static final ResourceLocation ID = ResourceLocation.parse("tame_plant");
 
-    public @NotNull ResourceLocation getId() {
-        return ID;
-    }
+    public @NotNull ResourceLocation getId() { return ID; }
 
     public TamePlantTrigger.@NotNull TriggerInstance createInstance(@NotNull JsonObject json, @NotNull ContextAwarePredicate predicate, @NotNull DeserializationContext context) {
         ContextAwarePredicate contextawarepredicate = EntityPredicate.fromJson(json, "entity", context);
         return new TamePlantTrigger.TriggerInstance(predicate, contextawarepredicate);
     }
 
-    public void trigger(ServerPlayer player, AbstractPlant entity) {
-        LootContext lootcontext = EntityPredicate.createContext(player, entity);
-        this.trigger(player, (instance) -> instance.matches(lootcontext));
+    public void trigger(Player player, AbstractPlant entity) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            LootContext lootcontext = EntityPredicate.createContext(serverPlayer, entity);
+            this.trigger(serverPlayer, (instance) -> instance.matches(lootcontext));
+        }
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

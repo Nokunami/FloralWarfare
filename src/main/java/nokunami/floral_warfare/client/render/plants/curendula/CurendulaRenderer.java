@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.client.model.plants.CurendulaModel;
+import nokunami.floral_warfare.client.model.plants.basic.CurendulaModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
@@ -21,7 +21,7 @@ public class CurendulaRenderer<T extends Curendula> extends PlantRenderer<T, Cur
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        boolean producingSun = (entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isAct() && entity.getSupportState();
+        boolean producingSun = (entity.getActTick() > entity.getDefaultDelay() - (entity.getStartAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isAct() && entity.getSupportState();
         int i = !entity.canPerformActions() || entity.blink || producingSun ? 1 : 0;
         return FWTextureUtils.CURENDULA[i];
     }

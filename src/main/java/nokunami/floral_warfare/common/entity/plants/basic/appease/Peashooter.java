@@ -6,15 +6,17 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
 
 public class Peashooter extends AbstractPeashooter {
+
     public Peashooter(EntityType<? extends Peashooter> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.peashooter);
     }
 
     @Override
@@ -30,8 +32,17 @@ public class Peashooter extends AbstractPeashooter {
     }
 
     @Override
-    public ActionProperties actConfig() {
-        int exp = Mth.clamp((getExp() / 100) * 20, 0, 20);
-        return new ActionProperties().actionDelay(32 - exp, 28 - exp, 32 - exp);
+    public ActionConfig actConfig() {
+        int exp = (int) Math.min((float) getExp() / getMaxLevel() * 5, 5);
+        return new ActionConfig(this)
+                .action(27 - exp, 5, 22 - exp)
+                ;
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.peashooter, PacketCooldown.peashooter)
+                .maxLevel(100);
     }
 }

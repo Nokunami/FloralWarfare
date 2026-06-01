@@ -12,10 +12,7 @@ public class Browncoat extends AbstractBrowncoat {
         super(pEntityType, pLevel);
     }
 
-    @Override
-    public boolean canBeFlagHolder() {
-        return true;
-    }
+    @Override public boolean canBeFlagHolder() { return true; }
 
     @Override
     protected void registerGoals() {

@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.compat.jade;
 
 import net.minecraft.world.entity.Entity;
+import nokunami.floral_warfare.FWIdentifiers;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
@@ -15,6 +16,7 @@ public class JadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
 //        register data providers
         registration.registerEntityDataProvider(PlantGardenerProvider.INSTANCE, Entity.class);
+        registration.registerEntityDataProvider(SunProducerProvider.INSTANCE, AbstractPlant.class);
     }
 
     @Override
@@ -23,11 +25,12 @@ public class JadePlugin implements IWailaPlugin {
         registration.registerEntityComponent(PlantFamilyProvider.INSTANCE, AbstractPlant.class);
         registration.registerEntityComponent(PlantWellbeingProvider.INSTANCE, AbstractPlant.class);
         registration.registerEntityComponent(PlantActionProvider.INSTANCE, AbstractPlant.class);
+        registration.registerEntityComponent(SunProducerProvider.INSTANCE, AbstractPlant.class);
 
-        registration.addConfig(FWJadeIdentifier.FW_PLANT_PERSONALITY_DEBUG, false);
+        registration.addConfig(FWIdentifiers.Jade.FW_PLANT_PERSONALITY_DEBUG, false);
 //        registration.markAsClientFeature(FWJadeIdentifier.FW_PLANT_GARDENER);
-        registration.markAsClientFeature(FWJadeIdentifier.FW_PLANT_MORAL);
-        registration.markAsClientFeature(FWJadeIdentifier.FW_PLANT_INFO);
-        registration.markAsClientFeature(FWJadeIdentifier.FW_PLANT_FAMILY);
+        registration.markAsClientFeature(FWIdentifiers.Jade.FW_PLANT_MORAL);
+        registration.markAsClientFeature(FWIdentifiers.Jade.FW_PLANT_INFO);
+        registration.markAsClientFeature(FWIdentifiers.Jade.FW_PLANT_FAMILY);
     }
 }

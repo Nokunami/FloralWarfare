@@ -6,8 +6,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DistractEnemyGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractShroom;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -15,10 +17,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class HypnoShroom extends AbstractShroom {
 
-    public HypnoShroom(EntityType<? extends AbstractShroom> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.hypnoShroom);
-    }
+    public HypnoShroom(EntityType<? extends AbstractShroom> type, Level level) { super(type, level); }
 
     @Override
     protected void registerGoals() {
@@ -33,5 +32,11 @@ public class HypnoShroom extends AbstractShroom {
             mob.addEffect(new MobEffectInstance(FWEffects.HYPNOTIZED.get(), -1));
         }
         return super.hurt(source, amount);
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.hypnoShroom, PacketCooldown.hypnoShroom);
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.client.model.plants.MendingSunflowerModel;
+import nokunami.floral_warfare.client.model.plants.basic.MendingSunflowerModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,7 +29,7 @@ public class CureNdulaMouthLayer<T extends Curendula> extends RenderLayer<T, Men
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            int i = !entity.isPlantAlive() ? 4 : entity.isSleeping() ? (entity.blink ? 3 : 2) : entity.isMood(IS_DEPRESSED) ? 4 : entity.isMood(IS_SAD) ? 1 : 0;
+            int i = !entity.isPlantAlive() ? 4 : entity.isSleeping() ? (entity.blink ? 3 : 2) : entity.getMood(IS_DEPRESSED) ? 4 : entity.getMood(IS_SAD) ? 1 : 0;
             renderColoredCutoutModel(this.getParentModel(), mouth(i), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }
     }

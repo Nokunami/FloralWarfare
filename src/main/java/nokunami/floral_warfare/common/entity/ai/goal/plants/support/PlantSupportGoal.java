@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.api.plantTypes.ISupportPlant;
+import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
@@ -16,7 +16,6 @@ import java.util.EnumSet;
 
 public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal {
     private final T plant;
-    private boolean isAnimStarted;
     private HealerType healerType;
     private LivingEntity target;
 
@@ -27,13 +26,12 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
     private double pathedZ;
     private int ticksUntilNextPath;
 
-    public PlantSupportGoal(T healer) {
-        this(healer, 1);
-    }
+    private boolean isAnimStarted;
+    private boolean isActionPerformed;
 
-    public PlantSupportGoal(T healer, HealerType type) {
-        this(healer, 1, false, type);
-    }
+    public PlantSupportGoal(T healer) { this(healer, 1); }
+
+    public PlantSupportGoal(T healer, HealerType type) { this(healer, 1, false, type); }
 
     public PlantSupportGoal(T healer, int speed) {
         this(healer, speed, false, HealerType.HEAL_PLANT_SUPPORT_NON_PLANT);
@@ -66,7 +64,7 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
     @Override
     public void stop() {
         isAnimStarted = false;
-        plant.setActTick(plant.getDefaultActionDelay());
+        plant.setActTick(plant.getDefaultDelay());
         plant.setSupportTarget(null);
     }
 
@@ -107,37 +105,44 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
     }
 
     public void checkAndPerformActions(double distance) {
-//        double attackSpeed = plant.getAttributeValue(Attributes.ATTACK_SPEED);
         double attackSpeed = plant.getActionSpeed();
         if (validForSupport(target, MobEffectCategory.HARMFUL, distance < Mth.square(plant.getAttributeValue(Attributes.FOLLOW_RANGE)))) {
-            if (plant.getSolarBank() > 0) plant.setActTick(plant.getActTick() - 1);
-            if (isTimeToStartAnim()) {
-                plant.setAct(plant.actConfig().actionState());
-                plant.sendAnimEvent(1, false);
+//            if (plant.getSolarBank() > 0) plant.setActTick(plant.getActTick() - 1);
+            if (plant.getBank().getSolarBank() > 0) plant.setActTick(plant.getActTick() - 1);
+            if (timeToStartAnim()) {
+//                plant.setAct(plant.actConfig().actionState());
+//                plant.broadcastAnimEvent(1, false);
                 isAnimStarted = true;
+                plant.preAction();
             }
-            if (isTimeToStartHealing()) {
-                if (plant.targetsForRevive()) plant.reviveTargets();
-                if (plant.targetsForHeal()) plant.healTargets();
-                if (plant.targetsForEffect()) plant.effectTargets();
-                isAnimStarted = false;
-                plant.setAct(false);
-                plant.playAttackSound();
-                plant.setActTick((float) Math.max((plant.getMinActionDelay()) / attackSpeed, 1));
+            if (timeToStartSupport()) {
+                if (!isActionPerformed) {
+                    if (plant.targetsForRevive()) plant.reviveTargets();
+                    if (plant.targetsForHeal()) plant.healTargets();
+                    if (plant.targetsForEffect()) plant.effectTargets();
+                    plant.performAction(plant.getAttackDamage());
+                    plant.playAttackSound();
+                    isActionPerformed = true;
+                }
+                plant.postActionTick();
+//                plant.setActTick((float) Math.max((plant.getMinActionDelay()) / attackSpeed, 1));
+                if (reset()) {
+                    plant.setActTick(plant.getDefaultDelay());
+                    plant.invalidateAction();
+                    isActionPerformed = false;
+                    isAnimStarted = false;
+                }
             }
         } else {
             plant.setAct(false);
             plant.setSupportTarget(null);
+            plant.invalidateAction();
         }
     }
 
-    public boolean isTimeToStartHealing() {
-        return plant.getActTick() <= 0;
-    }
-
-    public boolean isTimeToStartAnim() {
-        return plant.getActTick() <= plant.getAnimDelay() && !isAnimStarted;
-    }
+    public boolean timeToStartAnim() { return plant.getActTick() <= plant.getStartAnimDelay() && !isAnimStarted; }
+    public boolean timeToStartSupport() { return plant.getActTick() <= plant.getPostAnimDelay() /*&& !isActionPerformed*/; }
+    public boolean reset() { return plant.getActTick() <= 0; }
 
     public boolean validForSupport(Entity entity, MobEffectCategory category, boolean a) {
         boolean meh = (MobUtil.validReviveTarget(entity) || MobUtil.isEntityHurt(entity) || MobUtil.validEffectTarget(entity, category));

@@ -12,9 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.tag.FWBlockTags;
 import nokunami.floral_warfare.common.tag.FWFluidTags;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 import java.util.EnumSet;
 
@@ -27,23 +27,19 @@ public class PlantFollowOwnerGoal extends Goal {
     private LivingEntity owner;
     private final LevelReader level;
     private double speedModifier;
-    private double speedModifier1;
     private final PathNavigation navigation;
     private int timeToRecalcPath;
     private final float stopDist;
     private final float startDist;
     private float oldWaterCost;
-    private final boolean canFly;
 
-    public PlantFollowOwnerGoal(AbstractPlant abstractPlant, double speed, float startDistance, float stopDistance, boolean canFly) {
+    public PlantFollowOwnerGoal(AbstractPlant abstractPlant, double speed, float startDistance, float stopDistance) {
         plant = abstractPlant;
         level = abstractPlant.level();
         speedModifier = speed;
-        speedModifier1 = speedModifier;
         navigation = abstractPlant.getNavigation();
         startDist = startDistance;
         stopDist = stopDistance;
-        this.canFly = canFly;
         setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         if (!(abstractPlant.getNavigation() instanceof GroundPathNavigation) && !(abstractPlant.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
@@ -95,7 +91,7 @@ public class PlantFollowOwnerGoal extends Goal {
             if (plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE)) {
                 teleportToOwner();
             } else {
-                if (plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2)) plant.setSprinting(true);
+                if (plant.plantProperties().isAbleToSprint() && plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2)) plant.setSprinting(true);
                 if (owner.getVehicle() != null) {
                     navigation.moveTo(owner.getVehicle(), speedModifier);
                     if (plant.distanceToSqr(owner.getVehicle()) < Mth.square(4)) plant.startRiding(owner.getVehicle());
@@ -105,7 +101,6 @@ public class PlantFollowOwnerGoal extends Goal {
                 }
                 navigation.moveTo(owner, speedModifier);
             }
-
         }
     }
 
@@ -125,12 +120,12 @@ public class PlantFollowOwnerGoal extends Goal {
     }
 
     private boolean maybeTeleportTo(int pX, int pY, int pZ) {
-        if (Math.abs((double)pX - owner.getX()) < MIN_HORIZONTAL_DIST_TELEPORT && Math.abs((double)pZ - owner.getZ()) < MIN_HORIZONTAL_DIST_TELEPORT) {
+        if (Math.abs((double) pX - owner.getX()) < MIN_HORIZONTAL_DIST_TELEPORT && Math.abs((double) pZ - owner.getZ()) < MIN_HORIZONTAL_DIST_TELEPORT) {
             return false;
         } else if (!canTeleportTo(new BlockPos(pX, pY, pZ))) {
             return false;
         } else {
-            plant.moveTo((double)pX + 0.5D, pY, (double)pZ + 0.5D, plant.getYRot(), plant.getXRot());
+            plant.moveTo((double) pX + 0.5, pY, (double) pZ + 0.5, plant.getYRot(), plant.getXRot());
             navigation.stop();
             return true;
         }
@@ -147,24 +142,10 @@ public class PlantFollowOwnerGoal extends Goal {
             BlockState blockState = level.getBlockState(pPos.below());
             FluidState fluidState = level.getFluidState(pPos.below());
             return (level.containsAnyLiquid(plant.getBoundingBox().move(blockpos)) &&
-                    !(blockState.is(FWBlockTags.BLOCK_PLANT_TELEPORT_BLACKLIST)) || fluidState.is(FWFluidTags.FLUID_PLANT_TELEPORT_BLOCKLIST))
-                    && noCollision;
+                    !(blockState.is(FWBlockTags.BLOCK_PLANT_TELEPORT_BLACKLIST))
+                    || fluidState.is(FWFluidTags.FLUID_PLANT_TELEPORT_BLACKLIST)) && noCollision;
         }
-
-//        if (blockpathtypes != BlockPathTypes.WALKABLE) {
-//            return false;
-//        } else {
-//            BlockState blockstate = level.getBlockState(pPos.below());
-//            if (!canFly && blockstate.getBlock() instanceof LeavesBlock) {
-//                return false;
-//            } else {
-//                BlockPos blockpos = pPos.subtract(tamable.blockPosition());
-//                return level.noCollision(tamable, tamable.getBoundingBox().move(blockpos));
-//            }
-//        }
     }
 
-    private int randomIntInclusive(int pMin, int pMax) {
-        return plant.getRandom().nextInt(pMax - pMin + 1) + pMin;
-    }
+    private int randomIntInclusive(int min, int max) { return plant.getRandom().nextInt(max - min + 1) + min; }
 }

@@ -2,67 +2,190 @@ package nokunami.floral_warfare.common.entity.sunOrb;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.NetworkHooks;
+import nokunami.floral_warfare.api.common.IPlantConsumable;
 import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Predicate;
 
-public class AbstractSunOrb extends Entity {
+public abstract class AbstractSunOrb extends Entity implements IPlantConsumable {
+    protected static final EntityDataAccessor<Integer> COUNT = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> MERGE = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.INT);
     protected static final int LIFETIME = 200;
+    protected static final int TIMEOUT_LIMIT = 200;
     protected static final int ENTITY_SCAN_PERIOD = 20;
     protected static final int MAX_FOLLOW_DIST = 16;
+    protected static final double MERGE_DISTANCE = 0.5D;
     protected int age;
+    protected int timeout;
     protected int health = 5;
-    public int value;
-    protected int count = 1;
-    protected LivingEntity followingEntity;
+    protected Entity followingEntity;
+//    protected Entity followingMerge;
+    @Nullable private UUID casterUUID;
+    @Nullable private Entity cachedCaster;
 
-    public AbstractSunOrb(EntityType<? extends AbstractSunOrb> type, Level level) {
-        super(type, level);
+    public AbstractSunOrb(EntityType<? extends AbstractSunOrb> type, Level level) { super(type, level); }
+
+    @Override protected @NotNull MovementEmission getMovementEmission() { return MovementEmission.NONE; }
+
+    // ----- [ DATA ]
+
+    @Override protected void defineSynchedData() {
+        entityData.define(COUNT, 1);
+        entityData.define(MERGE, -1);
+        entityData.define(OWNER, -1);
     }
 
     @Override
-    protected @NotNull MovementEmission getMovementEmission() { return MovementEmission.NONE; }
-
-    @Override
-    protected void defineSynchedData() { }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        tag.putShort("Health", (short) health);
-        tag.putShort("Age", (short) age);
-        tag.putShort("Value", (short) value);
-        tag.putInt("Count", count);
+    public void onSyncedDataUpdated(@NotNull EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (COUNT.equals(key)) refreshDimensions();
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putShort("Health", (short) health);
+        tag.putShort("Age", (short) age);
+        tag.putInt("SunCount", getCount());
+//        if (getCasterUUID() != null) tag.putUUID("Caster", getCasterUUID());
+        tag.putInt("Owner", getOwnerId());
+        tag.putInt("MergeEntityId", getMergeId());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
         health = tag.getShort("Health");
         age = tag.getShort("Age");
-        value = tag.getShort("Value");
-        count = Math.max(tag.getInt("Count"), 1);
+        setCount(tag.getInt("SunCount"));
+//        if (tag.hasUUID("Caster")) {
+//            setCasterUUID(tag.getUUID("Caster"));
+//            setCaster(null);
+//        }
+        setOwnerId(tag.getInt("Owner"));
+        setMergeId(tag.getInt("MergeEntityId"));
+    }
+
+    public int getCount() { return entityData.get(COUNT); }
+    public void setCount(int i) { entityData.set(COUNT, Math.max(i, 1)); }
+    public void decrement(LivingEntity entity) {
+        entity.take(this, getCount());
+        setCount(getCount() - 1);
+        if (getCount() == 0) discard();
+    }
+
+    public int getMergeId() { return entityData.get(MERGE); }
+    public void setMergeId(int i) { entityData.set(MERGE, i); }
+    public Entity getMerge() { return level().getEntity(getMergeId()); }
+
+    public int getOwnerId() { return entityData.get(OWNER); }
+    public void setOwnerId(int i) { entityData.set(OWNER, i); }
+    public Entity getOwner() { return level().getEntity(getOwnerId()); }
+
+//    public @Nullable UUID getCasterUUID() { return casterUUID; }
+//    public void setCasterUUID(@Nullable UUID uuid) { casterUUID = uuid; }
+//    public @Nullable Entity getCaster() {
+//        if (cachedCaster != null && !cachedCaster.isRemoved()) return cachedCaster;
+//        else if (getCasterUUID() != null && level() instanceof ServerLevel) {
+//            cachedCaster = ((ServerLevel) level()).getEntity(getCasterUUID());
+//            return cachedCaster;
+//        } else return null;
+//    }
+//    public void setCaster(Entity entity) { cachedCaster = entity; }
+
+    // ----- [ ENTITY LOGIC ]
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+        float size = 0.25F * Math.min(getCount(), 5);
+        return EntityDimensions.scalable(size, size);
     }
 
     @Override
     public void tick() {
         super.tick();
         movementPhysics();
-
-        if (tickCount % ENTITY_SCAN_PERIOD == 1) scanForEntities();
-        if (followingEntity != null && (followingEntity.isSpectator() || followingEntity.isDeadOrDying())) followingEntity = null;
-
+        if (tickCount % ENTITY_SCAN_PERIOD == 1) {
+            scanForEntities();
+            scanForMerge();
+        }
+        if (followingEntity != null && (followingEntity.isSpectator() || !followingEntity.isAlive())) followingEntity = null;
         despawnTick();
+    }
+
+    protected abstract void scanForEntities();
+
+    protected void scanForMerge() {
+        if (level() instanceof ServerLevel) {
+            for(AbstractSunOrb orb : level().getEntitiesOfClass(AbstractSunOrb.class, getBoundingBox().inflate(MERGE_DISTANCE), this::canMerge)) {
+                merge(orb);
+            }
+        }
+        List<AbstractSunOrb> list = level().getEntitiesOfClass(AbstractSunOrb.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST), this::gravitateTowardsMerge);
+        for (AbstractSunOrb orb : list) {
+//            if (followingMerge == null) {
+//                followingMerge = orb;
+//                break;
+//            }
+            if (getMerge() == null) {
+                setMergeId(orb.getId());
+                break;
+            }
+        }
+        if (getMerge() != null && distanceTo(getMerge()) < MERGE_DISTANCE) {
+            setMergeId(-1);
+        }
+    }
+
+//    protected boolean canMerge(AbstractSunOrb orb) { return (getCaster() != null ? getCaster() != orb.getCaster() : getCaster() == null); }
+    protected boolean canMerge(AbstractSunOrb orb) { return (getOwner() != null ? getOwner() != orb.getOwner() : getOwner() == null); }
+
+    protected boolean canMerge(AbstractSunOrb orb, int amount, int other) {
+        return getCount() == other && other < 4 && getCount() < 4;
+    }
+
+    protected boolean gravitateTowardsMerge(AbstractSunOrb orb) {
+        return distanceTo(orb) > MERGE_DISTANCE && canMerge(orb) && canMerge(orb, 0, orb.getCount());
+    }
+
+    protected boolean tryMergeToExisting(ServerLevel level, Vec3 pos, int amount) {
+        AABB aabb = AABB.ofSize(pos, 1, 1, 1);
+        int i = level.getRandom().nextInt(40);
+        List<AbstractSunOrb> list = level.getEntities(EntityTypeTest.forClass(AbstractSunOrb.class), aabb, (orb) -> canMerge(orb, i, amount));
+        if (!list.isEmpty()) {
+            AbstractSunOrb orb = list.get(0);
+            orb.setCount(orb.getCount() + 1);
+            orb.age = 0;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    protected void merge(AbstractSunOrb orb) {
+        setCount(getCount() + orb.getCount());
+        age = Math.min(age, orb.age);
+        setMergeId(-1);
+        orb.discard();
     }
 
     protected void movementPhysics() {
@@ -83,28 +206,40 @@ public class AbstractSunOrb extends Entity {
                 setDeltaMovement(getDeltaMovement().add(vec3.normalize().scale(d1 * d1 * 0.1D)));
             }
         }
+//        if (followingMerge != null) {
+//            Vec3 vec3 = new Vec3(followingMerge.getX() - getX(), followingMerge.getY() + (double)followingMerge.getEyeHeight() / 2 - getY(), followingMerge.getZ() - getZ());
+        if (getMerge() != null) {
+            Vec3 vec3 = new Vec3(getMerge().getX() - getX(), getMerge().getY() + (double)getMerge().getEyeHeight() / 2 - getY(), getMerge().getZ() - getZ());
+            double d0 = vec3.lengthSqr();
+            if (d0 < 64.0D) {
+                double d1 = 1.0D - Math.sqrt(d0) / MAX_FOLLOW_DIST;
+                setDeltaMovement(getDeltaMovement().add(vec3.normalize().scale(d1 * d1 * 0.1D)));
+            }
+        }
 
         move(MoverType.SELF, getDeltaMovement());
         float f = 0.99F;
         if (onGround()) {
             BlockPos pos = getBlockPosBelowThatAffectsMyMovement();
-            f = level().getBlockState(pos).getFriction(level(), pos, this) * /*0.98F*/ 0.25F;
+            f = level().getBlockState(pos).getFriction(level(), pos, this) * 0.98F /*0.25F*/;
         }
 
-        setDeltaMovement(getDeltaMovement().multiply(f, 0.99D, f));
-        if (onGround()) setDeltaMovement(getDeltaMovement().multiply(1.0D, -0.95D, 1.0D));
+        setDeltaMovement(getDeltaMovement().multiply(f, 0.98D, f));
+        if (onGround()) setDeltaMovement(getDeltaMovement().multiply(1.0D, -0.9D, 1.0D));
     }
 
     protected void despawnTick() {
-        ++age;
-        if (age >= LIFETIME) discard();
+        if (followingEntity == null || timeout >= TIMEOUT_LIMIT) {
+            ++age;
+        } else if (followingEntity.distanceTo(this) > 4) {
+            ++timeout;
+        }
+        if (age >= LIFETIME * getCount()) discard();
     }
 
-    protected @NotNull BlockPos getBlockPosBelowThatAffectsMyMovement() {
-        return getOnPos(/*0.999999F*/ 0.5F);
-    }
+    public boolean shouldGravitateTowardsPlants() { return false; }
 
-    protected void scanForEntities() { }
+    protected @NotNull BlockPos getBlockPosBelowThatAffectsMyMovement() { return getOnPos(0.999999F /*0.5F*/); }
 
     public BasePlant getNearestPlant(Entity entity, double dist) {
         List<BasePlant> plantList = level().getEntitiesOfClass(BasePlant.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST));
@@ -124,16 +259,14 @@ public class AbstractSunOrb extends Entity {
     }
 
     @Override protected void doWaterSplashEffect() { }
-
     @Override public boolean hurt(@NotNull DamageSource source, float pAmount) { return false; }
-
-    public void plantTouch(@NotNull BasePlant plant) { }
-
-    public int getValue() { return value; }
-
     @Override public boolean isAttackable() { return false; }
-
     @Override public @NotNull SoundSource getSoundSource() { return SoundSource.AMBIENT; }
 
-    public boolean shouldGravitateTowardsPlants() { return false; }
+    public void plantTouch(@NotNull AbstractPlant plant) { }
+
+    @Override
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
 }

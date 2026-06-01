@@ -14,15 +14,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantDefendAttackGoal;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinSeedProjectile;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,20 +30,19 @@ public class ScatterTail extends AbstractRangedPlant {
     protected static final EntityDataAccessor<Boolean> MODE = SynchedEntityData.defineId(ScatterTail.class, EntityDataSerializers.BOOLEAN);
     private int animationDelay = 0;
 
-    public ScatterTail(EntityType<? extends ScatterTail> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.scatterTail);
-    }
+    public ScatterTail(EntityType<? extends ScatterTail> type, Level level) { super(type, level); }
 
     @Override
     public void targetingGoals() {
         super.targetingGoals();
-        goalSelector.addGoal(2, new PlantDefendAttackGoal(this, false));
+        goalSelector.addGoal(2, new PlantNearestTargetGoal(this, false, 8));
     }
 
     @Override
     public void attackingGoals() {
-        goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this, false, 90, true, getFollowRange(), getFollowRange()));
+//        goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this, false, 90, true, getFollowRange(), getFollowRange()));
+        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
+                .aim(false, 180, false).range(getFollowRange())));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -74,49 +73,27 @@ public class ScatterTail extends AbstractRangedPlant {
         setMode(tag.getBoolean("AttackMode"));
     }
 
-    public boolean getMode() {
-        return entityData.get(MODE);
-    }
+    public boolean getMode() { return entityData.get(MODE); }
+    public void setMode(boolean mode) { entityData.set(MODE, mode); }
 
-    public void setMode(boolean mode) {
-        entityData.set(MODE, mode);
+    @Override
+    public ActionConfig actConfig() {
+        return new ActionConfig(this)
+//                .action(40, 15, 25)
+                .action(40, 20, 20)
+                ;
     }
 
     @Override
-    public ActionProperties actConfig() {
-//        return new ActionProperties(new ActionProperties.builder().animDelay(20).actionDelay(40));
-        return new ActionProperties().animDelay(20).actionDelay(40);
-    }
-
-    @Override
-    public void performAttack(double damage) {
-        ScatterPumpkinBombProjectile bomb = new ScatterPumpkinBombProjectile(FWEntityTypes.SCATTER_PUMPKIN_BOMB.get(), this, level());
-        boolean targetHasAggro = getTarget() != null && getTarget() instanceof Mob mob && mob.getTarget() != null;
-
-        bomb.setKnockback(0);
-        bomb.setPierceLevel((byte) 0);
-
-        double distance = 1;
-        float speed = 0.036F;
-
-        if (getTarget() != null) distance = distanceTo(getTarget());
-//        if (distance > 17) speed = 0.04F;
-
-//        bomb.setWeight(Math.min(0.015 + (0.001 * distance), 0.05));
-        /*if (targetHasAggro) bomb.shootStraightProjectile(this, 0.5F, 1);
-        else*/
-//        bomb.lobProjectile(this, 0.225F + speed * (float) (distance + distance/8), getAttributeValue(Attributes.ATTACK_DAMAGE), distance);
-        bomb.shootStraightProjectile(this, 0.25F, 1);
+    public void performAction(double damage) {
+        ScatterPumpkinBombProjectile bomb = ScatterPumpkinBombProjectile.instance(this, level());
+        bomb.shootPumpkin(this, 0.5F, 1, damage);
         level().addFreshEntity(bomb);
     }
 
-    @Override
-    public void postAttack() {
-
-    }
-
     public void shotPumpKatSeeds(ScatterPumpkinBombProjectile bomb, float velocity, double xOffset, double yOffset) {
-        ScatterPumpkinSeedProjectile seed = new ScatterPumpkinSeedProjectile(FWEntityTypes.SCATTER_PUMPKAT_SEED.get(), this, level());
+//        ScatterPumpkinSeedProjectile seed = new ScatterPumpkinSeedProjectile(FWEntityTypes.SCATTER_PUMPKAT_SEED.get(), this, level());
+        ScatterPumpkinSeedProjectile seed = ScatterPumpkinSeedProjectile.instance(this, level());
         Vec3 eyePos = bomb.getEyePosition();
         Vec3 target = eyePos.add(Vec3.directionFromRotation((float) (bomb.getXRot() + xOffset), (float) (bomb.getYRot() + yOffset)).scale(1));
         Vec3 offsetToTarget = target.subtract(eyePos);
@@ -161,10 +138,16 @@ public class ScatterTail extends AbstractRangedPlant {
     }
 
     @Override
-    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.scatterTail, PacketCooldown.scatterTail);
+    }
+
+    @Override
+    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         if (!isSleeping() && player.getItemInHand(hand).isEmpty() && animationDelay <= 0 && player.isSecondaryUseActive()) {
             setMode(!getMode());
-            sendAnimEvent(3);
+            broadcastAnimEvent(3);
             animationDelay = 20;
             return InteractionResult.SUCCESS;
         }

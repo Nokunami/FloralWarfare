@@ -5,19 +5,16 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.CabbageProjectile;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 public class CabbagePult extends AbstractLobbingPlant {
 
-    public CabbagePult(EntityType<? extends AbstractLobbingPlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.cabbagePult);
-    }
+    public CabbagePult(EntityType<? extends AbstractLobbingPlant> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -31,23 +28,28 @@ public class CabbagePult extends AbstractLobbingPlant {
     }
 
     @Override
-    public ActionProperties actConfig() {
-//        return new ActionProperties()
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .action(40, 12, 25)
 //                .animDelay(12)
-//                .actStatus(true)
-//                .actionDelay(40);
-        return super.actConfig().animDelay(12);
+                ;
     }
 
     @Override
-    public void performAttack(double damage) {
-        sendSyncedActionsEvent();
-        CabbageProjectile cabbage = new CabbageProjectile(FWEntityTypes.CABBAGE_PROJECTILE.get(), this, level());
+    public void performAction(double damage) {
+        broadcastSyncedActionsEvent();
+        CabbageProjectile cabbage = CabbageProjectile.instance(this, level());
         double distance = getTarget() != null ? distanceTo(getTarget()) : 10;
 
         cabbage.setWeight(0.05);
         cabbage.shouldDespawnWhenDistant(true, getFollowRange() * 2);
         cabbage.lobProjectile(this, 1, 0, damage, distance);
         level().addFreshEntity(cabbage);
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.cabbagePult, PacketCooldown.cabbagePult);
     }
 }

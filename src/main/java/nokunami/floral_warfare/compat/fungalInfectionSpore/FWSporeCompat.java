@@ -2,6 +2,7 @@ package nokunami.floral_warfare.compat.fungalInfectionSpore;
 
 import com.Harbinger.Spore.Core.SConfig;
 import com.Harbinger.Spore.Core.Sblocks;
+import com.Harbinger.Spore.Core.Seffects;
 import com.Harbinger.Spore.Sentities.Utility.InfectionTendril;
 import com.Harbinger.Spore.Sentities.Utility.ScentEntity;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -20,13 +22,18 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
+import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
+import nokunami.floral_warfare.compat.ModCheck;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static nokunami.floral_warfare.compat.ModCheck.SporeFungalInfection;
+import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.compat.ModCheck.sporeFungalInfection;
 
 public class FWSporeCompat {
     ///  Credits to Harbinger (Fungal Infection:Spore)
@@ -48,8 +55,8 @@ public class FWSporeCompat {
 
         for(String str : SConfig.DATAGEN.block_cleaning.get()) {
             String[] string = str.split("\\|");
-            Block blockCon1 = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(string[0]));
-            Block blockCon2 = ForgeRegistries.BLOCKS.getValue(new ResourceLocation(string[1]));
+            Block blockCon1 = ForgeRegistries.BLOCKS.getValue(ResourceLocation.parse(string[0]));
+            Block blockCon2 = ForgeRegistries.BLOCKS.getValue(ResourceLocation.parse(string[1]));
             if (blockCon1 != null && blockCon2 != null) {
                 blocks.add(new StoreDouble(blockCon1, blockCon2));
             }
@@ -59,7 +66,7 @@ public class FWSporeCompat {
     }
 
     public static void cleanInfection(BlockPos blockPos, Level level, int radius, double damage) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             List<FWSporeCompat.StoreDouble> blockMap = fabricateBlocks();
             List<BlockState> biomass = stateList();
             int range = 2 * radius;
@@ -68,7 +75,7 @@ public class FWSporeCompat {
 
 //            for(BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
 //                BlockState state = level.getBlockState(blockpos);
-//                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), new ResourceLocation("spore", "removable_foliage"))) && Math.random() < 0.1) {
+//                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), id("spore", "removable_foliage"))) && Math.random() < 0.1) {
 //                    level.removeBlock(blockpos, false);
 //                }
 //
@@ -117,7 +124,7 @@ public class FWSporeCompat {
     }
 
     public static void basicFreeze(BlockPos blockPos, Level level, double radius, double damage) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             double range = 2 * radius;
             AABB aabb = AABB.ofSize(new Vec3(blockPos.getX(), blockPos.getY(), blockPos.getZ()), range, range, range);
             List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, aabb);
@@ -127,13 +134,13 @@ public class FWSporeCompat {
     }
 
     public static void flashFreeze(BlockPos blockPos, Level level, double radius) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             flashFreeze(blockPos, level, (float) (SConfig.DATAGEN.cryo_damage.get() * (double) 1), radius);
         }
     }
 
     public static void flashFreeze(BlockPos blockPos, Level level, float damage, double radius) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             List<FWSporeCompat.StoreDouble> blockMap = fabricateBlocks();
             List<BlockState> biomass = stateList();
             double range = 2 * radius;
@@ -142,7 +149,7 @@ public class FWSporeCompat {
 
 //            for(BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
 //                BlockState state = level.getBlockState(blockpos);
-//                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), new ResourceLocation("spore", "removable_foliage"))) && Math.random() < 0.2) {
+//                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), id("spore", "removable_foliage"))) && Math.random() < 0.2) {
 //                    level.removeBlock(blockpos, false);
 //                }
 //
@@ -189,13 +196,13 @@ public class FWSporeCompat {
     }
 
     public static void freezeBlocks(BlockPos blockPos, Level level, double rangeX, double rangeY, double rangeZ, CryoFreezeBlockProperties properties) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             List<FWSporeCompat.StoreDouble> blockMap = fabricateBlocks();
             List<BlockState> biomass = stateList();
             AABB aabb = AABB.ofSize(new Vec3(blockPos.getX(), blockPos.getY(), blockPos.getZ()), rangeX, rangeY, rangeZ);
             for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
                 BlockState state = level.getBlockState(blockpos);
-                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), new ResourceLocation("spore", "removable_foliage"))) && Math.random() < properties.foliage()) {
+                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), id("spore", "removable_foliage"))) && Math.random() < properties.foliage()) {
                     level.removeBlock(blockpos, false);
                 }
 
@@ -238,7 +245,7 @@ public class FWSporeCompat {
     }
 
     public static void freezeEntities(List<LivingEntity> entities, double damage, int frozenTicks) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             for (Entity entity : entities) {
                 if (entity instanceof LivingEntity livingEntity) {
                     if (livingEntity.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES)) {
@@ -253,7 +260,7 @@ public class FWSporeCompat {
     }
 
     public static void serverTick(Level level, BlockPos blockPos, IceShroom shroom, int tick, int radius, double damage) {
-        if (SporeFungalInfection) {
+        if (sporeFungalInfection) {
             if (!level.isClientSide) {
                 if (shroom.canPerformActions()) {
                     if (shroom.tickCount % tick == 0) cleanInfection(blockPos, level, radius, damage);
@@ -263,6 +270,26 @@ public class FWSporeCompat {
     }
 
     record StoreDouble(Block value1, Block value2) {
+    }
+
+    public static void effectAppliedEvent(MobEffectEvent.Applicable event) {
+        LivingEntity entity = event.getEntity();
+
+        if (ModCheck.sporeFungalInfection) {
+            List<MobEffect> sporeEffects = List.of();
+            sporeEffects = List.of(
+                    Seffects.MYCELIUM.get(),
+                    Seffects.UNEASY.get(),
+                    Seffects.MADNESS.get(),
+                    Seffects.MARKER.get()
+            );
+            if (entity.getType().is(FWEntityTypeTags.WINTER_MINT)/* || entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get())*/) {
+                if (sporeEffects.contains(event.getEffectInstance().getEffect())) {
+                    event.setResult(Event.Result.DENY);
+                }
+            }
+        }
+
     }
 
     public static class CryoFreezeBlockProperties {

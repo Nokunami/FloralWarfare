@@ -7,21 +7,18 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-public class ShodowPeaProjectile extends BasePlantProjectile {
+public class ShodowPeaProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> CONCEAL_MINT_POWER = SynchedEntityData.defineId(ShodowPeaProjectile.class, EntityDataSerializers.INT);
 
     public ShodowPeaProjectile(EntityType<? extends Projectile> type, Level level) {
@@ -96,18 +93,18 @@ public class ShodowPeaProjectile extends BasePlantProjectile {
         this.level().addParticle(getParticle(false), this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
     }
 
-    @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        super.onHitEntity(result);
-        Entity entity = result.getEntity();
-        double damage = this.getBaseDamage();
-        if (this.getPowerType() >= 1) damage *= (this.getPowerType() + 1);
-
-        if (entity instanceof LivingEntity l && l.isInvulnerableTo(this.getDamageSource()))
-            this.setDamageSource(FWDamageTypes.APPEASE);
-
-        MobUtil.customHurt(entity, this.getDamageSource(), (float) damage);
-    }
+//    @Override
+//    protected void onHitEntity(@NotNull EntityHitResult result) {
+//        super.onHitEntity(result);
+//        Entity entity = result.getEntity();
+//        double damage = this.getBaseDamage();
+//        if (this.getPowerType() >= 1) damage *= (this.getPowerType() + 1);
+//
+//        if (entity instanceof LivingEntity l && l.isInvulnerableTo(this.getDamageSource()))
+//            this.setDamageSource(FWDamageTypes.APPEASE);
+//
+//        MobUtil.customHurt(entity, this.getDamageSource(), (float) damage);
+//    }
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {

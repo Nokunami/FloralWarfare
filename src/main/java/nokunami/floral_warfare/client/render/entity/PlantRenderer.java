@@ -8,15 +8,19 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.ForgeHooksClient;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
+import static nokunami.floral_warfare.client.render.FWTextureUtils.defaultPlant;
+
 public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityModel<T>> extends MobRenderer<T, M> {
 
     public PlantRenderer(EntityRendererProvider.Context context, M model, float shadow) {
         super(context, model, shadow);
+//        addLayer(new CooldownIndicatorLayer<>(this));
     }
 
     @Override
@@ -25,21 +29,22 @@ public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityMod
         renderDeathTick(entity, poseStack, buffer, packedLight);
     }
 
-    @Override
-    protected float getFlipDegrees(@NotNull T plant) {
-        return 0;
-    }
+    @Override public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return defaultPlant(entity); }
 
     @Override
-    protected boolean isShaking(@NotNull T plant) {
-        return plant.isShaking() || super.isShaking(plant);
+    protected float getWhiteOverlayProgress(@NotNull T livingEntity, float pPartialTicks) {
+        return super.getWhiteOverlayProgress(livingEntity, pPartialTicks);
     }
+
+    @Override protected float getFlipDegrees(@NotNull T plant) { return 0; }
+
+    @Override protected boolean isShaking(@NotNull T plant) { return plant.isShaking()/* || super.isShaking(plant)*/; }
 
     protected void renderDeathTick(T entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         Component deathTickDisplay = Component.literal(String.valueOf((entity.getSwoonTime()/20)));
         double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
-        if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0 && entity.isTamed()) {
+        if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0/* && entity.isTamed()*/ && !entity.isPotted()) {
             boolean flag = !entity.isDiscrete();
             float f = entity.getNameTagOffsetY();
             if (entity.hasCustomName() && shouldShowName(entity)) f += 0.3F;

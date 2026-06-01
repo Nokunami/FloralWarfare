@@ -1,124 +1,101 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.plantTypes.IChomper;
-import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
-import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChomperChompGoal;
-import nokunami.floral_warfare.common.entity.plants.basic.enforce.EnforcemintPlant;
-import nokunami.floral_warfare.common.registries.FWSounds;
-import org.jetbrains.annotations.NotNull;
+import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.newChomperChompGoal;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
+import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 
-public class Toadstool extends EnforcemintPlant implements IChomper {
-    protected static final EntityDataAccessor<Boolean> IS_CHOMPING = SynchedEntityData.defineId(Toadstool.class, EntityDataSerializers.BOOLEAN);
-    protected static final EntityDataAccessor<Boolean> CHEWING = SynchedEntityData.defineId(Toadstool.class, EntityDataSerializers.BOOLEAN);
-    protected static final EntityDataAccessor<Integer> CHEWING_TIME = SynchedEntityData.defineId(Toadstool.class, EntityDataSerializers.INT);
+import static nokunami.floral_warfare.common.entity.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.common.entity.MobUtil.tamedStat;
 
-    public Toadstool(EntityType<? extends EnforcemintPlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.chomper);
-    }
+public class Toadstool extends AbstractChomper {
+
+    public Toadstool(EntityType<? extends AbstractChomper> type, Level level) { super(type, level); }
 
     @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        this.goalSelector.addGoal(0, new ChomperChompGoal<>(this, 1.25, true));
+    protected void chomperGoals() {
+        super.chomperGoals();
+        goalSelector.addGoal(0, new newChomperChompGoal<>(this));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 10)
-                .add(Attributes.ATTACK_DAMAGE, 20)
+                .add(Attributes.MAX_HEALTH, 12)
+                .add(Attributes.ATTACK_DAMAGE, 16)
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 ;
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(IS_CHOMPING, false);
-        this.entityData.define(CHEWING, false);
-        this.entityData.define(CHEWING_TIME, 0);
+    public void tamedAttributes(boolean tamed) {
+        tamedHealthStat(this, 12, 20);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 16, 20);
     }
 
-    @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean("IsChomping", this.isChomping());
-        tag.putBoolean("IsChewing", this.isChewing());
-        tag.putInt("ChewingTime", this.getChewingTime());
-    }
-
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setChomp(tag.getBoolean("IsChomping"));
-        this.shouldChew(tag.getBoolean("IsChewing"));
-        this.setChewingTime(tag.getInt("ChewingTime"));
-    }
-
-    @Override
-    public boolean isChomping() { return this.entityData.get(IS_CHOMPING); }
-    @Override
-    public void setChomp(boolean chomp) { this.entityData.set(IS_CHOMPING, chomp); }
-
-    @Override
-    public boolean isChewing() { return this.entityData.get(CHEWING); }
-    @Override
-    public void shouldChew(boolean chomp) { this.entityData.set(CHEWING, chomp); }
-
-    public int getChewingTime() { return this.entityData.get(CHEWING_TIME); }
-    public void setChewingTime(int chewingTime) { this.entityData.set(CHEWING_TIME, chewingTime); }
-
-    @Override
-    public void tick() {
-        super.tick();
-        this.tickCHewingTime(true);
-    }
+    @Override public PlantProperties plantProperties() { return new PlantProperties(); }
 
     @Override
     public void animationTick() {
         super.animationTick();
-        if (this.getChewingTime() <= 25 && this.isChewing()) actionAnim2.stop();
-        actionAnim3.animateWhen(this.getChewingTime() <= 25, tickCount);
+//        if (this.getChewingTime() <= 25 && this.isChewing()) actionAnim2.stop();
+//        actionAnim3.animateWhen(this.getChewingTime() <= 25, tickCount);
+        actionAnim1.animateWhen(canPerformActions() && getChompState() == 1 || getChompState() == 2, tickCount);
+        actionAnim2.animateWhen(canPerformActions() && getChompState() == 0, tickCount);
+        actionAnim3.animateWhen(canPerformActions() && getChompState() == 3, tickCount);
+        actionAnim4.animateWhen(canPerformActions() && getChompState() == 4, tickCount);
     }
 
     @Override
     protected void tickDeath() {
-        ++this.deathTime;
-        if (this.deathTime >= 38 && !this.level().isClientSide() && !this.isRemoved()) {
+        ++deathTime;
+        if (deathTime >= 38 && !this.level().isClientSide() && !this.isRemoved()) {
             super.tickDeath();
         }
     }
 
+    @Override public int getFinishedChewingTime() { return 30; }
+
     @Override
     public void chomp(Entity entity) {
-        this.playSound(FWSounds.CHOMPER_CHOMP.get());
         if (entity instanceof LivingEntity living) {
-//            if (!((entity.getBbWidth() > 1.6 || entity.getBbHeight() > 2) && !entity.getType().is(FWTags.UNCHOMPABLE))) {
-            if (!(MobUtil.isSmallerThan(entity, 1.6, 2) && !entity.getType().is(FWEntityTypeTags.UNCHOMPABLE))) {
-                living.die(this.level().damageSources().mobAttack(this));
-//                if (!(living instanceof Player)) living.discard();
-                MobUtil.customHurt(living, damageSources().mobAttack(this), Float.MAX_VALUE);
-                living.setHealth(0);
-                this.shouldChew(true);
-                this.setChewingTime(200);
-                this.sendAnimEvent(2, false);
+//            if (MobUtil.isChompable(living, 1.6, 2)) {
+            if (MobUtil.isChompable(this, living)) {
+                heal(living.getMaxHealth() / 2);
+                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+                if (!(living instanceof Player)) {
+                    living.die(level().damageSources().mobAttack(this));
+                    living.level().broadcastEntityEvent(living, (byte) 60);
+                    living.discard();
+                } else {
+                    living.die(level().damageSources().mobAttack(this));
+                    living.setHealth(0);
+                }
+                setDefaultChewingTime(200);
+                setChewingTime(getDefaultChewingTime());
             } else {
                 MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
             }
         }
+    }
+
+    @Override public void onChewingFinish() { SunOrb.spawnSun((ServerLevel) level(), this, position(), 2); }
+
+    @Override
+    public ActionConfig actConfig() {
+        return new ActionConfig()
+                .action(30, 10, 15);
     }
 }

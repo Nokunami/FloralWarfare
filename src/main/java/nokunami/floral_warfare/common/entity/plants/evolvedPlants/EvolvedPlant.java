@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.entity.plants.evolvedPlants;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.tslat.smartbrainlib.api.SmartBrainOwner;
 import net.tslat.smartbrainlib.api.core.BrainActivityGroup;
@@ -29,15 +28,9 @@ public abstract class EvolvedPlant extends AbstractPlant implements SmartBrainOw
         super(type, level);
     }
 
-    @Override
-    public boolean isPacketable(Player player) {
-        return false;
-    }
+//    @Override public boolean isPacketable(Player player) { return false; }
 
-    @Override
-    protected Brain.@NotNull Provider<?> brainProvider() {
-        return new SmartBrainProvider<>(this);
-    }
+    @Override protected Brain.@NotNull Provider<?> brainProvider() { return new SmartBrainProvider<>(this); }
 
     @Override
     public List<? extends ExtendedSensor<? extends EvolvedPlant>> getSensors() {
@@ -76,5 +69,9 @@ public abstract class EvolvedPlant extends AbstractPlant implements SmartBrainOw
     @Override
     protected void customServerAiStep() {
         tickBrain(this);
+    }
+
+    @Override
+    public void animationTick() {
     }
 }

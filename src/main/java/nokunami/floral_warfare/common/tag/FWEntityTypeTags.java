@@ -1,11 +1,11 @@
 package nokunami.floral_warfare.common.tag;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> FILA_MINT = FWEntityType("fila_mint_plants");
@@ -34,8 +34,9 @@ public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> AQUATIC_PLANT = FWEntityType("aquatic_plant");
     public static final TagKey<EntityType<?>> UNCHOMPABLE = FWEntityType("unchompable");
     public static final TagKey<EntityType<?>> IS_NOT_TAMABLE = FWEntityType("is_not_tamable");
-    public static final TagKey<EntityType<?>> SLEEPS_AT_DAY = FWEntityType("sleeps_at_day");
-    public static final TagKey<EntityType<?>> SLEEPS_AT_NIGHT = FWEntityType("sleeps_at_night");
+    public static final TagKey<EntityType<?>> SLEEPS_DURING_DAY = FWEntityType("sleeps_during_day");
+    public static final TagKey<EntityType<?>> SLEEPS_DURING_NIGHT = FWEntityType("sleeps_during_night");
+    public static final TagKey<EntityType<?>> SLEEPS_DURING_CLOUDY_DAY = FWEntityType("sleeps_during_cloudy_day");
     public static final TagKey<EntityType<?>> CHEERFUL_BLACKLIST = FWEntityType("personality/cheerful_blacklist");
     public static final TagKey<EntityType<?>> COURAGEOUS_BLACKLIST = FWEntityType("personality/courageous_blacklist");
     public static final TagKey<EntityType<?>> DETERMINED_BLACKLIST = FWEntityType("personality/determined_blacklist");
@@ -43,15 +44,18 @@ public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> NARCISSISTIC_BLACKLIST = FWEntityType("personality/narcissistic_blacklist");
     public static final TagKey<EntityType<?>> NEUROTIC_BLACKLIST = FWEntityType("personality/neurotic_blacklist");
     public static final TagKey<EntityType<?>> CHEER_UP_OTHERS = FWEntityType("personality/cheer_up_others");
+
+    public static final TagKey<EntityType<?>> NORMAL_SPROUT_POOL = FWEntityType("sprout_pool/normal_sprout_pool");
+
     public static final TagKey<EntityType<?>> FRIENDLY_FIRE_PLAYER_PROTECTION = baseEntityTypeTag("friendlyfire", "player_protection");
+
     public static final TagKey<EntityType<?>> JNE_PHANTASM_HULL_PROTECTS_BLACKLIST = baseEntityTypeTag("netherexp", "phantasm_hull_protects_blacklist");
+
     public static final TagKey<EntityType<?>> SCHD_SCULK_ENTITIES = baseEntityTypeTag("sculkhorde", "sculk_entity");
 
-    public static TagKey<EntityType<?>> FWEntityType(String path) {
-        return baseEntityTypeTag(FWID, path);
-    }
+    public static TagKey<EntityType<?>> FWEntityType(String path) { return baseEntityTypeTag(FWID, path); }
 
     public static TagKey<EntityType<?>> baseEntityTypeTag(String id, String path) {
-        return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(id, path));
+        return TagKey.create(Registries.ENTITY_TYPE, id(id, path));
     }
 }

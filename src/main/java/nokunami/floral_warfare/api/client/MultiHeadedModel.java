@@ -1,0 +1,11 @@
+package nokunami.floral_warfare.api.client;
+
+import net.minecraft.client.model.geom.ModelPart;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+
+public interface MultiHeadedModel {
+
+    ModelPart root();
+
+    <P extends BasePlant> void extraHeadAnimations(P entity, float partialTick, boolean shouldSit);
+}

@@ -7,13 +7,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.client.model.plants.IceShroomModel;
+import nokunami.floral_warfare.client.model.plants.basic.IceShroomModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
 import org.jetbrains.annotations.NotNull;
@@ -38,19 +36,19 @@ public class IceShroomCooldownLayer<T extends IceShroom> extends RenderLayer<T, 
             int i = entity.isPlantSleeping() || entity.blink ? 1 : 0;
             VertexConsumer vertex1 = buffer.getBuffer(RenderType.entityTranslucent(FWTextureUtils.ICE_SHROOM[i]));
 
-            poseStack.pushPose();
-            getParentModel().copyPropertiesTo(model);
-            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-            model.resetPosRot(partialTick, entity);
-            model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            model.extraAnim(entity, new FWModelProperties()
-                    .limbSwings(limbSwing, limbSwingAmount)
-                    .bodyRotation(bodyRot, bodyRotAmount)
-                    .fall(fall)
-                    .ticks(partialTick, ageInTicks));
-//            model.renderToBuffer(poseStack, vertex1, packedLight, OverlayTexture.NO_OVERLAY, a, a, a, alpha);
-            model.renderToBuffer(poseStack, vertex1, packedLight, OverlayTexture.NO_OVERLAY, 0.5F, 0.5F, 0.5F, alpha);
-            poseStack.popPose();
+//            poseStack.pushPose();
+//            getParentModel().copyPropertiesTo(model);
+//            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+//            model.resetPosRot(partialTick, entity);
+//            model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+//            model.extraAnim(entity, new FWModelProperties()
+//                    .limbSwings(limbSwing, limbSwingAmount)
+//                    .bodyRotation(bodyRot, bodyRotAmount)
+//                    .fall(fall)
+//                    .ticks(partialTick, ageInTicks));
+////            model.renderToBuffer(poseStack, vertex1, packedLight, OverlayTexture.NO_OVERLAY, a, a, a, alpha);
+//            model.renderToBuffer(poseStack, vertex1, packedLight, OverlayTexture.NO_OVERLAY, 0.5F, 0.5F, 0.5F, alpha);
+//            poseStack.popPose();
         }
     }
 }

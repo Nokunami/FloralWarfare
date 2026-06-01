@@ -29,7 +29,7 @@ public class StingerProjectileRenderer<T extends StingerProjectile> extends Enti
 
     @Override
     public void render(@NotNull T entity, float entityYaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
-        if (entity.tickCount >= 3 || !(entity.getOwner() == null || entity.getOwner().distanceToSqr(entity) < 12.25D)) {
+        if (entity.tickCount >= 2 || !(entity.getOwner() == null || entity.getOwner().distanceToSqr(entity) < /*12.25*/6.125)) {
             poseStack.pushPose();
 //            poseStack.mulPose(Axis.YP.rotationDegrees(-45));
 //            poseStack.mulPose(Axis.XP.rotationDegrees(-90));

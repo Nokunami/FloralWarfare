@@ -4,15 +4,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.*;
 
 public abstract class AbstractLobbingPlant extends AbstractRangedPlant {
 
-    public AbstractLobbingPlant(EntityType<? extends AbstractLobbingPlant> type, Level level) {
-        super(type, level);
-    }
+    public AbstractLobbingPlant(EntityType<? extends AbstractLobbingPlant> type, Level level) { super(type, level); }
 
     @Override
     public void targetingGoals() {
@@ -20,37 +18,25 @@ public abstract class AbstractLobbingPlant extends AbstractRangedPlant {
         targetSelector.addGoal(1, new PlantOwnerHurtGoal(this));
         targetSelector.addGoal(3, new DefendGardenerGoal(this));
         targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
-        targetSelector.addGoal(5, new PlantDefendAttackGoal(this, getFollowRange() / 2));
+        targetSelector.addGoal(5, new PlantNearestTargetGoal(this, getFollowRange() / 2));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
     @Override
     public void attackingGoals() {
-        goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this, true));
-        goalSelector.addGoal(1, new StrafeFromDangerGoal(this, 8));
+        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
+        goalSelector.addGoal(1, new PlantCombatMovementGoal(this, 8));
     }
 
-//    @Override
-//    public void tick() {
-//        super.tick();
-//        if (getTarget() != null) {
-//            setCustomName(Component.literal(String.valueOf(getTarget().distanceTo(this))));
-//        }
-//    }
-
-    @Override
-    public void syncedActions() {
+    @Override public void syncedActions(int id) {
         blink(10);
+        super.syncedActions(id);
     }
 
     @Override
-    public void postAttack() {
-    }
-
-    @Override
-    public ActionProperties actConfig() {
-        return new ActionProperties()
+    public ActionConfig actConfig() {
+        return new ActionConfig(this)
                 .actStatus(true)
-                .actionDelay(40);
+                ;
     }
 }

@@ -4,9 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,9 +21,6 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.common.ToolActions;
-import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -77,22 +72,21 @@ public class GardeningShovelItem extends Item {
 
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
-        if (!player.level().isClientSide) {
-            if (target instanceof BasePlant p) {
-                if (!(p.getTarget() != null || p.isPersistentPlant() || p.getOwner() != null)) {
-                    p.discard();
-                    SoundEvent soundEvent = FWSounds.PLANTING_ALT.get();
-                    if (p.getType().is(FWEntityTypeTags.AQUATIC_PLANT)) soundEvent = FWSounds.PLANTING_AQUATIC.get();
-                    player.level().playSound(null, player.blockPosition(), soundEvent, SoundSource.PLAYERS, 0.5F, 1.05F / (player.getRandom().nextFloat() * 0.2F + 0.95F));
-                    stack.hurtAndBreak(1, player, player1 -> player1.broadcastBreakEvent(player1.getUsedItemHand()));
-                    return InteractionResult.SUCCESS;
-                } else {
-                    player.displayClientMessage(Component.translatableWithFallback("item." + FWID + ".gardening_shovel_fail_reason", "This Plant is permanent").withStyle(ChatFormatting.GOLD), true);
-                    player.level().playSound(null, player.blockPosition(), FWSounds.BUZZER.get(), SoundSource.PLAYERS, 0.5F, 1);
-                    return InteractionResult.FAIL;
-                }
-            }
-        }
+//        if (!player.level().isClientSide) {
+//            if (target instanceof AbstractPlant p) {
+//                if (!(p.getTarget() != null || p.isPersistentPlant() || p.getOwner() != null)) {
+//                    p.discard();
+//                    SoundEvent soundEvent = p.getType().is(FWEntityTypeTags.AQUATIC_PLANT) ? FWSounds.PLANTING_AQUATIC.get() : FWSounds.SHOVELING.get();
+//                    player.level().playSound(null, player.blockPosition(), soundEvent, SoundSource.PLAYERS, 0.5F, 1.05F / (player.getRandom().nextFloat() * 0.2F + 0.95F));
+//                    stack.hurtAndBreak(1, player, player1 -> player1.broadcastBreakEvent(player1.getUsedItemHand()));
+//                    return InteractionResult.SUCCESS;
+//                } else {
+//                    player.displayClientMessage(Component.translatableWithFallback("item." + FWID + ".gardening_shovel_fail_reason", "This Plant is permanent").withStyle(ChatFormatting.GOLD), true);
+//                    player.level().playSound(null, player.blockPosition(), FWSounds.BUZZER.get(), SoundSource.PLAYERS, 0.5F, 1);
+//                    return InteractionResult.FAIL;
+//                }
+//            }
+//        }
         return super.interactLivingEntity(stack, player, target, hand);
     }
 

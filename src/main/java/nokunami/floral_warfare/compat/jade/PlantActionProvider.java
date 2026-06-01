@@ -5,11 +5,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.api.ISolarPower;
-import nokunami.floral_warfare.api.plantTypes.IExplodingPlant;
-import nokunami.floral_warfare.api.plantTypes.ISupportPlant;
-import nokunami.floral_warfare.api.plantTypes.IRangedAttacker;
-import nokunami.floral_warfare.api.plantTypes.ISunProducer;
+import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
+import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
+import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
+import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import snownee.jade.api.EntityAccessor;
@@ -35,12 +36,12 @@ public enum PlantActionProvider implements IEntityComponentProvider {
                 if (pressedShiftKey) {
                     if (basePlant.getExp() >= 100) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.plant_exp_maxed", "Exp: MAX", basePlant.getExp()));
                     else if (basePlant.getExp() > 0) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.plant_exp", "Exp: %s", basePlant.getExp()));
-                    if (solarBank) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.solar_bank", "Solar Bank: %s / %s", ((ISolarPower) plant).getSolarBank(), ((ISolarPower) plant).getMaxSolarBank()));
+//                    if (solarBank) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.solar_bank", "Solar Bank: %s / %s", ((ISolarPower) plant).getSolarBank(), ((ISolarPower) plant).getMaxSolarBank()));
 //                    if (ranged || support) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.action_time", "Action Time: %s", Math.round(basePlant.getActTick() / 20)));
                     if (ranged || support) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.action_time", "Action Time: %s", basePlant.getActTick() / 20));
-                    if (sunProducer) {
-                        iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.sun_cooldown", "Sun Cooldown: %s", Math.round(basePlant.getActTick() / 20)));
-                    }
+//                    if (sunProducer) {
+//                        iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.sun_cooldown", "Sun Cooldown: %s", Math.round(basePlant.getActTick() / 20)));
+//                    }
                     if (bombardMint) {
                         iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.fuse_time", "Fuse: %s", Math.round(basePlant.getActTick() / 20)));
                         if (((IExplodingPlant) plant).isPrimed() || ((IExplodingPlant) plant).isManuallyActivated()) {
@@ -48,7 +49,7 @@ public enum PlantActionProvider implements IEntityComponentProvider {
                         }
                     }
                 }
-                if (sunProducer && !((ISunProducer) plant).isProducingSun()) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.sun_production_paused", "Sun Production Paused"));
+//                if (sunProducer && !((ISunProducer) plant).isProducingSun()) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.sun_production_paused", "Sun Production Paused"));
                 if (bombardMint && ((IExplodingPlant) plant).getExplosionCooldown() > 0) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.explosion_cooldown", "Explosion Cooldown: %s", Math.round((float) ((IExplodingPlant) plant).getExplosionCooldown() / 20)));
                 if (support && !((ISupportPlant) plant).getSupportState()) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.support_state", "Not Supporting (Idle)"));
             }
@@ -56,5 +57,5 @@ public enum PlantActionProvider implements IEntityComponentProvider {
     }
 
     @Override
-    public ResourceLocation getUid() { return FWJadeIdentifier.FW_PLANT_INFO; }
+    public ResourceLocation getUid() { return FWIdentifiers.Jade.FW_PLANT_INFO; }
 }

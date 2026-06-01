@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.compat.jade;
 
 import net.minecraft.resources.ResourceLocation;
+import nokunami.floral_warfare.FWIdentifiers;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import snownee.jade.api.EntityAccessor;
@@ -20,6 +21,6 @@ public enum PlantFamilyProvider implements IEntityComponentProvider {
 
     @Override
     public ResourceLocation getUid() {
-        return FWJadeIdentifier.FW_PLANT_FAMILY;
+        return FWIdentifiers.Jade.FW_PLANT_FAMILY;
     }
 }

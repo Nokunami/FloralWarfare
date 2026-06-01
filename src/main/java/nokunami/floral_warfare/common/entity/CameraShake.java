@@ -1,6 +1,8 @@
 package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -11,6 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.network.NetworkHooks;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,18 +24,16 @@ public class CameraShake extends Entity {
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(CameraShake.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FADE = SynchedEntityData.defineId(CameraShake.class, EntityDataSerializers.INT);
 
-    public CameraShake(EntityType<?> type, Level level) {
-        super(type, level);
-    }
+    public CameraShake(EntityType<?> type, Level level) { super(type, level); }
 
-    public CameraShake(Level level, Vec3 pos, float radius, float magnitude, int duration, int fade) {
-        super(FWEntityTypes.CAMERA_SHAKE.get(), level);
-        setRadius(radius);
-        setMagnitude(magnitude);
-        setDuration(duration);
-        setFade(fade);
-        setPos(pos);
-    }
+//    public CameraShake(Level level, Vec3 pos, float radius, float magnitude, int duration, int fade) {
+//        super(FWEntityTypes.CAMERA_SHAKE.get(), level);
+//        setRadius(radius);
+//        setMagnitude(magnitude);
+//        setDuration(duration);
+//        setFade(fade);
+//        setPos(pos);
+//    }
 
     @Override
     protected void defineSynchedData() {
@@ -78,16 +79,11 @@ public class CameraShake extends Entity {
         if (tickCount > getDuration() + getFade()) discard();
     }
 
-    @Override
-    public boolean isInvisible() { return true; }
-    @Override
-    public boolean isInvisibleTo(@NotNull Player player) { return true; }
-    @Override
-    public boolean displayFireAnimation() { return false; }
-    @Override
-    public boolean isInvulnerable() { return true; }
-    @Override
-    public boolean isInvulnerableTo(@NotNull DamageSource source) { return true; }
+    @Override public boolean isInvisible() { return true; }
+    @Override public boolean isInvisibleTo(@NotNull Player player) { return true; }
+    @Override public boolean displayFireAnimation() { return false; }
+    @Override public boolean isInvulnerable() { return true; }
+    @Override public boolean isInvulnerableTo(@NotNull DamageSource source) { return true; }
 
     public float getShakeAmount(Player player, float delta) {
         float ticksDelta = tickCount + delta;
@@ -100,8 +96,15 @@ public class CameraShake extends Entity {
 
     public static void cameraShake(Level level, Vec3 pos, double radius, double magnitude, int duration, int fade) {
         if (!level.isClientSide) {
-            CameraShake cameraShake = new CameraShake(level, pos, (float) radius, (float) magnitude, duration, fade);
+            CameraShake cameraShake = new CameraShake(FWEntityTypes.Misc.CAMERA_SHAKE.get(), level);
+            cameraShake.setRadius((float) radius);
+            cameraShake.setMagnitude((float) magnitude);
+            cameraShake.setDuration(duration);
+            cameraShake.setFade(fade);
+            cameraShake.setPos(pos);
             level.addFreshEntity(cameraShake);
         }
     }
+
+    @Override public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() { return NetworkHooks.getEntitySpawningPacket(this); }
 }

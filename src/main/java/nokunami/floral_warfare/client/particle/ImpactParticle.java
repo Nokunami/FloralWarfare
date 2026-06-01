@@ -80,4 +80,11 @@ public class ImpactParticle extends NoRenderParticle {
             return new ImpactParticle(level, pX, pY, pZ, FWParticles.NUT_CHIP.get(), ParticleTypes.FLAME);
         }
     }
+
+    @OnlyIn(Dist.CLIENT)
+    public static class SporeImpact implements ParticleProvider<SimpleParticleType> {
+        public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
+            return new ImpactParticle(level, pX, pY, pZ, FWParticles.SPORE_TRAIL.get(), FWParticles.SPORE_TRAIL.get());
+        }
+    }
 }

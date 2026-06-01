@@ -8,14 +8,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -25,10 +24,13 @@ import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.plantTypes.IExplodingPlant;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.api.common.IHaveCooldown;
+import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
+import nokunami.floral_warfare.common.block.AbstractPotBlock;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantDefendAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -38,7 +40,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.Supplier;
 
-public class AbstractExplodingPlant extends BasePlant implements IExplodingPlant {
+public abstract class AbstractExplodingPlant extends BasePlant implements IExplodingPlant, IHaveCooldown {
     private static final EntityDataAccessor<Boolean> IS_PRIMED = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> FUSE_TIME = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> EXPLOSION_COOLDOWN = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.INT);
@@ -67,7 +69,7 @@ public class AbstractExplodingPlant extends BasePlant implements IExplodingPlant
             targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
             targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers(BasePlant.class));
         }
-        targetSelector.addGoal(2, new PlantDefendAttackGoal(this));
+        targetSelector.addGoal(2, new PlantNearestTargetGoal(this));
     }
 
     protected void explodeGoals() { }
@@ -122,31 +124,50 @@ public class AbstractExplodingPlant extends BasePlant implements IExplodingPlant
         }
     }
 
-    @Override
-    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive() && !(itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES))) {
-            if (getExplosionCooldown() <= 0) {
-                setManuallyActivated(!isManuallyActivated());
-                if (isManuallyActivated()) {
-                    playSound(SoundEvents.FLINTANDSTEEL_USE);
-                } else {
-                    playSound(SoundEvents.FIRE_EXTINGUISH);
-                }
-                setActTick(getDefaultActionDelay());
-            } else {
-                player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.", getName()), true);
-                playSound(FWSounds.BUZZER.get());
-            }
-            return InteractionResult.SUCCESS;
-        }
+//    @Override
+//    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+//        ItemStack itemStack = player.getItemInHand(hand);
+//        if (player.isSecondaryUseActive() && !(itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES))) {
+//            if (getExplosionCooldown() <= 0) {
+//                setManuallyActivated(!isManuallyActivated());
+//                if (isManuallyActivated()) {
+//                    playSound(SoundEvents.FLINTANDSTEEL_USE);
+//                } else {
+//                    playSound(SoundEvents.FIRE_EXTINGUISH);
+//                }
+//                setActTick(getDefaultDelay());
+//            } else {
+//                player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.", getName()), true);
+//                playSound(FWSounds.BUZZER.get());
+//            }
+//            return InteractionResult.SUCCESS;
+//        }
+//
+//        return super.mobInteract(player, hand);
+//    }
 
-        return super.mobInteract(player, hand);
+    @Override
+    public InteractionResult secondaryResult(Player player, ItemStack stack) {
+        if (getExplosionCooldown() <= 0) {
+            setManuallyActivated(!isManuallyActivated());
+            if (isManuallyActivated()) {
+                playSound(SoundEvents.FLINTANDSTEEL_USE);
+            } else {
+                playSound(SoundEvents.FIRE_EXTINGUISH);
+            }
+            setActTick(getDefaultDelay());
+        } else {
+//            player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.", getName()), true);
+            player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Entity.bombardMintCooldown, "%s is on cooldown.", getName()), true);
+            playSound(FWSounds.BUZZER.get());
+        }
+        return super.secondaryResult(player, stack);
     }
 
     @Override
     public void die(@NotNull DamageSource source) {
-        if (getExplosionCooldown() <= 0) explode(getExplodeAttackDamage());
+//        if (getExplosionCooldown() <= 0) explode(getExplodeAttackDamage());
+        if (isPrimed()) explode(getExplodeAttackDamage());
         super.die(source);
     }
 
@@ -171,6 +192,8 @@ public class AbstractExplodingPlant extends BasePlant implements IExplodingPlant
     @Override public double getExplodeAttackDamage() { return 180; }
 
     @Override public void explode(double damage) {
+        setPlantAlive(false);
+        AbstractPotBlock.setOccupied(this, level(), false);
         setManuallyActivated(false);
         setPrimed(false);
         setExplosionCooldown(isTamed() ? getDefaultExplosionCooldown() : 0);
@@ -196,8 +219,37 @@ public class AbstractExplodingPlant extends BasePlant implements IExplodingPlant
     }
 
     @Override
-    public ActionProperties actConfig() {
-        return new ActionProperties().animDelay(20).actionDelay(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20);
+    public ActionConfig actConfig() {
+        return new ActionConfig(this)
+                .action(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
+//                .animDelay(20)
+//                .actionDelay(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
+                ;
+    }
+
+    @Override
+    public boolean canUseActionGoal(Entity target) {
+        return false;
+    }
+
+    @Override
+    public void preAction() {
+
+    }
+
+    @Override
+    public void performAction(double damage) {
+
+    }
+
+    @Override
+    public void postActionTick() {
+
+    }
+
+    @Override
+    public void invalidateAction() {
+
     }
 
     protected void genericExplode(double radius, ResourceKey<DamageType> type, float damage, Supplier<SoundEvent> sound, float vol, float pitch, boolean surviveTamed) {
@@ -294,5 +346,15 @@ public class AbstractExplodingPlant extends BasePlant implements IExplodingPlant
                     target.setDeltaMovement(target.getDeltaMovement().add(vec31));
                 }
         }
+    }
+
+    @Override
+    public float getCooldownFrame() {
+        return explodeCooldown;
+    }
+
+    @Override
+    public float getCooldownFrameO() {
+        return explodeCooldownO;
     }
 }

@@ -8,8 +8,10 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.client.model.plants.PlanternModel;
+import nokunami.floral_warfare.client.model.plants.basic.PlanternModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
@@ -26,7 +28,12 @@ public class PlanternEmissiveLayer<T extends Plantern> extends RenderLayer<T, Pl
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.PLANTERN_EMISSIVE));
+            VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.PLANTERN[3]));
+            float fall = Mth.lerp(partialTick, entity.fallAnimO, entity.fallAnim);
+            float leafSwing = entity.customWalkAnim.position(partialTick);
+            float leafSwingAmount = entity.customWalkAnim.speed(partialTick);
+            float bodyRot = entity.bodyRotation.position(partialTick);
+            float bodyRotAmount = entity.bodyRotation.speed(partialTick);
 
             poseStack.pushPose();
             poseStack.mulPose(Axis.XP.rotationDegrees(180));
@@ -34,6 +41,13 @@ public class PlanternEmissiveLayer<T extends Plantern> extends RenderLayer<T, Pl
             getParentModel().copyPropertiesTo(model);
             model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
             model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+//            model.extraAnim(entity, new FWModelProperties()
+//                    .setLimbSwings(limbSwing, limbSwingAmount)
+//                    .setLeafSwings(leafSwing, leafSwingAmount)
+//                    .setBodyRotation(bodyRot, bodyRotAmount)
+//                    .setFall(fall)
+//                    .ticks(partialTick, ageInTicks));
+            model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks));
             model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             poseStack.popPose();
         }

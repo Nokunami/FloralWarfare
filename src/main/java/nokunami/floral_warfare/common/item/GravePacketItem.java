@@ -20,7 +20,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -37,15 +36,25 @@ public class GravePacketItem extends Item {
     public static final List<GravePacketItem> GRAVE_PACKET = new ArrayList<>();
     public static final Map<EntityType<? extends AbstractBrainMuncher>, GravePacketItem> ZOMBIE_BY_ID = Maps.newIdentityHashMap();
     public static final Map<EntityType<? extends AbstractBrainMuncher>, GravePacketItem> ZOMBIE_TYPE_MAP = new IdentityHashMap<>();
-//    public final int sunCost;
-    public final int cooldown;
+    public final Item item;
     public final Supplier<? extends EntityType<? extends AbstractBrainMuncher>> defaultType;
 
-    public GravePacketItem(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie, int cooldown, Properties properties) {
+    public GravePacketItem(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie) {
+        this(zombie, new Properties());
+    }
+
+    public GravePacketItem(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie, Properties properties) {
+        this(zombie, new ItemHolder(), properties);
+    }
+
+    public GravePacketItem(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie, ItemHolder holder) {
+        this(zombie, holder, new Properties());
+    }
+
+    public GravePacketItem(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie, ItemHolder holder, Properties properties) {
         super(properties);
-//        this.sunCost = brainCost;
-        this.cooldown = cooldown;
         this.defaultType = zombie;
+        item = holder.getItem();
 
         if (zombie != null) {
             GRAVE_PACKET.add(this);
@@ -103,16 +112,17 @@ public class GravePacketItem extends Item {
             BlockPos blockPos = blockHitResult.getBlockPos();
             Direction direction = blockHitResult.getDirection();
             BlockPos blockPos1 = blockPos.relative(direction);
-//            var packetZombie = entityType.create((ServerLevel) level, stack.getTag(), getConsumer((ServerLevel) level, player.getItemInHand(hand), player, hand), player.blockPosition(), MobSpawnType.SPAWN_EGG, true, true);
             var packetZombie = entityType.create((ServerLevel) level, stack.getTag(), null, player.blockPosition(), MobSpawnType.SPAWN_EGG, true, true);
 
-            if (packetZombie != null/* && deductSun(player)*/) {
-//                entityType.spawn((ServerLevel) level, stack.getTag(), getConsumer((ServerLevel) level, stack, player, hand), pos, MobSpawnType.SPAWN_EGG, true, true);
-                entityType.spawn((ServerLevel) level, stack.getTag(), null, pos, MobSpawnType.SPAWN_EGG, true, true);
+            if (packetZombie != null) {
+                packetZombie.setPos(pos.getCenter());
+                var dude = entityType.spawn((ServerLevel) level, stack.getTag(), null, pos, MobSpawnType.SPAWN_EGG, true, true);
+                if (dude instanceof AbstractBrainMuncher muncher && item != null) {
+                    muncher.equipItemIfPossible(new ItemStack(item));
+                }
                 if (!player.getAbilities().instabuild) {
                     player.getItemInHand(hand).shrink(1);
-//                    player.getCooldowns().addCooldown(this, getCooldown());
-                    player.addItem(new ItemStack(FWItems.SEED_PACKET.get()));
+//                    player.addItem(new ItemStack(FWItems.SEED_PACKET.get()));
                 }
                 SoundEvent soundEvent = FWSounds.DIRT_RISE.get();
                 level.playSound(null, pos, soundEvent, SoundSource.PLAYERS, 0.5F, 1);
@@ -135,47 +145,4 @@ public class GravePacketItem extends Item {
         level.playSound(null, player.blockPosition(), FWSounds.BUZZER.get(), SoundSource.PLAYERS, 0.5F, 1);
         return InteractionResultHolder.consume(player.getItemInHand(player.getUsedItemHand()));
     }
-
-//    public int getSunCost() {
-//        return sunCost;
-//    }
-
-//    public int getCooldown() {
-//        return cooldown;
-//    }
-
-//    public boolean deductSun(Player player) {
-//        return tryTakeItems(player, new ItemStack(FWItems.SUN.get(), this.getSunCost()));
-//    }
-
-//    /// Credits: Crops 'n' Corpses ItemUtils
-//    public static boolean tryTakeItems(Player player, ItemStack stack) {
-//        if (player.getAbilities().instabuild) return true;
-//        List<ItemStack> stacks = new ArrayList<>();
-//        for (ItemStack item : player.getInventory().items) {
-//            if (ItemStack.isSameItem(item, stack)) {
-//                stacks.add(item);
-//            }
-//        }
-//        if (stacks.stream().mapToInt(ItemStack::getCount).sum() >= stack.getCount()) {
-//            int count = stack.getCount();
-//            int iteration = 0;
-//            while (count > 0) {
-//                count -= stacks.get(iteration).getCount();
-//                player.getInventory().removeItem(player.getInventory().findSlotMatchingItem(stacks.get(iteration)), Math.min(stack.getCount(), stacks.get(iteration).getCount()));
-//                iteration++;
-//            }
-//            return true;
-//        }
-//        return false;
-//    }
-
-//    /// Credits: Crops 'n' Corpses SeedPacketItem
-//    protected <F extends Entity> Consumer<F> getConsumer(ServerLevel level, ItemStack stack, Player player, InteractionHand hand) {
-//        return EntityType.<F>createDefaultStackConfig(level, stack, player).andThen(mob -> {
-//            mob.setYRot(player.getYHeadRot());
-//            mob.setYHeadRot(player.getYHeadRot());
-//            mob.setYBodyRot(player.getYHeadRot());
-//        });
-//    }
 }

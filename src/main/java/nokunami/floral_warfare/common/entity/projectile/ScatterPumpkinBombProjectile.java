@@ -14,10 +14,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-public class ScatterPumpkinBombProjectile extends BasePlantProjectile {
+public class ScatterPumpkinBombProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> TIMER = SynchedEntityData.defineId(ScatterPumpkinBombProjectile.class, EntityDataSerializers.INT);
     private int oldSwell;
     private int swell;
@@ -27,14 +28,11 @@ public class ScatterPumpkinBombProjectile extends BasePlantProjectile {
         super(type, level);
     }
 
-    protected ScatterPumpkinBombProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        setPos(pX, pY, pZ);
-    }
-
-    public ScatterPumpkinBombProjectile(EntityType<? extends Projectile> type, LivingEntity shooter, Level level) {
-        this(type, shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), level);
-        setOwner(shooter);
+    public static ScatterPumpkinBombProjectile instance(LivingEntity shooter, Level level) {
+        ScatterPumpkinBombProjectile projectile = new ScatterPumpkinBombProjectile(FWEntityTypes.Projectiles.SCATTER_PUMPKIN_BOMB.get(), level);
+        projectile.setPos(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
+        projectile.setOwner(shooter);
+        return projectile;
     }
 
     @Override
@@ -62,10 +60,6 @@ public class ScatterPumpkinBombProjectile extends BasePlantProjectile {
         entityData.set(TIMER, timer);
     }
 
-    //    @Override
-//    public void lobProjectile(Entity shooter, float velocity, double damage, double distanceToShooter) {
-//        projectileSetup(damage);
-//    }
     public void shootPumpkin(Entity shooter, float velocity, double yOffset, double damage) {
         projectileSetup(damage);
         shootStraightProjectile(shooter, velocity, yOffset);
@@ -116,10 +110,9 @@ public class ScatterPumpkinBombProjectile extends BasePlantProjectile {
                     float randomX = Mth.randomBetween(random, 0, 30);
                     float randomY = Mth.randomBetween(random, -180, 180);
                     cattail.shotPumpKatSeeds(this, 0.5F, randomX, randomY);
-//                    shotPumpKatSeeds(0.6F, randomX, randomY);
                     discard();
                 }
-                playSound(FWSounds.MELON_IMPACT.get());
+                playSound(FWSounds.MELON_IMPACT_OLD.get());
                 sendParticlesEvent();
             }
         }

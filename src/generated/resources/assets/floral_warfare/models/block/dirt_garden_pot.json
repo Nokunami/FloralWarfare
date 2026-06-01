@@ -1,0 +1,11 @@
+{
+  "parent": "floral_warfare:block/template_content_garden_pot",
+  "textures": {
+    "bottom": "floral_warfare:block/garden_pot_bottom",
+    "content": "floral_warfare:block/dirt_pot",
+    "inside": "floral_warfare:block/garden_pot_inner",
+    "particle": "floral_warfare:block/garden_pot_particle",
+    "side": "floral_warfare:block/garden_pot_side",
+    "top": "floral_warfare:block/garden_pot_top"
+  }
+}

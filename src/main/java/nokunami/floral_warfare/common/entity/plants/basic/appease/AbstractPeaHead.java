@@ -6,22 +6,22 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
-import nokunami.floral_warfare.api.plantTypes.IRangedAttacker;
-import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantRangedAttackGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantDefendAttackGoal;
+import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.PlantRandomLookAroundGoal;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -45,8 +45,8 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new PlantLookAtPlayerGoal(this, 5));
         this.goalSelector.addGoal(2, new PlantRandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new PlantDefendAttackGoal(this, true));
-        this.goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this));
+        this.targetSelector.addGoal(1, new PlantNearestTargetGoal(this, true));
+        this.goalSelector.addGoal(0, new PlantAttackGoal<>(this));
     }
 
     @Override
@@ -59,33 +59,28 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("ShootingInterval", this.getActInterval());
-        tag.putInt("PeaAmount", this.getShotAmount());
+//        tag.putInt("ShootingInterval", this.getActInterval());
+        tag.putInt("PeaAmount", this.getAmmoAmount());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("ShootingInterval"))
-            this.setPeashootingInterval(tag.getInt("ShootingInterval"));
+//        if (tag.contains("ShootingInterval"))
+//            this.setPeashootingInterval(tag.getInt("ShootingInterval"));
         if (tag.contains("PeaAmount"))
-            this.setShotAmount(tag.getInt("PeaAmount"));
+            this.setAmmoAmount(tag.getInt("PeaAmount"));
     }
 
-    @Override
-    public int getDefaultShotAmount() {
-        return this.defaultPeaAmount;
-    }
+    @Override public int getDefaultAmmoAmount() { return defaultPeaAmount; }
+    @Override public void setDefaultAmmoAmount(int amount) { defaultPeaAmount = amount; }
+
+    @Override public void preAction() { }
 
     @Override
-    public void prepareAttack() {
-
-    }
-
-    @Override
-    public void performAttack(double damage) {
+    public void performAction(double damage) {
         LivingEntity shooter = getParent() != null ? (LivingEntity) getParent() : this;
-        PeaProjectile pea = new PeaProjectile(FWEntityTypes.PEA.get(), shooter, level());
+        PeaProjectile pea = PeaProjectile.instance(shooter, level());
         pea.setKnockback(0);
         pea.setPierceLevel((byte) 0);
         pea.shootPea(this, getPeaType(), 1, damage);
@@ -93,7 +88,12 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     }
 
     @Override
-    public void postAttack() {
+    public void postActionTick() {
+
+    }
+
+    @Override
+    public void invalidateAction() {
 
     }
 
@@ -102,14 +102,19 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     }
 
     @Override
-    public ActionProperties actConfig() {
+    public ActionConfig actConfig() {
 //        return new ActionProperties(new ActionProperties.builder());
-        return new ActionProperties();
+        return new ActionConfig(this);
     }
 
+//    @Override
+//    public int getActInterval() {
+//        return this.entityData.get(PEA_SHOOTING_INTERVAL);
+//    }
+
     @Override
-    public int getActInterval() {
-        return this.entityData.get(PEA_SHOOTING_INTERVAL);
+    public boolean canUseActionGoal(Entity target) {
+        return false;
     }
 
     public void setPeashootingInterval(int interval) {
@@ -120,12 +125,12 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     public void setPeaType(int peaType) { this.peaType = peaType; }
 
     @Override
-    public int getShotAmount() {
+    public int getAmmoAmount() {
         return this.entityData.get(PEA_AMOUNT);
     }
 
     @Override
-    public void setShotAmount(int amount) {
+    public void setAmmoAmount(int amount) {
         this.entityData.set(PEA_AMOUNT, amount);
     }
 

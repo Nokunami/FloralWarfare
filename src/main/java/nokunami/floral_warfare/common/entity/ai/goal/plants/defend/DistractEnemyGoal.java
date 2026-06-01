@@ -18,14 +18,9 @@ public class DistractEnemyGoal extends Goal {
         this.scale = scale;
     }
 
-    public DistractEnemyGoal(BasePlant plant) {
-        this(plant, 2);
-    }
+    public DistractEnemyGoal(BasePlant plant) { this(plant, 2); }
 
-    @Override
-    public boolean canUse() {
-        return plant.canPerformActions();
-    }
+    @Override public boolean canUse() { return plant.canPerformActions(); }
 
     @Override
     public void tick() {

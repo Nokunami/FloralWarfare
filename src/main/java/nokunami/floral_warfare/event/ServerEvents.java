@@ -1,14 +1,8 @@
 package nokunami.floral_warfare.event;
 
-import com.Harbinger.Spore.Core.Seffects;
-import com.github.sculkhorde.common.entity.infection.CursorSurfacePurifierEntity;
-import com.github.sculkhorde.core.ModConfig;
-import com.github.sculkhorde.core.ModMobEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,28 +13,39 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
-import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
+import nokunami.floral_warfare.common.capability.temperatureStatus.TemperatureStatus;
 import nokunami.floral_warfare.common.entity.ai.MoraleValue;
-import nokunami.floral_warfare.common.gardenOps.GardenRaids;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.ModCheck;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
-
-import java.util.List;
-import java.util.concurrent.TimeUnit;
+import nokunami.floral_warfare.compat.sculkHorde.FWSculkHordeCompat;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.EXTRINSIC;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.INTRINSIC;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.*;
+import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
 
 @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ServerEvents {
+
+    @SubscribeEvent
+    public static void damageEvents1(LivingHurtEvent event) {
+        LivingEntity target = event.getEntity();
+        DamageSource source = event.getSource();
+
+        if (source.getDirectEntity() instanceof AbstractPlantProjectile plantProjectile) {
+            plantProjectile.doPostHurtEffects(target);
+            if (source.is(FWDamageTypes.WINTER)) if (!target.hasEffect(FWEffects.CHILLED_EFFECT.get())) target.playSound(FWSounds.FROZEN.get());
+        }
+    }
 
     @SubscribeEvent
     public static void damageEvents(LivingDamageEvent event) {
@@ -53,34 +58,7 @@ public class ServerEvents {
             }
         }
 
-        if (source.is(FWDamageTypes.PEPPER)) {
-            entity.setTicksFrozen(Math.max(entity.getTicksFrozen() - 140, 0));
-            entity.removeEffect(FWEffects.CHILLED_EFFECT.get());
-            entity.removeEffect(FWEffects.FREEZE_EFFECT.get());
-        }
-        if (source.is(FWDamageTypes.WINTER)) {
-            if (!entity.hasEffect(FWEffects.CHILLED_EFFECT.get())) entity.playSound(FWSounds.FROZEN.get());
-            entity.setTicksFrozen(Math.max(entity.getTicksFrozen() + 140, 0));
-            entity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 1, false, false));
-//            FWSporeCompat.flashFreeze(entity.blockPosition(), entity.level(), 0.075F, 1.25);
-            FWSporeCompat.basicFreeze(entity.blockPosition(), entity.level(), 0.075F, 1.25);
-        }
-        if (source.is(FWDamageTypes.ENLIGHTEN)) {
-            entity.addEffect(new MobEffectInstance(ModMobEffects.PURITY.get(), 200, 1, false, true));
-            if (ModCheck.SculkHorde) {
-                CursorSurfacePurifierEntity cursor = new CursorSurfacePurifierEntity(entity.level());
-                cursor.setPos(entity.getX(), entity.getY() - 1, entity.getZ());
-                cursor.setMaxTransformations(10);
-                cursor.setMaxRange(ModConfig.SERVER.infestation_purifier_range.get());
-                cursor.setSearchIterationsPerTick(4);
-                cursor.setMaxLifeTimeMillis(TimeUnit.SECONDS.toMillis(5L));
-                cursor.setTickIntervalMilliseconds(20L);
-                entity.level().addFreshEntity(cursor);
-            }
-            if (entity.getType().is(FWEntityTypeTags.SCHD_SCULK_ENTITIES)) {
-                event.setAmount(event.getAmount() * 2);
-            }
-        }
+        if (ModCheck.sculkhorde) FWSculkHordeCompat.damageEvent(event);
 
         if (source.is(FWDamageTypes.CONCEAL)) {
 //            if (entity.level().getLightEmission(entity.blockPosition()) < 7) {
@@ -99,7 +77,7 @@ public class ServerEvents {
         LivingEntity entity = event.getEntity();
 
         if (entity instanceof BasePlant plant)
-            if (plant.getHealth() < plant.getMaxHealth()*0.6 || plant.isMood(IS_HAPPY)) {
+            if (plant.getHealth() < plant.getMaxHealth() * 0.6 || plant.getMood(IS_HAPPY)) {
                 plant.addMorale(MoraleValue.SADGE.value(), EXTRINSIC);
             }
 //        if (entity instanceof Player player) {
@@ -115,9 +93,9 @@ public class ServerEvents {
         if (entity instanceof BasePlant plant) {
             for (Entity target : plant.getNearbyPlants(16)) {
                 if (target instanceof BasePlant otherPlant && otherPlant != plant) {
-                    if (otherPlant.isMood(IS_VERY_HAPPY))
+                    if (otherPlant.getMood(IS_VERY_HAPPY))
                         morale = MoraleValue.DEPRESSION.value();
-                    else if (otherPlant.isMood(IS_HAPPY))
+                    else if (otherPlant.getMood(IS_HAPPY))
                         morale = MoraleValue.VERY_SADGE.value();
                     else morale = MoraleValue.SADGE.value();
 
@@ -133,7 +111,7 @@ public class ServerEvents {
         float morale;
 
         if (source instanceof BasePlant plant) {
-            boolean veryHap = plant.getKillCredit() instanceof AbstractBrainMuncher || plant.isMood(IS_SAD);
+            boolean veryHap = plant.getKillCredit() instanceof AbstractBrainMuncher || plant.getMood(IS_SAD);
             morale = MoraleValue.HAPPI.value();
             if (veryHap) {
                 morale = MoraleValue.VERY_HAPPI.value();
@@ -153,15 +131,17 @@ public class ServerEvents {
 
     @SubscribeEvent
     public static void serverTick(TickEvent.ServerTickEvent event) {
-        GardenRaids raids;
+        GardenRaidSavedData raids;
         if (event.side == LogicalSide.SERVER) {
 //            GardenRaids.manage(event.getServer());
             MinecraftServer server = event.getServer();
 
-            raids = server.overworld().getDataStorage().computeIfAbsent(
-                    tag -> GardenRaids.load(server.overworld(), tag),
-                    () -> new GardenRaids(server.overworld()),
-                    GardenRaids.getFileId(server.overworld().dimensionTypeRegistration()));
+//            raids = server.overworld().getDataStorage().computeIfAbsent(
+//                    tag -> GardenRaidSavedData.load(server.overworld(), tag),
+//                    () -> new GardenRaidSavedData(server.overworld()),
+//                    GardenRaidSavedData.getFileId(server.overworld().dimensionTypeRegistration()));
+//            raids = GardenRaidSavedData.manage(server.overworld().getDataStorage(), server.overworld(), server.overworld().dimensionTypeRegistration());
+            raids = GRUtil(server.overworld()).get();
 
             event.getServer().getProfiler().popPush("garden_raid");
             raids.tick();
@@ -178,38 +158,8 @@ public class ServerEvents {
     public static void effectsEvent(MobEffectEvent.Applicable event) {
         LivingEntity entity = event.getEntity();
 
-        List<MobEffect> sculkHordeEffects = List.of();
-        List<MobEffect> sporeEffects = List.of();
-
-        if (ModCheck.SculkHorde) {
-            sculkHordeEffects = List.of(
-                    ModMobEffects.SCULK_INFECTION.get(),
-                    ModMobEffects.SCULK_LURE.get(),
-                    ModMobEffects.DISEASED_CYSTS.get(),
-                    ModMobEffects.NEUROTOXIN_STAGE1.get(),
-                    ModMobEffects.NEUROTOXIN_STAGE2.get(),
-                    ModMobEffects.NEUROTOXIN_STAGE3.get()
-            );
-        }
-        if (entity.getType().is(FWEntityTypeTags.ENLIGHTEN_MINT)/* || entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get())*/) {
-            if (sculkHordeEffects.contains(event.getEffectInstance().getEffect())) {
-                event.setResult(Event.Result.DENY);
-            }
-        }
-
-        if (ModCheck.SporeFungalInfection) {
-            sporeEffects = List.of(
-                    Seffects.MYCELIUM.get(),
-                    Seffects.UNEASY.get(),
-                    Seffects.MADNESS.get(),
-                    Seffects.MARKER.get()
-            );
-        }
-        if (entity.getType().is(FWEntityTypeTags.WINTER_MINT)/* || entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get())*/) {
-            if (sporeEffects.contains(event.getEffectInstance().getEffect())) {
-                event.setResult(Event.Result.DENY);
-            }
-        }
+        if (ModCheck.sculkhorde) FWSculkHordeCompat.effectAppliedEvent(event);
+        if (ModCheck.sporeFungalInfection) FWSporeCompat.effectAppliedEvent(event);
 
         if (entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get())) {
             if (event.getEffectInstance().getEffect().getCategory() == MobEffectCategory.HARMFUL) event.setResult(Event.Result.DENY);
@@ -220,18 +170,7 @@ public class ServerEvents {
     public static void addedEffectEvent(MobEffectEvent.Added event) {
         LivingEntity entity = event.getEntity();
 
-        if (ModCheck.SculkHorde) {
-            int i = 0;
-            MobEffectInstance effectInst = event.getEffectInstance();
-            MobEffect mobEffect = effectInst.getEffect();
-            if (entity.getType().is(FWEntityTypeTags.ENLIGHTEN_MINT)) {
-                if (mobEffect == ModMobEffects.PURITY.get()) {
-                    effectInst = new MobEffectInstance(mobEffect, effectInst.getDuration() * 2, effectInst.getAmplifier(),
-                            effectInst.isAmbient(), effectInst.isVisible(), effectInst.showIcon());
-                    entity.addEffect(effectInst);
-                }
-            }
-        }
+        if (ModCheck.sculkhorde) FWSculkHordeCompat.effectAddedEvent(event);
     }
 
     @SubscribeEvent
@@ -254,4 +193,11 @@ public class ServerEvents {
 //        }
 //    }
 
+//    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        var tempStatus = TemperatureStatus.instance(event.getEntity());
+        if (tempStatus != null) {
+            tempStatus.tickTempStatus(event.getEntity().level());
+        }
+    }
 }

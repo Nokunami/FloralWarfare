@@ -10,12 +10,12 @@ import nokunami.floral_warfare.common.entity.plants.BasePlant;
  */
 public class SmoothBodyControl extends BodyRotationControl {
     private final BasePlant mob;
-    private static final float MAX_ROTATE = 135;
+    private static final float MAX_ROTATE = 75;
     private int rotationTickCounter;
-    private static final int HISTORY_SIZE = 10;
+//    private static final int HISTORY_SIZE = 10;
     private float prevRenderYawHead;
-    private final double[] histPosX = new double[HISTORY_SIZE];
-    private final double[] histPosZ = new double[HISTORY_SIZE];
+//    private final double[] histPosX = new double[HISTORY_SIZE];
+//    private final double[] histPosZ = new double[HISTORY_SIZE];
 
     public SmoothBodyControl(BasePlant mob) {
         super(mob);
@@ -24,10 +24,10 @@ public class SmoothBodyControl extends BodyRotationControl {
 
     @Override
     public void clientTick() {
-        for (int i = histPosX.length - 1; i > 0; i--) {
-            histPosX[i] = histPosX[i - 1];
-            histPosZ[i] = histPosZ[i - 1];
-        }
+//        for (int i = histPosX.length - 1; i > 0; i--) {
+//            histPosX[i] = histPosX[i - 1];
+//            histPosZ[i] = histPosZ[i - 1];
+//        }
         if (hasMoved()) {
             mob.yBodyRot = mob.getYRot();
             rotateHeadIfNecessary();
@@ -55,9 +55,10 @@ public class SmoothBodyControl extends BodyRotationControl {
 
     private void rotateBodyIfNecessary() {
         mob.yBodyRot = Mth.rotateIfNecessary(mob.yBodyRot, mob.yHeadRot, (float) mob.getMaxHeadYRot());
-//        mob.walkAnimation.update(0.5F, 2F);
-        if (!mob.walkAnimation.isMoving()) mob.bodyRotation.update(0.5F, 2F);
-//        mob.bodyRotation.update(0.5F, 2F);
+//        if (!mob.walkAnimation.isMoving()) mob.bodyRotation.update(0.05F, 0.25F);
+//        float f = degreesDifference(mob.yBodyRot, pActualRotation);
+//        if (!mob.walkAnimation.isMoving()) mob.bodyRotation.update(0.05F, 0.25F);
+        if (!mob.walkAnimation.isMoving()) mob.updateBodyRotationAnimation(0.5F);
     }
 
     private void rotateHeadIfNecessary() {

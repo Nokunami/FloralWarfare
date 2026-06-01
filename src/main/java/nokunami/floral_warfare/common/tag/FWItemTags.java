@@ -1,11 +1,11 @@
 package nokunami.floral_warfare.common.tag;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWItemTags {
     public static final TagKey<Item> PACKET_CAN_PLANT_ON = FWItem("seed_packet/can_plant_on");
@@ -16,11 +16,9 @@ public class FWItemTags {
     public static final TagKey<Item> MAGNETIC_ITEMS = FWItem("magnetic_items");
     public static final TagKey<Item> ALEXS_CAVES_MAGNETIC = baseItemTag("alexscaves", "ferromagnetic_items");
 
-    public static TagKey<Item> FWItem(String path) {
-        return baseItemTag(FWID, path);
-    }
+    public static TagKey<Item> FWItem(String path) { return baseItemTag(FWID, path); }
 
     public static TagKey<Item> baseItemTag(String id, String path) {
-        return TagKey.create(Registries.ITEM, new ResourceLocation(id, path));
+        return TagKey.create(Registries.ITEM, id(id, path));
     }
 }

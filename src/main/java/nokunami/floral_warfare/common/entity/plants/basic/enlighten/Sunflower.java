@@ -1,79 +1,75 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.item.PlantCosmeticType;
+import nokunami.floral_warfare.common.registries.FWAttributes;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public class Sunflower extends AbstractSunProducer {
 
-    public Sunflower(EntityType<? extends AbstractSunProducer> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.sunflower);
-        setDefaultSleepDelay(40);
+    public Sunflower(EntityType<? extends AbstractSunProducer> type, Level level) { super(type, level); }
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+        if (isBaby()) return EntityDimensions.scalable(0.6F, 0.8F);
+        return super.getDimensions(pose);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, 10)
+                .add(Attributes.ATTACK_DAMAGE, 2)
+                .add(Attributes.ATTACK_SPEED, 1)
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(FWAttributes.SOLAR_BANK.get(), 16)
+                .add(FWAttributes.ACCUMULATION_TIME.get())
+                ;
     }
 
     @Override
-    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
-//        ItemStack itemStack = player.getItemInHand(hand);
-//        if (itemStack.is(FWItems.SPROUTENTIAL.get()) && getAge() <= 0) {
-//            setAge(300 - Mth.clamp((getExp() / 100) * 150, 0, 150));
-//            if (!level().isClientSide) getRadiantSun(player, hand, this);
-//            return InteractionResult.SUCCESS;
-//        }
+    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         return super.mobInteract(player, hand);
     }
 
-//    static <T extends BasePlant> void getRadiantSun(Player player, InteractionHand hand, T plant) {
-//        ItemStack itemstack = player.getItemInHand(hand);
-//        if (itemstack.getItem() == FWItems.SPROUTENTIAL.get() && plant.isPlantAlive()) {
-//            List<Item> getRandomSprout = List.of(
-//                    FWItems.SPROUT.get(),
-//                    FWItems.SPROUT.get(),
-//                    FWItems.SPROUT.get(),
-//                    FWItems.PEA_SPROUT.get(),
-//                    FWItems.PEA_SPROUT.get(),
-//                    FWItems.SUN_SPROUT.get(),
-//                    FWItems.SUN_SPROUT.get(),
-//                    FWItems.SHROOM_SPROUT.get(),
-//                    FWItems.SHROOM_SPROUT.get(),
-//                    FWItems.SHROOM_SPROUT.get(),
-//                    FWItems.SPROUTENTIAL.get()
-//            );
-//            List<Item> getRandomSprout1 = List.of(
-//                    FWItems.SPROUT.get(),
-//                    FWItems.PEA_SPROUT.get(),
-//                    FWItems.SUN_SPROUT.get(),
-//                    FWItems.SHROOM_SPROUT.get(),
-//                    FWItems.LATENT_SPROUT.get()
-//            );
-//
-//            plant.playSound(FWSounds.DIRT_RISE.get(), 0.5F, 1);
-//            RandomSource random = plant.getRandom();
-//            ItemStack itemStack = new ItemStack(getRandomSprout.get(Mth.clamp(random.nextIntBetweenInclusive(0, getRandomSprout.size() - 1), 0 , getRandomSprout.size() - 1)));
-//            if (itemStack.getItem() == FWItems.SPROUTENTIAL.get()) itemStack =  new ItemStack(getRandomSprout1.get(Mth.clamp(random.nextIntBetweenInclusive(0, getRandomSprout1.size() - 1), 0 , getRandomSprout1.size() - 1)));
-//            ItemStack filledResult = ItemUtils.createFilledResult(itemstack, player, itemStack, false);
-//            player.setItemInHand(hand, filledResult);
-//        }
-//    }
+    @Override public ActionConfig actConfig() {
+        return super.actConfig()
+                .animDelay(15);
+    }
 
     @Override
-    public ActionProperties actConfig() {
-        return super.actConfig().animDelay(15);
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.sunflower, PacketCooldown.sunflower)
+                .maxLevel(100)
+                .defaultSleepDelay(40)
+                .setCosmeticType(PlantCosmeticType.FLOWER_HEAD);
+    }
+
+    @Override
+    public AbstractPlant extraData(AbstractPlant type) {
+        if (type instanceof TwinSunflower twin) {
+//            twin.setSolarBank(getSolarBank());
+            SolarBank.instance(twin).copyFrom(getBank());
+        }
+        return super.extraData(type);
     }
 }

@@ -5,24 +5,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.MultiHeadedEntity;
-import nokunami.floral_warfare.api.targeting.TertiaryTargeting;
+import nokunami.floral_warfare.api.common.MultiHeadedEntity;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -57,18 +47,15 @@ public class Threepeater extends AbstractPeashooter implements MultiHeadedEntity
     private final int[] idleHeadUpdates = new int[2];
 
     @Override
-    protected float tickHeadTurn(float pYRot, float pAnimStep) {
-        return super.tickHeadTurn(pYRot, pAnimStep);
+    protected float tickHeadTurn(float yRot, float animStep) {
+        return super.tickHeadTurn(yRot, animStep);
     }
 
 //    public ThreepeaterHead leftHead;
 //    public ThreepeaterHead rightHead;
 
 
-    public Threepeater(EntityType<? extends AbstractPeashooter> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.threepeater);
-    }
+    public Threepeater(EntityType<? extends AbstractPeashooter> type, Level level) { super(type, level); }
 
     @Override
     protected void defineSynchedData() {
@@ -108,6 +95,12 @@ public class Threepeater extends AbstractPeashooter implements MultiHeadedEntity
         super.readAdditionalSaveData(tag);
 //        this.setLeftHeadSummoned(tag.getBoolean("LeftHeadSummoned"));
 //        this.setRightHeadSummoned(tag.getBoolean("RightHeadSummoned"));
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.threepeater, PacketCooldown.threepeater);
     }
 
 //    public boolean getLeftHeadSummoned() {

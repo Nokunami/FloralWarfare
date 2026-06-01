@@ -24,23 +24,23 @@ public class RyoamicLightsPlugin {
     public static void registerHandlers() {
         int maxBrightness = FWClientConfig.sunPlantLightBrightness;
 
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.SUN.get(), sun -> 6);
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.SOLAR_PEA_PROJECTILE.get(), p -> 6);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Misc.SUN_ORB.get(), sun -> 6);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Projectiles.SOLAR_PEA_PROJECTILE.get(), p -> 6);
 
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.SUNFLOWER.get(), p -> getLight(p, maxBrightness));
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.SUN_SHROOM.get(), p -> getLight(p, maxBrightness));
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.SUNFLOWER.get(), p -> getLight(p, maxBrightness));
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.SUN_SHROOM.get(), p -> getLight(p, maxBrightness));
 
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.TORCHWOOD.get(), p -> p.isWet() ? 0 : 10);
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.PLANTERN.get(), p -> 15);
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.TWIN_SUNFLOWER.get(), p -> getLight(p, maxBrightness));
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.TORCHWOOD.get(), p -> p.isWet() ? 0 : 10);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.PLANTERN.get(), p -> 15);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.TWIN_SUNFLOWER.get(), p -> getLight(p, maxBrightness));
 
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.FIRE_PEA.get(), p -> p.isWet() ? 0 : 10);
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.ELECTRO_PEA.get(), p -> 8);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.FIRE_PEA.get(), p -> p.isWet() ? 0 : 10);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.ELECTRO_PEA.get(), p -> 8);
 //        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.MENDING_SUNFLOWER.get(), sunProducingEntityHandler(null));
 //        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.MENDING_SUNFLOWER.get(), p -> (int) (p.brightnessLayer * maxBrightness));
 
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.CURENDULA.get(), p -> getLight(p, maxBrightness));
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.SOLAR_PEA.get(), p -> 15);
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.CURENDULA.get(), p -> getLight(p, maxBrightness));
+        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.SOLAR_PEA.get(), p -> 15);
     }
 
     private static int getLight(BasePlant plant, int maxValue) {

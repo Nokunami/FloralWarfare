@@ -1,55 +1,58 @@
-package nokunami.floral_warfare.client.render.projectile;
+package nokunami.floral_warfare.client.render.projectile;// Made with Blockbench 4.12.6
+// Exported for Minecraft version 1.17 or later with Mojang mappings
+// Paste this class into your mod and generate all required imports
+
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
+import nokunami.floral_warfare.client.model.geom.FWModelLayers;
+import nokunami.floral_warfare.client.model.projectile.PeaProjectileModel;
+import nokunami.floral_warfare.client.render.FWTextureUtils;
+import nokunami.floral_warfare.client.render.entity.PlantProjectileRenderer;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
-import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 
-public class PeaProjectileRenderer  extends EntityRenderer<PeaProjectile> {
-    private final ItemRenderer itemRenderer;
+public class PeaProjectileRenderer<T extends PeaProjectile> extends PlantProjectileRenderer<T> {
+    public PeaProjectileModel<T> model;
 
     public PeaProjectileRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.itemRenderer = context.getItemRenderer();
+        model = new PeaProjectileModel<>(context.bakeLayer(FWModelLayers.PEA_PROJECTILE));
     }
 
     @Override
-    public void render(PeaProjectile entity, float entityYaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
-        if (entity.tickCount >= 3 || !(entity.getOwner() == null || entity.getOwner().distanceToSqr(entity) < 12.25D)) {
+    public void render(@NotNull T entity, float entityYaw, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
+//        if (entity.tickCount >= 2 || !(entity.getOwner() == null || entity.getOwner().distanceToSqr(entity) < /*12.25*/6.125)) {
+        if (renderProjectile(entity)) {
             poseStack.pushPose();
-            //Credits: justliliandev @link{https://github.com/justliliandev/arrow-sprites/blob/1.20.x/common/src/main/java/dev/agnor/spritearrows/SpriteArrowRenderer.java}
-            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) - 90.0F));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot())));
-            poseStack.translate(0, 0.5, 0);
-            ItemStack itemStack = new ItemStack(FWItems.PEA_SEED.get());
-            if (entity.getPeaType() >= 2) {
-                itemStack = new ItemStack(FWItems.BLAZING_PEA_SEED.get());
-                packedLight = LightTexture.FULL_BRIGHT;
-            } else if (entity.getPeaType() >= 1) {
-                itemStack = new ItemStack(FWItems.CHARRED_PEA_SEED.get());
-                packedLight = LightTexture.FULL_BRIGHT;
-            } else if (entity.getPeaType() <= -1) {
-                itemStack = new ItemStack(FWItems.CHILLED_PEA_SEED.get());
-            }
-            itemRenderer.renderStatic(itemStack, ItemDisplayContext.HEAD, packedLight, OverlayTexture.NO_OVERLAY, poseStack, buffer, entity.level(), entity.getId());
+//            poseStack.mulPose(Axis.YP.rotationDegrees(-45));
+//            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
+//            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) - 45));
+//            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()) - 90));
+//            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot())));
+//            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot())));
+//            poseStack.translate(0, -1.5, 0);
+//
+//            VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
+//            this.model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F,1.0F, 1.0F);
+
+            poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTick, entity.yRotO, entity.getYRot()) + 90));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTick, entity.xRotO, entity.getXRot()) + 90));
+            VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(entity)));
+            this.model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+
             poseStack.popPose();
+            super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
         }
-        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(PeaProjectile pEntity) {
-        return null;
-    }
+    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return FWTextureUtils.PEA_PROJECTILE; }
 }

@@ -6,6 +6,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.client.model.generators.loaders.ItemLayerModelBuilder;
 import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
@@ -64,6 +65,8 @@ public class FWItemModelGen extends ItemModelProvider {
         itemWithCustomModel(FWItems.ZombieItems.SAFETY_CONE, id("item/basic_cone_model"));
         itemWithCustomModel(FWItems.ZombieItems.STAINED_BUCKET, id("item/basic_bucket_model"));
 
+        generatedItem(FWItems.FERTILIZER);
+
 //        zombieArmor(FWItems.ZombieItems.SAFETY_CONE, id("item/basic_cone_model").toString(), new zombieArmor().degradation(0.6, id("item/basic_cone_1_model").toString(), 0.3, id("item/basic_cone_2_model").toString()));
 
         plantSeedPackets();
@@ -95,11 +98,11 @@ public class FWItemModelGen extends ItemModelProvider {
 //        seedPacket(FWItems.PlantSeedPackets.JALAPENO_SEED_PACKET);
 //        seedPacket(FWItems.PlantSeedPackets.SPIKEWEED_SEED_PACKET);
 //        seedPacket(FWItems.PlantSeedPackets.TORCHWOOD_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
 
 //        seedPacket(FWItems.PlantSeedPackets.SEA_SHROOM_SEED_PACKET);
         seedPacket(FWItems.PlantSeedPackets.PLANTERN_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.CACTUS_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.CACTUS_SEED_PACKET);
 //        seedPacket(FWItems.PlantSeedPackets.BLOVER_SEED_PACKET);
 //        seedPacket(FWItems.PlantSeedPackets.SPLIT_PEA_SEED_PACKET);
 //        seedPacket(FWItems.PlantSeedPackets.STARFRUIT_SEED_PACKET);
@@ -124,6 +127,15 @@ public class FWItemModelGen extends ItemModelProvider {
 //        seedPacket(FWItems.PlantSeedPackets.SPIKEROCK_SEED_PACKET);
 //        seedPacket(FWItems.PlantSeedPackets.COB_CANNON_SEED_PACKET);
 
+        seedPacket(FWItems.PlantSeedPackets.GATLING_PEA_UPGRADE_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.TWIN_SUNFLOWER_UPGRADE_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.GLOOM_SHROOM_UPGRADE_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.CATTAIL_UPGRADE_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.WINTER_MELON_UPGRADE_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.GOLD_MAGNET_UPGRADE_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.SPIKEROCK_UPGRADE_PACKET);
+//        seedPacket(FWItems.PlantSeedPackets.COB_CANNON_UPGRADE_PACKET);
+
         seedPacket(FWItems.PlantSeedPackets.EXPLODE_O_NUT_SEED_PACKET);
 
         seedPacket(FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET);
@@ -138,14 +150,22 @@ public class FWItemModelGen extends ItemModelProvider {
         seedPacket(FWItems.PlantSeedPackets.AMPLIFLOWER_SEED_PACKET);
 
         seedPacket(FWItems.PlantSeedPackets.SOLAR_PEA_SEED_PACKET);
+
+        seedPacket(FWItems.PlantSeedPackets.GHOST_PEPPER_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.SNAPDRAGON_SEED_PACKET);
+        seedPacket(FWItems.PlantSeedPackets.SHADOW_PEA_SEED_PACKET);
+
+        builtinModel(FWItems.TEST_FLOWER_HEAD_COSMETIC);
+        builtinModel(FWItems.GIFT_RIBBON_COSMETIC);
+        builtinModel(FWItems.RED_SHADES_COSMETIC);
+        builtinModel(FWItems.BLUE_SHADES_COSMETIC);
     }
 
-    private String name(Supplier<Item> item) {
-        return "item/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath();
-    }
+    public String name(Supplier<? extends Item> item) { return "item/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
+    public String name(Supplier<? extends Item> item, String loc) { return "item/" + loc + "/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
 
-    private String name(Supplier<Item> item, String loc) {
-        return "item/" + loc + "/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath();
+    public void builtinModel(Supplier<? extends Item> item) {
+        getBuilder(name(item)).parent(new ModelFile.UncheckedModelFile("builtin/entity"));
     }
 
     public void itemWithCustomModel(Supplier<Item> item, ResourceLocation customModel) {
@@ -232,16 +252,16 @@ public class FWItemModelGen extends ItemModelProvider {
         generatedItem(item, "_gui");
         customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
         withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(getExistingFile(new ResourceLocation(FWID, name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(new ResourceLocation(FWID, name(item) + "_model"))));
+                .base(nested().parent(getExistingFile(id(FWID, name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(FWID, name(item) + "_model"))));
     }
 
     public void sunItem(Supplier<Item> item) {
         generatedItem(item, "_gui");
         customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
         withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(getExistingFile(new ResourceLocation(FWID, name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(new ResourceLocation(FWID, name(item) + "_model")))).end()
+                .base(nested().parent(getExistingFile(id(FWID, name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(FWID, name(item) + "_model")))).end()
                 .customLoader(ItemLayerModelBuilder::begin).emissive(15, 15, 0);
     }
 

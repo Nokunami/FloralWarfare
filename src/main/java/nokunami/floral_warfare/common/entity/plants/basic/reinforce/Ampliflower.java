@@ -13,25 +13,25 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.ModParticleUtil;
+import nokunami.floral_warfare.common.FWParticleUtil;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.Personality;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.HealerType;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.NearestSupportGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 
 public class Ampliflower extends AbstractSupportPlant {
     public int cheerTick;
 
-    public Ampliflower(EntityType<? extends AbstractSupportPlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.ampliflower);
-    }
+    public Ampliflower(EntityType<? extends AbstractSupportPlant> type, Level level) { super(type, level); }
 
     @Override
     public void spawnWithPersonality() {
@@ -49,15 +49,17 @@ public class Ampliflower extends AbstractSupportPlant {
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(FWAttributes.SOLAR_BANK.get(), 24)
+                .add(FWAttributes.ACCUMULATION_TIME.get(), 400)
                 ;
     }
 
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        goalSelector.addGoal(2, new PlantSupportGoal<>(this, HealerType.SUPPORT_ALL));
-        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this, 400));
-    }
+//    @Override
+//    protected void registerGoals() {
+//        super.registerGoals();
+//        goalSelector.addGoal(2, new PlantSupportGoal<>(this, HealerType.SUPPORT_ALL));
+//        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
+//    }
 
     @Override
     public void targetingGoals() {
@@ -66,9 +68,16 @@ public class Ampliflower extends AbstractSupportPlant {
     }
 
     @Override
-    public void syncedActions() {
+    public void supportGoals() {
+        goalSelector.addGoal(2, new PlantSupportGoal<>(this, HealerType.SUPPORT_ALL));
+        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
+    }
+
+    @Override
+    public void syncedActions(int id) {
         cheerTick = 60;
-        ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 4));
+        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 4));
+        super.syncedActions(id);
     }
 
 
@@ -85,28 +94,37 @@ public class Ampliflower extends AbstractSupportPlant {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, 15, 20);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, tamed, 0, 1);
+        MobUtil.tamedHealthStat(this, 15, 20);
+        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 0, 1);
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.ampliflower, PacketCooldown.ampliflower);
     }
 
     @Override public double getActionSpeed() { return (int) Mth.clamp(super.getActionSpeed(), 1, 2); }
 
     @Override public boolean playIdleAnim() { return cheerTick <= 0 && super.playIdleAnim(); }
 
-    @Override public int getMaxSolarBank() { return 24; }
+//    @Override public int getMaxSolarBank() { return 24; }
 
-    @Override public boolean requestForSun() { return getSupportTarget() != null && getSolarBank() < 10; }
+//    @Override public boolean requestForSun() { return getSolarBank() < 10 && super.requestForSun(); }
+    @Override public boolean requestForSun() { return getBank().lessThan(10) && super.requestForSun(); }
 
     public void effectTargets() {
         for (LivingEntity entity : getSearchTarget()) {
-            if (getSolarBank() > 0) {
+//            if (getSolarBank() > 0) {
+            if (getBank().hasSun()) {
 //                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200, (int) Mth.clamp(getAttackDamage(), 0, 3), true, false, true));
 //                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200 + (int) (getAttackDamage() * 10), (int) getAttackDamage(), true, false, true));
                 entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200 + (int) (getAttackDamage() * 10), (int) Mth.clamp(getAttackDamage() * 1.25, 0, 10), true, false, true));
             }
         }
-        sendSyncedActionsEvent();
-        setSolarBank(getSolarBank() - 1);
+        broadcastSyncedActionsEvent();
+//        setSolarBank(getSolarBank() - 1);
+        getBank().addSolarBank(-1);
     }
 
 //    @Override public List<LivingEntity> getSearchTarget() { return cheerList; }
@@ -116,14 +134,17 @@ public class Ampliflower extends AbstractSupportPlant {
 
     @Override public boolean targetsForHeal() { return false; }
 
-    @Override public boolean targetsForEffect() { return getSolarBank() > 0; }
+//    @Override public boolean targetsForEffect() { return getSolarBank() > 0; }
+    @Override public boolean targetsForEffect() { return getBank().hasSun(); }
 
     @Override public boolean targetsForRevive() { return false; }
 
-    @Override public ActionProperties actConfig() {
-        return new ActionProperties()
+    @Override public ActionConfig actConfig() {
+        return new ActionConfig(this)
+                .action(180, 65, 0)
                 .actStatus(true)
-                .animDelay(180)
-                .actionDelay(180);
+//                .animDelay(180)
+//                .actionDelay(180)
+                ;
     }
 }

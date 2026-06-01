@@ -1,16 +1,21 @@
 package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -18,9 +23,13 @@ import nokunami.floral_warfare.common.tag.FWDamageTags;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.Supplier;
+
+import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
+
 public class MobUtil {
 
-    // -------------------------------- [ HURTING ] -------------------------------- //
+    // ------ [ HURTING ]
 
     public static void customHurt(Entity target, ResourceKey<DamageType> source, Entity attacker, float amount) {
         target.invulnerableTime = 0;
@@ -42,7 +51,18 @@ public class MobUtil {
         target.invulnerableTime = 0;
     }
 
-    // -------------------------------- [ TARGETING ] -------------------------------- //
+    public static boolean customHurt1(Entity target, DamageSource source, float amount) {
+        target.invulnerableTime = 0;
+        target.hasImpulse = false;
+        if (target.hurt(source, amount)) {
+            target.hasImpulse = false;
+            target.invulnerableTime = 0;
+            return true;
+        }
+        return false;
+    }
+
+    // ------ [ TARGETING ]
 
     public static boolean isGardenerOrOwnerAttacked(Entity plant, Entity target) {
         if (plant instanceof AbstractPlant abstractPlant && target instanceof Mob mob) {
@@ -150,21 +170,31 @@ public class MobUtil {
                 && mob.getTarget() == attacker;
     }
 
-    // -------------------------------- [ INTERACTION ] -------------------------------- //
+    // ------ [ INTERACTION ]
 
     public static boolean isSmallerThan(Entity entity, double width, double height) {
-        return (
-                entity.getBbWidth() > width
-                || entity.getBbHeight() > height
-                );
+        return (entity.getBbWidth() < width && entity.getBbHeight() < height);
     }
 
-    public static boolean isChompable(Entity entity) {
-        return (
+    public static boolean isChompable(Entity entity, double width, double height) {
+        return entity.isAttackable() &&
+                (
                 entity instanceof AbstractBrainMuncher zombie ? !zombie.isDecaying()
                         : !entity.isRemoved()
                 )
-                && entity.getType().is(FWEntityTypeTags.UNCHOMPABLE);
+                && isSmallerThan(entity, width, height)
+                && !entity.getType().is(FWEntityTypeTags.UNCHOMPABLE);
+    }
+
+    public static boolean isChompable(Entity plant, Entity target) { return isChompable(plant, target, 1.6, 1.35); }
+    public static boolean isChompable(Entity plant, Entity target, double width, double height) {
+        return target.isAttackable() &&
+                (
+                target instanceof AbstractBrainMuncher zombie ? !zombie.isDecaying()
+                        : !target.isRemoved()
+                )
+                && isSmallerThan(target, plant.getBbWidth() * width, plant.getBbHeight() * height)
+                && !target.getType().is(FWEntityTypeTags.UNCHOMPABLE);
     }
 
     public static boolean targetHasLineOfSight(Entity entity1, Entity entity2) {
@@ -183,17 +213,85 @@ public class MobUtil {
                 || target instanceof AbstractBrainMuncher;
     }
 
-    // -------------------------------- [ MISC ] -------------------------------- //
+    // ------ [ MISC ]
 
-    public static void tamedHealthStat(AbstractPlant plant, boolean tamed, double value, double tamedValue) {
-        if (tamed) {
-            plant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(tamedValue);
-            plant.setHealth((float) tamedValue);
-        } else plant.getAttribute(Attributes.MAX_HEALTH).setBaseValue(value);
+    public static void tamedHealthStat(AbstractPlant plant, double value, double tamedValue) {
+        attributeUtil(plant, Attributes.MAX_HEALTH).modify(plant.isTamed() ? tamedValue : value);
+        if (plant.isTamed()) plant.setHealth((float) tamedValue);
     }
 
-    public static void tamedStat(AbstractPlant plant, Attribute attribute, boolean tamed, double value, double tamedValue) {
-        plant.getAttribute(attribute).setBaseValue(tamed ? tamedValue : value);
+    public static void tamedStat(AbstractPlant plant, Attribute attribute, double value, double tamedValue) {
+        attributeUtil(plant, attribute).modify(plant.isTamed() ? tamedValue : value);
+    }
+
+//    public static double getAttributeValue(Entity entity, Supplier<Attribute> attribute) {
+//        return getAttributeValue(entity, attribute.get());
+//    }
+
+//    public static double getAttributeValue(Entity entity, Attribute attribute) {
+//        var attributeInst = getAttributeInstance(entity, attribute);
+//        return attributeInst != null ? attributeInst.getValue() : 0;
+//    }
+
+//    public static double getAttributeBaseValue(Entity entity, Supplier<Attribute> attribute) {
+//        return getAttributeBaseValue(entity, attribute.get());
+//    }
+
+//    public static double getAttributeBaseValue(Entity entity, Attribute attribute) {
+//        return entity instanceof LivingEntity living ? living.getAttributeBaseValue(attribute) : 0;
+//    }
+
+//    public static void changeAttribute(Entity entity, Supplier<Attribute> attribute, double value) {
+//        changeAttribute(entity, attribute.get(), value);
+//    }
+
+//    public static void changeAttribute(Entity entity, Attribute attribute, double value) {
+//        var attributeInst = getAttributeInstance(entity, attribute);
+//        if (attributeInst != null) attributeInst.setBaseValue(value);
+//    }
+
+//    @Nullable
+//    public static AttributeInstance getAttributeInstance(Entity entity, Attribute attribute) {
+//        return entity instanceof LivingEntity living && living.getAttribute(attribute) != null ? living.getAttribute(attribute) : null;
+//    }
+
+    public static class AttributeUtil {
+        Entity entity;
+        Attribute attribute;
+
+        public static AttributeUtil attributeUtil(Entity entity, Supplier<Attribute> attribute) {
+            return new AttributeUtil(entity, attribute.get());
+        }
+        public static AttributeUtil attributeUtil(Entity entity, Attribute attribute) {
+            return new AttributeUtil(entity, attribute);
+        }
+
+        public AttributeUtil(Entity entity, Attribute attribute) {
+            this.entity = entity;
+            this.attribute = attribute;
+        }
+
+        LivingEntity getEntity() { return (LivingEntity) entity; }
+
+        public int intDefaultValue() { return (int) doubleValueWithFallback(attribute.getDefaultValue()); }
+        public int intValueWithFallback(int fallback) { return (int) doubleValueWithFallback(fallback); }
+        public int intValue() { return (int) doubleValue(); }
+        public int intBaseValue() { return (int) doubleBaseValue(); }
+
+        public double doubleDefaultValue() { return doubleValueWithFallback(attribute.getDefaultValue()); }
+        public double doubleValueWithFallback(double fallback) {
+            var attr = getEntity().getAttribute(attribute);
+            if (attr != null) return attr.getValue();
+            return fallback;
+        }
+
+        public double doubleValue() { return getEntity().getAttributeValue(attribute); }
+        public double doubleBaseValue() { return getEntity().getAttributeBaseValue(attribute); }
+
+        public void modify(double value) {
+            var attr = getEntity().getAttribute(attribute);
+            if (attr != null) attr.setBaseValue(value);
+        }
     }
 
     public static boolean percentHP(LivingEntity plant, float percent) {
@@ -202,6 +300,67 @@ public class MobUtil {
 
     public static boolean projectileDespawnAnd(Entity entity, Entity projectile, double range) {
         return entity instanceof Mob mob && mob.getTarget() == null && projectile.distanceTo(entity) > range;
+    }
+
+    public static class EffectUtil {
+        Entity entity;
+        MobEffect effect;
+
+        public static EffectUtil effectUtil(Entity entity, Supplier<MobEffect> effect) {
+            return new EffectUtil(entity, effect.get());
+        }
+        public static EffectUtil effectUtil(Entity entity, MobEffect effect) {
+            return new EffectUtil(entity, effect);
+        }
+
+        public EffectUtil(Entity entity, MobEffect mobEffect) {
+            this.entity = entity;
+            this.effect = mobEffect;
+        }
+
+        LivingEntity getEntity() { return (LivingEntity) entity; }
+
+        public void increment() { increment(-1, -1); }
+        public void increment(int min, int max) {
+            if (getEntity() != null) {
+                var inst = getEntity().getEffect(effect);
+                if (inst != null) {
+                    int i = inst.getAmplifier();
+                    i = Mth.clamp(i + 1, Math.max(min, 0), max < 0 ? Integer.MAX_VALUE : max);
+                    MobEffectInstance effectInst = new MobEffectInstance(inst.getEffect(), inst.getDuration(), i, inst.isAmbient(), inst.isVisible(), inst.showIcon());
+                    getEntity().removeEffect(effect);
+                    getEntity().addEffect(effectInst);
+                }
+            }
+        }
+
+        public void decrement() { decrement(-1, -1); }
+        public void decrement(int min, int max) {
+            if (getEntity() != null) {
+                var inst = getEntity().getEffect(effect);
+                if (inst != null) {
+                    int i = inst.getAmplifier();
+                    i = Mth.clamp(i - 1, Math.max(min, 0), max < 0 ? Integer.MAX_VALUE : max);
+                    MobEffectInstance effectInst = new MobEffectInstance(inst.getEffect(), inst.getDuration(), i, inst.isAmbient(), inst.isVisible(), inst.showIcon());
+                    getEntity().removeEffect(effect);
+                    getEntity().addEffect(effectInst);
+                }
+            }
+        }
+        public void clear() {
+            if (getEntity() != null && getEntity().getEffect(effect) != null)
+                getEntity().removeEffect(effect);
+        }
+    }
+
+    public static int getSunFromPlant(Entity entity) {
+        if (entity instanceof AbstractPlant plant) return plant.getSunCost();
+        return 0;
+    }
+
+    public static boolean isPlantableOn(Entity entity, BlockState state, BlockPos pos, BlockPos spawnPos) {
+        if (entity instanceof AbstractPlant plant) return plant.isPlantableOn(plant.level(), spawnPos, state, state.getCollisionShape(plant.level(), pos));
+        return false;
     }
 
     public static boolean weakTO(@NotNull AbstractPlant plant, DamageSource source) {

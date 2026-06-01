@@ -9,10 +9,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.targeting.SplitTargeting;
+import nokunami.floral_warfare.api.common.targeting.SplitTargeting;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,10 +30,7 @@ public class SplitPea extends AbstractPeashooter implements SplitTargeting {
 
     public SplitPeaHead split;
 
-    public SplitPea(EntityType<? extends AbstractPeashooter> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.splitPea);
-    }
+    public SplitPea(EntityType<? extends AbstractPeashooter> type, Level level) { super(type, level); }
 
     @Override
     protected void defineSynchedData() {
@@ -109,7 +107,7 @@ public class SplitPea extends AbstractPeashooter implements SplitTargeting {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (!this.isSplitSummoned()) {
-            SplitPeaHead head = new SplitPeaHead(FWEntityTypes.SPLIT_PEA_HEAD.get(), this);
+            SplitPeaHead head = new SplitPeaHead(FWEntityTypes.Plants.SPLIT_PEA_HEAD.get(), this);
             level().addFreshEntity(head);
             this.split = head;
             this.setSplitSummoned(true);
@@ -126,6 +124,12 @@ public class SplitPea extends AbstractPeashooter implements SplitTargeting {
     public void die(@NotNull DamageSource source) {
         if (this.split != null) this.split.die(source);
         super.die(source);
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.splitPea, PacketCooldown.splitPea);
     }
 
     @Override

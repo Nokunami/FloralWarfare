@@ -7,7 +7,5 @@ import nokunami.floral_warfare.common.entity.zombies.AbstractImp;
 
 public class Imp extends AbstractImp {
 
-    public Imp(EntityType<? extends AbstractBrainMuncher> pEntityType, Level pLevel) {
-        super(pEntityType, pLevel);
-    }
+    public Imp(EntityType<? extends AbstractBrainMuncher> pEntityType, Level pLevel) { super(pEntityType, pLevel); }
 }

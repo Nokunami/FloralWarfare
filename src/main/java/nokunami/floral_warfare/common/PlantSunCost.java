@@ -22,13 +22,13 @@ public class PlantSunCost {
     public static final int repeater = 30;
 
     public static final int puffShroom = 0;
-    public static final int sunShroom = 1;
-    public static final int fumeShroom = 3;
-    public static final int graveBuster = 3;
-    public static final int hypnoShroom = 3;
-    public static final int scaredyShroom = 1;
-    public static final int iceShroom = 3;
-    public static final int doomShroom = 5;
+    public static final int sunShroom = 3;
+    public static final int fumeShroom = 14;
+    public static final int graveBuster = 8;
+    public static final int hypnoShroom = 16;
+    public static final int scaredyShroom = 10;
+    public static final int iceShroom = 24;
+    public static final int doomShroom = 50;
 
     public static final int lilyPad = 3;
     public static final int squash = 6;
@@ -40,13 +40,13 @@ public class PlantSunCost {
     public static final int tallNut = 24;
 
     public static final int seaShroom = 0;
-    public static final int plantern = 1;
-    public static final int cactus = 5;
-    public static final int blover = 4;
-    public static final int splitPea = 5;
-    public static final int starfruit = 5;
-    public static final int pumpkin = 5;
-    public static final int magnetShroom = 4;
+    public static final int plantern = 4;
+    public static final int cactus = 18;
+    public static final int blover = 12;
+    public static final int splitPea = 20;
+    public static final int starfruit = 36;
+    public static final int pumpkin = 16;
+    public static final int magnetShroom = 16;
 
     public static final int cabbagePult = 18;
     public static final int flowerPot = 2;
@@ -70,11 +70,18 @@ public class PlantSunCost {
     public static final int firePea = 34;
     public static final int electroPea = 36;
 
+    public static final int ghostPepper = 20;
+    public static final int snapdragon = 30;
+    public static final int shadowPea = 20;
+
     public static final int scatterTail = 38;
     public static final int mendingSunflower = 10;
     public static final int frostPea = 37;
     public static final int curendula = 26;
+
     public static final int ampliflower = 32;
+
+    public static final int solarPea = 30;
 
     public static final int darkFlower = 34;
 }

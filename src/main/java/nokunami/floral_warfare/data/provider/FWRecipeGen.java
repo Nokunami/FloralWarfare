@@ -27,7 +27,6 @@ public class FWRecipeGen extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.SUN_BOMB.get())
                 .define('B', Items.GLASS_BOTTLE)
                 .define('#', FWItems.RADIANT_SUN.get())
-//                .define('S', FWItems.SUN.get())
                 .pattern("#B#")
                 .pattern("###")
                 .pattern(" # ")
@@ -36,21 +35,19 @@ public class FWRecipeGen extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.ICY_SUN_BOMB.get())
                 .define('B', Items.GLASS_BOTTLE)
                 .define('#', FWItems.RADIANT_SUN.get())
-//                .define('S', FWItems.SUN.get())
                 .define('I', Items.PACKED_ICE)
                 .pattern("#B#")
                 .pattern("###")
                 .pattern("I#I")
                 .unlockedBy("icy_sun_bomb", has(FWItems.SUN_BOMB.get()))
                 .save(recipe);
-
-//        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.RADIANT_SUN.get())
-//                .define('s', FWItems.SUN.get())
-//                .pattern("sss")
-//                .pattern("sss")
-//                .pattern("sss")
-//                .unlockedBy("sun", has(FWItems.SUN.get()))
-//                .save(recipe);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.ICY_SUN_BOMB.get())
+                .define('B', Items.BRICK)
+                .define('#', FWItems.SUN.get())
+                .pattern("B#B")
+                .pattern("BBB")
+                .unlockedBy("garden_pot", has(FWItems.GARDEN_POT.get()))
+                .save(recipe);
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, FWItems.SUN_POUCH.get())
                 .requires(FWItems.SUN.get(), 1)

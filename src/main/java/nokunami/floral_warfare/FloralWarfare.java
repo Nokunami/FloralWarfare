@@ -1,23 +1,19 @@
 package nokunami.floral_warfare;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.gardenOps.GardenRaids;
-import nokunami.floral_warfare.common.network.FWNetHandler;
+import nokunami.floral_warfare.common.block.PotInteraction;
+import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
+import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.data.FWLootModifiers;
 import org.apache.logging.log4j.LogManager;
@@ -36,13 +32,16 @@ public class FloralWarfare {
 
     public static final String FWID = "floral_warfare";
     public static final Logger LOGGER = LogManager.getLogger();
+    public static FWCommonProxy PROXY = DistExecutor.safeRunForDist(() -> FWClientProxy::new, () -> FWCommonProxy::new);
 
-    public static ResourceLocation id(String path) {
-        return new ResourceLocation(FWID, path);
+    public static ResourceLocation id(String path) { return id(FWID, path); }
+
+    public static ResourceLocation id(String modId, String path) {
+        return ResourceLocation.fromNamespaceAndPath(modId, path);
     }
 
-    public FloralWarfare() {
-        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public FloralWarfare(FMLJavaModLoadingContext context) {
+        IEventBus modEventBus = context.getModEventBus();
         modEventBus.addListener(this::commonSetup);
 
         FWEntityTypes.register(modEventBus);
@@ -57,14 +56,19 @@ public class FloralWarfare {
         FWPoiTypes.register(modEventBus);
         FWLootModifiers.register(modEventBus);
         FWBlockEntities.register(modEventBus);
+        FWAttributes.register(modEventBus);
+        FWPlantFamilies.register(modEventBus);
 
-        FWNetHandler.setup();
+        modEventBus.addListener(PotInteraction::bootstrap);
 
+        FWNet.setup();
         FWSensors.init();
+        PROXY.clientInit();
 
         MinecraftForge.EVENT_BUS.register(this);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, FWClientConfig.SPEC);
+        MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, FWCapability::attachCapability);
+        context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        context.registerConfig(ModConfig.Type.CLIENT, FWClientConfig.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -72,11 +76,9 @@ public class FloralWarfare {
         SEED_PACKET.forEach(seedPacket -> PLANT_TYPE_MAP.put(seedPacket.defaultType.get(), seedPacket));
         GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_TYPE_MAP.put(gravePacket.defaultType.get(), gravePacket));
         PERSONALITIES.forEach(personality -> PERSONALITY_MAP.put(personality.getId(), personality));
+
         FWGameRules.init();
     }
 
-    @SubscribeEvent
-    public void onServerStart(ServerStartingEvent event) {
-        new GardenRaids(event.getServer().overworld());
-    }
+    @SubscribeEvent public void onServerStart(ServerStartingEvent event) { new GardenRaidSavedData(event.getServer().overworld()); }
 }

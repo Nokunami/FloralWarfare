@@ -6,18 +6,17 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.IPotPlant;
+import nokunami.floral_warfare.api.common.IPotPlant;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
 public class FlowerPot extends BasePlant implements IPotPlant {
     protected static final EntityDataAccessor<Boolean> IS_POTTED = SynchedEntityData.defineId(FlowerPot.class, EntityDataSerializers.BOOLEAN);
 
-    public FlowerPot(EntityType<? extends BasePlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.flowerPot);
-    }
+    public FlowerPot(EntityType<? extends BasePlant> type, Level level) { super(type, level); }
 
     @Override
     protected void defineSynchedData() {
@@ -36,7 +35,7 @@ public class FlowerPot extends BasePlant implements IPotPlant {
     }
 
     @Override
-    public boolean isPotted() {
+    public boolean hasPottedPlant() {
         return this.entityData.get(IS_POTTED);
     }
 
@@ -47,7 +46,7 @@ public class FlowerPot extends BasePlant implements IPotPlant {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("IsPotted", this.isPotted());
+        tag.putBoolean("IsPotted", this.hasPottedPlant());
     }
 
     @Override
@@ -57,7 +56,13 @@ public class FlowerPot extends BasePlant implements IPotPlant {
     }
 
     @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.flowerPot, PacketCooldown.flowerPot);
+    }
+
+    @Override
     public boolean canBePlantedOn() {
-        return !this.isPotted() && super.canBePlantedOn();
+        return !this.hasPottedPlant() && super.canBePlantedOn();
     }
 }

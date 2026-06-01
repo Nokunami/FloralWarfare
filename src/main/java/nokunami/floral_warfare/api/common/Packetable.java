@@ -1,0 +1,126 @@
+package nokunami.floral_warfare.api.common;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
+import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.registries.FWSounds;
+
+import java.util.Optional;
+
+import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
+
+public interface Packetable {
+
+    void saveToPacketTag(ItemStack stack);
+
+    void loadFromPacketTag(CompoundTag tag);
+
+//    ItemStack getPacketItemStack();
+
+    default SoundEvent getPickupSound() {
+        return FWSounds.SHOVELING.get();
+    }
+
+    int getSunCost();
+    int getPacketCooldown();
+
+    static void saveDefaultDataToPacketTag(AbstractPlant plant, ItemStack packet) {
+        boolean isTamed = plant.isTamed();
+        boolean isBaby = plant.isPlantBaby();
+        CompoundTag tag = packet.getOrCreateTag();
+        if (isTamed || isBaby) tag.putBoolean("ModifiedPacket", true);
+        //Defaults
+        if (isTamed) {
+            if (plant.hasCustomName()) packet.setHoverName(plant.getCustomName());
+            if (plant.isNoAi()) tag.putBoolean("NoAI", plant.isNoAi());
+            if (plant.isSilent()) tag.putBoolean("Silent", plant.isSilent());
+            if (plant.isNoGravity()) tag.putBoolean("NoGravity", plant.isNoGravity());
+            if (plant.hasGlowingTag()) tag.putBoolean("Glowing", plant.hasGlowingTag());
+            if (plant.isInvulnerable()) tag.putBoolean("Invulnerable", plant.isInvulnerable());
+            tag.putFloat("MaxHealth", plant.getMaxHealth());
+            if (plant.getAttribute(Attributes.ATTACK_DAMAGE) != null)
+                tag.putDouble("AttackDamage", plant.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            if (plant.getAttribute(Attributes.ATTACK_SPEED) != null)
+                tag.putDouble("AttackSpeed", plant.getAttributeValue(Attributes.ATTACK_SPEED));
+        }
+        if (plant.getHealth() < plant.getMaxHealth()) tag.putFloat("Health", plant.getHealth());
+
+        //Plant Defaults
+        if (isTamed) tag.putBoolean("Tamed", plant.isTamed());
+        if (plant.getOwnerUUID() != null) {
+            tag.putString("OwnerName", plant.getOwner() != null ? plant.getOwner().getName().getString() : "Unknown");
+            tag.putUUID("Owner", plant.getOwnerUUID());
+        }
+        if (plant.getGardenerUUID() != null) {
+            tag.putString("GardenerName", plant.getGardener() != null ? plant.getGardener().getName().getString() : "Unknown");
+            tag.putUUID("Gardener", plant.getGardenerUUID());
+        }
+        if (isBaby) {
+            tag.putInt("PlantAge", plant.getAge());
+            tag.putBoolean("IsBaby", plant.isPlantBaby());
+        }
+        if (plant.isAgeLocked()) tag.putBoolean("AgeLock", plant.isAgeLocked());
+        if (!plant.isPlantAlive()) {
+            tag.putInt("SwoonTime", plant.getSwoonTime());
+            tag.putBoolean("IsPlantAlive", false);
+        }
+    }
+
+    static void loadDefaultDataFromBucketTag(AbstractPlant plant, CompoundTag tag) {
+        //Defaults
+        if (tag.contains("NoAI")) plant.setNoAi(tag.getBoolean("NoAI"));
+        if (tag.contains("Silent")) plant.setSilent(tag.getBoolean("Silent"));
+        if (tag.contains("NoGravity")) plant.setNoGravity(tag.getBoolean("NoGravity"));
+        if (tag.contains("Glowing")) plant.setGlowingTag(tag.getBoolean("Glowing"));
+        if (tag.contains("Invulnerable")) plant.setInvulnerable(tag.getBoolean("Invulnerable"));
+        if (tag.contains("MaxHealth", 99)) attributeUtil(plant, Attributes.MAX_HEALTH).modify(tag.getFloat("MaxHealth"));
+        if (tag.contains("Health", 99)) plant.setHealth(tag.getFloat("Health"));
+        if (tag.contains("AttackDamage", 99)) attributeUtil(plant, Attributes.ATTACK_DAMAGE).modify(tag.getFloat("AttackDamage"));
+        if (tag.contains("AttackSpeed", 99)) attributeUtil(plant, Attributes.ATTACK_SPEED).modify(tag.getFloat("AttackSpeed"));
+
+        //Plant Defaults
+        if (tag.contains("Tamed")) plant.setTame(tag.getBoolean("Tamed"));
+
+        if (tag.contains("OwnerUUID")) plant.setOwnerUUID(tag.getUUID("OwnerUUID"));
+        else if (tag.contains("Owner")) plant.setOwnerUUID(tag.getUUID("Owner"));
+        if (tag.contains("GardenerUUID")) plant.setGardenerUUID(tag.getUUID("GardenerUUID"));
+        else if (tag.contains("Gardener")) plant.setGardenerUUID(tag.getUUID("Gardener"));
+
+        if (tag.contains("PlantAge")) plant.setAge(tag.getInt("PlantAge"));
+        if (tag.contains("IsBaby")) plant.setPlantBaby(tag.getBoolean("IsBaby"));
+        if (tag.contains("AgeLock")) plant.setAgeLock(tag.getBoolean("AgeLock"));
+        if (tag.contains("SwoonTime")) plant.setSwoonTime(tag.getInt("SwoonTime"));
+        if (tag.contains("IsPlantAlive")) plant.setPlantAlive(tag.getBoolean("IsPlantAlive"));
+    }
+
+    static <T extends BasePlant & Packetable> Optional<InteractionResult> packetPlantPickup(Player player, InteractionHand hand, T plant) {
+        ItemStack itemstack = player.getItemInHand(hand);
+        if (itemstack.getItem() == FWItems.SEED_PACKET.get() && plant.isPlantAlive()) {
+            plant.playSound(plant.getPickupSound(), 0.5F, 1);
+            ItemStack itemStack = plant.getPickedResult(null);
+            plant.saveToPacketTag(itemStack);
+            ItemStack filledResult = ItemUtils.createFilledResult(itemstack, player, itemStack, false);
+            player.setItemInHand(hand, filledResult);
+            Level level = plant.level();
+            if (!level.isClientSide) {
+                FWCriteriaTriggers.PACKET_PLANT.trigger((ServerPlayer) player, itemStack);
+            }
+
+            plant.discard();
+            return Optional.of(InteractionResult.sidedSuccess(level.isClientSide));
+        } else {
+            return Optional.empty();
+        }
+    }
+}

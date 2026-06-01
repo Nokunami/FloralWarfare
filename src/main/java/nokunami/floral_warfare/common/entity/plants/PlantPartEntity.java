@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidType;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +51,11 @@ public class PlantPartEntity extends BasePlant {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("ParentUUID"))
             this.setParentUUID(tag.getUUID("ParentUUID"));
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties();
     }
 
     @Override

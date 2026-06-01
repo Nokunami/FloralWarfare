@@ -6,6 +6,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import nokunami.floral_warfare.FWIdentifiers;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
@@ -24,7 +25,7 @@ public enum PlantWellbeingProvider implements IEntityComponentProvider {
         if (entityAccessor.getEntity() instanceof AbstractPlant plant) {
             if (plant instanceof BasePlant basePlant) {
                 final Personality personality = basePlant.getRawPersonality();
-                if (iPluginConfig.get(FWJadeIdentifier.FW_PLANT_PERSONALITY_DEBUG)) {
+                if (iPluginConfig.get(FWIdentifiers.Jade.FW_PLANT_PERSONALITY_DEBUG)) {
                     if (pressedShiftKey) {
                         iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.personality_shift", "%s | pId: %s", personality.getDescription(), basePlant.getPersonality()));
                         iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.personality_pos", "Positive In: %s Ex: %s | Combat In: %s Ex: %s", personality.getPosI(), personality.getPosCombatI(), personality.getPosE(), personality.getPosCombatE()));
@@ -52,6 +53,6 @@ public enum PlantWellbeingProvider implements IEntityComponentProvider {
 
     @Override
     public ResourceLocation getUid() {
-        return FWJadeIdentifier.FW_PLANT_MORAL;
+        return FWIdentifiers.Jade.FW_PLANT_MORAL;
     }
 }

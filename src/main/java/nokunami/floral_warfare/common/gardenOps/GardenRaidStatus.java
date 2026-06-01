@@ -10,17 +10,15 @@ public enum GardenRaidStatus {
 
     private static final GardenRaidStatus[] VALUES = values();
 
-    static GardenRaidStatus getByName(String pName) {
-        for(GardenRaidStatus raid$raidstatus : VALUES) {
-            if (pName.equalsIgnoreCase(raid$raidstatus.name())) {
-                return raid$raidstatus;
-            }
-        }
+    public boolean isOver() {
+        return this == VICTORY || this == LOSS;
+    }
 
+    public static GardenRaidStatus getByName(String name) {
+        for(GardenRaidStatus status : VALUES)
+            if (name.equalsIgnoreCase(status.name())) return status;
         return ONGOING;
     }
 
-    public String getName() {
-        return this.name().toLowerCase(Locale.ROOT);
-    }
+    public String getName() { return name().toLowerCase(Locale.ROOT); }
 }

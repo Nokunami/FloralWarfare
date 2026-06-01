@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.scores.Team;
-import nokunami.floral_warfare.api.targeting.TertiaryTargeting;
+import nokunami.floral_warfare.api.common.targeting.TertiaryTargeting;
 
 import javax.annotation.Nullable;
 

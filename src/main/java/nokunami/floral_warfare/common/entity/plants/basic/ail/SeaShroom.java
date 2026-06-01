@@ -4,15 +4,14 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
 
-public class SeaShroom extends AbstractRangedShroom {
+public class SeaShroom extends PuffShroom {
 
-    public SeaShroom(EntityType<? extends AbstractRangedShroom> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.seaShroom);
-    }
+    public SeaShroom(EntityType<? extends AbstractRangedShroom> type, Level level) { super(type, level); }
 
     @Override
     protected float getStandingEyeHeight(Pose pPose, EntityDimensions pDimensions) {
@@ -20,7 +19,8 @@ public class SeaShroom extends AbstractRangedShroom {
     }
 
     @Override
-    public void postAttack() {
-
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.seaShroom, PacketCooldown.seaShroom);
     }
 }

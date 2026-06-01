@@ -168,7 +168,7 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
 
     void randomChance(String suffix, String id, String lootName, float chance, Supplier<Item> item) {
         add(id + "_" + lootName, new FWLoot(new LootItemCondition[]{
-                new LootTableIdCondition.Builder(new ResourceLocation(suffix + "/" + id)).build(),
+                new LootTableIdCondition.Builder(ResourceLocation.parse(suffix + "/" + id)).build(),
                 LootItemRandomChanceCondition.randomChance(chance).build()}, item.get()));
     }
 

@@ -5,30 +5,27 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.EntityHitResult;
-import nokunami.floral_warfare.common.entity.projectile.BaseLobbingProjectile;
+import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile2;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEffects;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-public class KernelProjectile extends BaseLobbingProjectile {
+public class KernelProjectile extends AbstractLobbingProjectile2 {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.INT);
 
-    public KernelProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
-    }
+    public KernelProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    protected KernelProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        this.setPos(pX, pY, pZ);
-    }
-
-    public KernelProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
-        this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
-        this.setOwner(pShooter);
+    public static KernelProjectile instance(LivingEntity pShooter, Level level) {
+        KernelProjectile projectile = new KernelProjectile(FWEntityTypes.Projectiles.KERNEL_PROJECTILE.get(), level);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - 0.1, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        return projectile;
     }
 
     public void lobProjectile(Entity shooter, float velocity, int type, double damage, double distanceToShooter) {
@@ -43,8 +40,19 @@ public class KernelProjectile extends BaseLobbingProjectile {
     }
 
     @Override
+    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("ButterAmount", this.getButterAmount());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.setButterAmount(tag.getInt("ButterAmount"));
+    }
+
+    @Override
     public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-//        return super.getDimensions(pose);
         float size = getButterAmount() > 0 ? 0.6F : 0.3F;
         return EntityDimensions.scalable(size, size);
     }
@@ -61,26 +69,30 @@ public class KernelProjectile extends BaseLobbingProjectile {
             if (Mth.randomBetweenInclusive(random, 0, 10) == 10) setImpactSound(FWSounds.LANCER_IMPACT.get());
             else setImpactSound(FWSounds.BUTTER_IMPACT.get());
         }
+        setBaseDamage(getBaseDamage() + getButterAmount());
     }
 
     public int getButterAmount() { return this.entityData.get(BUTTER_AMOUNT); }
     public void setButterAmount(int type) { this.entityData.set(BUTTER_AMOUNT, type); }
 
     @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        setBaseDamage(getBaseDamage() + getButterAmount());
-        super.onHitEntity(result);
-    }
+    public void doPostHurtEffects(LivingEntity target) {
+        if (getButterAmount() > 0) {
+            MobEffectInstance effect = target.getEffect(FWEffects.BUTTERED.get());
+            int i = 1;
+            int d = 100;
+            if (effect != null) {
+                i += effect.getAmplifier();
+                d += effect.getDuration();
+                target.removeEffectNoUpdate(FWEffects.BUTTERED.get());
+            } else {
+                --i;
+                --d;
+            }
 
-    @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("ButterAmount", this.getButterAmount());
-    }
-
-    @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setButterAmount(tag.getInt("ButterAmount"));
+            MobEffectInstance effectinstance = new MobEffectInstance(FWEffects.BUTTERED.get(), d, i, true, false, true);
+            target.addEffect(effectinstance);
+        }
+        super.doPostHurtEffects(target);
     }
 }

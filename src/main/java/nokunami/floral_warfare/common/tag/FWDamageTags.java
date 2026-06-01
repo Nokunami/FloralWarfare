@@ -1,11 +1,11 @@
 package nokunami.floral_warfare.common.tag;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWDamageTags {
     public static final TagKey<DamageType> PLANT_WEAK = FWDamageType("damage/weak/general_weak");
@@ -57,11 +57,9 @@ public class FWDamageTags {
 
     public static final TagKey<DamageType> BYPASS_ZOMBIE_ARMOR = FWDamageType("bypass_zombie_armor");
 
-    public static TagKey<DamageType> FWDamageType(String path) {
-        return baseDamageTypeTag(FWID, path);
-    }
+    public static TagKey<DamageType> FWDamageType(String path) { return baseDamageTypeTag(FWID, path); }
 
     public static TagKey<DamageType> baseDamageTypeTag(String id, String path) {
-        return TagKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(id, path));
+        return TagKey.create(Registries.DAMAGE_TYPE, id(id, path));
     }
 }

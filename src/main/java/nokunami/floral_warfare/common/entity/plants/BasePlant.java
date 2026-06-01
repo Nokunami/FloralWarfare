@@ -1,20 +1,14 @@
 package nokunami.floral_warfare.common.entity.plants;
 
-import com.google.common.collect.Lists;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -25,7 +19,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
@@ -33,55 +26,46 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FrostedIceBlock;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
-import nokunami.floral_warfare.FloralWarfare;
-import nokunami.floral_warfare.api.Packetable;
-import nokunami.floral_warfare.client.render.EmotionUtils;
-import nokunami.floral_warfare.common.tag.FWDamageTags;
-import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
-import nokunami.floral_warfare.common.tag.FWItemTags;
-import nokunami.floral_warfare.common.ModParticleUtil;
-import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
+import nokunami.floral_warfare.common.FWParticleUtil;
+import nokunami.floral_warfare.common.entity.EmotionUtils;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.MoraleEventType;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.ai.MoraleValue;
 import nokunami.floral_warfare.common.entity.ai.PlantMood;
-import nokunami.floral_warfare.common.entity.ai.PlantSleepingState;
-import nokunami.floral_warfare.common.entity.ai.control.SmoothBodyControl;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantDefendAttackGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.*;
-import nokunami.floral_warfare.common.item.SunPouchItem;
-import nokunami.floral_warfare.common.network.syncher.FWEntityDataSerializers;
-import nokunami.floral_warfare.common.registries.*;
+import nokunami.floral_warfare.common.registries.FWEffects;
+import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.registries.FWParticles;
+import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.tag.FWDamageTags;
+import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
+import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
-import static nokunami.floral_warfare.common.entity.ai.PlantSleepingState.*;
 
 public abstract class BasePlant extends AbstractPlant implements NeutralMob {
-    private static final EntityDataAccessor<PlantSleepingState> SLEEP_STATE = SynchedEntityData.defineId(BasePlant.class, FWEntityDataSerializers.SLEEPING_STATE);
+//    private static final EntityDataAccessor<PlantSleepingState> SLEEP_STATE = SynchedEntityData.defineId(BasePlant.class, FWEntityDataSerializers.SLEEPING_STATE);
     private static final EntityDataAccessor<Boolean> CAFFEINATED = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
 
     private static final EntityDataAccessor<Float> MORALE = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
@@ -95,26 +79,13 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
 
     private static final EntityDataAccessor<Boolean> ACT = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> ACT_TICK = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> LAST_ACT_TICK = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
 
-    private static final EntityDataAccessor<Boolean> AGGRO = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
-
-    public boolean sendDeathMsg = false;
-    private int sunCost = 0;
     public int frostWalker = 0;
-    public PlantSleepingState sleepState = AWAKE;
-    public PlantSleepingState defaultSleepState = AWAKE;
-    public int defaultSleepDelay = 20, sleepDelay = 20, takeSunDelay;
-    public final WalkAnimationState bodyRotation = new WalkAnimationState();
     private UUID persistentAngerTarget;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
 
     public boolean canPlayHappyAnimation = false;
     public boolean wateringAnim = false;
-    public float fallAnim;
-    public float fallAnimO;
-    public float brightnessLayer;
-    public float brightnessLayerO;
 
     public BasePlant(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
@@ -156,7 +127,7 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(SLEEP_STATE, AWAKE);
+//        entityData.define(SLEEP_STATE, AWAKE);
         entityData.define(CAFFEINATED, false);
         entityData.define(MORALE, 10F);
         entityData.define(TEMP_MORALE, 0F);
@@ -165,10 +136,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
         entityData.define(REMAINING_ANGER_TIME, 0);
         entityData.define(WET, false);
         entityData.define(WET_TICK, 0);
-        entityData.define(AGGRO, true);
         entityData.define(ACT, false);
         entityData.define(ACT_TICK, 0F);
-        entityData.define(LAST_ACT_TICK, 0F);
     }
 
     @Override
@@ -182,10 +151,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
         tag.putInt("ExpPoints", getExp());
         tag.putBoolean("Wet", isWet());
         tag.putInt("WetTick", getWetTick());
-        tag.putBoolean("AggroState", shouldAttackOnSight());
         tag.putBoolean("Act", isAct());
         tag.putFloat("ActTick", getActTick());
-        tag.putFloat("LastActTick", getLastActTick());
 
         addPersistentAngerSaveData(tag);
     }
@@ -200,34 +167,18 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
         setExp(tag.getInt("ExpPoints"));
         setWet(tag.getBoolean("Wet"));
         setWetTick(tag.getInt("WetTick"));
-        setAttackOnSight(tag.getBoolean("AggroState"));
         setAct(tag.getBoolean("Act"));
         setActTick(tag.getFloat("ActTick"));
-        setLastActTick(tag.getFloat("LastActTick"));
 
         readPersistentAngerSaveData(level(), tag);
     }
 
-    public boolean canPerformActions() { return isPlantAlive() && !isPlantSleeping(); }
-
-    public int getSunCost() { return sunCost; }
-    public void setSunCost(int cost) { sunCost = cost; }
+    public boolean canPerformActions() { return isPlantAlive() && !isPlantSleeping() && super.canPerformActions(); }
 
     public int getFrostWalker() { return frostWalker; }
     public void setFrostWalker(int level) { frostWalker = level; }
 
     public void setWateringAnim() { wateringAnim = true; }
-
-    public PlantSleepingState getSleepState() { return sleepState; }
-    public void setSleepState(PlantSleepingState state) { sleepState = state; }
-    public boolean isSleepState(PlantSleepingState sleepState) { return this.sleepState == sleepState; }
-
-    public PlantSleepingState getDefaultSleepState() { return defaultSleepState; }
-    public void setDefaultSleepState(PlantSleepingState state) { defaultSleepState = state; }
-
-    public void setDefaultSleepDelay(int delay) { defaultSleepDelay = delay; }
-    public int getSleepDelay() { return sleepDelay; }
-    public void setSleepDelay(int sleepDelay) { this.sleepDelay = sleepDelay; }
 
     public boolean isCaffeinated() { return entityData.get(CAFFEINATED); }
     public void setCaffeinated(boolean set) { entityData.set(CAFFEINATED, set); }
@@ -242,7 +193,7 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
 
     public void addMorale(float set, MoraleEventType type) { setMorale(getMorale() + EmotionUtils.calculateMorale1(this, set, type)); }
 
-    public boolean isMood(PlantMood mood) {
+    public boolean getMood(PlantMood mood) {
         return switch (mood) {
             case IS_VERY_HAPPY -> getAllMorale() >= 50;
             case IS_HAPPY -> getAllMorale() >= 20;
@@ -266,33 +217,29 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     public void setWetTick(int tick) { entityData.set(WET_TICK, tick); }
     public int getWetTick() { return entityData.get(WET_TICK); }
 
-    public void setAttackOnSight(boolean attack) { entityData.set(AGGRO, attack); }
-    public boolean shouldAttackOnSight() { return entityData.get(AGGRO); }
-
     public void setAct(boolean override) { entityData.set(ACT, override); }
     public boolean isAct() { return entityData.get(ACT); }
 
     public void setActTick(float tick) { entityData.set(ACT_TICK, tick); }
     public float getActTick() { return entityData.get(ACT_TICK); }
 
-    public void setLastActTick(float tick) { entityData.set(LAST_ACT_TICK, tick); }
-    public float getLastActTick() { return entityData.get(LAST_ACT_TICK); }
-
     @Override
     public void saveToPacketTag(ItemStack stack) {
         super.saveToPacketTag(stack);
         CompoundTag tag = stack.getOrCreateTag();
-        if (isPersistentPlant()) tag.putBoolean("PersistentPlant", isPersistentPlant());
+//        if (isPersistentPlant()) tag.putBoolean("PersistentPlant", isPersistentPlant());
         if (isCaffeinated()) tag.putBoolean("Caffeinated", isCaffeinated());
-        tag.putFloat("Morale", getMorale());
-        tag.putString("Personality", getPersonality());
-        tag.putInt("ExpPoints", getExp());
+        if (isTamed()) {
+            tag.putFloat("Morale", getMorale());
+            tag.putString("Personality", getPersonality());
+            tag.putInt("ExpPoints", getExp());
+        }
     }
 
     @Override
     public void loadFromPacketTag(CompoundTag tag) {
         super.loadFromPacketTag(tag);
-        if (tag.contains("PersistentPlant")) setPersistentPlant(tag.getBoolean("PersistentPlant"));
+//        if (tag.contains("PersistentPlant")) setPersistentPlant(tag.getBoolean("PersistentPlant"));
         if (tag.contains("Caffeinated")) setCaffeinated(tag.getBoolean("Caffeinated"));
         if (tag.contains("Morale")) setMorale(tag.getFloat("Morale"));
         if (tag.contains("Personality")) setPersonality(tag.getString("Personality"));
@@ -300,11 +247,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     }
 
     // -------------------------------- [ ENTITY LOGIC ] -------------------------------- //
-
-    @Override
-    protected @NotNull BodyRotationControl createBodyControl() {
-        return new SmoothBodyControl(this);
-    }
 
     @Override
     public boolean canBeCollidedWith() {
@@ -344,9 +286,9 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
                 goalSelector.addGoal(1, new FloatGoal(this));
             }
         }
-        goalSelector.addGoal(0, new PlantSleepGoal(this, false));
+        goalSelector.addGoal(0, new PlantSleepGoal<>(this, false));
         goalSelector.addGoal(1, new FollowOwnerVehicleGoal(this));
-        goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3, false));
+        goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3));
         goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
         goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
         targetingGoals();
@@ -354,11 +296,12 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     }
 
     public void targetingGoals() {
+        goalSelector.addGoal(2, new TargetSwitchingGoal(this));
         targetSelector.addGoal(0, new PlantOwnerHurtByGoal(this));
         targetSelector.addGoal(1, new PlantOwnerHurtGoal(this));
         targetSelector.addGoal(3, new DefendGardenerGoal(this));
         targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
-        targetSelector.addGoal(5, new PlantDefendAttackGoal(this));
+        targetSelector.addGoal(5, new PlantNearestTargetGoal(this));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -370,8 +313,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     public void tick() {
         super.tick();
 
-        if (!hasEffect(FWEffects.FLORAL_CHEER.get())) {
-            setTempMorale(0);
+        if (shouldDecrementTempMorale()) {
+            setTempMorale(Math.max(getTempMorale() - 1, 0));
         }
 
         if (isOnFire() && getWetTick() > 0) {
@@ -394,77 +337,17 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
             }
         }
 
-        if (isTamed()) {
-            if (!isPlantAlive()) setSwoonTime(getSwoonTime() - 1);
-            if (getSwoonTime() <= 0) {
-                if (isPlantAlive()) {
-                    setSwoonTime(2400);
-                } else {
-                    setHealth(0);
-                    Component deathMessage = getCombatTracker().getDeathMessage();
-                    if (!sendDeathMsg && !level().isClientSide && level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES) && getOwner() instanceof ServerPlayer) {
-                        getOwner().sendSystemMessage(deathMessage);
-                        sendDeathMsg = true;
-                    }
-                }
-            }
-        } else {
-            if (isDeadOrDying()) {
-                setPlantAlive(false);
-            }
-        }
-
         if (getType().is(FWEntityTypeTags.THAWING_PLANTS)) {
             List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(5), c -> c.getTicksFrozen() > 0 && !(c instanceof Enemy));
             for (Mob target : list)
                 if (target.getTarget() != this && getTarget() != target)
                     if (tickCount % 60 == 0) {
                         target.setTicksFrozen(target.getTicksFrozen() - 80);
-                        ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(3, 5));
+                        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(3, 5));
+                        effectUtil(target, FWEffects.CHILLED_EFFECT).decrement();
+                        effectUtil(target, FWEffects.FREEZE_EFFECT).clear();
                     }
         }
-
-        if (getHealth() > 0.0F && !isSpectator()) {
-            AABB aabb;
-            if (isPassenger() && !Objects.requireNonNull(getVehicle()).isRemoved()) {
-                aabb = getBoundingBox().minmax(getVehicle().getBoundingBox()).inflate(0.5, 0, 0.5);
-            } else aabb = getBoundingBox().inflate(0.5, 0.25, 0.5);
-
-            List<AbstractSunOrb> list = level().getEntitiesOfClass(AbstractSunOrb.class, aabb);
-            List<AbstractSunOrb> list1 = Lists.newArrayList();
-
-            for (AbstractSunOrb entity : list) {
-//                if (entity.getType() == FWEntityTypes.PLANT_HEALING_SUN.get()) {
-//                    list1.add(entity);
-//                } else if (!entity.isRemoved()) touch(entity);
-                if (entity.shouldGravitateTowardsPlants()) {
-                    list1.add(entity);
-                } else if (!entity.isRemoved()) touch(entity);
-            }
-
-            if (!list1.isEmpty()) touch(Util.getRandom(list1, random));
-        }
-
-        if (takeSunDelay > 0) {
-            --takeSunDelay;
-        }
-
-        if (level().isClientSide) animationTick();
-    }
-
-    protected void touch(AbstractSunOrb orb) { orb.plantTouch(this); }
-
-    @Override
-    public void baseTick() {
-        super.baseTick();
-
-        float yDelta = (float) getDeltaMovement().y;
-        float fall = onGround() ? (fallAnim > 0 ? -0.05F : 0) : yDelta > 0 && yDelta < 0.1 || yDelta < -0 && yDelta > -0.05 ? 0 : yDelta;
-        fallAnimO = fallAnim;
-
-        if (!onGround()) {
-            fallAnim = Mth.clamp(fallAnim + fall, -1, 0);
-        } else fallAnim = Mth.clampedLerp(fallAnim, 0, 1);
     }
 
     @Override
@@ -473,27 +356,28 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
         if (!level().isClientSide) {
             updatePersistentAnger((ServerLevel)level(), true);
         }
-        if (isPlantSleeping() && tickCount > 20) {
-            sleepParticles();
-            if (isCaffeinated()) { setSleepState(UNABLE_TO_SLEEP); }
-            setSleepState(SLEEPING);
-            if (getSleepDelay() > 0) setSleepDelay(getSleepDelay() - 1);
-        } else {
-            if (getSleepDelay() < defaultSleepDelay) {
-                setSleepDelay(Math.min(getSleepDelay() + 1, defaultSleepDelay));
-            } else setSleepState(AWAKE);
+//        if (isPlantSleeping() && tickCount > 20) {
+//            sleepParticles();
+//            if (isCaffeinated()) { setSleepState(UNABLE_TO_SLEEP); }
+//            setSleepState(SLEEPING);
+//            if (getSleepDelay() > 0) setSleepDelay(getSleepDelay() - 1);
+//        } else {
+//            if (getSleepDelay() < getDefaultSleepDelay()) {
+//                setSleepDelay(Math.min(getSleepDelay() + 1, getDefaultSleepDelay()));
+//            } else setSleepState(AWAKE);
+//        }
+    }
+
+    @Override
+    public void tickPoseStates() {
+        super.tickPoseStates();
+        if (hasPlantPose(PlantPose.SLEEP)) {
+//            if (getSleepDelay() <= 0) sleepParticles();
+            if (getAnimDelay() <= 0) sleepParticles();
         }
     }
 
-//    @Override
-//    public void handleEntityEvent(byte pId) {
-//        if (pId == 4) {
-//            stopAllActionAnimation();
-//            actionAnim(getAnimEvent()).start(tickCount);
-//        } else {
-//            super.handleEntityEvent(pId);
-//        }
-//    }
+    public boolean shouldDecrementTempMorale() { return !hasEffect(FWEffects.FLORAL_CHEER.get()); }
 
     public double getAttackDamage() { return Mth.clamp(getAttributeValue(Attributes.ATTACK_DAMAGE), 0.5, Double.MAX_VALUE) + Mth.clamp((getMorale() - 20) / 50, 0, 2); }
     public double getActionSpeed() { return Mth.clamp(getAttributeValue(Attributes.ATTACK_SPEED), 0.5, Double.MAX_VALUE); }
@@ -507,30 +391,30 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
 
     @Override public void startPersistentAngerTimer() { setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(random)); }
 
-    @Override
-    public void die(@NotNull DamageSource source) {
-        FloralWarfare.LOGGER.info("Plant {} died, message: '{}'", this, source.getLocalizedDeathMessage(this).getString());
-        if (isTamed()) {
-            setHealth(1);
-            if (isPlantAlive()) {
-                setPlantAlive(false);
-                setSwoonTime(2400);
-            }
-            setRooted(false);
-            setOrderedToSit(false);
-            if (!level().isClientSide && level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES)) {
-                Component deathMessage = getCombatTracker().getDeathMessage();
-                if (getOwner() instanceof ServerPlayer) {
-                    getOwner().sendSystemMessage(deathMessage);
-                    getOwner().sendSystemMessage(Component.translatableWithFallback("entity.floral_warfare.plant_fallen", "%s has Fallen", getDisplayName()));
-                }
-            }
-        } else {
-            setSwoonTime(0);
-            dead = true;
-        }
-        if (getSwoonTime() <= 0) super.die(source);
-    }
+//    @Override
+//    public void die(@NotNull DamageSource source) {
+//        FloralWarfare.LOGGER.info("Plant {} died, message: '{}'", this, source.getLocalizedDeathMessage(this).getString());
+//        if (isTamed()) {
+//            setHealth(1);
+//            if (isPlantAlive()) {
+//                setPlantAlive(false);
+//                setSwoonTime(2400);
+//            }
+//            setRooted(false);
+//            setOrderedToSit(false);
+//            if (!level().isClientSide && level().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES)) {
+//                Component deathMessage = getCombatTracker().getDeathMessage();
+//                if (getOwner() instanceof ServerPlayer) {
+//                    getOwner().sendSystemMessage(deathMessage);
+//                    getOwner().sendSystemMessage(Component.translatableWithFallback("entity.floral_warfare.plant_fallen", "%s has Fallen", getDisplayName()));
+//                }
+//            }
+//        } else {
+//            setSwoonTime(0);
+//            dead = true;
+//        }
+//        if (getSwoonTime() <= 0) super.die(source);
+//    }
 
     public void tame(Player player) {
         super.tame(player);
@@ -544,20 +428,10 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
 
     @Override
     public boolean sleepingConditions() {
-        return !isCaffeinated() && !isSleepState(UNABLE_TO_SLEEP) &&
-                (getType().is(FWEntityTypeTags.SLEEPS_AT_DAY) && level().isDay() ||
-                        getType().is(FWEntityTypeTags.SLEEPS_AT_NIGHT) && (level().isNight() || level().isRaining() || level().isThundering()));
-    }
-
-    public void calculateEntityAnimation(boolean includeHeight) {
-        super.calculateEntityAnimation(includeHeight);
-        float f = (float)Mth.length(this.getX() - this.xo, includeHeight ? this.getY() - this.yo : 0.0D, this.getZ() - this.zo);
-        this.updateBodyRotationAnimation(f);
-    }
-
-    public void updateBodyRotationAnimation(float partialTick) {
-        float f = Math.min(partialTick * 4.0F, 1.0F);
-        bodyRotation.update(f, 0.4F);
+        return !isCaffeinated() && (
+                level().isDay() ? getType().is(FWEntityTypeTags.SLEEPS_DURING_DAY) :
+                level().isRainingAt(blockPosition()) || level().isThundering() ? getType().is(FWEntityTypeTags.SLEEPS_DURING_CLOUDY_DAY)
+                        : level().isNight() && getType().is(FWEntityTypeTags.SLEEPS_DURING_NIGHT)) && super.sleepingConditions();
     }
 
     @Override
@@ -566,27 +440,25 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
         blink(10);
     }
 
+    @Override
+    protected boolean canRide(@NotNull Entity vehicle) {
+        return !isRooted() && super.canRide(vehicle);
+    }
+
     // -------------------------------- [ INTERACTION ] -------------------------------- //
 
     @Override public void push(@NotNull Entity entity) { if (!isRooted() || !onGround()) super.push(entity); }
 
-    public boolean isPlantableOn(BlockState state) {
-//        return getType().is(FWTags.AQUATIC_PLANT) == (state.getBlock() instanceof LiquidBlock);
-        return !(state.getBlock() instanceof LiquidBlock);
+    @Override
+    public PlantTileType getTileType() {
+        return getType().is(FWEntityTypeTags.AQUATIC_PLANT) ? PlantTileTypes.WATER.getType() : super.getTileType();
     }
 
-    public boolean canBePlantedOn() { return (!getType().is(FWEntityTypeTags.CANT_PLANT_ON) || !isTamed()); }
-
-    public boolean canBePlantedAround() { return (!getType().is(FWEntityTypeTags.CANT_PLANT_ON) || !isTamed()); }
-
-    public boolean ignorePacket() { return getBbWidth() < 0.8; }
-
-    public SoundEvent getPacketSound() { return getType().is(FWEntityTypeTags.AQUATIC_PLANT) ? FWSounds.PLANTING_AQUATIC.get() : FWSounds.PLANTING.get(); }
-
     @Override
-    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
         InteractionResult mobInteract = super.mobInteract(player, hand);
+        InteractionResult itemInteract = itemStack.interactLivingEntity(player, this, hand);
 
         if (isTamed() && !isPlantAlive()) {
             if (itemStack.is(FWItems.RADIANT_SUN.get())) {
@@ -596,50 +468,31 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
             } else return mobInteract;
         }
 
-        if ((itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES)) && isOwnedBy(player) && player.isSecondaryUseActive()) {
-            setAttackOnSight(!shouldAttackOnSight());
-            setTarget(null);
-            if (shouldAttackOnSight()) player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_aggro_true_desc", "Aggressive"), true);
-            else player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.plant_aggro_false_desc", "Neutral"), true);
-            return InteractionResult.SUCCESS;
-        }
-
-        if (itemStack.is(FWItemTags.WATERING_CANS)) {
-            setWetTick(60);
-            if (wateringAnim) sendAnimEvent(5);
-            return InteractionResult.SUCCESS;
-        }
+//        if (itemStack.is(FWItemTags.WATERING_CANS)) {
+//            setWetTick(60);
+//            if (wateringAnim) broadcastAnimEvent(5);
+//            return InteractionResult.SUCCESS;
+//        }
         if (itemStack.is(FWItems.RADIANT_SUN.get()) && !isTamed() && isTamable()) {
             tame(player);
             if (!player.getAbilities().instabuild) itemStack.shrink(1);
             return InteractionResult.SUCCESS;
         }
-        if (itemStack.is(FWItems.SEED_PACKET.get()) && isPacketable(player)) {
-            Packetable.packetPlantPickup(player, hand, this);
-            return InteractionResult.SUCCESS;
-        }
-        if (!isSleepState(UNABLE_TO_SLEEP) && !isCaffeinated() && itemStack.is(Items.COCOA_BEANS)) {
+//        if (itemStack.is(FWItems.SEED_PACKET.get()) && isPacketable(player)) {
+//            Packetable.packetPlantPickup(player, hand, this);
+//            return InteractionResult.SUCCESS;
+//        }
+//        if (!isSleepState(UNABLE_TO_SLEEP) && !isCaffeinated() && itemStack.is(Items.COCOA_BEANS)) {
+        if (isPlantSleeping() && !isCaffeinated() && itemStack.is(Items.COCOA_BEANS)) {
             setCaffeinated(true);
             itemStack.shrink(1);
             playSound(SoundEvents.GENERIC_EAT);
             return InteractionResult.SUCCESS;
-        }
-        if (getHealth() < getMaxHealth() && (itemStack.is(FWItems.SUN.get()) || itemStack.getItem() instanceof SunPouchItem && SunPouchItem.getSun(itemStack) > 0)) {
-            if (itemStack.is(FWItems.SUN.get())) {
-                if (!player.getAbilities().instabuild) itemStack.shrink(1);
-            } else if (itemStack.getItem() instanceof SunPouchItem) {
-                if (!player.getAbilities().instabuild) {
-                    SunPouchItem.removeSun(itemStack, 1);
-                }
-            }
-            heal(getMaxHealth() / Math.max(getSunCost(), 1));
-            playSound(FWSounds.COLLECT_SUN.get());
-            return InteractionResult.SUCCESS;
-        } else if (isOwnedBy(player)) {
-            if (!mobInteract.consumesAction() && isAbleToMove()) {
+        }/* else if (isOwnedBy(player) && isTamed()) {
+            if (!mobInteract.consumesAction() && !itemInteract.consumesAction() && plantProperties().isAbleToMove()) {
                 return sit(player, !isOrderedToSit(), true);
             } else return mobInteract;
-        }
+        }*/
         return mobInteract;
     }
 
@@ -677,12 +530,12 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     }
 
     @Override
-    public AbstractPlant extraData(AbstractPlant type) {
-//        shouldPlantSleep(isPlantSleeping());
-        setCaffeinated(isCaffeinated());
-        setMorale(getMorale());
-//        type.playHappyAnim(canMove());\
-        setPersonality(getPersonality());
+    public <T extends AbstractPlant> T extraData(T type) {
+        if (type instanceof BasePlant plant) {
+            plant.setCaffeinated(isCaffeinated());
+            plant.setMorale(getMorale());
+            plant.setPersonality(getPersonality());
+        }
         return super.extraData(type);
     }
 
@@ -691,51 +544,35 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
     public void playHydrateSound() {}
     public void playDehydrateSound() {}
 
-    @Override
-    public void spawnAnim() {
-        super.spawnAnim();
-        if (this.level().isClientSide) {
-            spawnAnim.start(tickCount);
-        } else {
-            this.level().broadcastEntityEvent(this, (byte)20);
-        }
-    }
-
     public boolean playIdleAnim() { return isPlantAlive() && !isPlantSleeping(); }
     public boolean playIdleLeafAnim() { return isPlantAlive() && !isPlantSleeping(); }
-    public boolean playSitAnim() { return isOrderedToSit() && canPerformActions() && tickCount > 20; }
-    public boolean playUnsitAnim() { return !isOrderedToSit() && canPerformActions() && tickCount > 20; }
-    public boolean playSleepStartAnim() { return isPlantAlive() && getSleepState().equals(SLEEPING) && tickCount > 20; }
-    public boolean playSleepStopAnim() { return isPlantAlive() && !getSleepState().equals(SLEEPING) && tickCount > 20; }
-    public boolean playSleepIdleAnim() { return isPlantAlive() && getSleepState().equals(SLEEPING) && getSleepDelay() <= 0 && tickCount > 20; }
+    public boolean playSitAnim() { return isOrderedToSit() && hasPlantPose(PlantPose.SIT) && canPerformActions(); }
+    public boolean playUnsitAnim() { return !isOrderedToSit() && hasPlantPose(PlantPose.UN_SIT) && canPerformActions(); }
+//    public boolean playSleepStartAnim() { return isPlantAlive() && getSleepState().equals(SLEEPING) && tickCount > 20; }
+//    public boolean playSleepStopAnim() { return isPlantAlive() && !getSleepState().equals(SLEEPING) && tickCount > 20; }
+    public boolean playSleepIdleAnim() { return isPlantAlive() && isPlantSleeping() && getAnimDelay() <= 0; }
 
     public void animationTick() {
+//        spawnAnim.animateWhen(hasPlantPose(PlantPose.SPAWN), tickCount);
         idleAnim.animateWhen(playIdleAnim(), tickCount);
         leafAnim.animateWhen(playIdleLeafAnim(), tickCount);
-        sitAnim.animateWhen(playSitAnim(), tickCount);
-//        unSitAnim.animateWhen(playUnsitAnim(), tickCount);
-        dyingAnim.animateWhen(!isPlantAlive(), tickCount);
-//        reviveAnim.animateWhen(isPlantAlive(), tickCount);
-        sleepStartAnim.animateWhen(playSleepStartAnim(), tickCount);
-        sleepStopAnim.animateWhen(playSleepStopAnim(), tickCount);
+        sitAnim.animateWhen(hasPlantPose(PlantPose.SIT), tickCount);
+        unSitAnim.animateWhen(hasPlantPose(PlantPose.UN_SIT), tickCount);
+        dyingAnim.animateWhen(hasPlantPose(PlantPose.DYING), tickCount);
+        reviveAnim.animateWhen(hasPlantPose(PlantPose.REVIVED), tickCount);
+        pottedAnim.animateWhen(isPotted(), tickCount);
+        hidingAnim.animateWhen(hasPlantPose(PlantPose.HIDING), tickCount);
+        unhideAnim.animateWhen(hasPlantPose(PlantPose.UNHIDE), tickCount);
+        sleepStartAnim.animateWhen(hasPlantPose(PlantPose.SLEEP), tickCount);
+        sleepStopAnim.animateWhen(hasPlantPose(PlantPose.WAKING_UP), tickCount);
         sleepIdleAnim.animateWhen(playSleepIdleAnim(), tickCount);
+    }
 
+    public void blinkTick() {
+        super.blinkTick();
         if (isPlantAlive()) {
-//            if (getSleepState().equals(START_SLEEP)) {
-//                sleepStartAnim.animateWhen(getSleepState().equals(START_SLEEP), tickCount);
-//                sleepIdleAnim.animateWhen(getSleepDelay() <= 0, tickCount);
-//                sleepStopAnim.stop();
-//            } else if (getSleepState().equals(IS_SLEEPING)) {
-//                sleepStartAnim.stop();
-//                sleepIdleAnim.stop();
-//                sleepStopAnim.animateWhen(getSleepState().equals(IS_SLEEPING), tickCount);
-//            } else {
-//                sleepStartAnim.stop();
-//                sleepStopAnim.stop();
-//                sleepIdleAnim.stop();
-//            }
-            if (isPlantSleeping() && sleepDelay <= 0 && tickCount > 20) {
-                float speed = isMood(IS_DEPRESSED) ? 0.6F : isMood(IS_SAD) ? 0.8F : 1;
+            if (isPlantSleeping() && getAnimDelay() <= 0) {
+                float speed = getMood(IS_DEPRESSED) ? 0.6F : getMood(IS_SAD) ? 0.8F : 1;
                 if (blink && tickCount % 20 * speed == 0) {
                     blink = false;
                 } else if (tickCount % 20 * speed == 0) {
@@ -762,16 +599,5 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob {
 
             level().addParticle(FWParticles.SLEEPING.get(), pos.x, pos.y, pos.z, 0, 10, 0);
         }
-    }
-
-    public void blink(int interval) { blink(true, interval); }
-
-    public void blink(boolean shouldBlink, int interval) {
-        blink = shouldBlink;
-        blinkInterval = interval;
-    }
-
-    public void playHappyAnim(boolean set) {
-        canPlayHappyAnimation = set;
     }
 }

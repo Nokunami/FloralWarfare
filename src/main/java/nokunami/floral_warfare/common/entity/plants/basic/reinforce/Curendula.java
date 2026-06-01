@@ -16,17 +16,18 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.ModParticleUtil;
+import nokunami.floral_warfare.common.FWParticleUtil;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
-import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.NearestSupportGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
+import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 
 import java.util.ArrayList;
@@ -39,7 +40,6 @@ public class Curendula extends AbstractSupportPlant {
 
     public Curendula(EntityType<? extends AbstractSupportPlant> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.curendula);
     }
 
     @Override
@@ -51,12 +51,12 @@ public class Curendula extends AbstractSupportPlant {
         }
     }
 
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        goalSelector.addGoal(2, new PlantSupportGoal<>(this));
-        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this, 800));
-    }
+//    @Override
+//    protected void registerGoals() {
+//        super.registerGoals();
+//        goalSelector.addGoal(2, new PlantSupportGoal<>(this));
+//        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
+//    }
 
     @Override
     public void targetingGoals() {
@@ -66,8 +66,9 @@ public class Curendula extends AbstractSupportPlant {
     }
 
     @Override
-    public void syncedActions() {
-        if (particleType == 1) ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLASH, this, UniformInt.of(1, 3));
+    public void syncedActions(int id) {
+        if (particleType == 1) FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLASH, this, UniformInt.of(1, 3));
+        super.syncedActions(id);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -77,6 +78,8 @@ public class Curendula extends AbstractSupportPlant {
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
+                .add(FWAttributes.SOLAR_BANK.get(), 64)
+                .add(FWAttributes.ACCUMULATION_TIME.get(), 800)
                 ;
     }
 
@@ -90,17 +93,26 @@ public class Curendula extends AbstractSupportPlant {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, 20, 30);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, tamed, 3, 4);
+        MobUtil.tamedHealthStat(this, 20, 30);
+        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 3, 4);
     }
 
-    @Override public boolean requestForSun() { return getSupportTarget() != null /*&& getSolarBank() < getSearchTarget().size() + 10*/; }
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.curendula, PacketCooldown.curendula);
+    }
+
+//    @Override public boolean requestForSun() { return getSolarBank() < 20 && super.requestForSun(); }
+    @Override public boolean requestForSun() { return getBank().lessThan(20) && super.requestForSun(); }
 
     public void healTargets() {
         if (this.level() instanceof ServerLevel) {
-            if (getSolarBank() > 0) {
-                PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), this, true, 0.025 + (getAttackDamage() / 4));
-                setSolarBank(getSolarBank() - 1);
+//            if (getSolarBank() > 0) {
+            if (getBank().hasSun()) {
+                PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), this, true, 0.025 + (getAttackDamage() / 4), 1);
+//                setSolarBank(getSolarBank() - 1);
+                getBank().addSolarBank(-1);
             }
         }
     }
@@ -110,7 +122,8 @@ public class Curendula extends AbstractSupportPlant {
             Iterator<MobEffectInstance> itr = mob.getActiveEffectsMap().values().iterator();
             while (itr.hasNext()) {
                 MobEffectInstance effect = itr.next();
-                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL && getSolarBank() > 0) {
+//                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL && getSolarBank() > 0) {
+                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL && getBank().hasSun()) {
                     mob.effectsDirty = true;
                     if (!mob.level().isClientSide) {
                         effect.getEffect().removeAttributeModifiers(mob, mob.getAttributes(), effect.getAmplifier());
@@ -119,21 +132,26 @@ public class Curendula extends AbstractSupportPlant {
                     itr.remove();
                 }
             }
-            setSolarBank(getSolarBank() - 1);
-//            mob.addEffect(new MobEffectInstance(FWEffects.CURENDULAS_BLESSINGS.get(), 60 + (int) Mth.clamp((getAttackDamage() * 4), 0, 100), (int) Mth.clamp(getAttackDamage() / 2, 0, 10), true, false, true));
-            mob.addEffect(new MobEffectInstance(FWEffects.CURENDULAS_BLESSINGS.get(), 60 + (int) (getAttackDamage() * 12), (int) getAttackDamage(), true, false, true));
+//            setSolarBank(getSolarBank() - 1);
+            getBank().addSolarBank(-1);
+            mob.addEffect(new MobEffectInstance(FWEffects.CURENDULAS_BLESSINGS.get(), 60 + (int) Mth.clamp((getAttackDamage() * 4), 0, 100), (int) Mth.clamp(getAttackDamage() / 2, 0, 10), true, false, true));
+//            mob.addEffect(new MobEffectInstance(FWEffects.CURENDULAS_BLESSINGS.get(), 60 + (int) (getAttackDamage() * 12), (int) getAttackDamage(), true, false, true));
         }
     }
 
     public void reviveTargets() {
         if (getSupportTarget() instanceof BasePlant plant) {
-            ModParticleUtil.particleSpawner(level(), plant.position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 5));
-            if (plant.getSwoonTime() > 2400 && getSolarBank() > 5) {
-                setSolarBank(getSolarBank() - 5);
+            FWParticleUtil.particleSpawner(level(), plant.position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 5));
+//            if (plant.getSwoonTime() > 2400 && getSolarBank() > 5) {
+            if (plant.getSwoonTime() > 2400 && getBank().moreThan(5)) {
+//                setSolarBank(getSolarBank() - 5);
+                getBank().addSolarBank(-5);
                 plant.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 1));
                 plant.revivePlant((float) ((plant.getMaxHealth() / 10) + getAttributeValue(Attributes.ATTACK_DAMAGE)));
-            } else if (getSolarBank() > 0) {
-                setSolarBank(getSolarBank() - 1);
+//            } else if (getSolarBank() > 0) {
+            } else if (getBank().hasSun()) {
+//                setSolarBank(getSolarBank() - 1);
+                getBank().addSolarBank(-1);
                 plant.setSwoonTime(plant.getSwoonTime() + 200);
             }
         }
@@ -141,7 +159,8 @@ public class Curendula extends AbstractSupportPlant {
 
     @Override public boolean isAbleToSupport() { return getSupportState() && !getSearchTarget().isEmpty(); }
 
-    @Override public boolean shouldPathToTarget() { return !isRooted() && !isOrderedToSit() && getSolarBank() > 0 && getOwner() != null && closerThan(getOwner(), getFollowRange() * 0.8); }
+//    @Override public boolean shouldPathToTarget() { return !isRooted() && !isOrderedToSit() && getSolarBank() > 0 && getOwner() != null && closerThan(getOwner(), getFollowRange() * 0.8); }
+    @Override public boolean shouldPathToTarget() { return !isRooted() && !isOrderedToSit() && getBank().hasSun() && getOwner() != null && closerThan(getOwner(), getFollowRange() * 0.8); }
 
     @Override
     public List<LivingEntity> getSearchTarget() {
@@ -165,10 +184,12 @@ public class Curendula extends AbstractSupportPlant {
         return getSearchTarget().stream().anyMatch(predicate)/* && getSolarBank() >= 7*/ && super.targetsForRevive();
     }
 
-    @Override public ActionProperties actConfig() {
-        return new ActionProperties()
+    @Override public ActionConfig actConfig() {
+        return new ActionConfig(this)
+                .action(40, 15, 25)
                 .actStatus(true)
-                .animDelay(15)
-                .actionDelay(30);
+//                .animDelay(15)
+//                .actionDelay(30)
+                ;
     }
 }

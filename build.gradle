@@ -128,19 +128,8 @@ repositories {
     // flatDir {
     //     dir 'libs'
     // }
-//    exclusiveContent {
-//        forRepository {
-//            maven {
-//                name = "Modrinth"
-//                url = "https://api.modrinth.com/maven"
-//            }
-//        }
-//        forRepositories(fg.repository) // Only add this if you're using ForgeGradle, otherwise remove this line
-//        filter {
-//            includeGroup "maven.modrinth"
-//        }
-//    }
     maven { url = "https://api.modrinth.com/maven" }
+    maven { url = "https://cursemaven.com" }
     maven {
         name = 'GeckoLib'
         url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
@@ -178,12 +167,14 @@ dependencies {
 
     implementation fg.deobf("maven.modrinth:modernfix:${modernfix_version}")
     implementation fg.deobf("maven.modrinth:jade:${jade_version}")
-    implementation fg.deobf("maven.modrinth:smartbrainlib:${smartbrainlib_version}")
+    implementation fg.deobf("maven.modrinth:smartbrainlib:${smartbrainlib}")
     implementation fg.deobf("maven.modrinth:obsidianui:${obsidianui_version}")
     implementation fg.deobf("maven.modrinth:elysium-api:${elysium_version}")
     implementation fg.deobf("maven.modrinth:villainous-horde-manager:${villainous_horde_manager_version}")
     implementation fg.deobf("maven.modrinth:neruina:${neruina_version}")
     implementation fg.deobf("maven.modrinth:observable:${observable_version}")
+    implementation fg.deobf("curse.maven:tickrate-api-969702:${tickrate_api}")
+    implementation fg.deobf("curse.maven:item-nbt-viewer-514135:4578522")
 
     compileOnly fg.deobf("maven.modrinth:ryoamiclights:${ryoamiclights_version}")
     compileOnly fg.deobf("maven.modrinth:jadens-nether-expansion:${jadens_nether_expansion_version}")
@@ -195,8 +186,8 @@ dependencies {
 
     runtimeOnly fg.deobf("maven.modrinth:ryoamiclights:${ryoamiclights_version}")
     runtimeOnly fg.deobf("maven.modrinth:jadens-nether-expansion:${jadens_nether_expansion_version}")
-    runtimeOnly fg.deobf("maven.modrinth:fungal-infectionspore:${spore_version}")
-    runtimeOnly fg.deobf("maven.modrinth:sculk-horde:${sculk_horde_version}")
+//    runtimeOnly fg.deobf("maven.modrinth:fungal-infectionspore:${spore_version}")
+//    runtimeOnly fg.deobf("maven.modrinth:sculk-horde:${sculk_horde_version}")
     runtimeOnly fg.deobf("maven.modrinth:kotlin-for-forge:${kotlin_version}")
     runtimeOnly fg.deobf("maven.modrinth:architectury-api:${architectury_version}")
     runtimeOnly fg.deobf("maven.modrinth:effortless-building:${effortless_building_version}")

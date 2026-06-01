@@ -14,8 +14,8 @@ public class SunSprout extends AbstractSprout {
 
     public List<EntityType<?>> getRandomPlant() {
         return List.of(
-                FWEntityTypes.SUNFLOWER.get(),
-                FWEntityTypes.SUN_SHROOM.get()
+                FWEntityTypes.Plants.SUNFLOWER.get(),
+                FWEntityTypes.Plants.SUN_SHROOM.get()
         );
     }
 }

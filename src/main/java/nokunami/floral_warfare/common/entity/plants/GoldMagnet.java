@@ -2,7 +2,10 @@ package nokunami.floral_warfare.common.entity.plants;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.IUpgradePlant;
+import nokunami.floral_warfare.api.common.IUpgradePlant;
+import nokunami.floral_warfare.common.PacketCooldown;
+import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 
 public class GoldMagnet extends BasePlant implements IUpgradePlant {
 
@@ -20,5 +23,11 @@ public class GoldMagnet extends BasePlant implements IUpgradePlant {
     public EntityType<?> getUpgradedPlant() {
 //        return FWEntityTypes.GOLD_MAGNET.get();
         return null;
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.goldMagnet, PacketCooldown.goldMagnet);
     }
 }

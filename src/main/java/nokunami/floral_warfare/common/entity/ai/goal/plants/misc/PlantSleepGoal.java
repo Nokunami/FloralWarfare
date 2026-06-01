@@ -1,33 +1,21 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.api.common.ISleepingPlant;
 
-public class PlantSleepGoal extends Goal {
-    private final BasePlant plant;
-    private final boolean isInterruptable;
+public class PlantSleepGoal<T extends LivingEntity & ISleepingPlant> extends Goal {
+    private final T mob;
+    private final boolean interruptable;
 
-    public PlantSleepGoal(BasePlant plant, boolean isInterruptable) {
-        this.plant = plant;
-        this.isInterruptable = isInterruptable;
+    public PlantSleepGoal(T eeper, boolean isInterruptable) {
+        mob = eeper;
+        interruptable = isInterruptable;
     }
 
-    @Override
-    public boolean isInterruptable() { return isInterruptable; }
+    @Override public boolean isInterruptable() { return interruptable; }
+    @Override public boolean canUse() { return mob.sleepingConditions(); }
 
-    @Override
-    public boolean canUse() { return plant.sleepingConditions(); }
-
-    @Override
-    public void start() { plant.setPlantSleeping(true); }
-
-    @Override
-    public void stop() { plant.setPlantSleeping(false); }
-
-//    @Override
-//    public void tick() {
-////        plant.shouldPlantSleep(sleepsAtDay() || sleepsAtNight());
-//        plant.setSleepingPos(plant.getOnPos());
-//        plant.shouldPlantSleep(plant.sleepingConditions());
-//    }
+    @Override public void start() { mob.onSleepStart(); }
+    @Override public void stop() { mob.onSleepStop(); }
 }

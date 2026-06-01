@@ -14,12 +14,12 @@ public class ShroomSprout extends AbstractSprout {
 
     public List<EntityType<?>> getRandomPlant() {
         return List.of(
-                FWEntityTypes.PUFF_SHROOM.get(),
-                FWEntityTypes.SUN_SHROOM.get(),
-                FWEntityTypes.FUME_SHROOM.get(),
-                FWEntityTypes.SCAREDY_SHROOM.get(),
-                FWEntityTypes.ICE_SHROOM.get(),
-                FWEntityTypes.DOOM_SHROOM.get()
+                FWEntityTypes.Plants.PUFF_SHROOM.get(),
+                FWEntityTypes.Plants.SUN_SHROOM.get(),
+                FWEntityTypes.Plants.FUME_SHROOM.get(),
+                FWEntityTypes.Plants.SCAREDY_SHROOM.get(),
+                FWEntityTypes.Plants.ICE_SHROOM.get(),
+                FWEntityTypes.Plants.DOOM_SHROOM.get()
         );
     }
 }

@@ -9,21 +9,18 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
 public class KernelPult extends AbstractLobbingPlant {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelPult.class, EntityDataSerializers.INT);
 
-    public KernelPult(EntityType<? extends AbstractLobbingPlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.kernelPult);
-    }
+    public KernelPult(EntityType<? extends AbstractLobbingPlant> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -54,26 +51,36 @@ public class KernelPult extends AbstractLobbingPlant {
         setButterAmount(tag.getInt("ButterAmount"));
     }
 
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.kernelPult, PacketCooldown.kernelPult);
+    }
+
     public int getButterAmount() { return this.entityData.get(BUTTER_AMOUNT); }
     public void setButterAmount(int type) { this.entityData.set(BUTTER_AMOUNT, type); }
 
     @Override
-    public ActionProperties actConfig() {
-        return super.actConfig().animDelay(7);
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .action(40, 7, 30)
+//                .animDelay(7)
+                ;
     }
 
     @Override
-    public void prepareAttack() {
-        super.prepareAttack();
+    public void preAction() {
+        super.preAction();
         boolean butterChance = random.nextIntBetweenInclusive(1, 5) == 5;
         if (butterChance) setButterAmount(1);
         else setButterAmount(0);
     }
 
     @Override
-    public void performAttack(double damage) {
-        sendSyncedActionsEvent();
-        KernelProjectile kernel = new KernelProjectile(FWEntityTypes.KERNEL_PROJECTILE.get(), this, level());
+    public void performAction(double damage) {
+        broadcastSyncedActionsEvent();
+//        KernelProjectile kernel = new KernelProjectile(FWEntityTypes.KERNEL_PROJECTILE.get(), this, level());
+        KernelProjectile kernel = KernelProjectile.instance(this, level());
         double distance = getTarget() != null ? distanceTo(getTarget()) : 10;
 
         kernel.setWeight(0.05);

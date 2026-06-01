@@ -6,7 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -14,31 +13,26 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class ElectroPeaProjectile extends BasePlantProjectile {
+public class ElectroPeaProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> POWER = SynchedEntityData.defineId(ElectroPeaProjectile.class, EntityDataSerializers.INT);
 
-    public ElectroPeaProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
-    }
+    public ElectroPeaProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    protected ElectroPeaProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        setPos(pX, pY, pZ);
-    }
-
-    public ElectroPeaProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
-        this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
-        setOwner(pShooter);
+    public static ElectroPeaProjectile instance(LivingEntity pShooter, Level level) {
+        ElectroPeaProjectile projectile = new ElectroPeaProjectile(FWEntityTypes.Projectiles.ELECTRO_PEA_PROJECTILE.get(), level);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - 0.1, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        return projectile;
     }
 
     public void shootPea(BasePlant pShooter, int type, float velocity, double damage) {
@@ -107,30 +101,30 @@ public class ElectroPeaProjectile extends BasePlantProjectile {
         level().addParticle(getParticle(), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
     }
 
-    @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        super.onHitEntity(result);
-        Entity entity = result.getEntity();
-        double damage = getBaseDamage();
-//        if (entity instanceof LivingEntity livingEntity) {
-//            if (getRawPeaType() >= 1) {
-//                damage *= (getRawPeaType() + 1);
-//                livingEntity.removeEffect(FWEffects.CHILLED_EFFECT.get());
-//                livingEntity.setTicksFrozen(Math.max(livingEntity.getTicksFrozen() - 140, 0));
-//            }
-//            doPostHurtEffects(livingEntity);
-//            if (getRawPeaType() <= -1) {
-//                if (!livingEntity.hasEffect(FWEffects.CHILLED_EFFECT.get())) {
-//                    playSound(FWSounds.FROZEN.get());
-//                }
-//                livingEntity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 1, false, false));
-//                livingEntity.setTicksFrozen(140);
-//            }
-//        }
-//        entity.hurt(getDamageSource(), (float) damage);
-//        entity.invulnerableTime = 0;
-        MobUtil.customHurt(entity, getDamageSource(), (float) damage);
-    }
+//    @Override
+//    protected void onHitEntity(@NotNull EntityHitResult result) {
+//        super.onHitEntity(result);
+//        Entity entity = result.getEntity();
+//        double damage = getBaseDamage();
+////        if (entity instanceof LivingEntity livingEntity) {
+////            if (getRawPeaType() >= 1) {
+////                damage *= (getRawPeaType() + 1);
+////                livingEntity.removeEffect(FWEffects.CHILLED_EFFECT.get());
+////                livingEntity.setTicksFrozen(Math.max(livingEntity.getTicksFrozen() - 140, 0));
+////            }
+////            doPostHurtEffects(livingEntity);
+////            if (getRawPeaType() <= -1) {
+////                if (!livingEntity.hasEffect(FWEffects.CHILLED_EFFECT.get())) {
+////                    playSound(FWSounds.FROZEN.get());
+////                }
+////                livingEntity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 1, false, false));
+////                livingEntity.setTicksFrozen(140);
+////            }
+////        }
+////        entity.hurt(getDamageSource(), (float) damage);
+////        entity.invulnerableTime = 0;
+//        MobUtil.customHurt(entity, getDamageSource(), (float) damage);
+//    }
 
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {

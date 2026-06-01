@@ -9,25 +9,23 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.plantTypes.IRangedAttacker;
+import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
+import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.plants.PlantAttributeValues;
 import org.jetbrains.annotations.NotNull;
 
 public class DarkFlower extends AbstractSunProducer implements IRangedAttacker {
     public static final EntityDataAccessor<Integer> SHOOTING_INTERVAL = SynchedEntityData.defineId(DarkFlower.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> CHAMBER_AMOUNT = SynchedEntityData.defineId(DarkFlower.class, EntityDataSerializers.INT);
     public int defaultChamberAmount = 1;
+    private PlantNearestTargetGoal goal;
 
-    public DarkFlower(EntityType<? extends BasePlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.darkFlower);
-    }
+    public DarkFlower(EntityType<? extends AbstractSunProducer> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -42,52 +40,51 @@ public class DarkFlower extends AbstractSunProducer implements IRangedAttacker {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(SHOOTING_INTERVAL, 5);
-        this.entityData.define(CHAMBER_AMOUNT, 1);
+        entityData.define(SHOOTING_INTERVAL, 5);
+        entityData.define(CHAMBER_AMOUNT, 1);
     }
 
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt("ShootingInterval", getActInterval());
-        tag.putInt("ChamberAmount", getShotAmount());
+        tag.putInt("ChamberAmount", getAmmoAmount());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        setShootingInterval(tag.getInt("ShootingInterval"));
-        setShotAmount(tag.getInt("ChamberAmount"));
+        setAmmoAmount(tag.getInt("ChamberAmount"));
     }
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, 16, 24);
-    }
-
-    @Override public int getShotAmount() { return this.entityData.get(CHAMBER_AMOUNT); }
-    @Override public void setShotAmount(int amount) { this.entityData.set(CHAMBER_AMOUNT, amount); }
-
-    @Override public int getDefaultShotAmount() { return defaultChamberAmount; }
-    public void setDefaultShotAmount(int defaultAmount) { defaultChamberAmount = defaultAmount; }
-
-    @Override
-    public void prepareAttack() {
-        sendAnimEvent(1, false);
+        MobUtil.tamedHealthStat(this, 16, 24);
     }
 
     @Override
-    public void performAttack(double damage) {
-
+    protected void reassessTameGoals() {
+        super.reassessTameGoals();
     }
 
     @Override
-    public void postAttack() { }
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.darkFlower, PacketCooldown.darkFlower);
+    }
+
+    @Override public int getAmmoAmount() { return this.entityData.get(CHAMBER_AMOUNT); }
+    @Override public void setAmmoAmount(int amount) { this.entityData.set(CHAMBER_AMOUNT, amount); }
+
+    @Override public int getDefaultAmmoAmount() { return defaultChamberAmount; }
+    @Override public void setDefaultAmmoAmount(int defaultAmount) { defaultChamberAmount = defaultAmount; }
 
     @Override
-    public ActionProperties actConfig() {
-        return new ActionProperties()
-                .actInterval(80);
+    public ActionConfig actConfig() {
+        return new ActionConfig(this)
+                .action(80, 10, 20)
+//                .burst(80, true);
+//                .actionDelay(80)
+                ;
     }
 
     public void setShootingInterval(int interval) { this.entityData.set(SHOOTING_INTERVAL, interval); }

@@ -10,57 +10,29 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
-public class SolarPeaProjectile extends BasePlantProjectile {
-//    private static final EntityDataAccessor<Integer> POWER = SynchedEntityData.defineId(SolarPeaProjectile.class, EntityDataSerializers.INT);
+public class SolarPeaProjectile extends AbstractPlantProjectile {
 
-    public SolarPeaProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
-    }
+    public SolarPeaProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    protected SolarPeaProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        setPos(pX, pY, pZ);
-    }
-
-    public SolarPeaProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
-        this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
-        setOwner(pShooter);
+    public static SolarPeaProjectile instance(LivingEntity pShooter, Level level) {
+        SolarPeaProjectile projectile = new SolarPeaProjectile(FWEntityTypes.Projectiles.SOLAR_PEA_PROJECTILE.get(), level);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - 0.1, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        projectile.setDamageSource(FWDamageTypes.ENLIGHTEN);
+        return projectile;
     }
 
     public void shootPea(BasePlant pShooter, int type, float velocity, double damage) {
         setBaseDamage(damage);
-        setup(type);
-//        setBlockCollision(false);
-//        setPierceLevel(10);
         shootStraightProjectile(pShooter, velocity, -0.2);
     }
-
-//    @Override
-//    protected void defineSynchedData() {
-//        super.defineSynchedData();
-//        entityData.define(POWER, 0);
-//    }
-
-    public void setup(int type) {
-//        setElectricPower(type);
-        setDamageSource(FWDamageTypes.ENLIGHTEN);
-    }
-
-//    public int getElectricPower() {
-//        return entityData.get(POWER);
-//    }
-
-//    public void setElectricPower(int type) {
-//        entityData.set(POWER, type);
-//    }
 
     @Override
     public void tick() {
@@ -98,26 +70,5 @@ public class SolarPeaProjectile extends BasePlantProjectile {
     }
 
     @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        super.onHitEntity(result);
-        Entity entity = result.getEntity();
-        double damage = getBaseDamage();
-        MobUtil.customHurt(entity, getDamageSource(), (float) damage);
-    }
-
-    @Override
-    protected void onHitBlock(@NotNull BlockHitResult result) {
-    }
-
-//    @Override
-//    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-//        super.addAdditionalSaveData(tag);
-//        tag.putInt("PeaType", getElectricPower());
-//    }
-//
-//    @Override
-//    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-//        super.readAdditionalSaveData(tag);
-//        setElectricPower(tag.getInt("PeaType"));
-//    }
+    protected void onHitBlock(@NotNull BlockHitResult result) { }
 }

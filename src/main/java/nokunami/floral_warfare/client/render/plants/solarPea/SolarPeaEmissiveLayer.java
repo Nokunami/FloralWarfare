@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import nokunami.floral_warfare.client.model.plants.SolarPeaModel;
+import nokunami.floral_warfare.client.model.plants.basic.SolarPeaModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SolarPea;

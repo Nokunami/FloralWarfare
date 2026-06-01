@@ -2,18 +2,18 @@ package nokunami.floral_warfare.common.entity.projectile;
 
 public class ProjectileMotion {
 
-    public static void main(String[] args) {
-        // Example values
-//        double range = 50.0;       // Horizontal distance (R) in meters
-//        double velocity = 25.0;    // Initial velocity (v0) in m/s
-//        double g = 9.81;           // Gravity in m/s^2
-
-        double range = 5.0;       // Horizontal distance (R) in meters
-        double velocity = 50;    // Initial velocity (v0) in m/s
-        double g = 9.81 * 2.9;           // Gravity in m/s^2
-
-        findLaunchAngles(range, velocity, g);
-    }
+//    public static void main(String[] args) {
+//        // Example values
+////        double range = 50.0;       // Horizontal distance (R) in meters
+////        double velocity = 25.0;    // Initial velocity (v0) in m/s
+////        double g = 9.81;           // Gravity in m/s^2
+//
+//        double range = 5.0;       // Horizontal distance (R) in meters
+//        double velocity = 50;    // Initial velocity (v0) in m/s
+//        double g = 9.81 * 2.9;           // Gravity in m/s^2
+//
+//        findLaunchAngles(range, velocity, g);
+//    }
 
     /**
      * Calculates and prints the two possible launch angles for a given range and velocity.

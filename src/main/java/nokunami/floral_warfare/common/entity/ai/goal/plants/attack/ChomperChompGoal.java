@@ -3,9 +3,8 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.attack;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
-import nokunami.floral_warfare.api.plantTypes.IChomper;
+import nokunami.floral_warfare.api.common.plantTypes.IChomper;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
@@ -39,7 +38,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
 
     @Override
     public boolean canUse() {
-        if (mob.isChewing()) return false;
+//        if (mob.isChewing()) return false;
         if (mob.isTamed() && !mob.isRooted() && mob.canPerformActions()) {
             long i = mob.level().getGameTime();
             if (i - lastCanUseCheck < COOLDOWN_BETWEEN_CAN_USE_CHECKS) {
@@ -72,7 +71,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (!mob.isChewing()) {
+        /*if (!mob.isChewing()) {
             LivingEntity livingentity = this.mob.getTarget();
             if (livingentity == null || !livingentity.isAlive() || !mob.isWithinRestriction(livingentity.blockPosition())) {
                 return false;
@@ -81,7 +80,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
             } else {
                 return !(livingentity instanceof Player) || !livingentity.isSpectator() && !((Player)livingentity).isCreative();
             }
-        } else return false;
+        } else*/ return false;
     }
 
     @Override
@@ -100,7 +99,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
     @Override
     public void stop() {
         cooldownBetweenChomps = 20;
-        mob.setChomp(false);
+//        mob.setChomp(false);
         LivingEntity livingentity = mob.getTarget();
         if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(livingentity)) {
             mob.setTarget(null);
@@ -121,8 +120,8 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
     protected void checkAndPerformAttack(@NotNull LivingEntity food, double distance) {
         if (isFoodWithinDistance(food, distance)) {
             if (isTimeToStartChompAnimation()) {
-                mob.setChomp(true);
-                mob.sendAnimEvent(1, false);
+//                mob.setChomp(true);
+                mob.broadcastAnimEvent(1, false);
                 anim = true;
             }
             if (isTimeToChomp()) {
@@ -135,7 +134,7 @@ public class ChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
             }
         } else {
             resetChompCooldown();
-            mob.setChomp(false);
+//            mob.setChomp(false);
         }
     }
 

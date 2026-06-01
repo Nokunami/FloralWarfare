@@ -34,9 +34,14 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.HitResult;
-import nokunami.floral_warfare.common.entity.ai.goal.zombies.*;
+import nokunami.floral_warfare.common.capability.gardenRaidTest.TestGardenRaid;
+import nokunami.floral_warfare.common.entity.ai.goal.zombies.GardenScoutPetrolGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.zombies.MoveThroughGardenGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.zombies.MoveToGardenRaidGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.zombies.ZombieCelebrateGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
+import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
 import nokunami.floral_warfare.common.item.GravePacketItem;
 import nokunami.floral_warfare.common.item.ZombieArmorItem;
 import nokunami.floral_warfare.common.registries.FWItems;
@@ -47,6 +52,8 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.UUID;
 import java.util.function.Predicate;
+
+import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
 
 public abstract class AbstractBrainMuncher extends Monster implements NeutralMob {
     protected static final EntityDataAccessor<BlockPos> PATROL_BLOCK_POS = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BLOCK_POS);
@@ -60,8 +67,9 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     private static final EntityDataAccessor<Boolean> ANIM_OVERRIDE = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
     private boolean decayHealth = false;
     public GardenRaid raid;
+    public TestGardenRaid testRaid;
     private int wave;
-    private boolean canJoinRaid;
+    private boolean canJoinRaid = true;
     private int ticksOutsideRaid;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS = item -> !item.hasPickUpDelay() &&
             item.isAlive() && ItemStack.matches(item.getItem(), GardenRaid.getLeaderBannerInstance());
@@ -121,7 +129,7 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
                 .add(Attributes.ATTACK_SPEED, 2)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.FOLLOW_RANGE, 32)
-                .add(Attributes.MOVEMENT_SPEED, 0.15)
+                .add(Attributes.MOVEMENT_SPEED, 0.3)
                 ;
     }
 
@@ -206,9 +214,8 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
 
     public boolean isDecaying() { return entityData.get(DECAY); }
     public void shouldDecay(boolean decayHealth) { entityData.set(DECAY, decayHealth); }
-    public float getDecayHealth() {
-        return getMaxHealth() / 3;
-    }
+    public float popArmHealth() { return (getMaxHealth() / 3) * 2; }
+    public float popHeadHealth() { return getMaxHealth() / 3; }
 
     public void setAnimEvent(int anim) { entityData.set(ANIM_EVENT, anim); }
     public int getAnimEvent() { return entityData.get(ANIM_EVENT); }
@@ -234,10 +241,36 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     }
 
     @Override
+    public void aiStep() {
+        if (level() instanceof ServerLevel serverLevel && isAlive()) {
+            GardenRaid raid = getCurrentRaid();
+            if (canJoinRaid()) {
+                if (raid == null) {
+                    if (level().getGameTime() % 20L == 0L) {
+//                        GardenRaid currentRaid = ((FWServerLevelAccessor) serverLevel).FW$getGardenRaidAt(blockPosition());
+                        GardenRaid currentRaid = GRUtil(serverLevel).getGardenRaidAt(blockPosition());
+                        if (currentRaid != null && GardenRaidSavedData.canJoinRaid(this, currentRaid)) {
+//                            currentRaid.joinRaid(currentRaid.getGroupsSpawned(), this, (BlockPos)null, true);
+                            currentRaid.joinRaid(currentRaid.getWaveManagement().getCurrentWaveCount(), this, null, true);
+                        }
+                    }
+                } else {
+                    LivingEntity livingentity = this.getTarget();
+                    if (livingentity != null && (livingentity.getType() == EntityType.PLAYER || livingentity.getType() == EntityType.IRON_GOLEM)) {
+                        this.noActionTime = 0;
+                    }
+                }
+            }
+        }
+
+        super.aiStep();
+    }
+
+    @Override
     public float getHealth() {
         float hp = super.getHealth();
-        setArmPop(hp < getDecayHealth() * 2);
-        setHeadPop(hp < getDecayHealth());
+        setArmPop(hp < popArmHealth());
+        setHeadPop(hp < popHeadHealth());
         return super.getHealth();
     }
 
@@ -302,6 +335,7 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     }
 
     public void setCurrentRaid(@Nullable GardenRaid pRaid) { raid = pRaid; }
+    public void setCurrentTestRaid(@Nullable TestGardenRaid pRaid) { testRaid = pRaid; }
     @Nullable public GardenRaid getCurrentRaid() { return raid; }
 
     public boolean hasActiveRaid() { return this.getCurrentRaid() != null && this.getCurrentRaid().isActive(); }
@@ -359,28 +393,9 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
 //        }
 //        if (!headArmor.isEmpty());
 
-        if (isDecaying()) return false;
+//        if (isDecaying()) return false;
         return super.hurt(source, amount);
     }
-
-//    @Override
-//    protected float getDamageAfterArmorAbsorb(@NotNull DamageSource source, float amount) {
-//        ItemStack headArmor = getItemBySlot(EquipmentSlot.HEAD);
-//        ItemStack chestArmor = getItemBySlot(EquipmentSlot.CHEST);
-//        if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-//            if (!headArmor.isEmpty()) {
-//                int damage = headArmor.getMaxDamage() - headArmor.getDamageValue();
-//                headArmor.hurtAndBreak((int) amount, this, i -> i.broadcastBreakEvent(EquipmentSlot.HEAD));
-//                amount -= damage;
-//            } else if (!chestArmor.isEmpty()) {
-//                int damage = chestArmor.getMaxDamage() - chestArmor.getDamageValue();
-//                chestArmor.hurtAndBreak((int) amount, this, i -> i.broadcastBreakEvent(EquipmentSlot.CHEST));
-//                amount -= damage;
-//            }
-//        }
-//
-//        return amount;
-//    }
 
     @Override
     protected void actuallyHurt(DamageSource source, float amount) {

@@ -7,7 +7,6 @@ import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWItemPredicate {
@@ -30,8 +29,8 @@ public class FWItemPredicate {
     }
 
     private static void peaType(Item item) {
-        ItemProperties.register(item, new ResourceLocation(FWID, "snow_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("SnowPea"));
-        ItemProperties.register(item, new ResourceLocation(FWID, "fire_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("FirePea"));
+        ItemProperties.register(item, id("snow_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("SnowPea"));
+        ItemProperties.register(item, id("fire_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("FirePea"));
     }
 
     private static void itemDegradation(Supplier<Item> item) {

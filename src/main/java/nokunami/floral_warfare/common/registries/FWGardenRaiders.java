@@ -16,9 +16,9 @@ public class FWGardenRaiders {
 
     public static RegistryObject<RaidGroup> TEST = RAID_GROUP.register("test_group",
             () -> new RaidGroup()
-                    .add(new AbstractRaiderInstance(FWEntityTypes.BROWN_COAT::get, 6, 0))
-                    .add(new BrowncoatRaiderInstance(FWEntityTypes.BROWN_COAT::get, 14, 1, FWItems.ZombieItems.SAFETY_CONE))
-                    .add(new BrowncoatRaiderInstance(FWEntityTypes.BROWN_COAT::get, 30, 5, FWItems.ZombieItems.STAINED_BUCKET))
+                    .add(new AbstractRaiderInstance(FWEntityTypes.Zombies.BROWN_COAT::get, 6, 0))
+                    .add(new BrowncoatRaiderInstance(FWEntityTypes.Zombies.BROWN_COAT::get, 14, 1, FWItems.ZombieItems.SAFETY_CONE))
+                    .add(new BrowncoatRaiderInstance(FWEntityTypes.Zombies.BROWN_COAT::get, 30, 5, FWItems.ZombieItems.STAINED_BUCKET))
 //                    .add(new AbstractRaiderInstance(FWEntityTypes.BROWN_COAT::get, 6))
     );
 

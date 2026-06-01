@@ -20,13 +20,13 @@ import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
+import nokunami.floral_warfare.api.client.ICustomHeadedModel;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.ZombieHeadedModel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-public class ZombieCustomHeadLayer1<T extends LivingEntity, M extends FWHierarchicalModel<T> & ZombieHeadedModel> extends RenderLayer<T, M> {
+public class ZombieCustomHeadLayer1<T extends LivingEntity, M extends FWHierarchicalModel<T> & ICustomHeadedModel> extends RenderLayer<T, M> {
     private final float scaleX;
     private final float scaleY;
     private final float scaleZ;

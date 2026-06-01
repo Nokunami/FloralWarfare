@@ -1,7 +1,5 @@
 package nokunami.floral_warfare.common.entity.plants.basic.bombard;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -9,10 +7,11 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.ModParticleUtil;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.CameraShake;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodingAttackGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
@@ -24,7 +23,6 @@ public class DoomShroom extends AbstractExplodingPlant {
 
     public DoomShroom(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.doomShroom);
         setDefaultExplosionCooldown(960);
     }
 
@@ -50,9 +48,17 @@ public class DoomShroom extends AbstractExplodingPlant {
     }
 
     @Override
-    public void syncedActions() {
-        if (isManuallyActivated() || !isTamed()) level().addParticle(FWParticles.DOOM_CLOUD1.get(), getX(), getY(), getZ(), 0, 0, 0);
-        else ModParticleUtil.particleSpawner(level(), position(), ParticleTypes.LARGE_SMOKE, this, UniformInt.of(5, 20), 0, 1.2);
+    public void syncedActions(int id) {
+//        if (isManuallyActivated() || !isTamed()) level().addParticle(FWParticles.DOOM_CLOUD1.get(), getX(), getY(), getZ(), 0, 0, 0);
+//        else FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.LARGE_SMOKE, this, UniformInt.of(5, 20), 0, 1.2);
+        level().addParticle(FWParticles.DOOM_SHROOM_CLOUD.get(), getX(), getY(), getZ(), 0, 0, 0);
+        super.syncedActions(id);
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.doomShroom, PacketCooldown.doomShroom);
     }
 
     @Override
@@ -61,7 +67,7 @@ public class DoomShroom extends AbstractExplodingPlant {
     @Override
     public void explode(double damage) {
         super.explode(damage);
-        sendSyncedActionsEvent();
+        broadcastSyncedActionsEvent();
         CameraShake.cameraShake(level(), position(), 32, 0.1, 60, 20);
         genericExplode(isTamed() ? 16 : 32, FWDamageTypes.BOMBARD, (float) damage, FWSounds.DOOM, 5, 1, true);
     }
@@ -73,5 +79,8 @@ public class DoomShroom extends AbstractExplodingPlant {
     }
 
     @Override
-    public ActionProperties actConfig() { return super.actConfig().animDelay(20); }
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .animDelay(20);
+    }
 }

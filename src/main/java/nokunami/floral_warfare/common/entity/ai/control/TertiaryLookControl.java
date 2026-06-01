@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.Control;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.TwoHeadedEntity;
+import nokunami.floral_warfare.api.common.TwoHeadedEntity;
 
 import java.util.Optional;
 

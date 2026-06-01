@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.common.entity.sunOrb;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,29 +18,32 @@ public class SunOrb extends AbstractSunOrb {
         super(type, level);
     }
 
-    public SunOrb(Level level, double x, double y, double z) {
-        this(FWEntityTypes.SUN.get(), level);
-        setPos(x, y, z);
-        setYRot((float)(random.nextDouble() * 360.0D));
-        setDeltaMovement((random.nextDouble() * (double)0.2F - (double)0.1F) * 2.0D, random.nextDouble() * 0.2D * 2.0D, (random.nextDouble() * (double)0.2F - (double)0.1F) * 2.0D);
+    public static void spawnSun(ServerLevel level, Entity summoner, Vec3 pos, int i) {
+        SunOrb orb = new SunOrb(FWEntityTypes.Misc.SUN_ORB.get(), level);
+        orb.setPos(pos.x(), pos.y(), pos.z());
+        orb.setYRot((float)(orb.random.nextDouble() * 360));
+        orb.setDeltaMovement((orb.random.nextDouble() * 0.2 - 0.1) * 2, orb.random.nextDouble() * 0.2 * 2, (orb.random.nextDouble() * 0.2 - 0.1) * 2);
+        orb.setCount(i);
+//        if (summoner != null) orb.setCaster(summoner);
+        if (summoner != null) orb.setOwnerId(summoner.getId());
+        level.addFreshEntity(orb);
     }
 
-    protected void scanForEntities() {
-        if (followingEntity == null || followingEntity.distanceToSqr(this) > 64.0D) followingEntity = level().getNearestPlayer(this, MAX_FOLLOW_DIST);
+    // ----- [ ENTITY LOGIC ]
+
+    @Override protected void scanForEntities() {
+        if (followingEntity == null || followingEntity.distanceToSqr(this) > 64) followingEntity = level().getNearestPlayer(this, MAX_FOLLOW_DIST);
     }
 
-    public static void spawnSun(ServerLevel level, Vec3 pos) {
-        level.addFreshEntity(new SunOrb(level, pos.x(), pos.y(), pos.z()));
-    }
+    @Override protected boolean canMerge(AbstractSunOrb orb) { return orb.isAlive() && !this.is(orb) && super.canMerge(orb) && canMerge(orb, 0, orb.getCount()); }
 
-    @Override
-    public void playerTouch(@NotNull Player player) {
+    @Override public void playerTouch(@NotNull Player player) {
         if (!level().isClientSide) {
-            if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get()))) {
+            if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get(), getCount()))) {
                 player.takeXpDelay = 2;
-                player.take(this, count);
-                --count;
-                if (count == 0) discard();
+                decrement(player);
+//                player.take(this, 1);
+                discard();
                 playSound(FWSounds.COLLECT_SUN.get(), 1, 1 + random.nextFloat() * 0.2F);
             }
         }

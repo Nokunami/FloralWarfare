@@ -11,10 +11,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrowncoat;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class BrowncoatZombieModel<T extends AbstractBrowncoat> extends AbstractBaseZombieModel<T> {
-	private final ModelPart tie;
+	protected final ModelPart tie;
 
 	public BrowncoatZombieModel(ModelPart root) {
         super(root);
@@ -26,13 +24,8 @@ public class BrowncoatZombieModel<T extends AbstractBrowncoat> extends AbstractB
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
 		PartDefinition body = partdefinition.getChild("bone").getChild("body");
-		body.addOrReplaceChild("tie", CubeListBuilder.create().texOffs(60, 23).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 9.0F, 0.0F, noDeform), PartPose.offset(0, -10, -2.025F));
+		body.addOrReplaceChild("tie", CubeListBuilder.create().texOffs(24, 20).addBox(-1, 0, 0, 2, 9, 0), PartPose.offsetAndRotation(0, -10, -2.025F, -0.2182F, 0, 0));
 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
-
-//    public void resetPosRot(float partialTicks, T entity) {
-//        super.resetPosRot(partialTicks, entity);
-//		setPart(tie).pos(0, -10, -2.025);
-//    }
 }

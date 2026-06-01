@@ -8,8 +8,10 @@ import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.IVinePlant;
+import nokunami.floral_warfare.api.common.IVinePlant;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +24,6 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
 
     public Pumpkin(EntityType<? extends AbstractWallPlant> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.pumpkin);
 
         // copied form crops and corpses WallNut
         lookControl = new LookControl(this) {
@@ -85,6 +86,12 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
         }
         if (uuid1 != null) this.setVinedPlantUUID(uuid1);
         this.setPlantable(tag.getBoolean("IsPlantable"));
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.pumpkin, PacketCooldown.pumpkin);
     }
 
     @Override

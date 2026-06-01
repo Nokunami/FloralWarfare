@@ -5,7 +5,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import nokunami.floral_warfare.client.model.plants.PlanternModel;
+import nokunami.floral_warfare.client.model.plants.basic.PlanternModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
 import org.jetbrains.annotations.NotNull;

@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
-import com.github.sculkhorde.core.ModMobEffects;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,8 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -31,7 +32,10 @@ import nokunami.floral_warfare.compat.sculkHorde.FWSculkHordeCompat;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
 
 public class Plantern extends BasePlant {
     protected static final EntityDataAccessor<Optional<UUID>> CURSOR1 = SynchedEntityData.defineId(Plantern.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -41,7 +45,6 @@ public class Plantern extends BasePlant {
 
     public Plantern(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.plantern);
 
         // copied form crops and corpses WallNut
         lookControl = new LookControl(this) {
@@ -98,7 +101,7 @@ public class Plantern extends BasePlant {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        if (ModCheck.SculkHorde) {
+        if (ModCheck.sculkhorde) {
             if (getCursor1UUID() != null) tag.putUUID("Cursor1UUID", getCursor1UUID());
             if (getCursor2UUID() != null) tag.putUUID("Cursor2UUID", getCursor2UUID());
             if (getCursor3UUID() != null) tag.putUUID("Cursor3UUID", getCursor3UUID());
@@ -109,7 +112,7 @@ public class Plantern extends BasePlant {
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (ModCheck.SculkHorde) {
+        if (ModCheck.sculkhorde) {
             UUID cursor1UUID;
             UUID cursor2UUID;
             UUID cursor3UUID;
@@ -155,23 +158,10 @@ public class Plantern extends BasePlant {
                 if (mob.hasEffect(MobEffects.DARKNESS))
                     mob.removeEffect(MobEffects.DARKNESS);
             }
-            if (ModCheck.SculkHorde) {
-                if (mob.hasEffect(ModMobEffects.SCULK_INFECTION.get()))
-                    mob.removeEffect(ModMobEffects.SCULK_INFECTION.get());
-                if (mob.hasEffect(ModMobEffects.SCULK_LURE.get()))
-                    mob.removeEffect(ModMobEffects.SCULK_LURE.get());
-                if (mob.hasEffect(ModMobEffects.DISEASED_CYSTS.get()))
-                    mob.removeEffect(ModMobEffects.DISEASED_CYSTS.get());
-                if (mob.hasEffect(ModMobEffects.NEUROTOXIN_STAGE1.get()))
-                    mob.removeEffect(ModMobEffects.NEUROTOXIN_STAGE1.get());
-                if (mob.hasEffect(ModMobEffects.NEUROTOXIN_STAGE2.get()))
-                    mob.removeEffect(ModMobEffects.NEUROTOXIN_STAGE2.get());
-                if (mob.hasEffect(ModMobEffects.NEUROTOXIN_STAGE3.get()))
-                    mob.removeEffect(ModMobEffects.NEUROTOXIN_STAGE3.get());
-            }
+            if (ModCheck.sculkhorde) FWSculkHordeCompat.planternAura(mob);
         }
 
-        if (ModCheck.SculkHorde) {
+        if (ModCheck.sculkhorde) {
             FWSculkHordeCompat.sculkHordePurifierFunctions(this, level(), blockPosition(), getCursor1(), getCursor2(), getCursor3(), getCursor4());
         } else {
             setCursor1UUID(null);
@@ -189,11 +179,18 @@ public class Plantern extends BasePlant {
         super.baseTick();
     }
 
-    @Override
-    public boolean isAbleToMove() { return false; }
+//    @Override
+//    public boolean isAbleToMove() { return false; }
 
     @Override
-    public @NotNull InteractionResult mobInteract(Player player, @NotNull InteractionHand hand) {
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.plantern, PacketCooldown.plantern)
+                .canMove(false);
+    }
+
+    @Override
+    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         if (player.getItemInHand(hand).is(FWItems.SUN.get()) && getAge() <= 0) {
             setAge(9000);
             getRadiantSun(player, hand, this);

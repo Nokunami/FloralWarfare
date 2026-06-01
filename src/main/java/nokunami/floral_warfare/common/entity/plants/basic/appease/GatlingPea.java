@@ -12,11 +12,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.IUpgradePlant;
+import nokunami.floral_warfare.api.common.IUpgradePlant;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -24,10 +27,10 @@ import org.jetbrains.annotations.NotNull;
 public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     public static final EntityDataAccessor<Integer> GATLING = SynchedEntityData.defineId(GatlingPea.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Boolean> GATLING_MODE = SynchedEntityData.defineId(GatlingPea.class, EntityDataSerializers.BOOLEAN);
+    public static final EntityDataAccessor<Boolean> ALT = SynchedEntityData.defineId(GatlingPea.class, EntityDataSerializers.BOOLEAN);
 
     public GatlingPea(EntityType<? extends GatlingPea> type, Level level) {
         super(type, level);
-        setSunCost(PlantSunCost.gatlingPea);
         setShootingInterval(3);
     }
 
@@ -41,6 +44,7 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
         super.defineSynchedData();
         entityData.define(GATLING, 0);
         entityData.define(GATLING_MODE, false);
+        entityData.define(ALT, false);
     }
 
     @Override
@@ -48,6 +52,7 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
         super.addAdditionalSaveData(tag);
         tag.putInt("Gatling", getGatling());
         tag.putBoolean("GatlingMode", isGatlingMode());
+        tag.putBoolean("Alternate", isAlt());
     }
 
     @Override
@@ -55,36 +60,35 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
         super.readAdditionalSaveData(tag);
         setGatling(tag.getInt("Gatling"));
         setGatlingMode(tag.getBoolean("GatlingMode"));
+        setAlt(tag.getBoolean("Alternate"));
     }
 
     public int getGatling() { return entityData.get(GATLING); }
     public void setGatling(int amount) { entityData.set(GATLING, amount); }
 
-    public void addGatling(int amount) {
-        if (!isGatlingMode()) setGatling(getGatling() + amount);
-    }
+    public void addGatling(int amount) { if (!isGatlingMode()) setGatling(getGatling() + amount); }
 
     public boolean isGatlingMode() { return entityData.get(GATLING_MODE); }
     public void setGatlingMode(boolean mode) { entityData.set(GATLING_MODE, mode); }
 
-    @Override
-    public boolean getChamberPersistence() {
-        return isGatlingMode();
-    }
+    public boolean isAlt() { return entityData.get(ALT); }
+    public void setAlt(boolean b) { entityData.set(ALT, b); }
+
+    @Override public boolean resetAmmo() { return isGatlingMode(); }
 
     @Override
     public void tick() {
         super.tick();
         if (getGatling() >= 10) {
-            setShotAmount(40);
+            setAmmoAmount(40);
             setGatling(0);
             setGatlingMode(true);
         }
-        if (getShotAmount() <= 0) {
+        if (getAmmoAmount() <= 0) {
             setGatlingMode(false);
 
         }
-        setDefaultShotAmount(isGatlingMode() ? 80 : 4);
+        setDefaultAmmoAmount(isGatlingMode() ? 80 : 4);
     }
 
     @Override
@@ -96,44 +100,46 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, tamed, 30, 40);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, tamed, 2, 3.5);
+        MobUtil.tamedHealthStat(this, 30, 40);
+        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 2, 3.5);
     }
 
     @Override
-    public EntityType<?> getPreUpgradePlant() {
-        return FWEntityTypes.REPEATER.get();
+    public PlantProperties plantProperties() {
+        return super.plantProperties()
+                .packet(PlantSunCost.gatlingPea, PacketCooldown.gatlingPea);
     }
 
     @Override
-    public EntityType<?> getUpgradedPlant() {
-        return FWEntityTypes.GATLING_PEA.get();
+    public void extraConditions(AbstractPlant plant) {
+        if (plant instanceof Repeater repeater) {
+            repeater.setAlt(true);
+        }
     }
 
+    @Override public EntityType<?> getPreUpgradePlant() { return FWEntityTypes.Plants.REPEATER.get(); }
+    @Override public EntityType<?> getUpgradedPlant() { return FWEntityTypes.Plants.GATLING_PEA.get(); }
+
     @Override
-    public void performAttack(double damage) {
-//        PeaProjectile pea = new PeaProjectile(FWEntityTypes.PEA.get(), this, level());
-//        pea.setKnockback(0);
-//        pea.setPierceLevel((byte) 0);
-//        pea.shootPea(this, getPeaType(), isGatlingMode() ? 2 : 1, damage * (isGatlingMode() ? 3 : 1));
-//        level().addFreshEntity(pea);
-        super.performAttack(damage);
+    public void performAction(double damage) {
+        super.performAction(damage);
         if (random.nextIntBetweenInclusive(0, 3) == 2) addGatling(1);
     }
 
     @Override
-    public ActionProperties actConfig() {
+    public ActionConfig actConfig() {
+        int v = isGatlingMode() ? (int) Math.max(getHealth() / getMaxHealth() * 4, 1) : 5;
         return super.actConfig()
-                .actInterval(isGatlingMode() ? (int) Math.max(getHealth() / getMaxHealth() * 5, 1) : 5)
+//                .burst(isGatlingMode() ? (int) Math.max(getHealth() / getMaxHealth() * 5, 1) : 5, true)
+                .action(27, 1, v)
                 .actStatus(isGatlingMode())
                 .repeat(true);
-//        return new ActionProperties().actionDelay(16, 10, 20).actInterval((isGatlingMode() ? 3 : 6)).actStatus(isGatlingMode());
     }
 
     @Override
     public void playAttackSound() {
         if (isGatlingMode()) {
-            this.playSound(FWSounds.GATLING_PEA_SHOT.get(), 2.0F, (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.2F + 1.0F);
+            playSound(FWSounds.GATLING_PEA_SHOT.get(), 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
         } else {
             super.playAttackSound();
         }
@@ -142,7 +148,6 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
         addGatling(1);
-//        addGatling(4);
         amount = isGatlingMode() ? amount / 2 : amount;
         return super.hurt(source, amount);
     }
@@ -150,7 +155,14 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     @Override
     public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity entity) {
         addGatling(1);
-//        addGatling(8);
         return super.killedEntity(level, entity);
+    }
+
+    @Override
+    public <T extends AbstractPlant> T extraData(T type) {
+//        if (type instanceof Repeater r) {
+//            setAlt(r.isAlt());
+//        }
+        return super.extraData(type);
     }
 }

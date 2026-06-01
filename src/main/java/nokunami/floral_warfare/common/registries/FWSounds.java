@@ -1,15 +1,10 @@
 package nokunami.floral_warfare.common.registries;
 
-import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.FloralWarfare;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.FloralWarfare.id;
@@ -21,9 +16,11 @@ public class FWSounds {
     public static final RegistryObject<SoundEvent> GROWTH = entitySound("growth");
 
     public static final RegistryObject<SoundEvent> PLANTING = entitySound("planting");
-    public static final RegistryObject<SoundEvent> PLANTING_ALT = entitySound("planting_alt");
+    public static final RegistryObject<SoundEvent> SHOVELING = entitySound("planting_alt");
     public static final RegistryObject<SoundEvent> BUZZER = entitySound("buzzer");
     public static final RegistryObject<SoundEvent> GENERIC_SPLAT = entitySound("generic_splat");
+    public static final RegistryObject<SoundEvent> PEA_SPLAT = entitySound("pea_splat");
+    public static final RegistryObject<SoundEvent> PEA_SPLAT_FREEZE = entitySound("pea_splat_freeze");
     public static final RegistryObject<SoundEvent> COLLECT_SUN = entitySound("collect_sun");
     public static final RegistryObject<SoundEvent> THROW = entitySound("throw");
     public static final RegistryObject<SoundEvent> PRODUCE_SUN = entitySound("produce_sun");
@@ -63,7 +60,9 @@ public class FWSounds {
     public static final RegistryObject<SoundEvent> KERNEL_IMPACT = entitySound("kernel_impact");
     public static final RegistryObject<SoundEvent> BUTTER_IMPACT = entitySound("butter_impact");
     public static final RegistryObject<SoundEvent> LANCER_IMPACT = entitySound("lancer_impact");
+    public static final RegistryObject<SoundEvent> MELON_IMPACT_OLD = entitySound("melon_impact_old");
     public static final RegistryObject<SoundEvent> MELON_IMPACT = entitySound("melon_impact");
+    public static final RegistryObject<SoundEvent> MELON_IMPACT_FREEZE = entitySound("melon_impact_freeze");
 
     public static final RegistryObject<SoundEvent> GATLING_PEA_SHOT = entitySound("gatling_pea_shot");
 

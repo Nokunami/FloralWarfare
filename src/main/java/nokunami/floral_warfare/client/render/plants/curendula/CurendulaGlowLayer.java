@@ -7,10 +7,9 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.client.model.plants.CurendulaModel;
+import nokunami.floral_warfare.client.model.plants.basic.CurendulaModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import org.jetbrains.annotations.NotNull;
@@ -25,7 +24,8 @@ public class CurendulaGlowLayer<T extends Curendula> extends RenderLayer<T, Cure
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            float alpha = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
+//            float alpha = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
+            float alpha = entity.brightness(partialTick);
             RenderType renderLayer = RenderType.entityTranslucentEmissive(FWTextureUtils.CURENDULA[2]);
             VertexConsumer vertex = buffer.getBuffer(renderLayer);
 

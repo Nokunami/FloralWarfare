@@ -2,6 +2,7 @@ package nokunami.floral_warfare.data.provider;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
@@ -21,5 +22,10 @@ public class FWBlockTagsGen extends BlockTagsProvider {
     protected void addTags(HolderLookup.@NotNull Provider provider) {
         tag(FWBlockTags.BLOCK_PLANT_TELEPORT_BLACKLIST)
                 .add(Blocks.LAVA, Blocks.LAVA_CAULDRON);
+        tag(FWBlockTags.LAND_PLANTABLE)
+                .addTag(BlockTags.DIRT)
+                .addTag(BlockTags.SAND)
+                .addTag(BlockTags.BASE_STONE_OVERWORLD)
+        ;
     }
 }

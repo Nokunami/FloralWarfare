@@ -11,29 +11,23 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.projectile.BaseLobbingProjectile;
+import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile2;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-public class CabbageProjectile extends BaseLobbingProjectile {
+public class CabbageProjectile extends AbstractLobbingProjectile2 {
     private static final EntityDataAccessor<Integer> CABBAGE_TYPE = SynchedEntityData.defineId(CabbageProjectile.class, EntityDataSerializers.INT);
 
-    public CabbageProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
-        setSplashRadius(0.25);
-    }
+    public CabbageProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    protected CabbageProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        setPos(pX, pY, pZ);
-    }
-
-    public CabbageProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
-        this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
-        setOwner(pShooter);
+    public static CabbageProjectile instance(LivingEntity pShooter, Level level) {
+        CabbageProjectile projectile = new CabbageProjectile(FWEntityTypes.Projectiles.CABBAGE_PROJECTILE.get(), level);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        return projectile;
     }
 
     public void lobProjectile(Entity shooter, float velocity, int cabbageType, double damage, double distanceToShooter) {
@@ -48,10 +42,12 @@ public class CabbageProjectile extends BaseLobbingProjectile {
     }
 
     public void setup(int type) {
+        setSplashRadius(0.25);
         setCabbageType(type);
         setDamageSource(FWDamageTypes.ARMA);
         if (type <= -1) setDamageSource(FWDamageTypes.WINTER);
         if (type >= 1) setDamageSource(FWDamageTypes.PEPPER);
+        setBaseDamage(getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1));
     }
 
     public int getCabbageType() { return entityData.get(CABBAGE_TYPE); }
@@ -88,11 +84,11 @@ public class CabbageProjectile extends BaseLobbingProjectile {
         level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
     }
 
-    @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        setBaseDamage(getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1));
-        super.onHitEntity(result);
-    }
+//    @Override
+//    protected void onHitEntity(@NotNull EntityHitResult result) {
+//        setBaseDamage(getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1));
+//        super.onHitEntity(result);
+//    }
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {

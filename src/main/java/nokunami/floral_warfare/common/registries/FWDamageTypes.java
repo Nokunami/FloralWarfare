@@ -2,10 +2,9 @@ package nokunami.floral_warfare.common.registries;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageType;
 
-import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWDamageTypes {
 
@@ -40,6 +39,6 @@ public class FWDamageTypes {
     public static final ResourceKey<DamageType> SMASH = register("smash");
 
     private static ResourceKey<DamageType> register(String name) {
-        return ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(FWID, name));
+        return ResourceKey.create(Registries.DAMAGE_TYPE, id(name));
     }
 }

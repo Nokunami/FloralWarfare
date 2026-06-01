@@ -6,8 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.model.plants.FirePeaModel;
+import nokunami.floral_warfare.client.model.plants.basic.FirePeaModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
@@ -22,8 +21,10 @@ public class FirePeaEmissiveLayer<T extends FirePea> extends RenderLayer<T, Fire
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!(entity.isInvisible() || entity.isWet())) {
-            VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.FIRE_PEA_EMISSIVE));
-            float alpha = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
+            int i = (entity.isBaby() ? 6 : 2) + (entity.blink || !entity.isPlantAlive() ? 1 : 0);
+            VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.FIRE_PEA[i]));
+//            float alpha = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
+            float alpha = entity.brightness(partialTick);
             getParentModel().renderToBuffer(poseStack, vertexconsumer, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, alpha);
         }
     }

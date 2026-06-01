@@ -5,19 +5,16 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionProperties;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 public class MelonPult extends AbstractLobbingPlant {
 
-    public MelonPult(EntityType<? extends AbstractLobbingPlant> type, Level level) {
-        super(type, level);
-        setSunCost(PlantSunCost.melonPult);
-    }
+    public MelonPult(EntityType<? extends AbstractLobbingPlant> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -31,21 +28,28 @@ public class MelonPult extends AbstractLobbingPlant {
     }
 
     @Override
-    public ActionProperties actConfig() {
-        return super.actConfig().animDelay(12);
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .action(40, 12, 25);
     }
 
     @Override
-    public void performAttack(double damage) {
-        sendSyncedActionsEvent();
-        MelonProjectile melon = new MelonProjectile(FWEntityTypes.MELON_PROJECTILE.get(), this, level());
+    public void performAction(double damage) {
+        broadcastSyncedActionsEvent();
+        MelonProjectile melon = MelonProjectile.instance(this, level());
         double distance = getTarget() != null ? distanceTo(getTarget()) : 10;
 
         melon.setWeight(0.05);
         melon.shouldSplash(true);
         melon.setSplashDamage(damage / 4);
         melon.shouldDespawnWhenDistant(true, getFollowRange() * 2);
-        melon.lobProjectile(this, 1, 0, damage, distance);
+        melon.lobProjectile(this, 0.5F, 0, damage, distance);
         level().addFreshEntity(melon);
+    }
+
+    @Override
+    public PlantProperties plantProperties() {
+        return new PlantProperties()
+                .packet(PlantSunCost.melonPult, PacketCooldown.melonPult);
     }
 }

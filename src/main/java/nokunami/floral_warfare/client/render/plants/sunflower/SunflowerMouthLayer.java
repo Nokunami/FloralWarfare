@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.client.model.plants.SunflowerModel;
+import nokunami.floral_warfare.client.model.plants.basic.SunflowerModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,8 +29,8 @@ public class SunflowerMouthLayer<T extends Sunflower> extends RenderLayer<T, Sun
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            boolean producingSun = entity.getActTick() > entity.getDefaultActionDelay() - (entity.getAnimDelay() + 5) && entity.isProducingSun();
-            int i = !entity.isPlantAlive() ? (entity.deathTime < 10 ? 6 : 4) : entity.isPlantSleeping() ? (entity.blink ? 3 : 2) : entity.isMood(IS_DEPRESSED) ? 4 : entity.isMood(IS_SAD) ? 1 : (producingSun ? 5 : 0);
+            boolean producingSun = entity.getActTick() > entity.getDefaultDelay() - (entity.getStartAnimDelay() + 5) && entity.isProducingSun();
+            int i = !entity.isPlantAlive() ? (entity.deathTime < 10 ? 6 : 4) : entity.isPlantSleeping() ? (entity.blink ? 3 : 2) : entity.getMood(IS_DEPRESSED) ? 4 : entity.getMood(IS_SAD) ? 1 : (producingSun ? 5 : 0);
             renderColoredCutoutModel(this.getParentModel(), mouth(i), poseStack, buffer, packedLight, entity, 1, 1, 1);
         }
     }

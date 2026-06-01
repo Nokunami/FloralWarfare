@@ -1,21 +1,14 @@
 package nokunami.floral_warfare.common.effect;
 
-import com.mojang.datafixers.util.Pair;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
-import nokunami.floral_warfare.common.gardenOps.FWServerLevelAccessor;
-import nokunami.floral_warfare.common.tag.FWPoiTags;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Optional;
+import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
 
 public class ZSignalEffect extends MobEffect {
 
@@ -36,8 +29,12 @@ public class ZSignalEffect extends MobEffect {
                 return;
             }
 
-            if ((((FWServerLevelAccessor) serverlevel).FW$isGarden(entity.blockPosition()))) {
-                ((FWServerLevelAccessor) serverlevel).FW$getGardenRaids().createOrExtendRaid(serverplayer);
+//            if ((((FWServerLevelAccessor) serverlevel).FW$isGarden(entity.blockPosition()))) {
+//                ((FWServerLevelAccessor) serverlevel).FW$getGardenRaids().createOrExtendRaid(serverplayer);
+//            }
+            var raid = GRUtil(serverlevel);
+            if (raid.isGarden(entity.blockPosition())) {
+                raid.get().createOrExtendRaid(serverplayer);
             }
         }
     }

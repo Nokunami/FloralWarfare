@@ -4,7 +4,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,29 +16,25 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.projectile.BasePlantProjectile;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWEffects;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class FumeProjectile extends BasePlantProjectile {
+public class FumeProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> SPORE_TYPE = SynchedEntityData.defineId(FumeProjectile.class, EntityDataSerializers.INT);
 
     public FumeProjectile(EntityType<? extends Projectile> type, Level level) {
         super(type, level);
     }
 
-    protected FumeProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        this.setPos(pX, pY, pZ);
-    }
-
-    public FumeProjectile(EntityType<? extends Projectile> type, LivingEntity pShooter, Level level) {
-        this(type, pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ(), level);
-        setOwner(pShooter);
+    public static FumeProjectile instance(LivingEntity pShooter, Level level) {
+        FumeProjectile projectile = new FumeProjectile(FWEntityTypes.Projectiles.FUME.get(), level);
+        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ());
+        projectile.setOwner(pShooter);
+        return projectile;
     }
 
     public void sprayFume(BasePlant shooter, float velocity, double damage, int type) {
@@ -158,15 +153,15 @@ public class FumeProjectile extends BasePlantProjectile {
         return ProjectileUtil.getEntityHitResult(level(), this, startVec, endVec, getBoundingBox().inflate(1).expandTowards(getDeltaMovement()).inflate(0.5), this::canHitEntity);
     }
 
-    @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        super.onHitEntity(result);
-        Entity entity = result.getEntity();
-        double damage = getBaseDamage();
-
-        if (entity instanceof LivingEntity livingEntity && getSporeType() >= 1) {
-            livingEntity.addEffect(new MobEffectInstance(FWEffects.AILMENT.get(), 200, 1, false, true));
-        }
-        MobUtil.customHurt(entity, getDamageSource(), (float) damage);
-    }
+//    @Override
+//    protected void onHitEntity(@NotNull EntityHitResult result) {
+//        super.onHitEntity(result);
+//        Entity entity = result.getEntity();
+//        double damage = getBaseDamage();
+//
+//        if (entity instanceof LivingEntity livingEntity && getSporeType() >= 1) {
+//            livingEntity.addEffect(new MobEffectInstance(FWEffects.AILMENT.get(), 200, 1, false, true));
+//        }
+//        MobUtil.customHurt(entity, getDamageSource(), (float) damage);
+//    }
 }

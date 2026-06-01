@@ -56,7 +56,7 @@ public class ExplodingAttackGoal<T extends AbstractExplodingPlant> extends Goal 
 
     @Override
     public void start() {
-        plant.setActTick(plant.getDefaultActionDelay());
+        plant.setActTick(plant.getDefaultDelay());
         plant.setAggressive(true);
         plant.setFuseTime(0);
         plant.setPrimed(false);
@@ -66,7 +66,7 @@ public class ExplodingAttackGoal<T extends AbstractExplodingPlant> extends Goal 
 
     @Override
     public void stop() {
-        plant.setActTick(plant.getDefaultActionDelay());
+        plant.setActTick(plant.getDefaultDelay());
         plant.setAggressive(false);
         plant.setFuseTime(0);
         plant.setPrimed(false);
@@ -113,7 +113,7 @@ public class ExplodingAttackGoal<T extends AbstractExplodingPlant> extends Goal 
                 if (timeToStartAnim()) {
                     isAnimStarted = true;
                     hasExploded = false;
-                    plant.sendAnimEvent(1);
+                    plant.broadcastAnimEvent(1);
                     plant.fuseSound();
                     plant.setAct(plant.actConfig().actionState());
                 }
@@ -125,14 +125,14 @@ public class ExplodingAttackGoal<T extends AbstractExplodingPlant> extends Goal 
                         plant.setActTick(plant.getDefaultExplosionCooldown());
                     } else {
                         plant.performAttack(plant.getAttackDamage());
-                        plant.setActTick(plant.getDefaultActionDelay());
+                        plant.setActTick(plant.getDefaultDelay());
                     }
                 }
             }
         } else plant.setTarget(null);
     }
 
-    public boolean timeToStartAnim() { return plant.getActTick() <= plant.getAnimDelay() && !isAnimStarted; }
+    public boolean timeToStartAnim() { return plant.getActTick() <= plant.getStartAnimDelay() && !isAnimStarted; }
 
     public boolean isTimeToStartAttacking() { return plant.getActTick() <= 0 && !hasExploded; }
 }

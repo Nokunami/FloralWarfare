@@ -4,28 +4,24 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
-public class ScatterPumpkinSeedProjectile extends BaseLobbingProjectile {
+public class ScatterPumpkinSeedProjectile extends AbstractLobbingProjectile {
 
     public ScatterPumpkinSeedProjectile(EntityType<? extends Projectile> type, Level level) {
         super(type, level);
     }
 
-    protected ScatterPumpkinSeedProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        this.setPos(pX, pY, pZ);
-    }
-
-    public ScatterPumpkinSeedProjectile(EntityType<? extends Projectile> type, LivingEntity shooter, Level level) {
-        this(type, shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), level);
-        this.setOwner(shooter);
+    public static ScatterPumpkinSeedProjectile instance(LivingEntity shooter, Level level) {
+        ScatterPumpkinSeedProjectile projectile = new ScatterPumpkinSeedProjectile(FWEntityTypes.Projectiles.SCATTER_PUMPKAT_SEED.get(), level);
+        projectile.setPos(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
+        projectile.setOwner(shooter);
+        return projectile;
     }
 
     public void carpetBomb(Entity shooter, float velocity, double xOffset, double yOffset, double damage) {
@@ -54,7 +50,8 @@ public class ScatterPumpkinSeedProjectile extends BaseLobbingProjectile {
 
     @Override
     protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
-        return ProjectileUtil.getEntityHitResult(this.level(), this, startVec, endVec, new AABB(blockPosition()).inflate(1), this::canHitEntity);
+//        return ProjectileUtil.getEntityHitResult(this.level(), this, startVec, endVec, new AABB(blockPosition()).inflate(1), this::canHitEntity);
+        return super.findHitEntity(startVec, endVec);
     }
 
     @Override
