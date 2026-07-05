@@ -17,6 +17,7 @@ import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,13 +29,6 @@ public class Repeater extends AbstractPeashooter {
         setDefaultAmmoAmount(2);
         setShootingInterval(3);
     }
-
-//    @Override
-//    public void attackingGoals() {
-//        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
-////        goalSelector.addGoal(1, new PlantCombatMovementGoal(this, 8));
-//        goalSelector.addGoal(1, new PlantCombatMovementGoal1(this, new MoveGoalProperties()));
-//    }
 
     @Override
     protected void defineSynchedData() {
@@ -85,26 +79,8 @@ public class Repeater extends AbstractPeashooter {
     public AbstractPlant extraData(AbstractPlant type) {
         if (type instanceof GatlingPea g) {
             g.setAlt(isAlt());
+            g.setPlantPose(PlantPose.TRANSFORMED, 50);
         }
         return super.extraData(type);
     }
-
-    @Override
-    public void saveToPacketTag(ItemStack stack) {
-        super.saveToPacketTag(stack);
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putBoolean("Alternate", isAlt());
-    }
-
-    @Override
-    public void loadFromPacketTag(CompoundTag tag) {
-        super.loadFromPacketTag(tag);
-        setAlt(tag.getBoolean("Alternate"));
-    }
-
-//    @Override
-//    public ActionConfig actConfig() {
-//        return super.actConfig();
-////                .burst(8, true);
-//    }
 }

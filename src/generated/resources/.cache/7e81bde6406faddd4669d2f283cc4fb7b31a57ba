@@ -1,4 +1,4 @@
-// 1.20.1	2026-04-27T19:03:11.6844542	Block States: floral_warfare
+// 1.20.1	2026-07-03T01:51:19.7989414	Block States: floral_warfare
 67ae6ec93966ef7f76256e5f902d64d5a236e82d assets/floral_warfare/blockstates/dirt_garden_pot.json
 d309c3d3caf715602a65fdb5b4edf8a989694424 assets/floral_warfare/blockstates/garden_pot.json
 386be2dbb7a670627b03f9fce2df166b4c992a78 assets/floral_warfare/blockstates/water_garden_pot.json
@@ -7,5 +7,5 @@ d309c3d3caf715602a65fdb5b4edf8a989694424 assets/floral_warfare/blockstates/garde
 35d88a83c8828be0b0519b44513c120e40316ed2 assets/floral_warfare/models/block/garden_pot.json
 62d3fef9d7b5fa41f4640c7eda298c50b953f3aa assets/floral_warfare/models/block/water_garden_pot.json
 0e69430d936389c2984530ecdc65dd220ca2eb7e assets/floral_warfare/models/block/zen_beacon.json
-60d75f4504e3c39781b5f610c848b6ee42a0ec2c assets/floral_warfare/models/item/garden_pot.json
+ec2c5610900a457aa57d2e7fbe7c0f33312538fc assets/floral_warfare/models/item/garden_pot.json
 e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/floral_warfare/models/item/zen_beacon.json

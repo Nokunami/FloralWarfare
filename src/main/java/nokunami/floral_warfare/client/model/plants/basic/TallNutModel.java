@@ -13,7 +13,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.TallNut;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -70,8 +69,6 @@ public class TallNutModel<T extends TallNut> extends FWHierarchicalModel<T> {
 		leftPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + leftEyeOrigin.x), 2, 5), eyeY, 0);
 		rightPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + rightEyeOrigin.x), -5, -2), eyeY, 0);
 	}
-
-	@Override public void extraAnim(T entity, FWModelProperties properties) { }
 
 	@Override public @Nullable List<ModelPart> blinkParts() { return ImmutableList.of(faceBlink); }
 

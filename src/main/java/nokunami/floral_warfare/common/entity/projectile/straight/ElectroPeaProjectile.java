@@ -1,11 +1,14 @@
 package nokunami.floral_warfare.common.entity.projectile.straight;
 
+import com.mojang.blaze3d.vertex.Tesselator;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -14,6 +17,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.api.MathFunc;
+import nokunami.floral_warfare.client.particles.ElectricChainParticleOption;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
@@ -77,14 +82,30 @@ public class ElectroPeaProjectile extends AbstractPlantProjectile {
                         -vec3.x/f, -vec3.y/f, -vec3.z/f);
 
         List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(6), c -> MobUtil.isSeenAsEnemy(this, c));
-        for (Mob target : list) {
-            if (tickCount % 10 == 0) {
-                MobUtil.customHurt(target, FWDamageTypes.FILA, (float) getBaseDamage()/2);
-                level().addParticle(getParticle(), target.getX(), target.getY(), target.getZ(), 0.0D, 0.0D, 0.0D);
+        if (tickCount % 10 == 0) {
+            for (Mob target : list) {
+                MobUtil.customHurt(target, FWDamageTypes.FILA, (float) getBaseDamage() / 2);
+//                level().addParticle(getParticle(), target.getX(), target.getY(), target.getZ(), 0.0D, 0.0D, 0.0D);
+//                var particle = new ElectricChainParticleOption(target.position());
+//                level().addParticle(particle, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+                sendElectricSpark(new Vec3(target.getX(), target.getEyeY(), target.getZ()));
             }
         }
 
         setPos(position().add(getDeltaMovement()));
+    }
+
+    private void sendElectricSpark(Vec3 target) {
+        var source = position();
+        Vec3 direction = target.subtract(source);
+        double distance = direction.length();
+        Vec3 unitVector = direction.normalize();
+
+        for (double i = 0; i <= distance; i++) {
+            Vec3 pos1 = source.add(unitVector.scale(i));
+            // Use addParticle or addAlwaysVisibleParticle if you want it seen from far away
+            level().addAlwaysVisibleParticle(getParticle(), pos1.x, pos1.y, pos1.z, 0.0, 0.0, 0.0);
+        }
     }
 
     private ParticleOptions getParticle() {

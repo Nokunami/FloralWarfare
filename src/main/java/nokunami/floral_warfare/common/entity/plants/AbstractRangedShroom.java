@@ -15,7 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantCombatMovementGoal;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
@@ -32,7 +32,8 @@ public abstract class AbstractRangedShroom extends AbstractRangedPlant {
 
     @Override
     public void attackingGoals() {
-        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
+//        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
         goalSelector.addGoal(1, new PlantCombatMovementGoal(this, 8));
     }
 
@@ -87,7 +88,7 @@ public abstract class AbstractRangedShroom extends AbstractRangedPlant {
 
     @Override
     public void performAction(double damage) {
-        PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level());
+        PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level(), false);
         spore.setKnockback(0);
         spore.setPierceLevel((byte) 0);
         spore.shootSpore(this, 1F, getSporeType(), damage, -0.25);

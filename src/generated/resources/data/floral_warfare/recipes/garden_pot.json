@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "floral_warfare:sun"
+    },
+    "B": {
+      "item": "minecraft:brick"
+    }
+  },
+  "pattern": [
+    "B#B",
+    "BBB"
+  ],
+  "result": {
+    "item": "floral_warfare:garden_pot"
+  },
+  "show_notification": true
+}

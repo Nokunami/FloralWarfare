@@ -11,7 +11,6 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.PumpkinAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Pumpkin;
 
 import static nokunami.floral_warfare.client.model.ModelPartUtils.deformCube;
@@ -42,24 +41,5 @@ public class PumpkinModel<T extends Pumpkin> extends FWHierarchicalModel<T> {
 	@Override
 	public void setupAnim(Pumpkin entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         animate(entity.idleAnim, PumpkinAnimation.idle, ageInTicks);
-	}
-
-//	@Override
-//	public void resetPosRot(float partialTicks, T entity) {
-//		setBone(bone);
-//		setZero(head);
-//	}
-
-	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		float partialTick = properties.partialTick();
-		float ageInTicks = properties.ageInTicks();
-		float limbSwing = properties.limbSwing();
-		float limbSwingAmount = properties.limbSwingAmount();
-		float bodyRot = properties.bodyRotation();
-		float bodyRotAmount = properties.bodyRotationAmount();
-		float fall = properties.fall();
-
-
 	}
 }

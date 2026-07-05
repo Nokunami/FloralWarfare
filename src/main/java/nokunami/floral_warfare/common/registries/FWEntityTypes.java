@@ -22,7 +22,6 @@ import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.ExplodeONut;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
-import nokunami.floral_warfare.common.entity.plants.basic.contain.GraveBuster;
 import nokunami.floral_warfare.common.entity.plants.basic.contain.LilyPad;
 import nokunami.floral_warfare.common.entity.plants.basic.enforce.Chomper;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.*;
@@ -76,11 +75,21 @@ public class FWEntityTypes {
         public static final RegistryObject<EntityType<PotatoMineExplosion>> POTATO_MINE_EXPLOSION = MISC_ENTITIES.register("spudow",
                 () -> EntityType.Builder.of(PotatoMineExplosion::new, MobCategory.MISC).sized(0.2F, 0.2F).build("spudow"));
 
+        public static final RegistryObject<EntityType<WaterDroplet>> WATER_DROPLET = MISC_ENTITIES.register("water_droplet",
+                () -> EntityType.Builder.of(WaterDroplet::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(6)
+                        .updateInterval(20)
+                        .build("water_droplet"));
+
         public static final RegistryObject<EntityType<FWItemEntity>> FW_ITEM = MISC_ENTITIES.register("fw_item",
                 () -> EntityType.Builder.<FWItemEntity>of(FWItemEntity::new, MobCategory.MISC).sized(0.25F, 0.25F)
                         .clientTrackingRange(6)
                         .updateInterval(20)
                         .build("fw_item"));
+
+//        public static final RegistryObject<EntityType<ElectricChainEntity>> ELECTRIC_CHAIN = MISC_ENTITIES.register("electric_chain",
+//                () -> EntityType.Builder.of(ElectricChainEntity::new, MobCategory.MISC).sized(0.2F, 0.2F).build("electric_chain"));
 
         public static void register(IEventBus eventBus) { MISC_ENTITIES.register(eventBus); }
     }
@@ -89,34 +98,99 @@ public class FWEntityTypes {
         public static final DeferredRegister<EntityType<?>> PROJECTILES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, FWID);
 
         public static final RegistryObject<EntityType<PeaProjectile>> PEA = PROJECTILES.register("pea",
-                () -> EntityType.Builder.of(PeaProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(20).build("pea"));
+                () -> EntityType.Builder.of(PeaProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("pea"));
+        public static final RegistryObject<EntityType<FrozenPeaProjectile>> FROZEN_PEA = PROJECTILES.register("frozen_pea",
+                () -> EntityType.Builder.of(FrozenPeaProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("frozen_pea"));
+        public static final RegistryObject<EntityType<FlamedPeaProjectile>> FLAMED_PEA = PROJECTILES.register("flamed_pea",
+                () -> EntityType.Builder.of(FlamedPeaProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("flamed_pea"));
+
         public static final RegistryObject<EntityType<PuffSporeProjectile>> SPORE = PROJECTILES.register("spore",
-                () -> EntityType.Builder.of(PuffSporeProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(20).build("spore"));
+                () -> EntityType.Builder.of(PuffSporeProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("spore"));
         public static final RegistryObject<EntityType<FumeProjectile>> FUME = PROJECTILES.register("spore_fume",
-                () -> EntityType.Builder.of(FumeProjectile::new, MobCategory.MISC).sized(1F, 1F).clientTrackingRange(4).updateInterval(20).build("spore_fume"));
+                () -> EntityType.Builder.of(FumeProjectile::new, MobCategory.MISC)
+                        .sized(1F, 1F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("spore_fume"));
         public static final RegistryObject<EntityType<ElectroPeaProjectile>> ELECTRO_PEA_PROJECTILE = PROJECTILES.register("electro_pea_projectile",
-                () -> EntityType.Builder.of(ElectroPeaProjectile::new, MobCategory.MISC).sized(0.2F, 0.2F).clientTrackingRange(4).updateInterval(20).build("electro_pea_projectile"));
+                () -> EntityType.Builder.of(ElectroPeaProjectile::new, MobCategory.MISC)
+                        .sized(0.2F, 0.2F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("electro_pea_projectile"));
         public static final RegistryObject<EntityType<StingerProjectile>> STINGER = PROJECTILES.register("stinger",
-                () -> EntityType.Builder.of(StingerProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(20).build("stinger"));
+                () -> EntityType.Builder.of(StingerProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("stinger"));
         public static final RegistryObject<EntityType<SolarPeaProjectile>> SOLAR_PEA_PROJECTILE = PROJECTILES.register("solar_pea_projectile",
-                () -> EntityType.Builder.of(SolarPeaProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).build("solar_pea_projectile"));
+                () -> EntityType.Builder.of(SolarPeaProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("solar_pea_projectile"));
 
         public static final RegistryObject<EntityType<CabbageProjectile>> CABBAGE_PROJECTILE = PROJECTILES.register("cabbage_projectile",
-                () -> EntityType.Builder.of(CabbageProjectile::new, MobCategory.MISC).sized(0.4F, 0.4F).clientTrackingRange(4).updateInterval(20).build("cabbage_projectile"));
+                () -> EntityType.Builder.of(CabbageProjectile::new, MobCategory.MISC)
+                        .sized(0.4F, 0.4F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("cabbage_projectile"));
         public static final RegistryObject<EntityType<KernelProjectile>> KERNEL_PROJECTILE = PROJECTILES.register("kernel_projectile",
-                () -> EntityType.Builder.of(KernelProjectile::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(20).build("kernel_projectile"));
+                () -> EntityType.Builder.of(KernelProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("kernel_projectile"));
         public static final RegistryObject<EntityType<MelonProjectile>> MELON_PROJECTILE = PROJECTILES.register("melon_projectile",
-                () -> EntityType.Builder.of(MelonProjectile::new, MobCategory.MISC).sized(0.45F, 0.45F).clientTrackingRange(4).updateInterval(20).build("melon_projectile"));
+                () -> EntityType.Builder.of(MelonProjectile::new, MobCategory.MISC)
+                        .sized(0.45F, 0.45F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("melon_projectile"));
 
         public static final RegistryObject<EntityType<ScatterPumpkinBombProjectile>> SCATTER_PUMPKIN_BOMB = PROJECTILES.register("scatter_pumpkin_bomb",
-                () -> EntityType.Builder.of(ScatterPumpkinBombProjectile::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20).build("scatter_pumpkin_bomb"));
+                () -> EntityType.Builder.of(ScatterPumpkinBombProjectile::new, MobCategory.MISC)
+                        .sized(0.5F, 0.5F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("scatter_pumpkin_bomb"));
         public static final RegistryObject<EntityType<ScatterPumpkinSeedProjectile>> SCATTER_PUMPKAT_SEED = PROJECTILES.register("scatter_pumpkin_seed",
-                () -> EntityType.Builder.of(ScatterPumpkinSeedProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(20).build("scatter_pumpkin_seed"));
+                () -> EntityType.Builder.of(ScatterPumpkinSeedProjectile::new, MobCategory.MISC)
+                        .sized(0.25F, 0.25F)
+                        .clientTrackingRange(4)
+                        .updateInterval(20)
+                        .build("scatter_pumpkin_seed"));
 
         public static final RegistryObject<EntityType<SunBombProjectile>> SUN_BOMB = PROJECTILES.register("sun_bomb",
-                () -> EntityType.Builder.of(SunBombProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("sun_bomb"));
+                () -> EntityType.Builder.of(SunBombProjectile::new, MobCategory.MISC)
+                        .sized(0.25F, 0.25F)
+                        .clientTrackingRange(4)
+                        .updateInterval(10)
+                        .build("sun_bomb"));
         public static final RegistryObject<EntityType<IcySunBombProjectile>> ICY_SUN_BOMB = PROJECTILES.register("icy_sun_bomb",
-                () -> EntityType.Builder.of(IcySunBombProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build("icy_sun_bomb"));
+                () -> EntityType.Builder.of(IcySunBombProjectile::new, MobCategory.MISC)
+                        .sized(0.25F, 0.25F)
+                        .clientTrackingRange(4)
+                        .updateInterval(10)
+                        .build("icy_sun_bomb"));
 
         public static void register(IEventBus eventBus) { PROJECTILES.register(eventBus); }
     }
@@ -178,21 +252,42 @@ public class FWEntityTypes {
                         .build("repeater"));
 
         public static final RegistryObject<EntityType<PuffShroom>> PUFF_SHROOM = PLANTS.register("puff_shroom",
-                () -> EntityType.Builder.of(PuffShroom::new, PLANT).sized(0.5F, 0.55F).build("puff_shroom"));
+                () -> EntityType.Builder.of(PuffShroom::new, PLANT)
+                        .sized(0.5F, 0.55F)
+                        .clientTrackingRange(10)
+                        .build("puff_shroom"));
         public static final RegistryObject<EntityType<SunShroom>> SUN_SHROOM = PLANTS.register("sun_shroom",
-                () -> EntityType.Builder.of(SunShroom::new, PLANT).sized(0.75F, 0.9F).build("sun_shroom"));
+                () -> EntityType.Builder.of(SunShroom::new, PLANT)
+                        .sized(0.75F, 0.9F)
+                        .clientTrackingRange(10)
+                        .build("sun_shroom"));
         public static final RegistryObject<EntityType<FumeShroom>> FUME_SHROOM = PLANTS.register("fume_shroom",
-                () -> EntityType.Builder.of(FumeShroom::new, PLANT).sized(0.85F, 0.9F).build("fume_shroom"));
-        public static final RegistryObject<EntityType<GraveBuster>> GRAVE_BUTSTER = PLANTS.register("grave_buster",
-                () -> EntityType.Builder.of(GraveBuster::new, PLANT).sized(0.75F, 0.8F).build("grave_buster"));
+                () -> EntityType.Builder.of(FumeShroom::new, PLANT)
+                        .sized(0.85F, 0.9F)
+                        .clientTrackingRange(10)
+                        .build("fume_shroom"));
+//        public static final RegistryObject<EntityType<GraveBuster>> GRAVE_BUTSTER = PLANTS.register("grave_buster",
+//                () -> EntityType.Builder.of(GraveBuster::new, PLANT)
+//                        .sized(0.75F, 0.8F)
+//                        .clientTrackingRange(10)
+//                        .build("grave_buster"));
         //    public static final RegistryObject<EntityType<HypnoShroom>> HYPNO_SHROOM = ENTITY.register("hypno_shroom",
     //            () -> EntityType.Builder.of(HypnoShroom::new, PLANT).sized(0.75F, 0.6F).build("hypno_shroom"));
         public static final RegistryObject<EntityType<ScaredyShroom>> SCAREDY_SHROOM = PLANTS.register("scaredy_shroom",
-                () -> EntityType.Builder.of(ScaredyShroom::new, PLANT).sized(0.5F, 1.1F).build("scaredy_shroom"));
+                () -> EntityType.Builder.of(ScaredyShroom::new, PLANT)
+                        .sized(0.5F, 1.1F)
+                        .clientTrackingRange(10)
+                        .build("scaredy_shroom"));
         public static final RegistryObject<EntityType<IceShroom>> ICE_SHROOM = PLANTS.register("ice_shroom",
-                () -> EntityType.Builder.of(IceShroom::new, PLANT).sized(0.75F, 0.75F).build("ice_shroom"));
+                () -> EntityType.Builder.of(IceShroom::new, PLANT)
+                        .sized(0.75F, 0.75F)
+                        .clientTrackingRange(10)
+                        .build("ice_shroom"));
         public static final RegistryObject<EntityType<DoomShroom>> DOOM_SHROOM = PLANTS.register("doom_shroom",
-                () -> EntityType.Builder.of(DoomShroom::new, PLANT).sized(0.8F, 1F).build("doom_shroom"));
+                () -> EntityType.Builder.of(DoomShroom::new, PLANT)
+                        .sized(0.8F, 1F)
+                        .clientTrackingRange(10)
+                        .build("doom_shroom"));
 
         public static final RegistryObject<EntityType<LilyPad>> LILY_PAD = PLANTS.register("lily_pad",
                 () -> EntityType.Builder.of(LilyPad::new, PLANT).sized(0.9F, 0.1F).build("lily_pad"));
@@ -206,8 +301,8 @@ public class FWEntityTypes {
     //            () -> EntityType.Builder.of(TangleKelp::new, PLANT).sized(0.75F, 0.4F).build("tangle_kelp"));
     //    public static final RegistryObject<EntityType<Jalapeno>> JALAPENO = ENTITY.register("jalapeno",
     //            () -> EntityType.Builder.of(Jalapeno::new, PLANT).sized(0.75F, 0.9F).build("jalapeno"));
-        public static final RegistryObject<EntityType<Torchwood>> TORCHWOOD = PLANTS.register("torchwood",
-                () -> EntityType.Builder.of(Torchwood::new, PLANT).sized(0.75F, 0.9F).build("torchwood"));
+//        public static final RegistryObject<EntityType<Torchwood>> TORCHWOOD = PLANTS.register("torchwood",
+//                () -> EntityType.Builder.of(Torchwood::new, PLANT).sized(0.75F, 0.9F).build("torchwood"));
         public static final RegistryObject<EntityType<TallNut>> TALL_NUT = PLANTS.register("tall_nut",
                 () -> EntityType.Builder.of(TallNut::new, PLANT).sized(0.75F, 1.5F).build("tall_nut"));
         //    public static final RegistryObject<EntityType<Spikeweed>> SPIKEWEED = ENTITY.register("spikeweed",
@@ -250,15 +345,30 @@ public class FWEntityTypes {
                 () -> EntityType.Builder.of(MelonPult::new, PLANT).sized(0.6F, 0.75F).build("melon_pult"));
 
         public static final RegistryObject<EntityType<GatlingPea>> GATLING_PEA = PLANTS.register("gatling_pea",
-                () -> EntityType.Builder.of(GatlingPea::new, PLANT).sized(0.75F, 1.2F).build("gatling_pea"));
+                () -> EntityType.Builder.of(GatlingPea::new, PLANT)
+                        .sized(0.75F, 1.2F)
+                        .clientTrackingRange(10)
+                        .build("gatling_pea"));
         public static final RegistryObject<EntityType<TwinSunflower>> TWIN_SUNFLOWER = PLANTS.register("twin_sunflower",
-                () -> EntityType.Builder.of(TwinSunflower::new, PLANT).sized(0.8F, 1.25F).build("twin_sunflower"));
-        public static final RegistryObject<EntityType<GloomShroom>> GLOOM_SHROOM = PLANTS.register("gloom_shroom",
-                () -> EntityType.Builder.of(GloomShroom::new, PLANT).sized(0.75F, 0.6F).build("gloom_shroom"));
+                () -> EntityType.Builder.of(TwinSunflower::new, PLANT)
+                        .sized(0.8F, 1.25F)
+                        .clientTrackingRange(10)
+                        .build("twin_sunflower"));
+//        public static final RegistryObject<EntityType<GloomShroom>> GLOOM_SHROOM = PLANTS.register("gloom_shroom",
+//                () -> EntityType.Builder.of(GloomShroom::new, PLANT)
+//                        .sized(0.75F, 0.6F)
+//                        .clientTrackingRange(10)
+//                        .build("gloom_shroom"));
         public static final RegistryObject<EntityType<Cattail>> CATTAIL = PLANTS.register("cattail",
-                () -> EntityType.Builder.of(Cattail::new, PLANT).sized(0.75F, 0.6F).build("cattail"));
+                () -> EntityType.Builder.of(Cattail::new, PLANT)
+                        .sized(0.6F, 0.75F)
+                        .clientTrackingRange(10)
+                        .build("cattail"));
         public static final RegistryObject<EntityType<WinterMelon>> WINTER_MELON = PLANTS.register("winter_melon",
-                () -> EntityType.Builder.of(WinterMelon::new, PLANT).sized(0.6F, 0.75F).build("winter_melon"));
+                () -> EntityType.Builder.of(WinterMelon::new, PLANT)
+                        .sized(0.6F, 0.75F)
+                        .clientTrackingRange(10)
+                        .build("winter_melon"));
         //    public static final RegistryObject<EntityType<GoldMagnet>> GOLD_MAGNET = ENTITY.register("gold_magnet",
 //            () -> EntityType.Builder.of(GoldMagnet::new, PLANT).sized(0.75F, 0.9F).build("gold_magnet"));
 //    public static final RegistryObject<EntityType<Spikerock>> SPIKEROCK = ENTITY.register("spikerock",
@@ -269,24 +379,51 @@ public class FWEntityTypes {
         public static final RegistryObject<EntityType<ExplodeONut>> EXPLODE_O_NUT = PLANTS.register("explode_o_nut",
                 () -> EntityType.Builder.of(ExplodeONut::new, PLANT).sized(0.75F, 0.9F).build("explode_o_nut"));
 
-        public static final RegistryObject<EntityType<FirePea>> FIRE_PEA = PLANTS.register("firepea",
-                () -> EntityType.Builder.of(FirePea::new, PLANT).sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight).build("firepea"));
+        public static final RegistryObject<EntityType<FirePea>> FIRE_PEA = PLANTS.register("fire_pea",
+                () -> EntityType.Builder.of(FirePea::new, PLANT)
+                        .sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight)
+                        .clientTrackingRange(10)
+                        .build("fire_pea"));
         public static final RegistryObject<EntityType<ElectroPea>> ELECTRO_PEA = PLANTS.register("electro_pea",
-                () -> EntityType.Builder.of(ElectroPea::new, PLANT).sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight).build("electro_pea"));
+                () -> EntityType.Builder.of(ElectroPea::new, PLANT)
+                        .sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight)
+                        .clientTrackingRange(10)
+                        .build("electro_pea"));
         public static final RegistryObject<EntityType<ScatterTail>> SCATTER_TAIL = PLANTS.register("scatter_tail",
-                () -> EntityType.Builder.of(ScatterTail::new, PLANT).sized(0.75F, 0.6F).build("scatter_tail"));
+                () -> EntityType.Builder.of(ScatterTail::new, PLANT)
+                        .sized(0.75F, 0.6F)
+                        .clientTrackingRange(10)
+                        .build("scatter_tail"));
         public static final RegistryObject<EntityType<Curendula>> CURENDULA = PLANTS.register("curendula",
-                () -> EntityType.Builder.of(Curendula::new, PLANT).sized(0.75F, 1.1F).build("curendula"));
+                () -> EntityType.Builder.of(Curendula::new, PLANT)
+                        .sized(0.75F, 1.1F)
+                        .clientTrackingRange(10)
+                        .build("curendula"));
         public static final RegistryObject<EntityType<FrostPea>> FROST_PEA = PLANTS.register("frost_pea",
-                () -> EntityType.Builder.of(FrostPea::new, PLANT).sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight).build("frost_pea"));
+                () -> EntityType.Builder.of(FrostPea::new, PLANT)
+                        .sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight)
+                        .clientTrackingRange(10)
+                        .build("frost_pea"));
         public static final RegistryObject<EntityType<Ampliflower>> AMPLIFLOWER = PLANTS.register("ampliflower",
-                () -> EntityType.Builder.of(Ampliflower::new, PLANT).sized(0.75F, 1.1F).build("ampliflower"));
+                () -> EntityType.Builder.of(Ampliflower::new, PLANT)
+                        .sized(0.75F, 1.1F)
+                        .clientTrackingRange(10)
+                        .build("ampliflower"));
         public static final RegistryObject<EntityType<SolarPea>> SOLAR_PEA = PLANTS.register("solar_pea",
-                () -> EntityType.Builder.of(SolarPea::new, PLANT).sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight).build("solar_pea"));
+                () -> EntityType.Builder.of(SolarPea::new, PLANT)
+                        .sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight)
+                        .clientTrackingRange(10)
+                        .build("solar_pea"));
         public static final RegistryObject<EntityType<Snapdragon>> SNAPDRAGON = PLANTS.register("snapdragon",
-                () -> EntityType.Builder.of(Snapdragon::new, PLANT).sized(0.85F, 1.45F).build("snapdragon"));
+                () -> EntityType.Builder.of(Snapdragon::new, PLANT)
+                        .sized(0.85F, 1.45F)
+                        .clientTrackingRange(10)
+                        .build("snapdragon"));
         public static final RegistryObject<EntityType<GhostPepper>> GHOST_PEPPER = PLANTS.register("ghost_pepper",
-                () -> EntityType.Builder.of(GhostPepper::new, PLANT).sized(0.6F, 1.25F).build("ghost_pepper"));
+                () -> EntityType.Builder.of(GhostPepper::new, PLANT)
+                        .sized(0.6F, 1.25F)
+                        .clientTrackingRange(10)
+                        .build("ghost_pepper"));
 
         public static final RegistryObject<EntityType<ShadowPea>> SHADOW_PEA = PLANTS.register("shadow_pea",
                 () -> EntityType.Builder.of(ShadowPea::new, PLANT)

@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.common.item;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
@@ -15,22 +16,24 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class PlantCosmeticItem extends Item implements Equipable {
-    private final PlantCosmeticType type;
+//    private final PlantCosmeticType type;
+    private final Supplier<? extends EntityType<?>> plant;
     private final EquipmentSlot slot;
 
-    public PlantCosmeticItem(PlantCosmeticType cosmeticType) { this(cosmeticType, EquipmentSlot.HEAD, new Properties()); }
+    public PlantCosmeticItem(Supplier<? extends EntityType<?>> cosmeticType) { this(cosmeticType, EquipmentSlot.HEAD, new Properties()); }
 
-    public PlantCosmeticItem(PlantCosmeticType cosmeticType, EquipmentSlot equipmentSlot) { this(cosmeticType, equipmentSlot, new Properties()); }
+    public PlantCosmeticItem(Supplier<? extends EntityType<?>> cosmeticType, EquipmentSlot equipmentSlot) { this(cosmeticType, equipmentSlot, new Properties()); }
 
-    public PlantCosmeticItem(PlantCosmeticType cosmeticType, EquipmentSlot equipmentSlot, Properties properties) {
+    public PlantCosmeticItem(Supplier<? extends EntityType<?>> cosmeticType, EquipmentSlot equipmentSlot, Properties properties) {
         super(properties);
-        type = cosmeticType;
+        plant = cosmeticType;
         slot = equipmentSlot;
     }
 
-    public PlantCosmeticType getType() { return type; }
+    public EntityType<?> getType() { return plant.get(); }
 
     @Override
     public void initializeClient(@NotNull Consumer<IClientItemExtensions> consumer) {
@@ -52,7 +55,7 @@ public class PlantCosmeticItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, List<Component> tooltips, @NotNull TooltipFlag isAdvanced) {
-        tooltips.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.plantCosmetic, "Cosmetic Type: %s", type));
+        tooltips.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.plantCosmetic, "Cosmetic Type: %s", getType().getDescription()));
         super.appendHoverText(stack, level, tooltips, isAdvanced);
     }
 

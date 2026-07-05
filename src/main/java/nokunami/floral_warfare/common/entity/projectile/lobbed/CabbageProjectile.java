@@ -12,13 +12,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile2;
+import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-public class CabbageProjectile extends AbstractLobbingProjectile2 {
+public class CabbageProjectile extends AbstractLobbingProjectile {
     private static final EntityDataAccessor<Integer> CABBAGE_TYPE = SynchedEntityData.defineId(CabbageProjectile.class, EntityDataSerializers.INT);
 
     public CabbageProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }

@@ -1,6 +1,0 @@
-{
-  "parent": "floral_warfare:item/basic_cone_model",
-  "textures": {
-    "layer0": "floral_warfare:item/cone_basic_handheld"
-  }
-}

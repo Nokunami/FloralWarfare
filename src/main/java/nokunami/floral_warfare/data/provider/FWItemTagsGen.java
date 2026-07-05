@@ -5,8 +5,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.tag.FWItemTags;
 import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.tag.FWItemTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

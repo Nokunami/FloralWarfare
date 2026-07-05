@@ -39,11 +39,11 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
         simpleDungeon();
         woodlandMansion();
 
-        randomFarm("sproutential_wheat_harvest", Items.SHEARS, Blocks.WHEAT, 2, Items.WHEAT_SEEDS, FWItems.SPROUTENTIAL.get());
-        randomFarm("sproutential_carrot_harvest", Items.SHEARS, Blocks.CARROTS, 2, Items.CARROT, FWItems.SPROUTENTIAL.get());
-        randomFarm("sproutential_potato_harvest", Items.SHEARS, Blocks.POTATOES, 2, Items.POTATO, FWItems.SPROUTENTIAL.get());
-        randomFarm("sproutential_beetroot_harvest", Items.SHEARS, Blocks.BEETROOTS, 2, Items.BEETROOT, FWItems.SPROUTENTIAL.get());
-        randomFarm("sproutential_netherwart_harvest", Items.SHEARS, Blocks.NETHER_WART, 2, Items.NETHER_WART, FWItems.SPROUTENTIAL.get());
+//        randomFarm("sproutential_wheat_harvest", Items.SHEARS, Blocks.WHEAT, 2, Items.WHEAT_SEEDS, FWItems.SPROUTENTIAL.get());
+//        randomFarm("sproutential_carrot_harvest", Items.SHEARS, Blocks.CARROTS, 2, Items.CARROT, FWItems.SPROUTENTIAL.get());
+//        randomFarm("sproutential_potato_harvest", Items.SHEARS, Blocks.POTATOES, 2, Items.POTATO, FWItems.SPROUTENTIAL.get());
+//        randomFarm("sproutential_beetroot_harvest", Items.SHEARS, Blocks.BEETROOTS, 2, Items.BEETROOT, FWItems.SPROUTENTIAL.get());
+//        randomFarm("sproutential_netherwart_harvest", Items.SHEARS, Blocks.NETHER_WART, 2, Items.NETHER_WART, FWItems.SPROUTENTIAL.get());
     }
 
     void abandonedMineshaft() {
@@ -59,7 +59,7 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
         sproutLootPool(id, 0.3F, 0.3F, 0.3F, 0.8F, 0.55F);
         randomChance(id, "sun", 1F, FWItems.SUN);
         randomChance(id, "radian_sun", 0.25F, FWItems.RADIANT_SUN);
-        randomChance(id, "sproutential", 0.6F, FWItems.SPROUTENTIAL);
+//        randomChance(id, "sproutential", 0.6F, FWItems.SPROUTENTIAL);
         randomChance(id, "gatling_pea", 0.18F, FWItems.PlantSeedPackets.GATLING_PEA_SEED_PACKET);
         randomChance(id, "frost_pea", 0.18F, FWItems.PlantSeedPackets.FROST_PEA_SEED_PACKET);
         randomChance(id, "ampliflower", 0.18F, FWItems.PlantSeedPackets.AMPLIFLOWER_SEED_PACKET);
@@ -154,12 +154,12 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
             randomChance(suffix, id, "_sprout", sproutChance, FWItems.SPROUT);
         if (peaSproutChance > 0)
             randomChance(suffix, id, "_pea_sprout", peaSproutChance, FWItems.PEA_SPROUT);
-        if (sunSproutChance > 0)
-            randomChance(suffix, id, "_sun_sprout", sunSproutChance, FWItems.SUN_SPROUT);
+//        if (sunSproutChance > 0)
+//            randomChance(suffix, id, "_sun_sprout", sunSproutChance, FWItems.SUN_SPROUT);
         if (shroomSproutChance > 0)
             randomChance(suffix, id, "_shroom_sprout", shroomSproutChance, FWItems.SHROOM_SPROUT);
-        if (latentSproutChance > 0)
-            randomChance(suffix, id, "_latent_sprout", latentSproutChance, FWItems.LATENT_SPROUT);
+//        if (latentSproutChance > 0)
+//            randomChance(suffix, id, "_latent_sprout", latentSproutChance, FWItems.LATENT_SPROUT);
     }
 
     void randomChance(String id, String lootName, float chance, Supplier<Item> item) {

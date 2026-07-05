@@ -1,37 +1,65 @@
 package nokunami.floral_warfare.common.entity.plants;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.common.block.PotInteraction;
+import nokunami.floral_warfare.common.registries.FWBlocks;
 import nokunami.floral_warfare.common.registries.FWSounds;
+import org.apache.commons.compress.utils.Lists;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
+import static nokunami.floral_warfare.common.registries.FWCustomRegistries.TILE_TYPE_KEY;
+
 public class PlantTileType {
     private final Map<Item, PotInteraction> potType;
-//    private final Predicate<BlockState> statePredicate;
     private final Plantable plantable;
+    private final TagKey<EntityType<?>> tagKey;
     private boolean plantingParticle = true;
+    private boolean floatsInLiquid = false;
     private Supplier<SoundEvent> shoveledSound = FWSounds.SHOVELING;
     private Supplier<Block> blockParticle = () -> Blocks.DIRT;
+    private PlantingParticles plantingParticles = ((blockState) -> {
+        if (blockState.is(Blocks.WATER) || blockState.is(FWBlocks.WATER_GARDEN_POT.get())) return ParticleTypes.BUBBLE;
+        return new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState());
+    });
+    private PlantFamily.PathFinding pathFinding;
 
-//    public PlantTileType(Map<Item, PotInteraction> map, Predicate<BlockState> predicate) {
-    public PlantTileType(Map<Item, PotInteraction> map, Plantable plantingRules) {
+    public PlantTileType(Map<Item, PotInteraction> map, Plantable plantingRules) { this(map, plantingRules, null); }
+    public PlantTileType(Map<Item, PotInteraction> map, Plantable plantingRules, TagKey<EntityType<?>> typeTag) {
         potType = map;
-//        statePredicate = predicate;
         plantable = plantingRules;
+        tagKey = typeTag;
     }
 
-//    public boolean isPlantableOn(BlockState state) { return statePredicate.test(state); }
+    public static final PlantTileType FALL_BACK_TILE_TYPE = new PlantTileType(PotInteraction.DIRT, (level, spawnPos, plant, state, shape) -> {
+        var groundState = level.getBlockState(spawnPos.below());
+        var groundShape = groundState.getCollisionShape(level, spawnPos.below());
+        return plant.isTamed() || !groundState.isAir() && !groundShape.isEmpty() && shape.isEmpty();
+    });
+
     public boolean isPlantableOn(Level level, BlockPos spawnPos, BlockState blockState, VoxelShape shape, AbstractPlant plant) { return plantable.isPlantableOn(level, spawnPos, plant, blockState, shape); }
-    public boolean isPlantableOn(Map<Item, PotInteraction> map) { return potType.equals(map); }
+    public boolean isPottableOn(Map<Item, PotInteraction> map) { return potType.equals(map); }
+
+//    public boolean matchTag(Entity entity) { return entity.getType().is(tagKey); }
+    public boolean matchTag(Entity entity) { return tagKey != null && entity.getType().is(tagKey); }
 
     public boolean plantingParticle() { return plantingParticle; }
     public PlantTileType hasPlantingParticle(boolean b) { plantingParticle = b; return this; }
@@ -42,7 +70,56 @@ public class PlantTileType {
     public BlockState getBlockParticle() { return blockParticle.get().defaultBlockState(); }
     public PlantTileType blockParticle(Supplier<Block> block) { blockParticle = block; return this; }
 
-    public interface Plantable {
-        boolean isPlantableOn(Level level, BlockPos spawnPos, AbstractPlant plant, BlockState blockState, VoxelShape shape);
+    public PlantingParticles getPlantingParticles() { return plantingParticles; }
+    public PlantTileType setPlantingParticles(PlantingParticles particles) { plantingParticles = particles; return this; }
+
+    public boolean isFloatsInLiquid() { return floatsInLiquid; }
+    public PlantTileType setFloatsInLiquid(boolean floats) { floatsInLiquid = floats; return this; }
+
+    public PlantFamily.PathFinding pathFinding() { return pathFinding; }
+    public PlantTileType setPathfinding(PlantFamily.PathFinding finding) { pathFinding = finding; return this; }
+
+    public ResourceLocation get() { return RegistryManager.ACTIVE.getRegistry(TILE_TYPE_KEY).getKey(this); }
+
+//    public static PlantTileType getTileTypeForTag(Entity entity) {
+//        var entries = RegistryManager.ACTIVE.getRegistry(TILE_TYPE_KEY).getEntries().stream().filter(e -> e.getValue().matchTag(entity)).findAny();
+//        return entries.isPresent() ? entries.get().getValue() : FALL_BACK_TILE_TYPE;
+//    }
+
+    public interface Plantable { boolean isPlantableOn(Level level, BlockPos spawnPos, AbstractPlant plant, BlockState blockState, VoxelShape shape); }
+    public interface PlantingParticles { ParticleOptions particles(BlockState blockState); }
+
+    // ------ [ UTILITY ]
+
+    public static List<PlantTileType> getTileTypeForTag(Entity entity) {
+        List<PlantTileType> list = Lists.newArrayList();
+        var entries = RegistryManager.ACTIVE.getRegistry(TILE_TYPE_KEY).getEntries().stream().filter(e -> e.getValue().matchTag(entity));
+        entries.forEach(p -> list.add(p.getValue()));
+        if (list.isEmpty()) list.add(FALL_BACK_TILE_TYPE);
+        return list;
     }
+
+    public static boolean plantableOn(Level level, BlockPos spawnPos, BlockState blockState, VoxelShape shape, AbstractPlant plant) {
+        List<PlantTileType> list = Lists.newArrayList();
+        plant.getTileTypes().forEach(tileType -> { if (tileType.isPlantableOn(level, spawnPos, blockState, shape, plant)) list.add(tileType); });
+        return !list.isEmpty();
+    }
+
+    public static boolean pottableOn(Map<Item, PotInteraction> map, AbstractPlant plant) {
+        List<PlantTileType> list = Lists.newArrayList();
+        plant.getTileTypes().forEach(tileType -> { if (tileType.isPottableOn(map)) list.add(tileType); });
+        return !list.isEmpty();
+    }
+
+    public static boolean floatsInLiquid(AbstractPlant plant) {
+        List<PlantTileType> list = Lists.newArrayList();
+        plant.getTileTypes().forEach(tileType -> { if (tileType.isFloatsInLiquid()) list.add(tileType); });
+        return !list.isEmpty();
+    }
+
+//    public static ParticleOptions plantingParticle(BlockPos spawnPos, AbstractPlant plant) {
+//        List<PlantTileType> list = Lists.newArrayList();
+//        plant.getTileTypes().forEach(tileType -> { if (tileType.isPlantableOn(level, spawnPos, blockState, shape, plant)) list.add(tileType); });
+//        return !list.isEmpty();
+//    }
 }

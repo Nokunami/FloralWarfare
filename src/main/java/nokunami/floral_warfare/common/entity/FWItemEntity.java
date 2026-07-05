@@ -47,4 +47,6 @@ public class FWItemEntity extends ItemEntity {
     }
 
     @Override public boolean hurt(@NotNull DamageSource source, float amount) { return false; }
+
+    @Override public boolean isOnFire() { return false; }
 }

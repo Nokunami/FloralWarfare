@@ -10,7 +10,7 @@ import java.util.EnumSet;
 
 public class PlantAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal {
     public final T plant;
-    public LivingEntity target;
+//    public LivingEntity target;
     public boolean postAttackRandomDelay;
     public double verticalOffset;
     public boolean aimAtLocInstead;
@@ -49,7 +49,7 @@ public class PlantAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal
     @Override public boolean canContinueToUse() { return isActionPerformed || canUse(); }
 
     public void start() {
-        target = plant.getTarget();
+//        target = plant.getTarget();
         isAnimStarted = false;
         isActionPerformed = false;
         plant.startAction();
@@ -57,7 +57,7 @@ public class PlantAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal
 
     @Override
     public void stop() {
-        target = null;
+//        target = null;
         isAnimStarted = false;
         isActionPerformed = false;
         plant.stopAction();
@@ -66,13 +66,13 @@ public class PlantAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal
     @Override public boolean requiresUpdateEveryTick() { return plant.getTarget() != null || isAnimStarted; }
 
     public void tick() {
-//        LivingEntity target = plant.getTarget();
+        LivingEntity target = plant.getTarget();
         double d0 = 1;
         if (target != null) {
             setLookAtEntity(target);
             d0 = plant.distanceTo(target);
+            checkAndPerformActions(target, d0);
         }
-        checkAndPerformActions(target, d0);
     }
 
     public void checkAndPerformActions(Entity target, double distance) {
@@ -99,19 +99,19 @@ public class PlantAttackGoal<T extends BasePlant & IRangedAttacker> extends Goal
                 if (plant.getActTick() <= 0 && plant.getAmmoAmount() > 0) {
                     isAnimStarted = false;
                     isActionPerformed = false;
-                    plant.setActTick((float) (plant.getStartAnimDelay()/* * plant.getActionSpeed()*/));
+                    plant.setActTick((float) (plant.getStartAnimDelay()));
                     if (plant.repeatActionAnim()) plant.broadcastAnimEvent(1, false);
                 }
                 if (reset()) {
                     isAnimStarted = false;
                     isActionPerformed = false;
-                    plant.invalidateAction();
+                    plant.resetAction();
                 }
             }
         } else {
-            plant.setAct(false);
+//            plant.setAct(false);
             plant.setTarget(null);
-            plant.invalidateAction();
+            plant.resetAction();
         }
     }
 

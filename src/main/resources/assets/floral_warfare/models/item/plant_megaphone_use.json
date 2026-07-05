@@ -1,0 +1,26 @@
+{
+	"parent": "item/generated",
+	"textures": {
+		"layer0": "floral_warfare:item/plant_megaphone"
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [ 0, 90, -45 ],
+			"translation": [ -0.5, 4, 0 ],
+			"scale": [ 0.75, 0.75, 0.75 ]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [ 0, -90, 45 ],
+			"translation": [ -0.5, 4, 0 ],
+			"scale": [ 0.75, 0.75, 0.75 ]
+		},
+		"firstperson_righthand": {
+			"rotation": [ 0, 90, -5 ],
+			"translation": [ -1, -2.5, -7.5 ]
+		},
+		"firstperson_lefthand": {
+			"rotation": [ 0, -90, 5 ],
+			"translation": [ 0  , -2.5, -7.5 ]
+		}
+	}
+}

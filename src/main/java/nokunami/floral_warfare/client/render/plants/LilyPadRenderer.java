@@ -15,8 +15,8 @@ public class LilyPadRenderer<T extends LilyPad> extends PlantRenderer<T, LilyPad
         super(context, new LilyPadModel<>(context.bakeLayer(FWModelLayers.LILY_PAD)), 0.0F);
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        return FWTextureUtils.LILY_PAD;
-    }
+//    @Override
+//    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+//        return FWTextureUtils.LILY_PAD;
+//    }
 }

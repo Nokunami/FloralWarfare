@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "base": {
+    "parent": "floral_warfare:item/cone_basic_gui"
+  },
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "head": {
+      "parent": "floral_warfare:item/cone_basic_1_head"
+    }
+  }
+}

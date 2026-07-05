@@ -15,8 +15,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class MelonProjectileModel<T extends MelonProjectile> extends EntityModel<T> {
 	private final ModelPart bb_main;
 
@@ -28,7 +26,7 @@ public class MelonProjectileModel<T extends MelonProjectile> extends EntityModel
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		partdefinition.addOrReplaceChild("bb_main", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -6, -4, 8, 12, 8, noDeform), PartPose.ZERO);
+		partdefinition.addOrReplaceChild("bb_main", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -6, -4, 8, 12, 8), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 32, 32);
 	}

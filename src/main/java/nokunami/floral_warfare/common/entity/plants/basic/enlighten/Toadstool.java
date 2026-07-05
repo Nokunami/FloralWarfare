@@ -1,9 +1,7 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -69,12 +67,12 @@ public class Toadstool extends AbstractChomper {
     @Override public int getFinishedChewingTime() { return 30; }
 
     @Override
-    public void chomp(Entity entity) {
-        if (entity instanceof LivingEntity living) {
-//            if (MobUtil.isChompable(living, 1.6, 2)) {
+    public void performAction(double damage) {
+        var living = getTarget();
+        if (living != null) {
             if (MobUtil.isChompable(this, living)) {
                 heal(living.getMaxHealth() / 2);
-                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) damage);
                 if (!(living instanceof Player)) {
                     living.die(level().damageSources().mobAttack(this));
                     living.level().broadcastEntityEvent(living, (byte) 60);
@@ -86,16 +84,40 @@ public class Toadstool extends AbstractChomper {
                 setDefaultChewingTime(200);
                 setChewingTime(getDefaultChewingTime());
             } else {
-                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) damage);
             }
         }
     }
+
+//    @Override
+//    public void chomp(Entity entity) {
+//        if (entity instanceof LivingEntity living) {
+////            if (MobUtil.isChompable(living, 1.6, 2)) {
+//            if (MobUtil.isChompable(this, living)) {
+//                heal(living.getMaxHealth() / 2);
+//                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+//                if (!(living instanceof Player)) {
+//                    living.die(level().damageSources().mobAttack(this));
+//                    living.level().broadcastEntityEvent(living, (byte) 60);
+//                    living.discard();
+//                } else {
+//                    living.die(level().damageSources().mobAttack(this));
+//                    living.setHealth(0);
+//                }
+//                setDefaultChewingTime(200);
+//                setChewingTime(getDefaultChewingTime());
+//            } else {
+//                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+//            }
+//        }
+//    }
 
     @Override public void onChewingFinish() { SunOrb.spawnSun((ServerLevel) level(), this, position(), 2); }
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig()
-                .action(30, 10, 15);
+        return super.actConfig()
+                .action(30, 10, 15)
+                ;
     }
 }

@@ -11,8 +11,6 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.CabbageProjectile;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class CabbageProjectileModel<T extends CabbageProjectile> extends EntityModel<T> {
     private final ModelPart bone;
 
@@ -26,7 +24,7 @@ public class CabbageProjectileModel<T extends CabbageProjectile> extends EntityM
 
 		partdefinition.addOrReplaceChild("bone", CubeListBuilder.create()
                 .texOffs(0, 12).addBox(-3, -6, -3, 6, 6, 6, new CubeDeformation(-0.5F))
-                .texOffs(0, 0).addBox(-3, -6, -3, 6, 6, 6, noDeform),
+                .texOffs(0, 0).addBox(-3, -6, -3, 6, 6, 6),
                 PartPose.offset(0, 3, 0));
 
 		return LayerDefinition.create(meshdefinition, 32, 32);

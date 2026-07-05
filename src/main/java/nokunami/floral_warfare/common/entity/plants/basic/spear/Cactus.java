@@ -11,7 +11,7 @@ import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.projectile.straight.StingerProjectile;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -36,7 +36,10 @@ public class Cactus extends AbstractRangedPlant {
                 ;
     }
 
-    @Override public void attackingGoals() { goalSelector.addGoal(0, new PlantAttackGoal<>(this)); }
+    @Override public void attackingGoals() {
+//        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
+    }
 
     @Override
     public void performAction(double damage) {
@@ -63,10 +66,5 @@ public class Cactus extends AbstractRangedPlant {
     @Override
     public void playAttackSound() {
         playSound(FWSounds.THROW.get(), 2.0F, (getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + 1.0F);
-    }
-
-    @Override
-    public boolean playSitAnim() {
-        return !isTamed() || super.playSitAnim();
     }
 }

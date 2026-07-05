@@ -54,7 +54,7 @@ public class PuffShroom extends AbstractRangedShroom {
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig(this)
+        return super.actConfig()
                 .action(maxSpeed, 2, 8)
 //                .actionDelay(maxSpeed, minSpeed, maxSpeed)
                 ;

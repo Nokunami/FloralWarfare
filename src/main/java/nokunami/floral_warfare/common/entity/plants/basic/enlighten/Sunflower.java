@@ -50,18 +50,19 @@ public class Sunflower extends AbstractSunProducer {
         return super.mobInteract(player, hand);
     }
 
-    @Override public ActionConfig actConfig() {
-        return super.actConfig()
-                .animDelay(15);
-    }
+//    @Override public ActionConfig actConfig() {
+//        return super.actConfig()
+//                .action(40, 20, 20)
+//                ;
+//    }
 
     @Override
     public PlantProperties plantProperties() {
-        return new PlantProperties()
+//        return new PlantProperties()
+        return super.plantProperties()
                 .packet(PlantSunCost.sunflower, PacketCooldown.sunflower)
-                .maxLevel(100)
                 .defaultSleepDelay(40)
-                .setCosmeticType(PlantCosmeticType.FLOWER_HEAD);
+                ;
     }
 
     @Override

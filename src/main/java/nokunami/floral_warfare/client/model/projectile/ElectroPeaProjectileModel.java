@@ -9,8 +9,6 @@ import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.common.entity.projectile.straight.ElectroPeaProjectile;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class ElectroPeaProjectileModel<T extends ElectroPeaProjectile> extends EntityModel<T> {
     private final ModelPart bone;
 
@@ -23,7 +21,7 @@ public class ElectroPeaProjectileModel<T extends ElectroPeaProjectile> extends E
         PartDefinition partdefinition = meshdefinition.getRoot();
 
         partdefinition.addOrReplaceChild("bone", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2, -4, -2, 4, 4, 4, noDeform)
+                .texOffs(0, 0).addBox(-2, -4, -2, 4, 4, 4)
                 .texOffs(16, 0).addBox(-2, -4, -2, 4, 4, 4, new CubeDeformation(0.25F)),
                 PartPose.offset(0, 2, 0));
 

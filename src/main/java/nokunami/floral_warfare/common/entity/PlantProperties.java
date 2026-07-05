@@ -13,8 +13,6 @@ public class PlantProperties {
     private int sitAnimDuration = 15;
     private boolean canMove = true;
     private boolean canSprint = true;
-    @Nullable
-    private PlantCosmeticType cosmeticType;
     private boolean visuallyShake = true;
 
     public int sunCost() { return sunCost; }
@@ -25,7 +23,6 @@ public class PlantProperties {
     public int sitAnimDuration() { return sitAnimDuration; }
     public boolean isAbleToMove() { return canMove; }
     public boolean isAbleToSprint() { return canSprint; }
-    public PlantCosmeticType cosmeticType() { return cosmeticType; }
     public boolean canVisuallyShake() { return visuallyShake; }
 
     public PlantProperties packet(int cost, int cooldown) {
@@ -53,10 +50,6 @@ public class PlantProperties {
     public PlantProperties canMove(boolean move, boolean sprint) {
         canMove = move;
         canSprint = sprint;
-        return this;
-    }
-    public PlantProperties setCosmeticType(PlantCosmeticType type) {
-        cosmeticType = type;
         return this;
     }
     public PlantProperties visuallyShake(boolean shake) {

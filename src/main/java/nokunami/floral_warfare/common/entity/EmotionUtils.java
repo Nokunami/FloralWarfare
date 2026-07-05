@@ -13,19 +13,19 @@ public class EmotionUtils {
         boolean ex = type == EXTRINSIC;
         if (value > -1) {
             if (plant.getTarget() != null && combatPersonality(plant, false))
-                multiplier = ex ? plant.getRawPersonality().getPosCombatE() : plant.getRawPersonality().getPosCombatI();
-            else multiplier = ex ? plant.getRawPersonality().getPosE() : plant.getRawPersonality().getPosI();
+                multiplier = ex ? plant.getPersonality().getPosCombatE() : plant.getPersonality().getPosCombatI();
+            else multiplier = ex ? plant.getPersonality().getPosE() : plant.getPersonality().getPosI();
         } else if (value < 0) {
             if (plant.getTarget() != null && combatPersonality(plant, true))
-                multiplier = ex ? plant.getRawPersonality().getNegCombatE() : plant.getRawPersonality().getNegCombatI();
-            else multiplier = ex ? plant.getRawPersonality().getNegE() : plant.getRawPersonality().getNegI();
+                multiplier = ex ? plant.getPersonality().getNegCombatE() : plant.getPersonality().getNegCombatI();
+            else multiplier = ex ? plant.getPersonality().getNegE() : plant.getPersonality().getNegI();
         }
-        return (float) (value * multiplier + plant.getRawPersonality().additionalConditions(plant));
+        return (float) (value * multiplier + plant.getPersonality().additionalConditions(plant));
     }
 
     public static boolean combatPersonality(BasePlant plant, boolean negative) {
-        return !negative ? (plant.getRawPersonality().getPosCombatI() != 1 || plant.getRawPersonality().getPosCombatE() != 1) :
-                (plant.getRawPersonality().getNegCombatI() != 1 || plant.getRawPersonality().getNegCombatE() != 1);
+        return !negative ? (plant.getPersonality().getPosCombatI() != 1 || plant.getPersonality().getPosCombatE() != 1) :
+                (plant.getPersonality().getNegCombatI() != 1 || plant.getPersonality().getNegCombatE() != 1);
     }
 
     public static boolean isFeelingSad(BasePlant plant) {

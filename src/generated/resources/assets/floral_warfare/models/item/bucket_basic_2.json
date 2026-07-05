@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "base": {
+    "parent": "floral_warfare:item/bucket_basic_gui"
+  },
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "head": {
+      "parent": "floral_warfare:item/bucket_basic_2_head"
+    }
+  }
+}

@@ -16,7 +16,8 @@ import nokunami.floral_warfare.client.animations.ShroomSproutAnimation;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setBone;
+import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
 
 public class ShroomSproutModel<T extends AbstractSprout> extends HierarchicalModel<T> {
 	private final ModelPart bone;
@@ -37,12 +38,12 @@ public class ShroomSproutModel<T extends AbstractSprout> extends HierarchicalMod
 
 		PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0, 24, 0));
 
-		PartDefinition dirt = bone.addOrReplaceChild("dirt", CubeListBuilder.create().texOffs(4, 5).addBox(-2.25F, -0.75F, -1.5F, 2, 2, 2, noDeform)
-		.texOffs(20, 5).addBox(-1.75F, -1, 0, 2, 2, 2, noDeform)
-		.texOffs(12, 5).addBox(-0.5F, -0.5F, -1, 2, 2, 2, noDeform), PartPose.offset(0.5F, 0, 0));
+		PartDefinition dirt = bone.addOrReplaceChild("dirt", CubeListBuilder.create().texOffs(4, 5).addBox(-2.25F, -0.75F, -1.5F, 2, 2, 2)
+		.texOffs(20, 5).addBox(-1.75F, -1, 0, 2, 2, 2)
+		.texOffs(12, 5).addBox(-0.5F, -0.5F, -1, 2, 2, 2), PartPose.offset(0.5F, 0, 0));
 
-		PartDefinition stem = bone.addOrReplaceChild("stem", CubeListBuilder.create().texOffs(0, 5).addBox(-0.5F, -6, -0.5F, 1, 6, 1, noDeform), PartPose.offset(0, 2, 0));
-        stem.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -8, -1, 2, 3, 2, noDeform), PartPose.ZERO);
+		PartDefinition stem = bone.addOrReplaceChild("stem", CubeListBuilder.create().texOffs(0, 5).addBox(-0.5F, -6, -0.5F, 1, 6, 1), PartPose.offset(0, 2, 0));
+        stem.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -8, -1, 2, 3, 2), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 32, 32);
 	}

@@ -12,8 +12,6 @@ import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class KernelProjectileModel<T extends KernelProjectile> extends EntityModel<T> {
 	private final ModelPart projectile;
 	private final ModelPart kernel;
@@ -30,7 +28,7 @@ public class KernelProjectileModel<T extends KernelProjectile> extends EntityMod
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
 		PartDefinition projectile = partdefinition.addOrReplaceChild("projectile", CubeListBuilder.create(), PartPose.ZERO);
-		projectile.addOrReplaceChild("kernel", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -1, -1, 2, 2, 2, noDeform), PartPose.ZERO);
+		projectile.addOrReplaceChild("kernel", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -1, -1, 2, 2, 2), PartPose.ZERO);
 		projectile.addOrReplaceChild("butter", CubeListBuilder.create().texOffs(8, 0).addBox(-3.5F, -4.5F, -2, 7, 9, 4, new CubeDeformation(-0.5F)), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 32, 32);

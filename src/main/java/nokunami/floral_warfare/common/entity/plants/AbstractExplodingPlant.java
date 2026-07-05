@@ -9,15 +9,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ProtectionEnchantment;
@@ -30,9 +29,6 @@ import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
@@ -62,26 +58,26 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         explodeGoals();
     }
 
-    @Override
-    public void targetingGoals() {
-        if (!isPlantSleeping()) {
-            targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-            targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-            targetSelector.addGoal(3, (new HurtByTargetGoal(this)).setAlertOthers(BasePlant.class));
-        }
-        targetSelector.addGoal(2, new PlantNearestTargetGoal(this));
-    }
+//    @Override
+//    public void targetingGoals() {
+//        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
+//        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
+//        targetSelector.addGoal(3, new DefendGardenerGoal(this));
+//        targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
+//        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
+//        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+//    }
 
     protected void explodeGoals() { }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(IS_PRIMED, false);
-        this.entityData.define(FUSE_TIME, 0);
-        this.entityData.define(EXPLOSION_COOLDOWN, 0);
-        this.entityData.define(EXPLOSION_COOLDOWN_DEFAULT, 200);
-        this.entityData.define(MANUAL_ACT, false);
+        entityData.define(IS_PRIMED, false);
+        entityData.define(FUSE_TIME, 0);
+        entityData.define(EXPLOSION_COOLDOWN, 0);
+        entityData.define(EXPLOSION_COOLDOWN_DEFAULT, 200);
+        entityData.define(MANUAL_ACT, false);
     }
 
     @Override
@@ -89,8 +85,8 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Primed", isPrimed());
         tag.putInt("FuseTime", getFuseTime());
-        tag.putInt("ExplosionCooldown", getExplosionCooldown());
-        tag.putInt("DefaultExplosionCooldown", getDefaultExplosionCooldown());
+        tag.putInt("Cooldown", getCooldown());
+        tag.putInt("DefaultCooldown", getDefaultCooldown());
     }
 
     @Override
@@ -98,25 +94,43 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         super.readAdditionalSaveData(tag);
         setPrimed(tag.getBoolean("Primed"));
         setFuseTime(tag.getInt("FuseTime"));
-        setExplosionCooldown(tag.getInt("ExplosionCooldown"));
-        setDefaultExplosionCooldown(tag.getInt("DefaultExplosionCooldown"));
+        setCooldown(tag.getInt("Cooldown"));
+        setDefaultCooldown(tag.getInt("DefaultCooldown"));
     }
+
+    @Override public float getCooldownFrame() { return explodeCooldown; }
+    @Override public float getCooldownFrameO() { return explodeCooldownO; }
+
+    @Override public int getCooldown() { return entityData.get(EXPLOSION_COOLDOWN); }
+    @Override public void setCooldown(int time) { entityData.set(EXPLOSION_COOLDOWN, time); }
+
+    @Override public int getDefaultCooldown() { return entityData.get(EXPLOSION_COOLDOWN_DEFAULT); }
+    @Override public void setDefaultCooldown(int time) { entityData.set(EXPLOSION_COOLDOWN_DEFAULT, time); }
+
+    @Override public boolean isPrimed() { return this.entityData.get(IS_PRIMED); }
+    @Override public void setPrimed(boolean primed) { this.entityData.set(IS_PRIMED, primed); }
+
+    @Override public int getFuseTime() { return entityData.get(FUSE_TIME); }
+    @Override public void setFuseTime(int fuse) { entityData.set(FUSE_TIME, fuse); }
+
+    @Override public boolean isManuallyActivated() { return entityData.get(MANUAL_ACT); }
+    @Override public void setManuallyActivated(boolean activated) { entityData.set(MANUAL_ACT, activated); }
 
     @Override
     public void tick() {
         super.tick();
-        if (getExplosionCooldown() > 0) setExplosionCooldown(getExplosionCooldown() - 1);
+        if (getCooldown() > 0) setCooldown(getCooldown() - 1);
 
-        if (getExplosionCooldown() > 0 || explodeCooldownO > 0) explodeCooldownO = explodeCooldown;
-        if (getExplosionCooldown() > 0) {
-            float i = ((float) getDefaultExplosionCooldown() / getExplosionCooldown());
-            float e = ((float) getExplosionCooldown() / getDefaultExplosionCooldown());
+        if (getCooldown() > 0 || explodeCooldownO > 0) explodeCooldownO = explodeCooldown;
+        if (getCooldown() > 0) {
+            float i = ((float) getDefaultCooldown() / getCooldown());
+            float e = ((float) getCooldown() / getDefaultCooldown());
             if (explodeCooldown >= Mth.clamp(0.5F + e, 0.1F, 1F)) inverse = true;
             if (explodeCooldown == 0) inverse = false;
             if (inverse) {
-                explodeCooldown = Mth.clampedLerp(0, 1, explodeCooldown - Math.max(0.01F, ((float) getDefaultExplosionCooldown() / getExplosionCooldown()) * 0.025F ));
+                explodeCooldown = Mth.clampedLerp(0, 1, explodeCooldown - Math.max(0.01F, ((float) getDefaultCooldown() / getCooldown()) * 0.025F ));
             } else {
-                explodeCooldown = Mth.clampedLerp(0, 1, explodeCooldown + Math.max(0.01F, ((float) getDefaultExplosionCooldown() / getExplosionCooldown()) * 0.025F ));
+                explodeCooldown = Mth.clampedLerp(0, 1, explodeCooldown + Math.max(0.01F, ((float) getDefaultCooldown() / getCooldown()) * 0.025F ));
             }
         } else {
             if (explodeCooldown == 0) inverse = false;
@@ -124,31 +138,9 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         }
     }
 
-//    @Override
-//    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-//        ItemStack itemStack = player.getItemInHand(hand);
-//        if (player.isSecondaryUseActive() && !(itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES))) {
-//            if (getExplosionCooldown() <= 0) {
-//                setManuallyActivated(!isManuallyActivated());
-//                if (isManuallyActivated()) {
-//                    playSound(SoundEvents.FLINTANDSTEEL_USE);
-//                } else {
-//                    playSound(SoundEvents.FIRE_EXTINGUISH);
-//                }
-//                setActTick(getDefaultDelay());
-//            } else {
-//                player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.", getName()), true);
-//                playSound(FWSounds.BUZZER.get());
-//            }
-//            return InteractionResult.SUCCESS;
-//        }
-//
-//        return super.mobInteract(player, hand);
-//    }
-
     @Override
     public InteractionResult secondaryResult(Player player, ItemStack stack) {
-        if (getExplosionCooldown() <= 0) {
+        if (getCooldown() <= 0) {
             setManuallyActivated(!isManuallyActivated());
             if (isManuallyActivated()) {
                 playSound(SoundEvents.FLINTANDSTEEL_USE);
@@ -157,34 +149,17 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
             }
             setActTick(getDefaultDelay());
         } else {
-//            player.displayClientMessage(Component.translatableWithFallback("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.", getName()), true);
             player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Entity.bombardMintCooldown, "%s is on cooldown.", getName()), true);
             playSound(FWSounds.BUZZER.get());
         }
-        return super.secondaryResult(player, stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     public void die(@NotNull DamageSource source) {
-//        if (getExplosionCooldown() <= 0) explode(getExplodeAttackDamage());
         if (isPrimed()) explode(getExplodeAttackDamage());
         super.die(source);
     }
-
-    @Override public boolean isPrimed() { return this.entityData.get(IS_PRIMED); }
-    @Override public void setPrimed(boolean primed) { this.entityData.set(IS_PRIMED, primed); }
-
-    @Override public int getFuseTime() { return entityData.get(FUSE_TIME); }
-    @Override public void setFuseTime(int fuse) { entityData.set(FUSE_TIME, fuse); }
-
-    @Override public int getExplosionCooldown() { return entityData.get(EXPLOSION_COOLDOWN); }
-    @Override public void setExplosionCooldown(int time) { entityData.set(EXPLOSION_COOLDOWN, time); }
-
-    @Override public int getDefaultExplosionCooldown() { return entityData.get(EXPLOSION_COOLDOWN_DEFAULT); }
-    @Override public void setDefaultExplosionCooldown(int time) { entityData.set(EXPLOSION_COOLDOWN_DEFAULT, time); }
-
-    @Override public boolean isManuallyActivated() { return entityData.get(MANUAL_ACT); }
-    @Override public void setManuallyActivated(boolean activated) { entityData.set(MANUAL_ACT, activated); }
 
     @Override public void fuseSound() { }
 
@@ -192,11 +167,12 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
     @Override public double getExplodeAttackDamage() { return 180; }
 
     @Override public void explode(double damage) {
-        setPlantAlive(false);
-        AbstractPotBlock.setOccupied(this, level(), false);
+        if (!isTamed()) AbstractPotBlock.setOccupied(this, level(), false);
+        setPlantAlive(isTamed());
         setManuallyActivated(false);
         setPrimed(false);
-        setExplosionCooldown(isTamed() ? getDefaultExplosionCooldown() : 0);
+        setCooldown(getDefaultCooldown());
+        spawnLingeringCloud();
     }
 
     @Override
@@ -220,37 +196,34 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig(this)
-                .action(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
-//                .animDelay(20)
-//                .actionDelay(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
+        return new ActionConfig()
+//                .action(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
+                .action(40, 20, 20)
+                .predicate(plant -> getTarget() != null && getTarget().isAlive() && isPlantAlive() && level().getDifficulty() != Difficulty.PEACEFUL)
                 ;
     }
 
-    @Override
-    public boolean canUseActionGoal(Entity target) {
-        return false;
-    }
+//    @Override public boolean canUseActionGoal(Entity target) { return false; }
 
-    @Override
-    public void preAction() {
-
-    }
+//    @Override
+//    public void preAction() {
+//
+//    }
 
     @Override
     public void performAction(double damage) {
-
+        explode(getExplodeAttackDamage());
     }
 
-    @Override
-    public void postActionTick() {
-
-    }
-
-    @Override
-    public void invalidateAction() {
-
-    }
+//    @Override
+//    public void postActionTick() {
+//
+//    }
+//
+//    @Override
+//    public void resetAction() {
+//
+//    }
 
     protected void genericExplode(double radius, ResourceKey<DamageType> type, float damage, Supplier<SoundEvent> sound, float vol, float pitch, boolean surviveTamed) {
         genericExplode(radius, radius, radius, type, damage, null, sound, vol, pitch, surviveTamed);
@@ -346,15 +319,5 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
                     target.setDeltaMovement(target.getDeltaMovement().add(vec31));
                 }
         }
-    }
-
-    @Override
-    public float getCooldownFrame() {
-        return explodeCooldown;
-    }
-
-    @Override
-    public float getCooldownFrameO() {
-        return explodeCooldownO;
     }
 }

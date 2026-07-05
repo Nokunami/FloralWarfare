@@ -14,8 +14,6 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class ScatterPumpkinProjectileModel<T extends ScatterPumpkinBombProjectile> extends EntityModel<T> {
 	private final ModelPart bone;
 
@@ -28,7 +26,7 @@ public class ScatterPumpkinProjectileModel<T extends ScatterPumpkinBombProjectil
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
 		partdefinition.addOrReplaceChild("bone", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8, noDeform), 
+                .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8),
                 PartPose.offset(0, 4, 0));
 
 		return LayerDefinition.create(meshdefinition, 32, 32);

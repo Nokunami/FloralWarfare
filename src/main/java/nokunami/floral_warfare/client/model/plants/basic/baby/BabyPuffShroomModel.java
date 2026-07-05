@@ -29,7 +29,8 @@ public class BabyPuffShroomModel<T extends PuffShroom> extends PuffShroomModel<T
 
 		PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
 
-		PartDefinition head = stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 10).addBox(-2, -4, -2, 4, 4, 4), PartPose.offset(0, 0, 0));
+		PartDefinition head = stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 10).addBox(-2, -4, -2, 4, 4, 4), PartPose.ZERO);
+		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(16, 10).addBox(-2, -4, -2, 4, 4, 4), PartPose.ZERO);
 		head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(0, 18).addBox(-1.5F, -1.5F, -1.25F, 3, 3, 2), PartPose.offset(0, -1.75F, -2));
 		stemBase.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 0).addBox(-3, -4, -3, 6, 4, 6), PartPose.offsetAndRotation(0, -3.25F, 0, -0.2182F, 0, 0));
 

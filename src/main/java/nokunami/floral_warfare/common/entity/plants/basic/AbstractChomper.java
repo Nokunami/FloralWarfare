@@ -4,13 +4,20 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IChomper;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.*;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.ChewingGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetPriority;
 import nokunami.floral_warfare.common.entity.plants.basic.enforce.EnforcemintPlant;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 
 public abstract class AbstractChomper extends EnforcemintPlant implements IChomper {
     protected static final EntityDataAccessor<Float> CHEWING_TIME = SynchedEntityData.defineId(AbstractChomper.class, EntityDataSerializers.FLOAT);
@@ -25,7 +32,23 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
         chomperGoals();
     }
 
-    protected void chomperGoals() { goalSelector.addGoal(1, new ChewingGoal<>(this)); }
+    @Override
+    public void targetingGoals() {
+        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
+        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
+        targetSelector.addGoal(3, new DefendGardenerGoal(this));
+        targetSelector.addGoal(4, new HurtByTargetGoal(this).setAlertOthers());
+        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
+                .setPriority(TargetPriority.CLOSEST_ANY)));
+        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+    }
+
+    protected void chomperGoals() {
+        goalSelector.addGoal(1, new ChewingGoal<>(this));
+        goalSelector.addGoal(2, new PlantCombatMovementGoal1(this, new MoveGoalProperties()
+                .goalProperties(mob -> getChewingTime() <= 0)
+                .setStrafeDistance(0)));
+    }
 
     @Override
     protected void defineSynchedData() {
@@ -60,9 +83,14 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
     @Override public int getChompState() { return entityData.get(CHOMP_STATE); }
     @Override public void setChompState(int state) { entityData.set(CHOMP_STATE, state); }
 
-    @Override public boolean canUseActionGoal(Entity target) { return target != null && target.isAlive() && canPerformActions() && getChompState() < 2; }
+    @Override
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .predicate(plant -> getTarget() != null && getTarget().isAlive() && canPerformActions() && getChompState() < 2)
+                ;
+    }
 
-    @Override public void invalidateAction() {
+    @Override public void resetAction() {
         if (getChewingTime() > 0) setChompState(2);
         else setChompState(0);
         setActTick(getDefaultDelay());
@@ -70,5 +98,19 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
 
     @Override public void startAction() { setActTick(getDefaultDelay()); }
 
-    @Override public void stopAction() { if (getChewingTime() > 0) setChompState(3); }
+    @Override public void stopAction() {
+        if (getChewingTime() > 0) setChompState(3);
+        else setChompState(0);
+    }
+
+    @Override
+    public void preAction() {
+        setChompState(1);
+        super.preAction();
+    }
+
+    @Override
+    public void performAction(double damage) {
+        if (getChewingTime() > 0) setChompState(2);
+    }
 }

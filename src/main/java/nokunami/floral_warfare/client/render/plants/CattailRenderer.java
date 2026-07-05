@@ -18,9 +18,9 @@ public class CattailRenderer<T extends Cattail> extends PlantRenderer<T, Cattail
         super(context, new CattailModel<>(context.bakeLayer(FWModelLayers.CATTAIL)), 0.5F);
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
-        return FWTextureUtils.CATTAIL[i];
-    }
+//    @Override
+//    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+//        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
+//        return FWTextureUtils.CATTAIL[i];
+//    }
 }

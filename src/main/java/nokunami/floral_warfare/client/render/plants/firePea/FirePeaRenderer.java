@@ -19,15 +19,12 @@ public class FirePeaRenderer<T extends FirePea> extends AgeablePlantRenderer<T, 
 
     public FirePeaRenderer(EntityRendererProvider.Context context) {
         super(context, new FirePeaModel<>(context.bakeLayer(FWModelLayers.FIRE_PEA)), 0.5F);
-        addLayer(new FirePeaEmissiveLayer<>(this));
-        addLayer(new FirePeaFireLayer<>(this, context));
+        addLayer(new FirePeaLayer<>(this, context));
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int blink = entity.blink || !entity.isPlantAlive() ? 1 : 0;
-        int i = (entity.isBaby() ? 2 : 0) + blink;
-        return entity.isWet() ? FWTextureUtils.PEASHOOTER[i] : FWTextureUtils.FIRE_PEA[(entity.isBaby() ? 4 : 0) + blink];
+        return entity.isWet() ? FWTextureUtils.defaultPlantWithBaby(entity, "peashooter") : super.getTextureLocation(entity);
     }
 
     @Override

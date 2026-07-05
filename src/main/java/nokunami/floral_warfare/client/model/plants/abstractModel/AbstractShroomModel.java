@@ -49,6 +49,7 @@ public abstract class AbstractShroomModel<T extends BasePlant> extends FWHierarc
 
     @Override
     public void extraAnim(T entity, FWModelProperties properties) {
+        super.extraAnim(entity, properties);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();

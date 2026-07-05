@@ -20,7 +20,6 @@ public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityMod
 
     public PlantRenderer(EntityRendererProvider.Context context, M model, float shadow) {
         super(context, model, shadow);
-//        addLayer(new CooldownIndicatorLayer<>(this));
     }
 
     @Override
@@ -38,29 +37,32 @@ public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityMod
 
     @Override protected float getFlipDegrees(@NotNull T plant) { return 0; }
 
-    @Override protected boolean isShaking(@NotNull T plant) { return plant.isShaking()/* || super.isShaking(plant)*/; }
+    @Override protected boolean isShaking(@NotNull T plant) { return plant.canVisuallyShake() && (plant.isShaking() || super.isShaking(plant)); }
 
     protected void renderDeathTick(T entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         Component deathTickDisplay = Component.literal(String.valueOf((entity.getSwoonTime()/20)));
         double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
-        if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0/* && entity.isTamed()*/ && !entity.isPotted()) {
-            boolean flag = !entity.isDiscrete();
-            float f = entity.getNameTagOffsetY();
-            if (entity.hasCustomName() && shouldShowName(entity)) f += 0.3F;
+        if (!entity.isPotted()) {
+            if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0/* && entity.isTamed()*/) {
+                boolean flag = !entity.isDiscrete();
+                float f = entity.getNameTagOffsetY();
+                if (entity.hasCustomName() && shouldShowName(entity)) f += 0.3F;
 
-            poseStack.pushPose();
-            poseStack.translate(0.0F, f, 0.0F);
-            poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
-            poseStack.scale(-0.025F, -0.025F, 0.025F);
-            Matrix4f matrix4f = poseStack.last().pose();
-            float f1 = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
-            int j = (int)(f1 * 255.0F) << 24;
-            Font font = getFont();
-            float f2 = (float)(-font.width(deathTickDisplay) / 2);
-            font.drawInBatch(deathTickDisplay, f2, 0, 553648127, false, matrix4f, buffer, flag ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j, packedLight);
-            if (flag) font.drawInBatch(deathTickDisplay, f2, 0, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
-            poseStack.popPose();
+                poseStack.pushPose();
+                poseStack.translate(0.0F, f, 0.0F);
+                poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
+                poseStack.scale(-0.025F, -0.025F, 0.025F);
+                Matrix4f matrix4f = poseStack.last().pose();
+                float f1 = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
+                int j = (int) (f1 * 255.0F) << 24;
+                Font font = getFont();
+                float f2 = (float) (-font.width(deathTickDisplay) / 2);
+                font.drawInBatch(deathTickDisplay, f2, 0, 553648127, false, matrix4f, buffer, flag ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j, packedLight);
+                if (flag)
+                    font.drawInBatch(deathTickDisplay, f2, 0, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+                poseStack.popPose();
+            }
         }
     }
 }

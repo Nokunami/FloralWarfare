@@ -14,13 +14,7 @@ public class ElectroPeaRenderer <T extends ElectroPea> extends AgeablePlantRende
     public ElectroPeaRenderer(EntityRendererProvider.Context context) {
         super(context, new ElectroPeaModel<>(context.bakeLayer(FWModelLayers.ELECTRO_PEA)), 0.5F);
         addLayer(new ElectroPeaOutlineLayer<>(this, context));
-        addLayer(new ElectroPeaEmissiveLayer<>(this));
     }
-
-//    @Override
-//    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-//        return FWTextureUtils.ELECTRO_PEA[(entity.isBaby() ? 2 : 0) + (entity.blink || !entity.isPlantAlive() ? 1 : 0)];
-//    }
 
     @Override
     public IAgeableModelProvider<T, ElectroPeaModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {

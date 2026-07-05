@@ -23,12 +23,12 @@ import static net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
 
 public class GhostPepperEmissiveLayer<T extends GhostPepper> extends RenderLayer<T, GhostPepperModel<T>> {
     GhostPepperModel<T> model;
-    BabyGhostPepperModel<T> babyModel;
+//    BabyGhostPepperModel<T> babyModel;
 
     public GhostPepperEmissiveLayer(RenderLayerParent<T, GhostPepperModel<T>> renderer, EntityRendererProvider.Context context) {
         super(renderer);
         model = new GhostPepperModel<>(context.bakeLayer(FWModelLayers.GHOST_PEPPER));
-        babyModel = new BabyGhostPepperModel<>(context);
+//        babyModel = new BabyGhostPepperModel<>(context);
     }
 
     @Override
@@ -41,47 +41,18 @@ public class GhostPepperEmissiveLayer<T extends GhostPepper> extends RenderLayer
             poseStack.pushPose();
             poseStack.mulPose(Axis.XP.rotationDegrees(180));
             poseStack.scale(-1, -1, -1);
-//            getParentModel().prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-//            getParentModel().resetPosRot(partialTick, entity);
-////            getParentModel().setupInvertedAnim(entity, ageInTicks, netHeadYaw, headPitch);
-//            getParentModel().extraAnim(entity, new FWModelProperties()
-//                    .limbSwings(limbSwing, limbSwingAmount)
-//                    .bodyRotation(bodyRot, bodyRotAmount)
-//                    .fall(fall)
-//                    .ticks(partialTick, ageInTicks));
-//            getParentModel().renderToBuffer(poseStack, outline, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-
-//            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-//            model.resetPosRot(partialTick, entity);
-//            model.animations(true, entity, netHeadYaw, headPitch);
-//            model.extraAnim(entity, new FWModelProperties()
-//                    .limbSwings(limbSwing, limbSwingAmount)
-//                    .bodyRotation(bodyRot, bodyRotAmount)
-//                    .fall(fall)
-//                    .ticks(partialTick, ageInTicks));
-//            model.renderToBuffer(poseStack, outline, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-            GhostPepperModel<T> model1 = entity.isBaby() ? babyModel : model;
+//            GhostPepperModel<T> model1 = entity.isBaby() ? babyModel : model;
+            GhostPepperModel<T> model1 = model;
             renderModel(model1, poseStack, buffer, packedLight, entity, limbSwing, limbSwingAmount, partialTick, ageInTicks, netHeadYaw, headPitch);
             poseStack.popPose();
         }
     }
 
     public void renderModel(GhostPepperModel<T> model, PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        float bodyRot = entity.bodyRotation.position(partialTick);
-        float bodyRotAmount = entity.bodyRotation.speed(partialTick);
-        float fall = Mth.lerp(partialTick, entity.fallAnimO, entity.fallAnim);
-
         VertexConsumer outline = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.GHOST_PEPPER[entity.isBaby() ? 7 : 3]));
 
         model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-        model.resetPosRot(partialTick, entity);
-        model.animations(true, entity, netHeadYaw, headPitch);
-//        model.extraAnim(entity, new FWModelProperties()
-//                .setLimbSwings(limbSwing, limbSwingAmount)
-//                .setBodyRotation(bodyRot, bodyRotAmount)
-//                .setFall(fall)
-//                .ticks(partialTick, ageInTicks));
-        model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks));
+        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks), netHeadYaw, headPitch);
         model.renderToBuffer(poseStack, outline, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
     }
 }

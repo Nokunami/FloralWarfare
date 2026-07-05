@@ -50,7 +50,7 @@ public class Jalapeno extends AbstractExplodingPlant {
     @Override
     public void explode(double damage) {
         if (!level().isClientSide) {
-            dead = true;
+//            dead = true;
             discard();
             if (!hasExploded) {
                 broadcastSyncedActionsEvent();

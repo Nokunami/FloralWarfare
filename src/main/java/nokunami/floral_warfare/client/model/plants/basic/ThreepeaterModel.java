@@ -20,7 +20,6 @@ import nokunami.floral_warfare.common.entity.plants.basic.appease.Threepeater;
 import org.jetbrains.annotations.NotNull;
 
 import static net.minecraft.client.renderer.entity.LivingEntityRenderer.isEntityUpsideDown;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class ThreepeaterModel<T extends Threepeater> extends AbstractBaseLeafModel<T> {
     private final ModelPart stem1;
@@ -76,38 +75,38 @@ public class ThreepeaterModel<T extends Threepeater> extends AbstractBaseLeafMod
 
         PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
 
-        PartDefinition stem1 = stemBase.addOrReplaceChild("stem1", CubeListBuilder.create().texOffs(38, 0).addBox(-0.5F, -9, -0.5F, 1, 10, 1, noDeform), PartPose.offsetAndRotation(0, -2, 1, 0.3491F, 0, 0));
-        PartDefinition head = stem1.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 11).addBox(-1.5F, -1.5F, -1.5F, 3, 2, 3, noDeform)
-                .texOffs(0, 0).addBox(-2.5F, -5.5F, -3, 5, 5, 6, noDeform), PartPose.offsetAndRotation(0, -8.5F, 0, -0.3054F, 0, 0));
+        PartDefinition stem1 = stemBase.addOrReplaceChild("stem1", CubeListBuilder.create().texOffs(38, 0).addBox(-0.5F, -9, -0.5F, 1, 10, 1), PartPose.offsetAndRotation(0, -2, 1, 0.3491F, 0, 0));
+        PartDefinition head = stem1.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 11).addBox(-1.5F, -1.5F, -1.5F, 3, 2, 3)
+                .texOffs(0, 0).addBox(-2.5F, -5.5F, -3, 5, 5, 6), PartPose.offsetAndRotation(0, -8.5F, 0, -0.3054F, 0, 0));
 
         PartDefinition backLeaf = head.addOrReplaceChild("backLeaf", CubeListBuilder.create(), PartPose.offset(0, -4.5F, 3));
-        backLeaf.addOrReplaceChild("backLeaf1", CubeListBuilder.create().texOffs(22, 6).addBox(-1.5F, -2, 0, 3, 2, 3, noDeform), PartPose.rotation(-0.7418F, 0, 0));
+        backLeaf.addOrReplaceChild("backLeaf1", CubeListBuilder.create().texOffs(22, 6).addBox(-1.5F, -2, 0, 3, 2, 3), PartPose.rotation(-0.7418F, 0, 0));
 
-        PartDefinition barrel = head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(16, 0).addBox(-1.5F, -1.5F, -2, 3, 3, 2, noDeform), PartPose.offset(0, -2.25F, -2.5F));
-        barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(26, 0).addBox(-2.5F, -2.5F, -2, 4, 4, 2, noDeform), PartPose.offset(0.5F, 0.5F, -1.5F));
+        PartDefinition barrel = head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(16, 0).addBox(-1.5F, -1.5F, -2, 3, 3, 2), PartPose.offset(0, -2.25F, -2.5F));
+        barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(26, 0).addBox(-2.5F, -2.5F, -2, 4, 4, 2), PartPose.offset(0.5F, 0.5F, -1.5F));
 
-        PartDefinition stem2 = stemBase.addOrReplaceChild("stem2", CubeListBuilder.create().texOffs(22, 23).addBox(-0.5F, -6.5F, -0.5F, 1, 8, 1, noDeform), PartPose.offsetAndRotation(-1, -2, 0, 0.1309F, 0, -0.7854F));
-        PartDefinition head2 = stem2.addOrReplaceChild("head2", CubeListBuilder.create().texOffs(0, 27).addBox(-1.5F, -1.5F, -1.5F, 3, 2, 3, noDeform)
-                .texOffs(0, 16).addBox(-2.5F, -5.5F, -3, 5, 5, 6, noDeform), PartPose.offsetAndRotation(0, -6.5F, 0, 0, 0, 0.6545F));
+        PartDefinition stem2 = stemBase.addOrReplaceChild("stem2", CubeListBuilder.create().texOffs(22, 23).addBox(-0.5F, -6.5F, -0.5F, 1, 8, 1), PartPose.offsetAndRotation(-1, -2, 0, 0.1309F, 0, -0.7854F));
+        PartDefinition head2 = stem2.addOrReplaceChild("head2", CubeListBuilder.create().texOffs(0, 27).addBox(-1.5F, -1.5F, -1.5F, 3, 2, 3)
+                .texOffs(0, 16).addBox(-2.5F, -5.5F, -3, 5, 5, 6), PartPose.offsetAndRotation(0, -6.5F, 0, 0, 0, 0.6545F));
 
         PartDefinition backLeaf2 = head2.addOrReplaceChild("backLeaf2", CubeListBuilder.create(), PartPose.offset(0, -4.5F, 3));
-        backLeaf2.addOrReplaceChild("backLeaf21", CubeListBuilder.create().texOffs(26, 22).addBox(-1.75F, -2, 0, 3, 2, 3, noDeform), PartPose.offsetAndRotation(2, 0, 0, -0.7418F, 0, 0.0873F));
-        backLeaf2.addOrReplaceChild("backLeaf22", CubeListBuilder.create().texOffs(26, 27).addBox(-1.75F, -2, 0, 3, 2, 3, noDeform), PartPose.offsetAndRotation(-1.5F, 0, 0, -0.7418F, 0, -0.0873F));
+        backLeaf2.addOrReplaceChild("backLeaf21", CubeListBuilder.create().texOffs(26, 22).addBox(-1.75F, -2, 0, 3, 2, 3), PartPose.offsetAndRotation(2, 0, 0, -0.7418F, 0, 0.0873F));
+        backLeaf2.addOrReplaceChild("backLeaf22", CubeListBuilder.create().texOffs(26, 27).addBox(-1.75F, -2, 0, 3, 2, 3), PartPose.offsetAndRotation(-1.5F, 0, 0, -0.7418F, 0, -0.0873F));
 
-        PartDefinition barrel2 = head2.addOrReplaceChild("barrel2", CubeListBuilder.create().texOffs(16, 16).addBox(-1.5F, -1.5F, -2, 3, 3, 2, noDeform), PartPose.offset(0, -2.25F, -2.5F));
-        barrel2.addOrReplaceChild("barrelTrim2", CubeListBuilder.create().texOffs(26, 16).addBox(-2.5F, -2.5F, -2, 4, 4, 2, noDeform), PartPose.offset(0.5F, 0.5F, -1.5F));
+        PartDefinition barrel2 = head2.addOrReplaceChild("barrel2", CubeListBuilder.create().texOffs(16, 16).addBox(-1.5F, -1.5F, -2, 3, 3, 2), PartPose.offset(0, -2.25F, -2.5F));
+        barrel2.addOrReplaceChild("barrelTrim2", CubeListBuilder.create().texOffs(26, 16).addBox(-2.5F, -2.5F, -2, 4, 4, 2), PartPose.offset(0.5F, 0.5F, -1.5F));
 
-        PartDefinition stem3 = stemBase.addOrReplaceChild("stem3", CubeListBuilder.create().texOffs(22, 39).addBox(-0.5F, -6.5F, -0.5F, 1, 8, 1, noDeform), PartPose.offsetAndRotation(1, -2, 0, 0.1309F, 0, 0.7854F));
-        PartDefinition head3 = stem3.addOrReplaceChild("head3", CubeListBuilder.create().texOffs(0, 43).addBox(-1.5F, -1.5F, -1.5F, 3, 2, 3, noDeform)
-                .texOffs(0, 32).addBox(-2.5F, -5.5F, -3, 5, 5, 6, noDeform), PartPose.offsetAndRotation(0, -6.5F, 0, 0, 0, -0.6545F));
+        PartDefinition stem3 = stemBase.addOrReplaceChild("stem3", CubeListBuilder.create().texOffs(22, 39).addBox(-0.5F, -6.5F, -0.5F, 1, 8, 1), PartPose.offsetAndRotation(1, -2, 0, 0.1309F, 0, 0.7854F));
+        PartDefinition head3 = stem3.addOrReplaceChild("head3", CubeListBuilder.create().texOffs(0, 43).addBox(-1.5F, -1.5F, -1.5F, 3, 2, 3)
+                .texOffs(0, 32).addBox(-2.5F, -5.5F, -3, 5, 5, 6), PartPose.offsetAndRotation(0, -6.5F, 0, 0, 0, -0.6545F));
 
         PartDefinition backLeaf3 = head3.addOrReplaceChild("backLeaf3", CubeListBuilder.create(), PartPose.offset(0, -4.5F, 3));
-        backLeaf3.addOrReplaceChild("backLeaf31", CubeListBuilder.create().texOffs(26, 38).addBox(-1.75F, -2, 0, 3, 2, 3, noDeform), PartPose.offsetAndRotation(2, 0, 0, -0.7418F, 0, 0.0873F));
-        backLeaf3.addOrReplaceChild("backLeaf32", CubeListBuilder.create().texOffs(26, 43).addBox(-1.75F, -2, 0, 3, 2, 3, noDeform), PartPose.offsetAndRotation(-1.5F, 0, 0, -0.7418F, 0, -0.0873F));
-        backLeaf3.addOrReplaceChild("backLeaf33", CubeListBuilder.create().texOffs(26, 48).addBox(-1.5F, -2, 0, 3, 2, 3, noDeform), PartPose.offsetAndRotation(0, 2, 0, -1.2217F, 0, 0));
+        backLeaf3.addOrReplaceChild("backLeaf31", CubeListBuilder.create().texOffs(26, 38).addBox(-1.75F, -2, 0, 3, 2, 3), PartPose.offsetAndRotation(2, 0, 0, -0.7418F, 0, 0.0873F));
+        backLeaf3.addOrReplaceChild("backLeaf32", CubeListBuilder.create().texOffs(26, 43).addBox(-1.75F, -2, 0, 3, 2, 3), PartPose.offsetAndRotation(-1.5F, 0, 0, -0.7418F, 0, -0.0873F));
+        backLeaf3.addOrReplaceChild("backLeaf33", CubeListBuilder.create().texOffs(26, 48).addBox(-1.5F, -2, 0, 3, 2, 3), PartPose.offsetAndRotation(0, 2, 0, -1.2217F, 0, 0));
 
-        PartDefinition barrel3 = head3.addOrReplaceChild("barrel3", CubeListBuilder.create().texOffs(16, 32).addBox(-1.5F, -1.5F, -2, 3, 3, 2, noDeform), PartPose.offset(0, -2.25F, -2.5F));
-        barrel3.addOrReplaceChild("barrelTrim3", CubeListBuilder.create().texOffs(26, 32).addBox(-2.5F, -2.5F, -2, 4, 4, 2, noDeform), PartPose.offset(0.5F, 0.5F, -1.5F));
+        PartDefinition barrel3 = head3.addOrReplaceChild("barrel3", CubeListBuilder.create().texOffs(16, 32).addBox(-1.5F, -1.5F, -2, 3, 3, 2), PartPose.offset(0, -2.25F, -2.5F));
+        barrel3.addOrReplaceChild("barrelTrim3", CubeListBuilder.create().texOffs(26, 32).addBox(-2.5F, -2.5F, -2, 4, 4, 2), PartPose.offset(0.5F, 0.5F, -1.5F));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
@@ -126,8 +125,8 @@ public class ThreepeaterModel<T extends Threepeater> extends AbstractBaseLeafMod
     }
 
     @Override
-    public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
-        super.prepareMobModel(pEntity, pLimbSwing, pLimbSwingAmount, pPartialTick);
+    public void prepareMobModel(@NotNull T entity, float pLimbSwing, float pLimbSwingAmount, float partialTick) {
+        super.prepareMobModel(entity, pLimbSwing, pLimbSwingAmount, partialTick);
     }
 
 //    public void resetPosRot(float partialTicks, T entity) {

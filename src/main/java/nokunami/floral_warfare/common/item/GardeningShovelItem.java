@@ -67,6 +67,7 @@ public class GardeningShovelItem extends Item {
         else target.addDeltaMovement(target.getDeltaMovement().multiply(1.5, 1, 1.5));
         stack.hurtAndBreak(1, attacker, attacker1 -> attacker1.broadcastBreakEvent(attacker1.getUsedItemHand()));
         target.playSound(SoundEvents.ANVIL_LAND, 0.5F, 0.75F);
+        target.hurtDuration = 0;
         return super.hurtEnemy(stack, target, attacker);
     }
 

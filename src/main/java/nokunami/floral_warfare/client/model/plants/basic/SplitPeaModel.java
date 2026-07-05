@@ -14,8 +14,6 @@ import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashoo
 import nokunami.floral_warfare.common.entity.plants.basic.appease.SplitPea;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
-
 public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T> {
 	private final ModelPart backHead;
 	private final ModelPart eyeBrows;
@@ -39,12 +37,12 @@ public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
 		PartDefinition backLeaf = partdefinition.getChild("bone").getChild("stemBase").getChild("stem").getChild("neckBase").getChild("head").getChild("backLeaf");
-		PartDefinition backHead = backLeaf.addOrReplaceChild("backHead", CubeListBuilder.create().texOffs(0, 32).addBox(-2.5F, -2.5F, 0, 5, 5, 6, noDeform), PartPose.offset(0, -2, 4));
+		PartDefinition backHead = backLeaf.addOrReplaceChild("backHead", CubeListBuilder.create().texOffs(0, 32).addBox(-2.5F, -2.5F, 0, 5, 5, 6), PartPose.offset(0, -2, 4));
 		PartDefinition eyeBrows = backHead.addOrReplaceChild("eyeBrows", CubeListBuilder.create(), PartPose.offset(0, -0.5F, 6));
-		eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(0, 43).addBox(-1.75F, -1, -2.75F, 2, 1, 3, noDeform), PartPose.offset(2.5F, 0, 0));
-		eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(10, 43).addBox(-0.25F, -1, -2.75F, 2, 1, 3, noDeform), PartPose.offset(-2.5F, 0, 0));
-		PartDefinition backBarrel = backHead.addOrReplaceChild("backBarrel", CubeListBuilder.create().texOffs(16, 32).addBox(-1.5F, -1.5F, 0, 3, 3, 2, noDeform), PartPose.offset(0, 0.75F, 5.5F));
-		backBarrel.addOrReplaceChild("backBarrelTrim", CubeListBuilder.create().texOffs(26, 32).addBox(-2.5F, -2.5F, -1, 4, 4, 2, noDeform), PartPose.offset(0.5F, 0.5F, 2.5F));
+		eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(0, 43).addBox(-1.75F, -1, -2.75F, 2, 1, 3), PartPose.offset(2.5F, 0, 0));
+		eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(10, 43).addBox(-0.25F, -1, -2.75F, 2, 1, 3), PartPose.offset(-2.5F, 0, 0));
+		PartDefinition backBarrel = backHead.addOrReplaceChild("backBarrel", CubeListBuilder.create().texOffs(16, 32).addBox(-1.5F, -1.5F, 0, 3, 3, 2), PartPose.offset(0, 0.75F, 5.5F));
+		backBarrel.addOrReplaceChild("backBarrelTrim", CubeListBuilder.create().texOffs(26, 32).addBox(-2.5F, -2.5F, -1, 4, 4, 2), PartPose.offset(0.5F, 0.5F, 2.5F));
 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}

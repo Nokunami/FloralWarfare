@@ -130,6 +130,7 @@ public class CactusModel<T extends Cactus> extends FWHierarchicalModel<T> {
 
 	@Override
 	public void extraAnim(T entity, FWModelProperties properties) {
+		super.extraAnim(entity, properties);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

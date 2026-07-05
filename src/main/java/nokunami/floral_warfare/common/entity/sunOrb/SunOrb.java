@@ -14,18 +14,16 @@ import org.jetbrains.annotations.NotNull;
 
 public class SunOrb extends AbstractSunOrb {
 
-    public SunOrb(EntityType<? extends SunOrb> type, Level level) {
-        super(type, level);
+    public SunOrb(EntityType<? extends SunOrb> type, Level level) { super(type, level); }
+
+    public static void spawnSun(ServerLevel level, Entity summoner, int i) {
+        spawnSun(level, summoner, summoner.position(), i);
     }
 
-    public static void spawnSun(ServerLevel level, Entity summoner, Vec3 pos, int i) {
+    public static void spawnSun(ServerLevel level, Entity summoner, Vec3 pos, int count) {
         SunOrb orb = new SunOrb(FWEntityTypes.Misc.SUN_ORB.get(), level);
-        orb.setPos(pos.x(), pos.y(), pos.z());
-        orb.setYRot((float)(orb.random.nextDouble() * 360));
-        orb.setDeltaMovement((orb.random.nextDouble() * 0.2 - 0.1) * 2, orb.random.nextDouble() * 0.2 * 2, (orb.random.nextDouble() * 0.2 - 0.1) * 2);
-        orb.setCount(i);
-//        if (summoner != null) orb.setCaster(summoner);
-        if (summoner != null) orb.setOwnerId(summoner.getId());
+        orb.setOrbProperties(summoner, pos, count);
+        orb.launchSun(summoner, false);
         level.addFreshEntity(orb);
     }
 
@@ -42,8 +40,6 @@ public class SunOrb extends AbstractSunOrb {
             if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get(), getCount()))) {
                 player.takeXpDelay = 2;
                 decrement(player);
-//                player.take(this, 1);
-                discard();
                 playSound(FWSounds.COLLECT_SUN.get(), 1, 1 + random.nextFloat() * 0.2F);
             }
         }

@@ -57,7 +57,6 @@ public class CustomArmorLayer<T extends LivingEntity, M extends EntityModel<T> &
         poseStack.pushPose();
         if (helmet.getItem() instanceof ArmorItem armorItem) {
             if (helmet.canEquip(EquipmentSlot.HEAD, entity)) {
-//                HumanoidModel<T> model = outerModel;
                 HumanoidModel<T> model = getArmorModel(EquipmentSlot.HEAD);
                 model = getArmorModelHook(entity, helmet, EquipmentSlot.HEAD, model);
                 boolean notAVanillaModel = model != outerModel;
@@ -76,7 +75,6 @@ public class CustomArmorLayer<T extends LivingEntity, M extends EntityModel<T> &
         poseStack.pushPose();
         if (chestplate.getItem() instanceof ArmorItem armorItem) {
             if (chestplate.canEquip(EquipmentSlot.CHEST, entity)) {
-//                HumanoidModel<T> model = outerModel;
                 HumanoidModel<T> model = getArmorModel(EquipmentSlot.CHEST);
                 model = getArmorModelHook(entity, chestplate, EquipmentSlot.CHEST, model);
                 boolean notAVanillaModel = model != outerModel;
@@ -95,7 +93,6 @@ public class CustomArmorLayer<T extends LivingEntity, M extends EntityModel<T> &
         poseStack.pushPose();
         if (leggings.getItem() instanceof ArmorItem armorItem) {
             if (leggings.canEquip(EquipmentSlot.LEGS, entity)) {
-//                HumanoidModel<T> model = outerModel;
                 HumanoidModel<T> model = getArmorModel(EquipmentSlot.LEGS);
                 model = getArmorModelHook(entity, leggings, EquipmentSlot.LEGS, model);
                 boolean notAVanillaModel = model != outerModel;
@@ -114,7 +111,6 @@ public class CustomArmorLayer<T extends LivingEntity, M extends EntityModel<T> &
         poseStack.pushPose();
         if (boots.getItem() instanceof ArmorItem armorItem) {
             if (boots.canEquip(EquipmentSlot.FEET, entity)) {
-//                HumanoidModel<T> model = outerModel;
                 HumanoidModel<T> model = getArmorModel(EquipmentSlot.FEET);
                 model = getArmorModelHook(entity, boots, EquipmentSlot.FEET, model);
                 boolean notAVanillaModel = model != outerModel;

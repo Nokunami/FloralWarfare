@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.BabySunflowerAnimation;
 import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.SunflowerAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
@@ -81,7 +82,8 @@ public class BabySunflowerModel<T extends Sunflower> extends SunflowerModel<T> {
 		animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks, speed);
 		animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
 		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, speed);
-		animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks, speed);
+		animate(entity.dyingAnim, BabySunflowerAnimation.deadOrDown, ageInTicks, speed);
+		animate(entity.reviveAnim, BabySunflowerAnimation.revive, ageInTicks, speed);
 		animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
 		animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
 		animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks, speed);

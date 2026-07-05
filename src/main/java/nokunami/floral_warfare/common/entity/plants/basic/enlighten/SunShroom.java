@@ -5,20 +5,21 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import nokunami.floral_warfare.api.common.ISolarPower;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
+import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 import nokunami.floral_warfare.common.registries.FWAttributes;
@@ -27,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.common.entity.MobUtil.isRequestingSun;
 
 public class SunShroom extends AbstractSunProducer {
     private static final EntityDataAccessor<Integer> GROWTH_TICK = SynchedEntityData.defineId(SunShroom.class, EntityDataSerializers.INT);
@@ -52,11 +54,9 @@ public class SunShroom extends AbstractSunProducer {
                 ;
     }
 
-    @Override public float getScale() { return !isGrown() ? 0.5F : 1.0F; }
-
     @Override
     public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        return isGrown() ? EntityDimensions.scalable(0.75F, 0.9F) :  EntityDimensions.scalable(0.45F, 0.6F);
+        return isPlantBaby() ? EntityDimensions.scalable(0.45F, 0.45F) : isGrown() ? EntityDimensions.scalable(0.75F, 0.9F) :  EntityDimensions.scalable(0.45F, 0.6F);
     }
 
     @Override
@@ -89,15 +89,16 @@ public class SunShroom extends AbstractSunProducer {
     @Override
     public void tick() {
         super.tick();
-        if (getGrowthTick() > 0 && canPerformActions()) setGrowthTick(getGrowthTick() - 1);
-        if (getGrowthTick() < 30) {
-            if (!isGrown()) playSound(FWSounds.GROWTH.get());
-            setGrowth(true);
-            refreshDimensions();
-//            changeAttribute(this, FWAttributes.SOLAR_BANK, 32);
-            attributeUtil(this, FWAttributes.SOLAR_BANK).modify(32);
-        } else {
-            refreshDimensions();
+        if (!isBaby()) {
+            if (getGrowthTick() > 0 && canPerformActions()) setGrowthTick(getGrowthTick() - 1);
+            if (getGrowthTick() < 30) {
+                if (!isGrown()) playSound(FWSounds.GROWTH.get());
+                setGrowth(true);
+                refreshDimensions();
+                attributeUtil(this, FWAttributes.SOLAR_BANK).modify(32);
+            } else {
+                refreshDimensions();
+            }
         }
     }
 
@@ -111,8 +112,8 @@ public class SunShroom extends AbstractSunProducer {
     }
 
     @Override
-    public void saveToPacketTag(ItemStack stack) {
-        super.saveToPacketTag(stack);
+    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, isTamed, isBaby);
         CompoundTag tag = stack.getOrCreateTag();
         if (!isGrown()) {
             tag.putInt("GrowthTick", getAge());
@@ -120,8 +121,6 @@ public class SunShroom extends AbstractSunProducer {
             tag.putInt("GrowthTick", 36);
             tag.putBoolean("Grown", isGrown());
         }
-//        var sbAttr = getAttribute(FWAttributes.SOLAR_BANK.get());
-//        if (sbAttr != null) tag.putInt("MaxSolarBank", (int) sbAttr.getValue());
     }
 
     @Override
@@ -130,12 +129,8 @@ public class SunShroom extends AbstractSunProducer {
         if (tag.contains("GrowthTick")) setAge(tag.getInt("GrowthTick"));
         if (tag.contains("Grown")) {
             setGrowth(tag.getBoolean("Grown"));
-//            changeAttribute(this, FWAttributes.SOLAR_BANK, 32);
             attributeUtil(this, FWAttributes.SOLAR_BANK).modify(32);
         }
-//        var sbAttr = getAttribute(FWAttributes.SOLAR_BANK.get());
-//        if (sbAttr != null) sbAttr.setBaseValue(tag.getInt("MaxSolarBank"));
-//        if (tag.contains("MaxSolarBank")) changeAttribute(this, FWAttributes.SOLAR_BANK, tag.getInt("MaxSolarBank"));
     }
 
     @Override
@@ -144,22 +139,22 @@ public class SunShroom extends AbstractSunProducer {
                 .packet(PlantSunCost.sunShroom, PacketCooldown.sunShroom);
     }
 
-//    @Override public int getMaxSolarBank() { return isGrown() ? 32 : 8; }
-
     @Override public boolean pauseSunProduction() { return super.pauseSunProduction() && (getGrowthTick() <= 0 || getGrowthTick() >= 35); }
 
     @Override
-    public void performAction(double damage) {
+    public void spawnSun() {
         int sunCount = (isGrown() ? 2 : 1) * (isDoubleSun() ? 2 : 1);
-        if (getExp() < getMaxLevel()) setExp(Mth.clamp(getExp() + random.nextIntBetweenInclusive(0, 5), 0, 100));
-        if (level() instanceof ServerLevel) {
-            if (isProducingSun() || getSunTarget() != null && getSunTarget() instanceof ISolarPower sp && sp.requestForSun()) {
-                if (getSunTarget() != null && getSunTarget() instanceof ISolarPower)
-                    PlantSunOrb.spawnSun((ServerLevel) level(), position(), this, getSunTarget(), sunCount);
-                else SunOrb.spawnSun((ServerLevel) level(), this, position(), sunCount);
-            } else {
-//                setSolarBank(getSolarBank() + 1);
-                getBank().addSolarBank(1);
+        if (level() instanceof ServerLevel serverLevel) {
+            boolean normalSun = getSunTarget() instanceof Player && isProducingSun();
+            boolean plantSun = getSunTarget() instanceof AbstractPlant;
+
+            if (normalSun) SunOrb.spawnSun(serverLevel, this, position(), sunCount);
+            else if (plantSun) {
+                if (isRequestingSun(getSunTarget())) PlantSunOrb.spawnSun(serverLevel, this, position(), getSunTarget(), sunCount);
+                else PlantHealingSunOrb.spawnSun(serverLevel, this, position(), true, sunCount, sunCount);
+            }
+            else if (!getBank().capReached()) {
+                getBank().setSolarBank(1);
                 broadcastSyncedActionsEvent();
             }
         }
@@ -167,6 +162,7 @@ public class SunShroom extends AbstractSunProducer {
 
     @Override public ActionConfig actConfig() {
         return super.actConfig()
-                .animDelay(15);
+                .action(40, 20, 15)
+                ;
     }
 }

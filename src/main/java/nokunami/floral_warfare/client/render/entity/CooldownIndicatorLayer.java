@@ -24,11 +24,13 @@ public class CooldownIndicatorLayer<T extends LivingEntity, M extends EntityMode
 
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (getParentModel() instanceof IHaveCooldown cooldown) {
+        if (entity instanceof IHaveCooldown cooldown) {
             if (!entity.isInvisible()) {
-                float alpha = Mth.lerp(partialTick, cooldown.getCooldownFrameO(), cooldown.getCooldownFrame());
+                float cooldownTick = cooldown.getCooldownTick(partialTick);
+                float cooldownShade = (float) cooldown.getCooldown() / cooldown.getDefaultCooldown();
                 VertexConsumer vertex = buffer.getBuffer(RenderType.entityTranslucent(getTextureLocation(entity)));
-                getParentModel().renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 0.5F, 0.5F, 0.5F, alpha);
+                getParentModel().renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 0.5F, 0.5F, 0.5F, cooldownShade);
+                getParentModel().renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 0.5F, 0.5F, 0.5F, cooldownTick);
             }
         }
     }

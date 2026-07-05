@@ -24,13 +24,7 @@ public class FlowerPot extends BasePlant implements IPotPlant {
         this.entityData.define(IS_POTTED, false);
     }
 
-    @Override
-    public boolean canBeCollidedWith() {
-        return true;
-    }
-
-    @Override
-    public boolean isPushable() {
+    @Override public boolean isPushable() {
         return false;
     }
 

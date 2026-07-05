@@ -265,6 +265,7 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 		float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
+		float i = (float) (entity.getActionSpeed() * speed);
 		boolean flag = entity.getFallFlyingTicks() > 4;
 		float f = 1.5F;
 		if (flag) {
@@ -289,31 +290,33 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 			leftHead.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 			rightHead.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 		}
-		animate(entity.spawnAnim, TwinSunflowerAnimation.spawn, ageInTicks, speed);
-//		animate(entity.idleAnim, TwinSunflowerAnimation.idle, ageInTicks, speed);
-		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, speed);
+		animate(entity.spawnAnim, TwinSunflowerAnimation.spawn, ageInTicks, i);
+//		animate(entity.idleAnim, TwinSunflowerAnimation.idle, ageInTicks, i);
+		animate(entity.idleAnim, TwinSunflowerAnimation.idleLeft, ageInTicks, i * 0.8F);
+		animate(entity.idleAnim, TwinSunflowerAnimation.idleRight, ageInTicks, i * 0.8F);
+		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
 		animate(entity.dyingAnim, TwinSunflowerAnimation.deadOrDown, ageInTicks);
-		if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, TwinSunflowerAnimation.produceSun, ageInTicks, speed);
-		animate(entity.sleepStartAnim, TwinSunflowerAnimation.sleepStart, ageInTicks, speed);
-		animate(entity.sleepStopAnim, TwinSunflowerAnimation.sleepStop, ageInTicks, speed);
+		if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, TwinSunflowerAnimation.produceSun, ageInTicks, i);
+		animate(entity.sleepStartAnim, TwinSunflowerAnimation.sleepStart, ageInTicks, i);
+		animate(entity.sleepStopAnim, TwinSunflowerAnimation.sleepStop, ageInTicks, i);
         animate(entity.sleepIdleAnim, TwinSunflowerAnimation.sleepIdle, ageInTicks);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return sunflower; }
 
-	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
-		float partialTick = properties.partialTick();
-		float ageInTicks = properties.ageInTicks();
-		float limbSwing = properties.limbSwing();
-		float limbSwingAmount = properties.limbSwingAmount();
-		float bodyRot = properties.bodyRotation();
-		float bodyRotAmount = properties.bodyRotationAmount();
-		float fall = properties.fall();
-
-		idleAnim(entity, properties);
-	}
+//	@Override
+//	public void extraAnim(T entity, FWModelProperties properties) {
+//		super.extraAnim(entity, properties);
+//		float partialTick = properties.partialTick();
+//		float ageInTicks = properties.ageInTicks();
+//		float limbSwing = properties.limbSwing();
+//		float limbSwingAmount = properties.limbSwingAmount();
+//		float bodyRot = properties.bodyRotation();
+//		float bodyRotAmount = properties.bodyRotationAmount();
+//		float fall = properties.fall();
+//
+//		idleAnim(entity, properties);
+//	}
 
 	void idleAnim(T entity, FWModelProperties properties) {
 		float partialTick = properties.partialTick();

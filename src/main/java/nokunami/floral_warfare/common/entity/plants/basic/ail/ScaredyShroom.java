@@ -1,6 +1,9 @@
 package nokunami.floral_warfare.common.entity.plants.basic.ail;
 
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
@@ -52,7 +55,7 @@ public class ScaredyShroom extends AbstractRangedShroom implements IHidablePlant
     @Override
     public void performAction(double damage) {
         if (!getHidingCap().isHiding()) {
-            PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level());
+            PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level(), true);
             spore.setKnockback(0);
             spore.setPierceLevel((byte) 0);
             spore.shootSpore(this, 1F, getSporeType(), damage, -0.15);
@@ -63,10 +66,12 @@ public class ScaredyShroom extends AbstractRangedShroom implements IHidablePlant
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .action(27, 8, 7);
+                .predicate(plant -> super.actConfig().goalPredicate().test(plant) && !getHidingCap().isHiding())
+                .action(27, 8, 7)
+                ;
     }
 
-    @Override public boolean canUseActionGoal(Entity target) { return !getHidingCap().isHiding() && super.canUseActionGoal(target); }
+//    @Override public boolean canUseActionGoal(Entity target) { return !getHidingCap().isHiding() && super.canUseActionGoal(target); }
 
 //    @Override
 //    public double getAttackDamage() {

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "floral_warfare:item/packet/chomper_seed_packet"
+    "layer0": "floral_warfare:item/packet/plants/chomper_seed_packet"
   }
 }

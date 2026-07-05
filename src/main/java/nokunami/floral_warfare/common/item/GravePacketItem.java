@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
 
 public class GravePacketItem extends Item {
     public static final List<GravePacketItem> GRAVE_PACKET = new ArrayList<>();
@@ -120,7 +121,7 @@ public class GravePacketItem extends Item {
                 if (dude instanceof AbstractBrainMuncher muncher && item != null) {
                     muncher.equipItemIfPossible(new ItemStack(item));
                 }
-                if (!player.getAbilities().instabuild) {
+                if (!/*player.getAbilities().instabuild*/playerInstaBuild(player)) {
                     player.getItemInHand(hand).shrink(1);
 //                    player.addItem(new ItemStack(FWItems.SEED_PACKET.get()));
                 }

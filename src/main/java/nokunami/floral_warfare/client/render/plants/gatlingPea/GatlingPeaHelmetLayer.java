@@ -18,7 +18,7 @@ public class GatlingPeaHelmetLayer<T extends GatlingPea> extends RenderLayer<T, 
 
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!(entity.isInvisible() || entity.isWet())) {
+        if (!(entity.isInvisible())) {
             VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.entityCutout(FWTextureUtils.GATLING_PEA[entity.isAlt() ? 3 : 2]));
             getParentModel().renderToBuffer(poseStack, vertexconsumer, packedLight, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, 1);
         }

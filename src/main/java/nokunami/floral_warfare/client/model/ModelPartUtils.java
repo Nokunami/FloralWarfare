@@ -6,7 +6,6 @@ import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
 public class ModelPartUtils {
-    public static CubeDeformation noDeform = new CubeDeformation(0);
     ModelPart modelPart;
     float partialTickPos;
     float partialTickRot;

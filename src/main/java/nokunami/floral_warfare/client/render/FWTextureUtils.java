@@ -2,13 +2,15 @@ package nokunami.floral_warfare.client.render;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import nokunami.floral_warfare.api.common.plantTypes.IHaveDegradationStages;
 import nokunami.floral_warfare.common.entity.EmotionUtils;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.plants.basic.arma.CabbagePult;
-import nokunami.floral_warfare.common.entity.plants.basic.arma.KernelPult;
+import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
 
 import static nokunami.floral_warfare.FloralWarfare.id;
 
@@ -18,21 +20,31 @@ public class FWTextureUtils {
     public static ResourceLocation plant(String path) { return entity("plants/" + path); }
     public static ResourceLocation zombie(String path) { return entity("zombies/" + path); }
 
+    public static String getDefaultType(Entity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
+    }
+
     public static <T extends AbstractPlant> ResourceLocation defaultPlantWithBaby(T plant) {
-        var path = BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath();
+        var path = getDefaultType(plant);
         return plant(path + "/" + path + (plant.isBaby() ? "_baby.png" : ".png"));
     }
 
     public static <T extends AbstractPlant> ResourceLocation defaultPlant(T plant) {
-        var path = BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath();
+        var path = getDefaultType(plant);
         return plant(path + "/" + path + ".png");
     }
 
+    public static ResourceLocation defaultPlant(String path) {
+        return plant(path + "/" + path + ".png");
+    }
+    public static ResourceLocation defaultPlantWithBaby(AbstractPlant plant, String path) {
+        return plant(path + "/" + path + (plant.isBaby() ? "_baby.png" : ".png"));
+    }
+
     public static <T extends BasePlant> ResourceLocation genericPlant(T plant) {
-        return genericPlant(BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath(), plant);
+        return genericPlant(getDefaultType(plant), plant);
     }
     public static <T extends BasePlant> ResourceLocation genericPlant(String path, T plant) {
-//        return entity("zombies/" + path);
         int i = !plant.canPerformActions() || plant.blink || plant.isPlantSleeping() || !plant.isPlantAlive() ? 1 : 0;
         String s = path + (plant.isBaby() ? "_baby" : "");
         return plant(path + "/" + s + (i > 0 ? "_blink.png" : ".png"));
@@ -50,6 +62,12 @@ public class FWTextureUtils {
             projectile("charred_pea_projectile_emissive.png")
     };
     public static ResourceLocation FIRE_PEA_PROJECTILE = projectile("fire_pea_projectile.png");
+    public static ResourceLocation[] FIRE_PEA_PROJECTILE_TRAIL = {
+            projectile("fire_pea_projectile_emissive_1.png"),
+            projectile("fire_pea_projectile_emissive_2.png"),
+            projectile("fire_pea_projectile_emissive_3.png")
+    };
+//    public static ResourceLocation FIRE_PEA_PROJECTILE = projectile("fire_pea_projectile.png");
     public static ResourceLocation CABBAGE_PROJECTILE = projectile("cabbage_projectile.png");
     public static ResourceLocation KERNEL_PROJECTILE = projectile("kernel_projectile.png");
     public static ResourceLocation[] MELON_PROJECTILE = {
@@ -91,16 +109,21 @@ public class FWTextureUtils {
         };
     }
     public static ResourceLocation sunflowerFace(AbstractSunProducer plant) {
-        var path = BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath();
+        var path = getDefaultType(plant);
         var state = "_" + (!plant.isPlantAlive() ? "dying" : plant.isPlantSleeping() ? "sleep" : EmotionUtils.isFeelingSad(plant) ? "sad" : "base");
         return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + state + ".png");
     }
-    public static ResourceLocation CHERRY_BOMB = plant("cherry_bomb/cherry_bomb.png");
-    public static ResourceLocation[] WALL_NUT = {
-            plant("wall_nut/wall_nut.png"),
-            plant("wall_nut/wall_nut_damaged.png"),
-            plant("wall_nut/wall_nut_heavily_damaged.png")
-    };
+//    public static ResourceLocation CHERRY_BOMB = plant("cherry_bomb/cherry_bomb.png");
+//    public static ResourceLocation[] WALL_NUT = {
+//            plant("wall_nut/wall_nut.png"),
+//            plant("wall_nut/wall_nut_damaged.png"),
+//            plant("wall_nut/wall_nut_heavily_damaged.png")
+//    };
+    public static <T extends AbstractPlant & IHaveDegradationStages> ResourceLocation wallNut(T plant, int i) {
+        var path = getDefaultType(plant);
+        var state = i > 1 ? "_heavily_damaged" : i > 0 ? "_damaged" : "";
+        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + state + ".png");
+    }
     public static ResourceLocation POTATO_MINE = plant("potato_mine/potato_mine.png");
     public static ResourceLocation[] SNOW_PEA = {
             plant("snow_pea/snow_pea.png"),
@@ -108,7 +131,7 @@ public class FWTextureUtils {
             plant("snow_pea/snow_pea_baby.png"),
             plant("snow_pea/snow_pea_baby_blink.png")
     };
-    public static ResourceLocation CHOMPER = plant("chomper/chomper.png");
+//    public static ResourceLocation CHOMPER = plant("chomper/chomper.png");
     public static ResourceLocation[] REPEATER = {
             plant("repeater/repeater.png"),
             plant("repeater/repeater_blink.png"),
@@ -116,58 +139,68 @@ public class FWTextureUtils {
             plant("repeater/repeater_baby_blink.png")
     };
 
-    public static ResourceLocation[] PUFF_SHROOM = {
-            plant("puff_shroom/puff_shroom.png"),
-            plant("puff_shroom/puff_shroom_blink.png"),
-            plant("puff_shroom/puff_shroom_baby.png"),
-            plant("puff_shroom/puff_shroom_baby_blink.png")
-    };
-    public static ResourceLocation[] PUFF_SHROOM_AIL = {
-            plant("puff_shroom/puff_shroom_toxic.png"),
-            plant("puff_shroom/puff_shroom_toxic_blink.png"),
-            plant("puff_shroom/puff_shroom_toxic_baby.png"),
-            plant("puff_shroom/puff_shroom_toxic_baby_blink.png")
-    };
-    public static ResourceLocation[] SUN_SHROOM = {
-            plant("sun_shroom/sun_shroom.png"),
-            plant("sun_shroom/sun_shroom_eyes_closed.png"),
-            plant("sun_shroom/sun_shroom_sleep.png")
-    };
-    public static ResourceLocation[] FUME_SHROOM = {
-            plant("fume_shroom/fume_shroom.png"),
-            plant("fume_shroom/fume_shroom_blink.png"),
-            plant("fume_shroom/fume_shroom_baby.png"),
-            plant("fume_shroom/fume_shroom_baby_blink.png")
-    };
-    public static ResourceLocation[] FUME_SHROOM_AIL = {
-            plant("fume_shroom/fume_shroom_toxic.png"),
-            plant("fume_shroom/fume_shroom_toxic_blink.png"),
-            plant("fume_shroom/fume_shroom_toxic_baby.png"),
-            plant("fume_shroom/fume_shroom_toxic_baby_blink.png")
-    };
-    public static ResourceLocation GRAVE_BUSTER = plant("grave_buster/grave_buster.png");
-    public static ResourceLocation HYPNO_SHROOM = plant("hypno_shroom/hypno_shroom.png");
-    public static ResourceLocation[] SCAREDY_SHROOM = {
-            plant("scaredy_shroom/scaredy_shroom.png"),
-            plant("scaredy_shroom/scaredy_shroom_eyes_closed.png"),
-            plant("scaredy_shroom/scaredy_shroom_sleep.png")
-    };
-    public static ResourceLocation[] ICE_SHROOM = {
-            plant("ice_shroom/ice_shroom.png"),
-            plant("ice_shroom/ice_shroom_eyes_closed.png")
-    };
-    public static ResourceLocation[] DOOM_SHROOM = {
-            plant("doom_shroom/doom_shroom.png"),
-            plant("doom_shroom/doom_shroom_eyes_closed.png"),
-            plant("doom_shroom/doom_shroom_emissive.png")
-    };
+    public static <T extends AbstractPlant> ResourceLocation ailShroom(T plant, boolean b) {
+        var path = getDefaultType(plant);
+        var state = b ? "_toxic" : "";
+        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + state + ".png");
+    }
+//    public static ResourceLocation[] PUFF_SHROOM = {
+//            plant("puff_shroom/puff_shroom.png"),
+//            plant("puff_shroom/puff_shroom_blink.png"),
+//            plant("puff_shroom/puff_shroom_baby.png"),
+//            plant("puff_shroom/puff_shroom_baby_blink.png")
+//    };
+//    public static ResourceLocation[] PUFF_SHROOM_AIL = {
+//            plant("puff_shroom/puff_shroom_toxic.png"),
+//            plant("puff_shroom/puff_shroom_toxic_blink.png"),
+//            plant("puff_shroom/puff_shroom_toxic_baby.png"),
+//            plant("puff_shroom/puff_shroom_toxic_baby_blink.png")
+//    };
+//    public static ResourceLocation[] SUN_SHROOM = {
+//            plant("sun_shroom/sun_shroom.png"),
+//            plant("sun_shroom/sun_shroom_eyes_closed.png"),
+//            plant("sun_shroom/sun_shroom_sleep.png")
+//    };
+    public static ResourceLocation sunShroom(SunShroom shroom) {
+        var path = getDefaultType(shroom);
+        var state = shroom.isPlantSleeping() ? "_sleep" : "";
+        return shroom.isPlantBaby() ? defaultPlantWithBaby(shroom) : plant(path + "/" + path + state + ".png");
+    }
+//    public static ResourceLocation[] FUME_SHROOM = {
+//            plant("fume_shroom/fume_shroom.png"),
+//            plant("fume_shroom/fume_shroom_blink.png"),
+//            plant("fume_shroom/fume_shroom_baby.png"),
+//            plant("fume_shroom/fume_shroom_baby_blink.png")
+//    };
+//    public static ResourceLocation[] FUME_SHROOM_AIL = {
+//            plant("fume_shroom/fume_shroom_toxic.png"),
+//            plant("fume_shroom/fume_shroom_toxic_blink.png"),
+//            plant("fume_shroom/fume_shroom_toxic_baby.png"),
+//            plant("fume_shroom/fume_shroom_toxic_baby_blink.png")
+//    };
+//    public static ResourceLocation GRAVE_BUSTER = plant("grave_buster/grave_buster.png");
+//    public static ResourceLocation HYPNO_SHROOM = plant("hypno_shroom/hypno_shroom.png");
+//    public static ResourceLocation[] SCAREDY_SHROOM = {
+//            plant("scaredy_shroom/scaredy_shroom.png"),
+//            plant("scaredy_shroom/scaredy_shroom_eyes_closed.png"),
+//            plant("scaredy_shroom/scaredy_shroom_sleep.png")
+//    };
+//    public static ResourceLocation[] ICE_SHROOM = {
+//            plant("ice_shroom/ice_shroom.png"),
+//            plant("ice_shroom/ice_shroom_eyes_closed.png")
+//    };
+//    public static ResourceLocation[] DOOM_SHROOM = {
+//            plant("doom_shroom/doom_shroom.png"),
+//            plant("doom_shroom/doom_shroom_eyes_closed.png"),
+//            plant("doom_shroom/doom_shroom_emissive.png")
+//    };
     public static ResourceLocation[] DOOM_SHROOM_EYES = {
             plant("doom_shroom/doom_shroom_emissive.png"),
             plant("doom_shroom/doom_shroom_baby_emissive.png")
     };
 
-    public static ResourceLocation LILY_PAD = plant("lily_pad/lily_pad.png");
-    public static ResourceLocation SQUASH = plant("squash/squash.png");
+//    public static ResourceLocation LILY_PAD = plant("lily_pad/lily_pad.png");
+//    public static ResourceLocation SQUASH = plant("squash/squash.png");
     public static ResourceLocation THREEPEATER = plant("threepeater/threepeater.png");
     public static ResourceLocation TANGLE_KELP = plant("tangle_kelp/tangle_kelp.png");
     public static ResourceLocation JALAPENO = plant("jalapeno/jalapeno.png");
@@ -200,33 +233,33 @@ public class FWTextureUtils {
     };
     public static ResourceLocation MAGNET_SHROOM = plant("magnet_shroom/magnet_shroom.png");
 
-    public static ResourceLocation cabbagePult(CabbagePult entity) {
-        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
-        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
-        String s = "cabbage_pult" + (entity.isBaby() ? "_baby" : "");
-        return plant("cabbage_pult/" + s + (i > 0 ? "_blink.png" : ".png"));
-    }
-    public static ResourceLocation FLOWER_POT = plant("flower_pot/flower_pot.png");
-    public static ResourceLocation[] KERNEL_PULT = {
-            plant("kernel_pult/kernel_pult.png"),
-            plant("kernel_pult/kernel_pult_eyes_closed.png")
-    };
-    public static ResourceLocation kernelPult(KernelPult entity) {
+//    public static ResourceLocation cabbagePult(CabbagePult entity) {
 //        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
 //        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
-        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
-        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
-        String s = "kernel_pult" + (entity.isBaby() ? "_baby" : "");
-        return plant("kernel_pult/" + s + (i > 0 ? "_blink.png" : ".png"));
-    }
+//        String s = "cabbage_pult" + (entity.isBaby() ? "_baby" : "");
+//        return plant("cabbage_pult/" + s + (i > 0 ? "_blink.png" : ".png"));
+//    }
+    public static ResourceLocation FLOWER_POT = plant("flower_pot/flower_pot.png");
+//    public static ResourceLocation[] KERNEL_PULT = {
+//            plant("kernel_pult/kernel_pult.png"),
+//            plant("kernel_pult/kernel_pult_eyes_closed.png")
+//    };
+//    public static ResourceLocation kernelPult(KernelPult entity) {
+////        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
+////        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
+//        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
+//        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
+//        String s = "kernel_pult" + (entity.isBaby() ? "_baby" : "");
+//        return plant("kernel_pult/" + s + (i > 0 ? "_blink.png" : ".png"));
+//    }
     public static ResourceLocation COFFEE_BEAN = plant("coffee_bean/coffee_bean.png");
     public static ResourceLocation GARLIC = plant("garlic/garlic.png");
     public static ResourceLocation UMBRELLA_LEAF = plant("umbrella_leaf/umbrella_leaf.png");
     public static ResourceLocation MARIGOLD = plant("marigold/marigold.png");
-    public static ResourceLocation[] MELON_PULT = {
-            plant("melon_pult/melon_pult.png"),
-            plant("melon_pult/melon_pult_blink.png")
-    };
+//    public static ResourceLocation[] MELON_PULT = {
+//            plant("melon_pult/melon_pult.png"),
+//            plant("melon_pult/melon_pult_blink.png")
+//    };
 
     public static ResourceLocation[] GATLING_PEA = {
             plant("gatling_pea/gatling_pea.png"),
@@ -252,14 +285,14 @@ public class FWTextureUtils {
         };
     }
     public static ResourceLocation GLOOM_SHROOM = plant("gloom_shroom/gloom_shroom.png");
-    public static ResourceLocation[] CATTAIL = {
-            plant("cattail/cattail.png"),
-            plant("cattail/cattail_blink.png"),
-    };
-    public static ResourceLocation[] WINTER_MELON = {
-            plant("winter_melon/winter_melon.png"),
-            plant("winter_melon/winter_melon_blink.png")
-    };
+//    public static ResourceLocation[] CATTAIL = {
+//            plant("cattail/cattail.png"),
+//            plant("cattail/cattail_blink.png"),
+//    };
+//    public static ResourceLocation[] WINTER_MELON = {
+//            plant("winter_melon/winter_melon.png"),
+//            plant("winter_melon/winter_melon_blink.png")
+//    };
     public static ResourceLocation GOLD_MAGNET = plant("gold_magnet/gold_magnet.png");
     public static ResourceLocation SPIKEROCK = plant("spikerock/spikerock.png");
     public static ResourceLocation COB_CANNON = plant("cob_cannon/cob_cannon.png");
@@ -270,6 +303,14 @@ public class FWTextureUtils {
             plant("explode_o_nut/explode_o_nut_shell_heavily_damaged.png")
     };
 
+    public static ResourceLocation firePeaFire(FirePea plant, int i) {
+        var path = getDefaultType(plant);
+        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + "_flame_" + i + ".png");
+    }
+    public static ResourceLocation firePeaAlt(FirePea plant) {
+        var path = getDefaultType(plant);
+        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + "_alt" + ".png");
+    }
     public static ResourceLocation[] FIRE_PEA = {
             plant("fire_pea/fire_pea.png"),
             plant("fire_pea/fire_pea_blink.png"),
@@ -280,25 +321,25 @@ public class FWTextureUtils {
             plant("fire_pea/fire_pea_baby_alt.png"),
             plant("fire_pea/fire_pea_baby_alt_blink.png")
     };
-    public static ResourceLocation FIRE_PEA_EMISSIVE = plant("fire_pea/fire_pea_emissive.png");
-    public static ResourceLocation[] FIRE_PEA_FIRE = {
-            plant("fire_pea/fire_pea_flame_0.png"),
-            plant("fire_pea/fire_pea_flame_1.png"),
-            plant("fire_pea/fire_pea_flame_2.png"),
-            plant("fire_pea/fire_pea_flame_3.png"),
-            plant("fire_pea/fire_pea_flame_4.png"),
-            plant("fire_pea/fire_pea_flame_5.png"),
-            plant("fire_pea/fire_pea_flame_6.png"),
-            plant("fire_pea/fire_pea_flame_7.png"),
-            plant("fire_pea/fire_pea_baby_flame_0.png"),
-            plant("fire_pea/fire_pea_baby_flame_1.png"),
-            plant("fire_pea/fire_pea_baby_flame_2.png"),
-            plant("fire_pea/fire_pea_baby_flame_3.png"),
-            plant("fire_pea/fire_pea_baby_flame_4.png"),
-            plant("fire_pea/fire_pea_baby_flame_5.png"),
-            plant("fire_pea/fire_pea_baby_flame_6.png"),
-            plant("fire_pea/fire_pea_baby_flame_7.png"),
-    };
+//    public static ResourceLocation FIRE_PEA_EMISSIVE = plant("fire_pea/fire_pea_emissive.png");
+//    public static ResourceLocation[] FIRE_PEA_FIRE = {
+//            plant("fire_pea/fire_pea_flame_0.png"),
+//            plant("fire_pea/fire_pea_flame_1.png"),
+//            plant("fire_pea/fire_pea_flame_2.png"),
+//            plant("fire_pea/fire_pea_flame_3.png"),
+//            plant("fire_pea/fire_pea_flame_4.png"),
+//            plant("fire_pea/fire_pea_flame_5.png"),
+//            plant("fire_pea/fire_pea_flame_6.png"),
+//            plant("fire_pea/fire_pea_flame_7.png"),
+//            plant("fire_pea/fire_pea_baby_flame_0.png"),
+//            plant("fire_pea/fire_pea_baby_flame_1.png"),
+//            plant("fire_pea/fire_pea_baby_flame_2.png"),
+//            plant("fire_pea/fire_pea_baby_flame_3.png"),
+//            plant("fire_pea/fire_pea_baby_flame_4.png"),
+//            plant("fire_pea/fire_pea_baby_flame_5.png"),
+//            plant("fire_pea/fire_pea_baby_flame_6.png"),
+//            plant("fire_pea/fire_pea_baby_flame_7.png"),
+//    };
     public static ResourceLocation[] ELECTRO_PEA = {
             plant("electro_pea/electro_pea.png"),
             plant("electro_pea/electro_pea_blink.png"),
@@ -316,7 +357,8 @@ public class FWTextureUtils {
             plant("electro_pea/electro_pea_baby_emissive_blink.png")
     };
     public static <T extends ElectroPea> ResourceLocation electroPea(T plant, int type) {
-        var path = BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath();
+//        var path = BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath();
+        var path = getDefaultType(plant);
         return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
     }
 

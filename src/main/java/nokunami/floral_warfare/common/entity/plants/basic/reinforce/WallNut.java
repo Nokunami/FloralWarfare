@@ -1,5 +1,6 @@
 package nokunami.floral_warfare.common.entity.plants.basic.reinforce;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -57,6 +58,18 @@ public class WallNut extends AbstractWallPlant {
         entityData.define(IS_BEING_PUSHED, false);
     }
 
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("IsBeingPushed", isBeingPushed());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setBeingPushed(tag.getBoolean("IsBeingPushed"));
+    }
+
     public boolean isBeingPushed() { return entityData.get(IS_BEING_PUSHED); }
     public void setBeingPushed(boolean push) { entityData.set(IS_BEING_PUSHED, push); }
 
@@ -64,6 +77,12 @@ public class WallNut extends AbstractWallPlant {
     public void push(@NotNull Entity entity) {
         super.push(entity);
         setBeingPushed(true);
+    }
+
+    @Override
+    public boolean isPushable() {
+        setBeingPushed(true);
+        return super.isPushable();
     }
 
     @Override

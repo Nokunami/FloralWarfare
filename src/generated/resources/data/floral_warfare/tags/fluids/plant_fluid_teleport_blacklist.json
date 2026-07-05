@@ -1,5 +1,9 @@
 {
   "values": [
-    "minecraft:lava"
+    "minecraft:lava",
+    {
+      "id": "alexscaves:acid",
+      "required": false
+    }
   ]
 }

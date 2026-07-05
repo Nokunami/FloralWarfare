@@ -11,7 +11,6 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.SproutAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
@@ -83,6 +82,4 @@ public class SproutModel<T extends AbstractSprout> extends FWHierarchicalModel<T
         animate(entity.actionAnim2, SproutAnimation.growthStage1, ageInTicks);
         animate(entity.actionAnim3, SproutAnimation.grow, ageInTicks);
 	}
-
-	@Override public void extraAnim(T entity, FWModelProperties properties) { }
 }

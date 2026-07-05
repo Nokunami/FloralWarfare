@@ -87,6 +87,18 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
                 .with(plant("pult/melon_impact_freeze1"), plant("pult/melon_impact_freeze2")));
 
         add(FWSounds.GATLING_PEA_SHOT, definition().subtitle(entitySub + ".gatling_pea_shot").with(plant("pea/gatling_pea_shot")));
+        add(FWSounds.WATERING_CAN_USE, definition().subtitle(getSub(FWSounds.WATERING_CAN_USE))
+                .with(sound(id("minecraft", "liquid/swim1")),
+                        sound(id("minecraft", "liquid/swim2")),
+                        sound(id("minecraft", "liquid/swim3")),
+                        sound(id("minecraft", "liquid/swim4")),
+                        sound(id("minecraft", "liquid/swim5"))
+                ));
+        add(FWSounds.WATER_DROPLET_SPLASH, definition().subtitle(getSub(FWSounds.WATER_DROPLET_SPLASH))
+                .with(modSound("water_droplet/water_droplet_splash1"),
+                        modSound("water_droplet/water_droplet_splash2"),
+                        modSound("water_droplet/water_droplet_splash3")
+                ));
     }
 
 

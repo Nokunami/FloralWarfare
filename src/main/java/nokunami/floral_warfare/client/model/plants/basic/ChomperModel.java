@@ -15,29 +15,29 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
-    private final ModelPart stem;
-    private final ModelPart stemPart;
-    private final ModelPart stemSeg1;
-    private final ModelPart stemSegPart1;
-    private final ModelPart stemSeg2;
-    private final ModelPart stemSegPart2;
-    private final ModelPart neckBase;
-    private final ModelPart neckLeaves;
-    private final ModelPart neckLeaf1;
-    private final ModelPart neckLeaf2;
-    private final ModelPart neckLeaf3;
-    private final ModelPart head;
-    private final ModelPart tongue;
-    private final ModelPart tongueSeg;
-    private final ModelPart jaw;
-    private final ModelPart leaf11;
-    private final ModelPart leaf12;
-    private final ModelPart leaf21;
-    private final ModelPart leaf22;
-    private final ModelPart leaf31;
-    private final ModelPart leaf32;
-    private final ModelPart leaf41;
-    private final ModelPart leaf42;
+    protected final ModelPart stem;
+    protected final ModelPart stemPart;
+    protected final ModelPart stemSeg1;
+    protected final ModelPart stemSegPart1;
+    protected final ModelPart stemSeg2;
+    protected final ModelPart stemSegPart2;
+    protected final ModelPart neckBase;
+    protected final ModelPart neckLeaves;
+    protected final ModelPart neckLeaf1;
+    protected final ModelPart neckLeaf2;
+    protected final ModelPart neckLeaf3;
+    protected final ModelPart head;
+    protected final ModelPart tongue;
+    protected final ModelPart tongueSeg;
+    protected final ModelPart jaw;
+    protected final ModelPart leaf11;
+    protected final ModelPart leaf12;
+    protected final ModelPart leaf21;
+    protected final ModelPart leaf22;
+    protected final ModelPart leaf31;
+    protected final ModelPart leaf32;
+    protected final ModelPart leaf41;
+    protected final ModelPart leaf42;
 
 	public ChomperModel(ModelPart root) {
         super(root);
@@ -75,22 +75,22 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
         PartDefinition stemBase = bone.addOrReplaceChild("stemBase", CubeListBuilder.create().texOffs(104, 28).addBox(-3, -2, -3, 6, 2, 6), PartPose.ZERO);
 
         PartDefinition stem = stemBase.addOrReplaceChild("stem", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -2, 0, -0.4363F, 0, 0));
-        stem.addOrReplaceChild("stemPart", CubeListBuilder.create().texOffs(120, 36).addBox(-1, -7.01F, -1, 2, 9, 2, new CubeDeformation(-0.025F)), PartPose.ZERO);
+        stem.addOrReplaceChild("stemPart", CubeListBuilder.create().texOffs(120, 56).addBox(-1, -7.01F, -1, 2, 9, 2, new CubeDeformation(-0.025F)), PartPose.offset(0, 0, 0));
 
         PartDefinition stemSeg1 = stem.addOrReplaceChild("stemSeg1", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -6.75F, 0, -0.5672F, 0, 0));
-        stemSeg1.addOrReplaceChild("stemSegPart1", CubeListBuilder.create().texOffs(120, 47).addBox(-1, -8, -1, 2, 8, 2), PartPose.offset(0, 0.25F, 0));
+        stemSeg1.addOrReplaceChild("stemSegPart1", CubeListBuilder.create().texOffs(120, 46).addBox(-1, -8, -1, 2, 8, 2), PartPose.offset(0, 0.25F, 0));
 
         PartDefinition stemSeg2 = stemSeg1.addOrReplaceChild("stemSeg2", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -7.75F, 0, 1.7453F, 0, 0));
-        stemSeg2.addOrReplaceChild("stemSegPart2", CubeListBuilder.create().texOffs(120, 57).addBox(-1, -8, -1, 2, 8, 2, new CubeDeformation(-0.025F)), PartPose.offset(0, 0.25F, 0));
+        stemSeg2.addOrReplaceChild("stemSegPart2", CubeListBuilder.create().texOffs(120, 36).addBox(-1, -8, -1, 2, 8, 2, new CubeDeformation(-0.025F)), PartPose.offset(0, 0.25F, 0));
 
         PartDefinition neckBase = stemSeg2.addOrReplaceChild("neckBase", CubeListBuilder.create().texOffs(100, 67).addBox(-5, -5, -4, 10, 10, 4)
                 .texOffs(44, 25).addBox(0, -8, -2.5F, 0, 3, 3), PartPose.offsetAndRotation(0, -7.75F, 0, -0.5236F, 0, 0));
 
         PartDefinition neckLeaves = neckBase.addOrReplaceChild("neckLeaves", CubeListBuilder.create(), PartPose.ZERO);
         neckLeaves.addOrReplaceChild("neckLeaf1", CubeListBuilder.create().texOffs(112, 81).addBox(-2.5F, 0, 0, 5, 0, 6), PartPose.offsetAndRotation(0, -2.5F, 0, 0.5236F, 0, 0));
-        neckLeaves.addOrReplaceChild("neckLeaf2", CubeListBuilder.create().texOffs(112, 81).addBox(-2.5F, 0, 0, 5, 0, 6), PartPose.offsetAndRotation(2.5F, 0, 0, 0.5236F, 0, 1.5708F));
-        neckLeaves.addOrReplaceChild("neckLeaf3", CubeListBuilder.create().texOffs(112, 81).addBox(-2.5F, 0, 0, 5, 0, 6), PartPose.offsetAndRotation(-2.5F, 0, 0, 0.5236F, 0, -1.5708F));
-        
+        neckLeaves.addOrReplaceChild("neckLeaf2", CubeListBuilder.create().texOffs(112, 87).addBox(-2.5F, 0, 0, 5, 0, 6), PartPose.offsetAndRotation(2.5F, 0, 0, 0.5236F, 0, 1.5708F));
+        neckLeaves.addOrReplaceChild("neckLeaf3", CubeListBuilder.create().texOffs(112, 93).addBox(-2.5F, 0, 0, 5, 0, 6), PartPose.offsetAndRotation(-2.5F, 0, 0, 0.5236F, 0, -1.5708F));
+
         neckBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(44, 14).addBox(0, -10, -10, 0, 4, 10)
                 .texOffs(0, 0).addBox(-6, -6, -10, 12, 6, 10)
                 .texOffs(0, 32).addBox(-7, -2, -11, 14, 2, 12)
@@ -146,6 +146,8 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
         }
         float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, ChomperAnimation.spawn, ageInTicks, i);
+//        animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks, i);
+//        animate(entity.idleAnim, ChomperAnimation.idle2, ageInTicks, i);
         animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks, i);
         animate(entity.leafAnim, ChomperAnimation.leafIdle, ageInTicks, i);
 

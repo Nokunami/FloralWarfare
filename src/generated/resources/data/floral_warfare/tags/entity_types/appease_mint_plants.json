@@ -3,8 +3,11 @@
     "floral_warfare:peashooter",
     "floral_warfare:repeater",
     "floral_warfare:threepeater",
-    "floral_warfare:torchwood",
     "floral_warfare:split_pea",
-    "floral_warfare:gatling_pea"
+    "floral_warfare:gatling_pea",
+    "floral_warfare:fire_pea",
+    "floral_warfare:electro_pea",
+    "floral_warfare:frost_pea",
+    "floral_warfare:solar_pea"
   ]
 }

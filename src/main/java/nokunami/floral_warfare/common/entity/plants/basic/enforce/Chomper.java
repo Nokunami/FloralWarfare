@@ -1,6 +1,9 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enforce;
 
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -10,7 +13,7 @@ import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.newChomperChompGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChompActionGoal;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -25,12 +28,19 @@ public class Chomper extends AbstractChomper {
     @Override
     protected void chomperGoals() {
         super.chomperGoals();
-        goalSelector.addGoal(0, new newChomperChompGoal<>(this));
+//        goalSelector.addGoal(0, new newChomperChompGoal<>(this));
+        goalSelector.addGoal(0, new ChompActionGoal<>(this));
     }
 
     @Override
     protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
         return dimensions.height * 0.75F;
+    }
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+        if (isBaby()) return EntityDimensions.scalable(0.8F, 0.95F);
+        return super.getDimensions(pose);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -77,9 +87,9 @@ public class Chomper extends AbstractChomper {
     @Override public int getFinishedChewingTime() { return 30; }
 
     @Override
-    public void chomp(Entity entity) {
-        if (entity instanceof LivingEntity living) {
-//            if (MobUtil.isChompable(living, 1.6, 2)) {
+    public void performAction(double damage) {
+        var living = getTarget();
+        if (living != null) {
             if (MobUtil.isChompable(this, living, 1.6, 1.35)) {
                 heal(living.getMaxHealth() / 2);
                 MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
@@ -94,14 +104,39 @@ public class Chomper extends AbstractChomper {
                 setDefaultChewingTime(200);
                 setChewingTime(getDefaultChewingTime());
             } else {
-                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) damage);
             }
         }
+        super.performAction(damage);
     }
+
+//    @Override
+//    public void chomp(Entity entity) {
+//        if (entity instanceof LivingEntity living) {
+//            if (MobUtil.isChompable(this, living, 1.6, 1.35)) {
+//                heal(living.getMaxHealth() / 2);
+//                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+//                if (!(living instanceof Player)) {
+//                    living.die(level().damageSources().mobAttack(this));
+//                    living.level().broadcastEntityEvent(living, (byte) 60);
+//                    living.discard();
+//                } else {
+//                    living.die(level().damageSources().mobAttack(this));
+//                    living.setHealth(0);
+//                }
+//                setDefaultChewingTime(200);
+//                setChewingTime(getDefaultChewingTime());
+//            } else {
+//                MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
+//            }
+//        }
+//    }
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig()
-                .action(30, 10, 15);
+        return super.actConfig()
+                .action(30, 10, 15)
+//                .predicate(plant -> getTarget() != null && getTarget().isAlive() && canPerformActions() && getChompState() < 2)
+                ;
     }
 }

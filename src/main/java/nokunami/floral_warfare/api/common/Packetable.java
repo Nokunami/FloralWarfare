@@ -1,28 +1,19 @@
 package nokunami.floral_warfare.api.common;
 
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
-import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
-
-import java.util.Optional;
 
 import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
 
 public interface Packetable {
 
-    void saveToPacketTag(ItemStack stack);
+    void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby);
 
     void loadFromPacketTag(CompoundTag tag);
 
@@ -38,8 +29,9 @@ public interface Packetable {
     static void saveDefaultDataToPacketTag(AbstractPlant plant, ItemStack packet) {
         boolean isTamed = plant.isTamed();
         boolean isBaby = plant.isPlantBaby();
+        boolean isUpgrade = plant instanceof IUpgradePlant;
         CompoundTag tag = packet.getOrCreateTag();
-        if (isTamed || isBaby) tag.putBoolean("ModifiedPacket", true);
+        if (isTamed || isBaby || isUpgrade) tag.putBoolean("ModifiedPacket", true);
         //Defaults
         if (isTamed) {
             if (plant.hasCustomName()) packet.setHoverName(plant.getCustomName());
@@ -53,11 +45,22 @@ public interface Packetable {
                 tag.putDouble("AttackDamage", plant.getAttributeValue(Attributes.ATTACK_DAMAGE));
             if (plant.getAttribute(Attributes.ATTACK_SPEED) != null)
                 tag.putDouble("AttackSpeed", plant.getAttributeValue(Attributes.ATTACK_SPEED));
+
+            if (!plant.getActiveEffects().isEmpty()) {
+                ListTag listtag = new ListTag();
+
+                for(MobEffectInstance mobeffectinstance : plant.getActiveEffects()) {
+                    listtag.add(mobeffectinstance.save(new CompoundTag()));
+                }
+
+                tag.put("ActiveEffects", listtag);
+            }
+            tag.putInt("ExpPoints", plant.getExp());
         }
-        if (plant.getHealth() < plant.getMaxHealth()) tag.putFloat("Health", plant.getHealth());
+        if (isTamed || plant.getHealth() < plant.getMaxHealth()) tag.putFloat("Health", plant.getHealth());
 
         //Plant Defaults
-        if (isTamed) tag.putBoolean("Tamed", plant.isTamed());
+        if (isTamed) tag.putBoolean("Tamed", true);
         if (plant.getOwnerUUID() != null) {
             tag.putString("OwnerName", plant.getOwner() != null ? plant.getOwner().getName().getString() : "Unknown");
             tag.putUUID("Owner", plant.getOwnerUUID());
@@ -89,38 +92,50 @@ public interface Packetable {
         if (tag.contains("AttackDamage", 99)) attributeUtil(plant, Attributes.ATTACK_DAMAGE).modify(tag.getFloat("AttackDamage"));
         if (tag.contains("AttackSpeed", 99)) attributeUtil(plant, Attributes.ATTACK_SPEED).modify(tag.getFloat("AttackSpeed"));
 
-        //Plant Defaults
-        if (tag.contains("Tamed")) plant.setTame(tag.getBoolean("Tamed"));
+        if (tag.contains("ActiveEffects", 9)) {
+            ListTag listtag = tag.getList("ActiveEffects", 10);
 
-        if (tag.contains("OwnerUUID")) plant.setOwnerUUID(tag.getUUID("OwnerUUID"));
-        else if (tag.contains("Owner")) plant.setOwnerUUID(tag.getUUID("Owner"));
-        if (tag.contains("GardenerUUID")) plant.setGardenerUUID(tag.getUUID("GardenerUUID"));
-        else if (tag.contains("Gardener")) plant.setGardenerUUID(tag.getUUID("Gardener"));
+            for(int i = 0; i < listtag.size(); ++i) {
+                CompoundTag compoundtag = listtag.getCompound(i);
+                MobEffectInstance mobeffectinstance = MobEffectInstance.load(compoundtag);
+                if (mobeffectinstance != null) {
+                    plant.addEffect(mobeffectinstance);
+                }
+            }
+        }
+
+        //Plant Defaults
+        if (tag.contains("Tamed")) plant.setTame(true);
+        plant.setRooted(false);
+
+        if (tag.contains("Owner")) plant.setOwnerUUID(tag.getUUID("Owner"));
+        if (tag.contains("Gardener")) plant.setGardenerUUID(tag.getUUID("Gardener"));
 
         if (tag.contains("PlantAge")) plant.setAge(tag.getInt("PlantAge"));
         if (tag.contains("IsBaby")) plant.setPlantBaby(tag.getBoolean("IsBaby"));
         if (tag.contains("AgeLock")) plant.setAgeLock(tag.getBoolean("AgeLock"));
         if (tag.contains("SwoonTime")) plant.setSwoonTime(tag.getInt("SwoonTime"));
         if (tag.contains("IsPlantAlive")) plant.setPlantAlive(tag.getBoolean("IsPlantAlive"));
+        if (tag.contains("ExpPoints")) plant.setExp(tag.getInt("ExpPoints"));
     }
 
-    static <T extends BasePlant & Packetable> Optional<InteractionResult> packetPlantPickup(Player player, InteractionHand hand, T plant) {
-        ItemStack itemstack = player.getItemInHand(hand);
-        if (itemstack.getItem() == FWItems.SEED_PACKET.get() && plant.isPlantAlive()) {
-            plant.playSound(plant.getPickupSound(), 0.5F, 1);
-            ItemStack itemStack = plant.getPickedResult(null);
-            plant.saveToPacketTag(itemStack);
-            ItemStack filledResult = ItemUtils.createFilledResult(itemstack, player, itemStack, false);
-            player.setItemInHand(hand, filledResult);
-            Level level = plant.level();
-            if (!level.isClientSide) {
-                FWCriteriaTriggers.PACKET_PLANT.trigger((ServerPlayer) player, itemStack);
-            }
-
-            plant.discard();
-            return Optional.of(InteractionResult.sidedSuccess(level.isClientSide));
-        } else {
-            return Optional.empty();
-        }
-    }
+//    static <T extends BasePlant & Packetable> Optional<InteractionResult> packetPlantPickup(Player player, InteractionHand hand, T plant) {
+//        ItemStack itemstack = player.getItemInHand(hand);
+//        if (itemstack.getItem() == FWItems.SEED_PACKET.get() && plant.isPlantAlive()) {
+//            plant.playSound(plant.getPickupSound(), 0.5F, 1);
+//            ItemStack itemStack = plant.getPickedResult(null);
+//            plant.saveToPacketTag(itemStack);
+//            ItemStack filledResult = ItemUtils.createFilledResult(itemstack, player, itemStack, false);
+//            player.setItemInHand(hand, filledResult);
+//            Level level = plant.level();
+//            if (!level.isClientSide) {
+//                FWCriteriaTriggers.PACKET_PLANT.trigger((ServerPlayer) player, itemStack);
+//            }
+//
+//            plant.discard();
+//            return Optional.of(InteractionResult.sidedSuccess(level.isClientSide));
+//        } else {
+//            return Optional.empty();
+//        }
+//    }
 }

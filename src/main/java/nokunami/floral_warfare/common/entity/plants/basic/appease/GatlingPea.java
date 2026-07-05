@@ -1,6 +1,8 @@
 package nokunami.floral_warfare.common.entity.plants.basic.appease;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -11,7 +13,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.FWIdentifiers;
 import nokunami.floral_warfare.api.common.IUpgradePlant;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
@@ -23,6 +28,8 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
 
 public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     public static final EntityDataAccessor<Integer> GATLING = SynchedEntityData.defineId(GatlingPea.class, EntityDataSerializers.INT);
@@ -111,10 +118,41 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     }
 
     @Override
+    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, isTamed, isBaby);
+        var tag = stack.getOrCreateTag();
+        tag.putBoolean("Alt", isAlt());
+    }
+
+    @Override
+    public void loadFromPacketTag(CompoundTag tag) {
+        super.loadFromPacketTag(tag);
+        setAlt(tag.getBoolean("Alt"));
+    }
+
+    @Override
     public void extraConditions(AbstractPlant plant) {
         if (plant instanceof Repeater repeater) {
             repeater.setAlt(true);
         }
+    }
+
+    @Override
+    public boolean extraUpgradeConditions(Player player, AbstractPlant plant) {
+        return /*player.getAbilities().instabuild*/playerInstaBuild(player) || plant instanceof Repeater repeater && repeater.getExp() >= 100;
+    }
+
+    @Override
+    public void upgradeFailedMsg(Player player, int i) {
+        if (i > 0) {
+            player.displayClientMessage(Component.translatableWithFallback(
+                            FWIdentifiers.Interaction.upgradeFailedLevel,
+                            "%s does not have enough experience to upgrade to %s",
+                            getPreUpgradePlant().getDescription(),
+                            getUpgradedPlant().getDescription()
+                    ).withStyle(ChatFormatting.RED),
+                    true);
+        } else IUpgradePlant.super.upgradeFailedMsg(player, i);
     }
 
     @Override public EntityType<?> getPreUpgradePlant() { return FWEntityTypes.Plants.REPEATER.get(); }
@@ -156,13 +194,5 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity entity) {
         addGatling(1);
         return super.killedEntity(level, entity);
-    }
-
-    @Override
-    public <T extends AbstractPlant> T extraData(T type) {
-//        if (type instanceof Repeater r) {
-//            setAlt(r.isAlt());
-//        }
-        return super.extraData(type);
     }
 }

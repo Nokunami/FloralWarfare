@@ -53,7 +53,7 @@ public class IcySunBombProjectile extends AbstractSunBombProjectile {
     @Override
     public void splash(List<Entity> entityList) {
         for (int j = 0; j < 6; j++) {
-            PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), null, true, 1, 1);
+            PlantHealingSunOrb.spawnSun((ServerLevel) level(), null, position(), true, 1, 1);
         }
         for(Entity entity : entityList) {
             if (entity instanceof AbstractPlant plant) {

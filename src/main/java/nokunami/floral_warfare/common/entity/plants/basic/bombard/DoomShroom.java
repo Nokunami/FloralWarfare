@@ -12,18 +12,20 @@ import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodingAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
+
 public class DoomShroom extends AbstractExplodingPlant {
 
     public DoomShroom(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
-        setDefaultExplosionCooldown(960);
+        setDefaultCooldown(960);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -37,15 +39,11 @@ public class DoomShroom extends AbstractExplodingPlant {
     }
 
     @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 10, 16));
+    protected void explodeGoals() {
+        goalSelector.addGoal(0, new ExplodeActionGoal<>(this, info(10, getFollowRange())));
     }
 
-    @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.75F;
-    }
+    @Override    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.75F; }
 
     @Override
     public void syncedActions(int id) {
@@ -78,9 +76,10 @@ public class DoomShroom extends AbstractExplodingPlant {
         genericAttack(8, FWDamageTypes.BOMBARD, (float) damage, FWSounds.FIRE_PEA_IGNITE, 1, 2);
     }
 
-    @Override
-    public ActionConfig actConfig() {
-        return super.actConfig()
-                .animDelay(20);
-    }
+//    @Override
+//    public ActionConfig actConfig() {
+//        return super.actConfig()
+//                .action(30, 0, 20)
+//                ;
+//    }
 }

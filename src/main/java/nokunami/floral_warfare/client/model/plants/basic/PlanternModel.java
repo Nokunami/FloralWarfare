@@ -9,11 +9,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.client.animations.PlanternAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
 import org.jetbrains.annotations.NotNull;
-
-import static nokunami.floral_warfare.client.model.ModelPartUtils.noDeform;
 
 public class PlanternModel<T extends Plantern> extends FWHierarchicalModel<T> implements HeadedModel {
     private final ModelPart bone;
@@ -56,38 +53,38 @@ public class PlanternModel<T extends Plantern> extends FWHierarchicalModel<T> im
         PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0, 24, 0));
 
         bone.addOrReplaceChild("stem", CubeListBuilder.create()
-                .texOffs(22, 30).addBox(-7, 0, -7, 14, 0, 14, noDeform)
-                .texOffs(48, 16).addBox(-2, -2, -2, 4, 2, 4, noDeform)
-                .texOffs(56, 22).addBox(-1, -7.99F, -1, 2, 6, 2, noDeform), PartPose.ZERO);
+                .texOffs(22, 30).addBox(-7, 0, -7, 14, 0, 14)
+                .texOffs(48, 16).addBox(-2, -2, -2, 4, 2, 4)
+                .texOffs(56, 22).addBox(-1, -7.99F, -1, 2, 6, 2), PartPose.ZERO);
 
         PartDefinition frame = bone.addOrReplaceChild("frame", CubeListBuilder.create()
-                .texOffs(0, 26).addBox(-3.5F, -8, -3.5F, 7, 2, 7, noDeform)
-                .texOffs(40, 0).addBox(-1, -18.5F, -1, 2, 2, 2, noDeform)
-                .texOffs(0, 0).addBox(-5, -16.5F, -5, 10, 1, 10, noDeform)
-                .texOffs(0, 35).addBox(-3, -15.25F, -3, 6, 7, 6, noDeform)
-                .texOffs(0, 11).addBox(-3.5F, -16, -3.5F, 7, 8, 7, noDeform), PartPose.ZERO);
+                .texOffs(0, 26).addBox(-3.5F, -8, -3.5F, 7, 2, 7)
+                .texOffs(40, 0).addBox(-1, -18.5F, -1, 2, 2, 2)
+                .texOffs(0, 0).addBox(-5, -16.5F, -5, 10, 1, 10)
+                .texOffs(0, 35).addBox(-3, -15.25F, -3, 6, 7, 6)
+                .texOffs(0, 11).addBox(-3.5F, -16, -3.5F, 7, 8, 7), PartPose.ZERO);
 
         PartDefinition head = frame.addOrReplaceChild("head", CubeListBuilder.create()
-                .texOffs(0, 48).addBox(-2, -2, -2, 4, 4, 4, noDeform), PartPose.offset(0, -12.5F, 0));
+                .texOffs(0, 48).addBox(-2, -2, -2, 4, 4, 4), PartPose.offset(0, -12.5F, 0));
         head.addOrReplaceChild("eyes", CubeListBuilder.create().texOffs(16, 48).addBox(-2, -2, -2, 4, 4, 4, new CubeDeformation(0.25F)), PartPose.ZERO);
         
         PartDefinition leaves = frame.addOrReplaceChild("leaves", CubeListBuilder.create(), PartPose.offset(0, -16, 0));
 
         PartDefinition frameLeaf1 = leaves.addOrReplaceChild("frameLeaf1", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
         frameLeaf1.addOrReplaceChild("leaf1", CubeListBuilder.create()
-                .texOffs(48, 0).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2, noDeform), PartPose.offset(-4, -0.5F, -4));
+                .texOffs(48, 0).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2), PartPose.offset(-4, -0.5F, -4));
 
         PartDefinition frameLeaf2 = leaves.addOrReplaceChild("frameLeaf2", CubeListBuilder.create(), PartPose.offsetAndRotation(0, 1, 0, 0, -1.5708F, 0));
         frameLeaf2.addOrReplaceChild("leaf2", CubeListBuilder.create()
-                .texOffs(56, 0).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2, noDeform), PartPose.offset(-4, -0.5F, -4));
+                .texOffs(56, 0).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2), PartPose.offset(-4, -0.5F, -4));
 
         PartDefinition frameLeaf3 = leaves.addOrReplaceChild("frameLeaf3", CubeListBuilder.create(), PartPose.offsetAndRotation(0, 1, 0, 0, 1.5708F, 0));
         frameLeaf3.addOrReplaceChild("leaf3", CubeListBuilder.create()
-                .texOffs(48, 6).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2, noDeform), PartPose.offset(-4, -0.5F, -4));
+                .texOffs(48, 6).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2), PartPose.offset(-4, -0.5F, -4));
 
         PartDefinition frameLeaf4 = leaves.addOrReplaceChild("frameLeaf4", CubeListBuilder.create(), PartPose.offsetAndRotation(0, 1, 0, 0, 3.1416F, 0));
         frameLeaf4.addOrReplaceChild("leaf4", CubeListBuilder.create()
-                .texOffs(56, 6).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2, noDeform), PartPose.offset(-4, -0.5F, -4));
+                .texOffs(56, 6).addBox(-0.75F, -0.25F, -0.75F, 2, 4, 2), PartPose.offset(-4, -0.5F, -4));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
 	}
@@ -101,7 +98,7 @@ public class PlanternModel<T extends Plantern> extends FWHierarchicalModel<T> im
         bone.addOrReplaceChild("stem", CubeListBuilder.create(), PartPose.ZERO);
 
         PartDefinition frame = bone.addOrReplaceChild("frame", CubeListBuilder.create()
-                .texOffs(0, 35).addBox(-3, -15.25F, -3, 6, 7, 6, noDeform), PartPose.ZERO);
+                .texOffs(0, 35).addBox(-3, -15.25F, -3, 6, 7, 6), PartPose.ZERO);
 
         PartDefinition head = frame.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(0, -12.5F, 0));
         head.addOrReplaceChild("eyes", CubeListBuilder.create(), PartPose.ZERO);
@@ -133,16 +130,4 @@ public class PlanternModel<T extends Plantern> extends FWHierarchicalModel<T> im
 	}
 
     @Override public @NotNull ModelPart getHead() { return frame; }
-
-    @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        float partialTick = properties.partialTick();
-        float ageInTicks = properties.ageInTicks();
-        float limbSwing = properties.limbSwing();
-        float limbSwingAmount = properties.limbSwingAmount();
-        float bodyRot = properties.bodyRotation();
-        float bodyRotAmount = properties.bodyRotationAmount();
-        float fall = properties.fall();
-
-    }
 }

@@ -1,28 +1,38 @@
 package nokunami.floral_warfare.client.model.plants.basic;
 
+import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.SunShroomAnimation;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> {
-    private final ModelPart boneBig;
-    private final ModelPart headBig;
-    private final ModelPart capBig;
-    private final ModelPart boneSmall;
-    private final ModelPart headSmall;
-    private final ModelPart capSmall;
+    protected final ModelPart boneBig;
+    protected final ModelPart headBig;
+    protected final ModelPart headBlinkBig;
+    protected final ModelPart capBig;
+    protected final ModelPart boneSmall;
+    protected final ModelPart headSmall;
+    protected final ModelPart headBlinkSmall;
+    protected final ModelPart capSmall;
 
 	public SunShroomModel(ModelPart root) {
         super(root);
         boneBig = stemBase.getChild("boneBig");
         headBig = boneBig.getChild("headBig");
+        headBlinkBig = headBig.getChild("headBlinkBig");
         capBig = boneBig.getChild("capBig");
         boneSmall = stemBase.getChild("boneSmall");
         headSmall = boneSmall.getChild("headSmall");
+        headBlinkSmall = headSmall.getChild("headBlinkSmall");
         capSmall = boneSmall.getChild("capSmall");
 	}
 
@@ -33,12 +43,14 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
         PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
 
         PartDefinition boneBig = stemBase.addOrReplaceChild("boneBig", CubeListBuilder.create(), PartPose.ZERO);
-        boneBig.addOrReplaceChild("headBig", CubeListBuilder.create().texOffs(0, 19).addBox(-4, -8, -4, 8, 8, 8, new CubeDeformation(0)), PartPose.ZERO);
-        boneBig.addOrReplaceChild("capBig", CubeListBuilder.create().texOffs(0, 0).addBox(-6, -7, -6, 12, 7, 12, new CubeDeformation(0)), PartPose.offset(0, -7.5F, 0));
+        PartDefinition headBig = boneBig.addOrReplaceChild("headBig", CubeListBuilder.create().texOffs(0, 19).addBox(-4, -8, -4, 8, 8, 8), PartPose.ZERO);
+        headBig.addOrReplaceChild("headBlinkBig", CubeListBuilder.create().texOffs(32, 19).addBox(-4, -8, -4, 8, 8, 8), PartPose.ZERO);
+        boneBig.addOrReplaceChild("capBig", CubeListBuilder.create().texOffs(0, 0).addBox(-6, -7, -6, 12, 7, 12), PartPose.offset(0, -7.5F, 0));
 
         PartDefinition boneSmall = stemBase.addOrReplaceChild("boneSmall", CubeListBuilder.create(), PartPose.ZERO);
-        boneSmall.addOrReplaceChild("headSmall", CubeListBuilder.create().texOffs(0, 48).addBox(-3, -6, -3, 6, 6, 6, new CubeDeformation(0)), PartPose.ZERO);
-        boneSmall.addOrReplaceChild("capSmall", CubeListBuilder.create().texOffs(0, 35).addBox(-4, -5, -4, 8, 5, 8, new CubeDeformation(0)), PartPose.offset(0, -5.5F, 0));
+        PartDefinition headSmall = boneSmall.addOrReplaceChild("headSmall", CubeListBuilder.create().texOffs(0, 48).addBox(-3, -6, -3, 6, 6, 6), PartPose.ZERO);
+        headSmall.addOrReplaceChild("headBlinkSmall", CubeListBuilder.create().texOffs(24, 48).addBox(-3, -6, -3, 6, 6, 6), PartPose.ZERO);
+        boneSmall.addOrReplaceChild("capSmall", CubeListBuilder.create().texOffs(0, 35).addBox(-4, -5, -4, 8, 5, 8), PartPose.offset(0, -5.5F, 0));
 
         return LayerDefinition.create(meshdefinition, 64, 64);
 	}
@@ -68,14 +80,5 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
         animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks);
     }
 
-//    @Override
-//    public void resetPosRot(float partialTicks, T entity) {
-//        super.resetPosRot(partialTicks, entity);
-//        setZero(boneBig);
-//        setZero(headBig);
-//        setPart(capBig).pos(0, -7.5, 0);
-//        setZero(boneSmall);
-//        setZero(headSmall);
-//        setPart(capSmall).pos(0, -5.5, 0);
-//    }
+    @Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlinkBig, headBlinkSmall); }
 }

@@ -22,13 +22,14 @@ import org.jetbrains.annotations.NotNull;
 
 public class PuffSporeProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> SPORE_TYPE = SynchedEntityData.defineId(PuffSporeProjectile.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(PuffSporeProjectile.class, EntityDataSerializers.FLOAT);
+//    private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(PuffSporeProjectile.class, EntityDataSerializers.FLOAT);
     private boolean distanceBased;
 
     public PuffSporeProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    public static PuffSporeProjectile instance(BasePlant shooter, Level level) {
+    public static PuffSporeProjectile instance(BasePlant shooter, Level level, boolean distanceBased) {
         PuffSporeProjectile projectile = new PuffSporeProjectile(FWEntityTypes.Projectiles.SPORE.get(), level);
+        projectile.setDistanceBased(distanceBased);
         projectile.setPos(shooter.getX(), shooter.getEyeY() - 0.1, shooter.getZ());
         projectile.setOwner(shooter);
         return projectile;
@@ -44,32 +45,32 @@ public class PuffSporeProjectile extends AbstractPlantProjectile {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(SPORE_TYPE, 0);
-        entityData.define(DAMAGE, 0F);
+//        entityData.define(DAMAGE, 0F);
     }
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("SporeType", getSporeType());
-        tag.putFloat("BonusDamage", getBonusDamage());
-        tag.putBoolean("DistanceBased", getDistanceBased());
+//        tag.putFloat("BonusDamage", getBonusDamage());
+        tag.putBoolean("DistanceBased", isDistanceBased());
     }
 
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setSporeType(tag.getInt("SporeType"));
-        setBonusDamage(tag.getFloat("BonusDamage"));
+//        setBonusDamage(tag.getFloat("BonusDamage"));
         setDistanceBased(tag.getBoolean("DistanceBased"));
     }
 
     public int getSporeType() { return entityData.get(SPORE_TYPE); }
     public void setSporeType(int type) { entityData.set(SPORE_TYPE, type); }
 
-    public float getBonusDamage() { return entityData.get(DAMAGE); }
-    public void setBonusDamage(float bonus) { entityData.set(DAMAGE, bonus); }
+//    public float getBonusDamage() { return entityData.get(DAMAGE); }
+//    public void setBonusDamage(float bonus) { entityData.set(DAMAGE, bonus); }
 
-    public boolean getDistanceBased() { return distanceBased; }
+    public boolean isDistanceBased() { return distanceBased; }
     public void setDistanceBased(boolean b) { distanceBased = b; }
 
     public void setupProjectile(int type) {
@@ -90,7 +91,7 @@ public class PuffSporeProjectile extends AbstractPlantProjectile {
 
         setPos(position().add(getDeltaMovement()));
 
-        if (getBonusDamage() < 10 && getOwner() != null) setBonusDamage(getOwner().distanceTo(this) / 2);
+        if (isDistanceBased() && getBonusDamage() < 10 && getOwner() != null) setBonusDamage(getOwner().distanceTo(this) / 2);
 
         super.tick();
     }

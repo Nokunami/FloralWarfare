@@ -5,7 +5,10 @@ package nokunami.floral_warfare.client.model.plants.basic.baby;// Made with Bloc
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
@@ -15,6 +18,7 @@ import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
 
 import java.util.function.Supplier;
 
+import static nokunami.floral_warfare.client.model.ModelPartUtils.deformCube;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class BabyFirePeaModel<T extends FirePea> extends FirePeaModel<T> {
@@ -32,7 +36,7 @@ public class BabyFirePeaModel<T extends FirePea> extends FirePeaModel<T> {
 
 		PartDefinition backLeaf = getPart(partdefinition).backLeaf();
 		backLeaf.addOrReplaceChild("backLeaf1", justFeatures ? CubeListBuilder.create() : CubeListBuilder.create().texOffs(22, 5).addBox(-1.5F, -1, 0, 3, 1, 3), PartPose.offsetAndRotation(0, -3, 3, -0.7418F, 0, 0));
-		backLeaf.addOrReplaceChild("backFire", CubeListBuilder.create().texOffs(0, 16).mirror(justFeatures).addBox(-2.5F, -6, 0, 5, 7, 3, new CubeDeformation(0.25F)), PartPose.ZERO);
+		backLeaf.addOrReplaceChild("backFire", CubeListBuilder.create().texOffs(0, 27).addBox(-2.5F, -7, 0, 5, 8, 3, deformCube(0.25F)), PartPose.ZERO);
 		
 		return () -> LayerDefinition.create(meshdefinition, 64, 64);
 	}

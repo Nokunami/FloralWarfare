@@ -9,14 +9,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile2;
+import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-public class KernelProjectile extends AbstractLobbingProjectile2 {
+public class KernelProjectile extends AbstractLobbingProjectile {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.INT);
 
     public KernelProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
@@ -69,7 +69,8 @@ public class KernelProjectile extends AbstractLobbingProjectile2 {
             if (Mth.randomBetweenInclusive(random, 0, 10) == 10) setImpactSound(FWSounds.LANCER_IMPACT.get());
             else setImpactSound(FWSounds.BUTTER_IMPACT.get());
         }
-        setBaseDamage(getBaseDamage() + getButterAmount());
+        setBonusDamage(getButterAmount());
+        setBaseDamage(getBaseDamage()/* + getButterAmount()*/);
     }
 
     public int getButterAmount() { return this.entityData.get(BUTTER_AMOUNT); }

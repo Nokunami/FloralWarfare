@@ -1,14 +1,19 @@
 package nokunami.floral_warfare.common.effect;
 
+import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Iterator;
 import java.util.List;
 
 public class CurendulasBlessingsEffect extends MobEffect {
+    private int lastDuration = -1;
 
     public CurendulasBlessingsEffect() {
         super(MobEffectCategory.BENEFICIAL, 16755200);
@@ -21,19 +26,33 @@ public class CurendulasBlessingsEffect extends MobEffect {
 
     @Override
     public void applyEffectTick(@NotNull LivingEntity entity, int amp) {
-        if (entity.getHealth() < entity.getMaxHealth()) {
+        boolean b;
+        int k = 100 >> amp;
+        if (k > 0) b = lastDuration % k == 0;
+        else b = true;
+        if (b && entity.getHealth() < entity.getMaxHealth()) {
             entity.heal(1);
+        }
+        if (lastDuration == 1) {
+            Iterator<MobEffectInstance> itr = entity.getActiveEffectsMap().values().iterator();
+            while (itr.hasNext()) {
+                MobEffectInstance effect = itr.next();
+                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+                    entity.effectsDirty = true;
+                    if (!entity.level().isClientSide) {
+                        effect.getEffect().removeAttributeModifiers(entity, entity.getAttributes(), effect.getAmplifier());
+                        if (entity instanceof ServerPlayer player) player.connection.send(new ClientboundRemoveMobEffectPacket(player.getId(), effect.getEffect()));
+                    }
+                    itr.remove();
+                }
+            }
         }
     }
 
     @Override
     public boolean isDurationEffectTick(int duration, int amp) {
-        int k = 100 >> amp;
-        if (k > 0) {
-            return duration % k == 0;
-        } else {
-            return true;
-        }
+        lastDuration = duration;
+        return true;
     }
 
     @Override

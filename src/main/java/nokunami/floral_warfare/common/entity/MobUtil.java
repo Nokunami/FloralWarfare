@@ -1,10 +1,12 @@
 package nokunami.floral_warfare.common.entity;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -12,17 +14,26 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.entity.PartEntity;
+import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.api.common.IUpgradePlant;
+import nokunami.floral_warfare.common.block.PotInteraction;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.registries.FWEffects;
-import nokunami.floral_warfare.common.tag.FWDamageTags;
+import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
-import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
@@ -154,20 +165,28 @@ public class MobUtil {
                 || mob.getTarget() instanceof AbstractPlant);
     }
 
+    public static boolean isPlayerFriendly(Entity entity, Player player) {
+        return player.getTeam() == null || player.isAlliedTo(entity);
+    }
+
     public static boolean isNotHypnotized(LivingEntity entity) {
         return !entity.hasEffect(FWEffects.HYPNOTIZED.get());
     }
 
     public static boolean isValidAttackTarget(Entity me, Entity attacker) {
-        return attacker instanceof Mob t
-                && t.getTarget() != null
-                && t.getTarget() == me
+        return attacker instanceof Mob mob
+                && mob.getTarget() != null
+                && mob.getTarget() == me
                 || (
                         me instanceof Mob at
                         && at.getTarget() == attacker
                     )
-                || me instanceof Mob mob
-                && mob.getTarget() == attacker;
+                || me instanceof Mob tamedMob
+                && tamedMob.getTarget() == attacker;
+    }
+
+    public static boolean isRequestingSun(Entity entity) {
+        return entity instanceof ISolarPower sp && sp.requestForSun();
     }
 
     // ------ [ INTERACTION ]
@@ -210,7 +229,88 @@ public class MobUtil {
                         && mob.getTarget() == target
                     )
                 || isValidAttackTarget(attacker, target)
-                || target instanceof AbstractBrainMuncher;
+                || target instanceof AbstractBrainMuncher
+                || isPartEntity(attacker, target);
+    }
+
+    public static boolean isPartEntity(Entity attacker, Entity target) {
+        return target instanceof PartEntity<?> partEntity
+                && partEntity.getParent() != null
+                && partEntity.getParent() instanceof Mob mob
+                && isValidAttackTarget(attacker, mob);
+    }
+
+    public static int getSunCost(Entity entity) {
+        if (entity instanceof AbstractPlant plant) return plant.getSunCost();
+        return 0;
+    }
+
+    public static boolean isPlantableOn(Entity entity, BlockState state, BlockPos pos, BlockPos spawnPos, ItemStack stack) {
+        loadPacketData(entity, stack.getOrCreateTag());
+        if (entity instanceof AbstractPlant plant) return plant.isPlantableOn(plant.level(), spawnPos, state, state.getCollisionShape(plant.level(), pos));
+        return false;
+    }
+    public static boolean isPottableOn(Entity entity, Map<Item, PotInteraction> interactionMap, ItemStack stack) {
+        loadPacketData(entity, stack.getOrCreateTag());
+        if (entity instanceof AbstractPlant plant) return plant.isPottableOn(interactionMap);
+        return false;
+    }
+
+    public static boolean checkForSpace(Entity entity) {
+        if (entity != null) {
+            var list = entity.level().getEntitiesOfClass(AbstractPlant.class, entity.getBoundingBox());
+            return list.isEmpty();
+        }
+        return false;
+    }
+
+    public static void playPlantingSound(Entity entity) {
+        if (entity instanceof AbstractPlant plant) {
+            plant.playSound(plant.getPacketSound(), 0.5F, 1);
+        }
+    }
+
+    public static void loadPacketData(Entity entity, CompoundTag tag) {
+        if (entity instanceof AbstractPlant plant && tag.contains("ModifiedPacket")) {
+            plant.loadFromPacketTag(tag);
+        }
+    }
+
+    public static void setPotBeforePlanting(Entity entity, BlockPos pos) {
+        if (entity instanceof AbstractPlant plant) {
+            plant.setPotPos(pos);
+            if (plant.isOrderedToSit()) plant.sit(false);
+        }
+    }
+
+    public static int getSeedPacketCooldown(Entity entity) {
+        return entity instanceof AbstractPlant plant ? plant.getPacketCooldown() : 0;
+    }
+
+    public static boolean isAnUpgradePlant(Entity upgrade) {
+        return upgrade instanceof IUpgradePlant;
+    }
+
+    public static boolean isPacketModified(ItemStack stack) {
+        return stack.getOrCreateTag().contains("ModifiedPacket");
+    }
+
+    public static boolean isPlantUpgradable(Entity upgrade, Entity target) {
+        return upgrade instanceof IUpgradePlant upgradePlant && target instanceof AbstractPlant abstractPlant
+                && upgradePlant.getPreUpgradePlant() == abstractPlant.getType();
+    }
+
+    public static InteractionResult upgradeFailedMsg(Player player, Entity upgrade, int i) {
+        if (upgrade instanceof IUpgradePlant plant)
+            plant.upgradeFailedMsg(player, i);
+        player.level().playSound(null, player.blockPosition(), FWSounds.BUZZER.get(), SoundSource.PLAYERS, 0.5F, 1);
+        return InteractionResult.CONSUME;
+    }
+
+    public static void convertPlant(Entity upgrade, Entity target) {
+        if (upgrade instanceof IUpgradePlant && target instanceof AbstractPlant plant) {
+            plant.convertPlant(upgrade.getType(), true);
+        }
     }
 
     // ------ [ MISC ]
@@ -223,37 +323,6 @@ public class MobUtil {
     public static void tamedStat(AbstractPlant plant, Attribute attribute, double value, double tamedValue) {
         attributeUtil(plant, attribute).modify(plant.isTamed() ? tamedValue : value);
     }
-
-//    public static double getAttributeValue(Entity entity, Supplier<Attribute> attribute) {
-//        return getAttributeValue(entity, attribute.get());
-//    }
-
-//    public static double getAttributeValue(Entity entity, Attribute attribute) {
-//        var attributeInst = getAttributeInstance(entity, attribute);
-//        return attributeInst != null ? attributeInst.getValue() : 0;
-//    }
-
-//    public static double getAttributeBaseValue(Entity entity, Supplier<Attribute> attribute) {
-//        return getAttributeBaseValue(entity, attribute.get());
-//    }
-
-//    public static double getAttributeBaseValue(Entity entity, Attribute attribute) {
-//        return entity instanceof LivingEntity living ? living.getAttributeBaseValue(attribute) : 0;
-//    }
-
-//    public static void changeAttribute(Entity entity, Supplier<Attribute> attribute, double value) {
-//        changeAttribute(entity, attribute.get(), value);
-//    }
-
-//    public static void changeAttribute(Entity entity, Attribute attribute, double value) {
-//        var attributeInst = getAttributeInstance(entity, attribute);
-//        if (attributeInst != null) attributeInst.setBaseValue(value);
-//    }
-
-//    @Nullable
-//    public static AttributeInstance getAttributeInstance(Entity entity, Attribute attribute) {
-//        return entity instanceof LivingEntity living && living.getAttribute(attribute) != null ? living.getAttribute(attribute) : null;
-//    }
 
     public static class AttributeUtil {
         Entity entity;
@@ -298,9 +367,26 @@ public class MobUtil {
         return plant.getHealth() < (plant.getMaxHealth() * percent);
     }
 
-    public static boolean projectileDespawnAnd(Entity entity, Entity projectile, double range) {
-        return entity instanceof Mob mob && mob.getTarget() == null && projectile.distanceTo(entity) > range;
+//    public static boolean projectileDespawnAnd(Entity entity, Entity projectile, double range) {
+//        return projectileDespawnAnd(entity, projectile, range, 256);
+//    }
+//
+//    public static boolean projectileDespawnAnd(Entity entity, Entity projectile, double min, double max) {
+//        return entity instanceof Mob mob && mob.getTarget() == null && projectile.distanceTo(entity) > min
+//                || projectile.distanceToSqr(entity) > max;
+//    }
+
+    public static boolean projectileDespawnAnd(Entity entity, AbstractPlantProjectile projectile, double min, double max) {
+        var spawnPos = projectile.getSpawnPos();
+        return entity instanceof Mob mob && mob.getTarget() == null && projectile.distanceTo(entity) > min
+                || spawnPos != null && Math.sqrt(projectile.distanceToSqr(spawnPos.x, spawnPos.y, spawnPos.z)) > max;
     }
+
+//    public static boolean projectileDespawnAnd(Entity entity, Entity projectile, double range) {
+//        return entity instanceof Mob mob && mob.getTarget() == null || projectile.distanceTo(entity) > range
+//                || projectile instanceof AbstractPlantProjectile plantProjectile
+//                && projectile.distanceToSqr(plantProjectile.getSpawnPos().x, plantProjectile.getSpawnPos().y, plantProjectile.getSpawnPos().z) > range;
+//    }
 
     public static class EffectUtil {
         Entity entity;
@@ -319,6 +405,21 @@ public class MobUtil {
         }
 
         LivingEntity getEntity() { return (LivingEntity) entity; }
+
+        public void add() {
+            add(0, 0);
+        }
+        public void add(int duration, int level) {
+            add(duration, level, false, true);
+        }
+        public void add(int duration, int level, boolean ambient, boolean visible) {
+            add(duration, level, ambient, visible, visible);
+        }
+        public void add(int duration, int level, boolean ambient, boolean visible, boolean showIcon) {
+            if (getEntity() != null) {
+                getEntity().addEffect(new MobEffectInstance(effect, duration, level, ambient, visible, showIcon));
+            }
+        }
 
         public void increment() { increment(-1, -1); }
         public void increment(int min, int max) {
@@ -351,165 +452,52 @@ public class MobUtil {
             if (getEntity() != null && getEntity().getEffect(effect) != null)
                 getEntity().removeEffect(effect);
         }
+
+        public int getAmp() {
+            if (getEntity() != null) {
+                var inst = getEntity().getEffect(effect);
+                if (inst != null) return inst.getAmplifier();
+            }
+            return 0;
+        }
     }
 
-    public static int getSunFromPlant(Entity entity) {
-        if (entity instanceof AbstractPlant plant) return plant.getSunCost();
-        return 0;
+    public static void levelPlaySound(Level level, BlockPos pos, Supplier<SoundEvent> sound, SoundSource source, float vol, float pitch) {
+        levelPlaySound(level, pos.getX(), pos.getY(), pos.getZ(), sound.get(), source, vol, pitch);
+    }
+    public static void levelPlaySound(Level level, BlockPos pos, SoundEvent sound, SoundSource source, float vol, float pitch) {
+        levelPlaySound(level, pos.getX(), pos.getY(), pos.getZ(), sound, source, vol, pitch);
     }
 
-    public static boolean isPlantableOn(Entity entity, BlockState state, BlockPos pos, BlockPos spawnPos) {
-        if (entity instanceof AbstractPlant plant) return plant.isPlantableOn(plant.level(), spawnPos, state, state.getCollisionShape(plant.level(), pos));
+    public static void levelPlaySound(Level level, double pX, double pY, double pZ, Supplier<SoundEvent> sound, SoundSource source, float vol, float pitch) {
+        levelPlaySound(level, pX, pY, pZ, sound.get(), source, vol, pitch);
+    }
+    public static void levelPlaySound(Level level, double pX, double pY, double pZ, SoundEvent sound, SoundSource source, float vol, float pitch) {
+        level.playSound(null, pX, pY, pZ, sound, source, vol, pitch);
+    }
+
+//    public static int adjustedTickDelay(int pAdjustment) {
+//        return this.requiresUpdateEveryTick() ? pAdjustment : reducedTickDelay(pAdjustment);
+//    }
+
+    public static boolean playerInstaBuild(Entity entity) {
+        if (entity instanceof Player player)
+            return player.getAbilities().instabuild;
         return false;
     }
 
-    public static boolean weakTO(@NotNull AbstractPlant plant, DamageSource source) {
-        return (plant.getType().is(FWEntityTypeTags.FILA_MINT) && source.is(FWDamageTags.FILA_MINT_WEAK) && !(source.is(FWDamageTags.FILA_MINT_IMMUNE) || source.is(FWDamageTags.FILA_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.REINFORCE_MINT) && source.is(FWDamageTags.REINFORCE_MINT_WEAK) && !(source.is(FWDamageTags.REINFORCE_MINT_IMMUNE) || source.is(FWDamageTags.REINFORCE_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.BOMBARD_MINT) && source.is(FWDamageTags.BOMBARD_MINT_WEAK) && !(source.is(FWDamageTags.BOMBARD_MINT_IMMUNE) || source.is(FWDamageTags.BOMBARD_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.ARMA_MINT) && source.is(FWDamageTags.ARMA_MINT_WEAK) && !(source.is(FWDamageTags.ARMA_MINT_IMMUNE) || source.is(FWDamageTags.ARMA_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.CONTAIN_MINT) && source.is(FWDamageTags.CONTAIN_MINT_WEAK) && !(source.is(FWDamageTags.CONTAIN_MINT_IMMUNE) || source.is(FWDamageTags.CONTAIN_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.SPEAR_MINT) && source.is(FWDamageTags.SPEAR_MINT_WEAK) && !(source.is(FWDamageTags.SPEAR_MINT_IMMUNE) || source.is(FWDamageTags.SPEAR_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.PEPPER_MINT) && source.is(FWDamageTags.PEPPER_MINT_WEAK) && !(source.is(FWDamageTags.PEPPER_MINT_IMMUNE) || source.is(FWDamageTags.PEPPER_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.ENCHANT_MINT) && source.is(FWDamageTags.ENCHANT_MINT_WEAK) && !(source.is(FWDamageTags.ENCHANT_MINT_IMMUNE) || source.is(FWDamageTags.ENCHANT_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.WINTER_MINT) && source.is(FWDamageTags.WINTER_MINT_WEAK) && !(source.is(FWDamageTags.WINTER_MINT_IMMUNE) || source.is(FWDamageTags.WINTER_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.APPEASE_MINT) && source.is(FWDamageTags.APPEASE_MINT_WEAK) && !(source.is(FWDamageTags.APPEASE_MINT_IMMUNE) || source.is(FWDamageTags.APPEASE_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.AIL_MINT) && source.is(FWDamageTags.AIL_MINT_WEAK) && !(source.is(FWDamageTags.AIL_MINT_IMMUNE) || source.is(FWDamageTags.AIL_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.ENFORCE_MINT) && source.is(FWDamageTags.ENFORCE_MINT_WEAK) && !(source.is(FWDamageTags.ENFORCE_MINT_IMMUNE) || source.is(FWDamageTags.ENFORCE_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.CONCEAL_MINT) && source.is(FWDamageTags.CONCEAL_MINT_WEAK) && !(source.is(FWDamageTags.CONCEAL_MINT_IMMUNE) || source.is(FWDamageTags.CONCEAL_MINT_RESIST))) ||
-                (plant.getType().is(FWEntityTypeTags.ENLIGHTEN_MINT) && source.is(FWDamageTags.ENLIGHTEN_MINT_WEAK) && !(source.is(FWDamageTags.ENLIGHTEN_MINT_IMMUNE) || source.is(FWDamageTags.ENLIGHTEN_MINT_RESIST)));
-    }
-    public static boolean resistTO(@NotNull AbstractPlant plant, DamageSource source) {
-        return (plant.getType().is(FWEntityTypeTags.FILA_MINT) && source.is(FWDamageTags.FILA_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.REINFORCE_MINT) && source.is(FWDamageTags.REINFORCE_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.BOMBARD_MINT) && source.is(FWDamageTags.BOMBARD_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.ARMA_MINT) && source.is(FWDamageTags.ARMA_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.CONTAIN_MINT) && source.is(FWDamageTags.CONTAIN_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.SPEAR_MINT) && source.is(FWDamageTags.SPEAR_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.PEPPER_MINT) && source.is(FWDamageTags.PEPPER_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.ENCHANT_MINT) && source.is(FWDamageTags.ENCHANT_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.WINTER_MINT) && source.is(FWDamageTags.WINTER_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.APPEASE_MINT) && source.is(FWDamageTags.APPEASE_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.AIL_MINT) && source.is(FWDamageTags.AIL_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.ENFORCE_MINT) && source.is(FWDamageTags.ENFORCE_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.CONCEAL_MINT) && source.is(FWDamageTags.CONCEAL_MINT_RESIST)) ||
-                (plant.getType().is(FWEntityTypeTags.ENLIGHTEN_MINT) && source.is(FWDamageTags.ENLIGHTEN_MINT_RESIST));
-    }
-    public static boolean immuneTO(@NotNull AbstractPlant plant, DamageSource source) {
-        return (source.is(FWDamageTags.PLANT_IMMUNE) ||
-                plant.getType().is(FWEntityTypeTags.FILA_MINT) && source.is(FWDamageTags.FILA_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.REINFORCE_MINT) && source.is(FWDamageTags.REINFORCE_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.BOMBARD_MINT) && source.is(FWDamageTags.BOMBARD_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.ARMA_MINT) && source.is(FWDamageTags.ARMA_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.CONTAIN_MINT) && source.is(FWDamageTags.CONTAIN_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.SPEAR_MINT) && source.is(FWDamageTags.SPEAR_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.PEPPER_MINT) && source.is(FWDamageTags.PEPPER_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.ENCHANT_MINT) && source.is(FWDamageTags.ENCHANT_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.WINTER_MINT) && source.is(FWDamageTags.WINTER_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.APPEASE_MINT) && source.is(FWDamageTags.APPEASE_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.AIL_MINT) && source.is(FWDamageTags.AIL_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.ENFORCE_MINT) && source.is(FWDamageTags.ENFORCE_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.CONCEAL_MINT) && source.is(FWDamageTags.CONCEAL_MINT_IMMUNE)) ||
-                (plant.getType().is(FWEntityTypeTags.ENLIGHTEN_MINT) && source.is(FWDamageTags.ENLIGHTEN_MINT_IMMUNE));
+    public static boolean isPlantSwooned(Entity entity) {
+        return entity instanceof AbstractPlant plant && !plant.isPlantAlive();
     }
 
-    public static Component plantFam(EntityType<?> type) {
-        return Component.translatableWithFallback("tag.entity_type.floral_warfare." + famTLid(type), famBackupTL(type)).withStyle(famColor(type)).withStyle(ChatFormatting.BOLD);
+    public static int reducedTickDelay(int reduction) {
+        return Mth.positiveCeilDiv(reduction, 2);
     }
 
-    public static String famTLid(EntityType<?> type) {
-        if (type.is(FWEntityTypeTags.FILA_MINT))
-            return "fila_mint_plants";
-        if (type.is(FWEntityTypeTags.REINFORCE_MINT))
-            return "reinforce_mint_plants";
-        if (type.is(FWEntityTypeTags.BOMBARD_MINT))
-            return "bombard_mint_plants";
-        if (type.is(FWEntityTypeTags.ARMA_MINT))
-            return "arma_mint_plants";
-        if (type.is(FWEntityTypeTags.CONTAIN_MINT))
-            return "contain_mint_plants";
-        if (type.is(FWEntityTypeTags.SPEAR_MINT))
-            return "spear_mint_plants";
-        if (type.is(FWEntityTypeTags.PEPPER_MINT))
-            return "pepper_mint_plants";
-        if (type.is(FWEntityTypeTags.ENCHANT_MINT))
-            return "enchant_mint_plants";
-        if (type.is(FWEntityTypeTags.WINTER_MINT))
-            return "winter_mint_plants";
-        if (type.is(FWEntityTypeTags.APPEASE_MINT))
-            return "appease_mint_plants";
-        if (type.is(FWEntityTypeTags.AIL_MINT))
-            return "ail_mint_plants";
-        if (type.is(FWEntityTypeTags.ENFORCE_MINT))
-            return "enforce_mint_plants";
-        if (type.is(FWEntityTypeTags.CONCEAL_MINT))
-            return "conceal_mint_plants";
-        if (type.is(FWEntityTypeTags.ENLIGHTEN_MINT))
-            return "enlighten_mint_plants";
-        return "none";
-    }
-
-    private static String famBackupTL(EntityType<?> type) {
-        if (type.is(FWEntityTypeTags.FILA_MINT))
-            return "Fila-mint";
-        if (type.is(FWEntityTypeTags.REINFORCE_MINT))
-            return "Reinforce-mint";
-        if (type.is(FWEntityTypeTags.BOMBARD_MINT))
-            return "Bombard-mint";
-        if (type.is(FWEntityTypeTags.ARMA_MINT))
-            return "Arma-mint";
-        if (type.is(FWEntityTypeTags.CONTAIN_MINT))
-            return "Contain-mint";
-        if (type.is(FWEntityTypeTags.SPEAR_MINT))
-            return "Spear-mint";
-        if (type.is(FWEntityTypeTags.PEPPER_MINT))
-            return "Pepper-mint";
-        if (type.is(FWEntityTypeTags.ENCHANT_MINT))
-            return "Enchant-mint";
-        if (type.is(FWEntityTypeTags.WINTER_MINT))
-            return "Winter-mint";
-        if (type.is(FWEntityTypeTags.APPEASE_MINT))
-            return "Appease-mint";
-        if (type.is(FWEntityTypeTags.AIL_MINT))
-            return "Ail-mint";
-        if (type.is(FWEntityTypeTags.ENFORCE_MINT))
-            return "Enforce-mint";
-        if (type.is(FWEntityTypeTags.CONCEAL_MINT))
-            return "Conceal-mint";
-        if (type.is(FWEntityTypeTags.ENLIGHTEN_MINT))
-            return "Enlighten-mint";
-        return "None";
-    }
-
-    private static ChatFormatting famColor(EntityType<?> type) {
-        if (type.is(FWEntityTypeTags.FILA_MINT))
-            return ChatFormatting.AQUA;
-        if (type.is(FWEntityTypeTags.REINFORCE_MINT))
-            return ChatFormatting.GOLD;
-        if (type.is(FWEntityTypeTags.BOMBARD_MINT))
-            return ChatFormatting.GOLD;
-        if (type.is(FWEntityTypeTags.ARMA_MINT))
-            return ChatFormatting.DARK_RED;
-        if (type.is(FWEntityTypeTags.CONTAIN_MINT))
-            return ChatFormatting.GRAY;
-        if (type.is(FWEntityTypeTags.SPEAR_MINT))
-            return ChatFormatting.DARK_GRAY;
-        if (type.is(FWEntityTypeTags.PEPPER_MINT))
-            return ChatFormatting.RED;
-        if (type.is(FWEntityTypeTags.ENCHANT_MINT))
-            return ChatFormatting.LIGHT_PURPLE;
-        if (type.is(FWEntityTypeTags.WINTER_MINT))
-            return ChatFormatting.BLUE;
-        if (type.is(FWEntityTypeTags.APPEASE_MINT))
-            return ChatFormatting.GREEN;
-        if (type.is(FWEntityTypeTags.AIL_MINT))
-            return ChatFormatting.DARK_PURPLE;
-        if (type.is(FWEntityTypeTags.ENFORCE_MINT))
-            return ChatFormatting.DARK_GREEN;
-        if (type.is(FWEntityTypeTags.CONCEAL_MINT))
-            return ChatFormatting.DARK_PURPLE;
-        if (type.is(FWEntityTypeTags.ENLIGHTEN_MINT))
-            return ChatFormatting.YELLOW;
-        return ChatFormatting.GRAY;
+    public static AttributeSupplier.Builder defaultPlantAttributes() {
+        return LivingEntity.createLivingAttributes()
+                .add(Attributes.FOLLOW_RANGE, 16.0D)
+                .add(Attributes.ATTACK_KNOCKBACK)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 }

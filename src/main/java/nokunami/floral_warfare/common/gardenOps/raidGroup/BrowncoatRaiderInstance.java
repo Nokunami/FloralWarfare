@@ -9,15 +9,15 @@ import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import java.util.function.Supplier;
 
 public class BrowncoatRaiderInstance extends AbstractRaiderInstance {
-    Item hat;
+    Supplier<Item> hat;
 
     public BrowncoatRaiderInstance(Supplier<EntityType<? extends AbstractBrainMuncher>> raider, int cost, int minWaveToAppear, Supplier<Item> helmet) {
         super(raider, cost, minWaveToAppear);
-        hat = helmet.get();
+        hat = helmet;
     }
 
     @Override
     protected void addEquipmentToZombie(AbstractBrainMuncher zombie) {
-        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(hat));
+        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(hat.get()));
     }
 }

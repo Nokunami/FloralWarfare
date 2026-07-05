@@ -8,10 +8,8 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
-import nokunami.floral_warfare.common.network.client.ParticleS2CPacket;
-import nokunami.floral_warfare.common.network.client.PlantHidingS2CPacket;
-import nokunami.floral_warfare.common.network.client.RaidBarUpdateS2CPacket;
-import nokunami.floral_warfare.common.network.client.SolarBankS2CPacket;
+import nokunami.floral_warfare.common.network.client.*;
+import nokunami.floral_warfare.common.network.server.GatherAlmanacToolTipC2SPacket;
 
 import java.util.Optional;
 
@@ -31,6 +29,9 @@ public class FWNet {
         INSTANCE.registerMessage(netId(), RaidBarUpdateS2CPacket.class, RaidBarUpdateS2CPacket::toBytes, RaidBarUpdateS2CPacket::new, RaidBarUpdateS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         INSTANCE.registerMessage(netId(), PlantHidingS2CPacket.class, PlantHidingS2CPacket::toBytes, PlantHidingS2CPacket::new, PlantHidingS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         INSTANCE.registerMessage(netId(), SolarBankS2CPacket.class, SolarBankS2CPacket::toBytes, SolarBankS2CPacket::new, SolarBankS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        INSTANCE.registerMessage(netId(), GatherAlmanacToolTipC2SPacket.class, GatherAlmanacToolTipC2SPacket::toBytes, GatherAlmanacToolTipC2SPacket::new, GatherAlmanacToolTipC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        INSTANCE.registerMessage(netId(), GatherAlmanacToolTipS2CPacket.class, GatherAlmanacToolTipS2CPacket::toBytes, GatherAlmanacToolTipS2CPacket::new, GatherAlmanacToolTipS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+//        INSTANCE.registerMessage(netId(), GatherBlockEntityAlmanacToolTipC2SPacket.class, GatherBlockEntityAlmanacToolTipC2SPacket::toBytes, GatherBlockEntityAlmanacToolTipC2SPacket::new, GatherBlockEntityAlmanacToolTipC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
 
     public static <MSG> void sendTo(Player player, MSG msg) {

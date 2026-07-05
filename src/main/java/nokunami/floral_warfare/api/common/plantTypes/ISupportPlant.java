@@ -16,21 +16,21 @@ public interface ISupportPlant extends ISolarPower, IPlantAction {
 
     void setSupportState(boolean state);
 
-    List<LivingEntity> getSearchTarget();
+    @Deprecated default List<LivingEntity> getSearchTarget() { return List.of(); }
 
     LivingEntity getSupportTarget();
 
     void setSupportTarget(LivingEntity healingTarget);
 
-    boolean targetsForHeal();
+    @Deprecated default boolean targetsForHeal() { return false; }
 
-    boolean targetsForEffect();
+    @Deprecated default boolean targetsForEffect() { return false; }
 
-    boolean targetsForRevive();
+    @Deprecated default boolean targetsForRevive() { return false; }
 
-    void healTargets();
+    @Deprecated default void healTargets() { }
 
-    void effectTargets();
+    @Deprecated default void effectTargets() { }
 
-    void reviveTargets();
+    @Deprecated default void reviveTargets() { }
 }

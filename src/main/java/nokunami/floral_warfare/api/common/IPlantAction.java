@@ -5,6 +5,12 @@ import nokunami.floral_warfare.common.entity.ActionConfig;
 
 public interface IPlantAction {
 
+    boolean isAct();
+    void setAct(boolean b);
+
+    float getActTick();
+    void setActTick(float tick);
+
     /**
      * Configuration for goal actions.
      */
@@ -12,7 +18,8 @@ public interface IPlantAction {
 
     default boolean repeatActionAnim() { return actConfig().repeatAnim(); }
 
-    default int getDefaultDelay() { return actConfig().actionInterval(); }
+    default int getDefaultDelay() { return getStartAnimDelay() > actConfig().actionInterval() ? getStartAnimDelay() + 2 : actConfig().actionInterval(); }
+//    default int getDefaultDelay() { return actConfig().actionInterval(); }
 
     default int getStartAnimDelay() { return getPreAnimDelay() + getPostAnimDelay(); }
     default int getPreAnimDelay() { return actConfig().preActionDelay(); }
@@ -24,7 +31,7 @@ public interface IPlantAction {
      * @param target used for attacking actions
      * @return Whether goal should run
      */
-    boolean canUseActionGoal(Entity target);
+    @Deprecated default boolean canUseActionGoal(Entity target) { return false; }
 
     // ----- [FUNCTIONS]
 
@@ -44,7 +51,7 @@ public interface IPlantAction {
     void preAction();
 
     /**
-     * Fires when the specified {@link ActionConfig#animDelay()} has been reached.
+     * Fires when the specified {@link IPlantAction#getStartAnimDelay()} has been reached.
      */
     void performAction(double damage);
 
@@ -56,5 +63,5 @@ public interface IPlantAction {
     /**
      * Fires when at the end of a action cycle.
      */
-    void invalidateAction();
+    void resetAction();
 }

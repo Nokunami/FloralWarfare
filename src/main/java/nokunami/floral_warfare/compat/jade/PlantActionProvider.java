@@ -50,7 +50,7 @@ public enum PlantActionProvider implements IEntityComponentProvider {
                     }
                 }
 //                if (sunProducer && !((ISunProducer) plant).isProducingSun()) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.sun_production_paused", "Sun Production Paused"));
-                if (bombardMint && ((IExplodingPlant) plant).getExplosionCooldown() > 0) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.explosion_cooldown", "Explosion Cooldown: %s", Math.round((float) ((IExplodingPlant) plant).getExplosionCooldown() / 20)));
+//                if (bombardMint && ((IExplodingPlant) plant).getExplosionCooldown() > 0) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.explosion_cooldown", "Explosion Cooldown: %s", Math.round((float) ((IExplodingPlant) plant).getExplosionCooldown() / 20)));
                 if (support && !((ISupportPlant) plant).getSupportState()) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.support_state", "Not Supporting (Idle)"));
             }
         }

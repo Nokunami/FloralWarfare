@@ -13,7 +13,7 @@ import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
@@ -22,6 +22,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
+
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 
 public class FumeShroom extends AbstractRangedShroom {
 
@@ -33,8 +35,10 @@ public class FumeShroom extends AbstractRangedShroom {
         return super.getDimensions(pose);
     }
 
-    @Override public void attackingGoals() { goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
-            .range(8, getFollowRange())));
+    @Override public void attackingGoals() {
+//        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
+//            .range(8, getFollowRange())));
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(8, getFollowRange())));
     }
 
     @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.4F; }
@@ -79,8 +83,9 @@ public class FumeShroom extends AbstractRangedShroom {
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig(this)
-                .action(30, 10, 16);
+        return super.actConfig()
+                .action(30, 10, 16)
+                ;
     }
 
     @Override

@@ -27,6 +27,8 @@ base {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+    withJavadocJar()
 }
 
 minecraft {
@@ -128,7 +130,19 @@ repositories {
     // flatDir {
     //     dir 'libs'
     // }
-    maven { url = "https://api.modrinth.com/maven" }
+//    maven { url = "https://api.modrinth.com/maven" }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        forRepositories(fg.repository) // Only add this if you're using ForgeGradle, otherwise remove this line
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
     maven { url = "https://cursemaven.com" }
     maven {
         name = 'GeckoLib'
@@ -167,7 +181,12 @@ dependencies {
 
     implementation fg.deobf("maven.modrinth:modernfix:${modernfix_version}")
     implementation fg.deobf("maven.modrinth:jade:${jade_version}")
+
     implementation fg.deobf("maven.modrinth:smartbrainlib:${smartbrainlib}")
+    implementation fg.deobf("maven.modrinth:fzzy-config:${fzzy_config}")
+//    implementation fg.deobf("maven.modrinth:kotlin-for-forge:${kotlin}")
+    implementation fg.deobf("maven.modrinth:ordsPcFz:${kotlin}")
+
     implementation fg.deobf("maven.modrinth:obsidianui:${obsidianui_version}")
     implementation fg.deobf("maven.modrinth:elysium-api:${elysium_version}")
     implementation fg.deobf("maven.modrinth:villainous-horde-manager:${villainous_horde_manager_version}")
@@ -225,7 +244,6 @@ tasks.named('jar', Jar).configure {
                     "Implementation-Vendor"   : mod_authors,
                     "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")])
     }
-
     // This is the preferred method to reobfuscate your jar file
     finalizedBy 'reobfJar'
 }

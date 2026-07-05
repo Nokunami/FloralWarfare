@@ -6,6 +6,7 @@ import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.projectile.straight.FrozenPeaProjectile;
 
 public class SnowPea extends AbstractPeashooter {
 
@@ -20,5 +21,11 @@ public class SnowPea extends AbstractPeashooter {
         return super.plantProperties()
                 .packet(PlantSunCost.snowPea, PacketCooldown.snowPea)
                 .visuallyShake(false);
+    }
+
+    @Override
+    public void performAction(double damage) {
+        broadcastSyncedActionsEvent();
+        FrozenPeaProjectile.defaultPea(this, level(), damage);
     }
 }

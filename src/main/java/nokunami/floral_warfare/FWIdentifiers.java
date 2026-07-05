@@ -40,6 +40,9 @@ public class FWIdentifiers {
 
     public static class Interaction {
         public static String occupiedPot = block("pot.occupied");
+        public static String upgradePlant = entity("upgrade_plant_mismatch");
+        public static String cobCannonFailedUpgrade = entity("cob_cannon_upgrade_failed");
+        public static String upgradeFailedLevel = entity("insufficeint_exp_upgrade_failed");
     }
 
     public static class Event {
@@ -61,6 +64,7 @@ public class FWIdentifiers {
     }
 
     public static class ItemDescriptions {
+        public static String sunCost = item("packet.sun_cost");
         public static String plantCosmetic = item(".cosmetic_type");
         public static String sunPouchCount = item(".sun_pouch.sun_count");
         public static String sunPouchCount_ = item(".sun_pouch.sun_count_");
@@ -79,8 +83,17 @@ public class FWIdentifiers {
         public static String bombardMintCooldown = entity("bombard_mint_cooldown");
     }
 
+    public static class AlmanacTooltip {
+        public static String health = almanacTt("health");
+        public static String healthDev = almanacTt("health_dev");
+        public static String absorption = almanacTt("absorption_amount");
+        public static String experience = almanacTt("level");
+        public static String actDelay = almanacTt("level");
+    }
+
     static String entity(String path) { return "entity." + FWID + "." + path; }
     static String tab(String path) { return "itemGroup." + FWID + "." + path; }
     static String item(String path) { return "item." + FWID + "." + path; }
     static String block(String path) { return "block." + FWID + "." + path; }
+    static String almanacTt(String path) { return "almanac_tooltip." + FWID + "." + path; }
 }

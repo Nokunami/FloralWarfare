@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -57,7 +58,6 @@ public abstract class AbstractPotBlock extends Block {
     }
 
     public static void setOccupied(AbstractPlant plant, Level level, boolean occupied) {
-//        var pos = plant.blockPosition();
         if (plant.isPotted() && plant.getPotPos().isPresent()) {
             var pos = new BlockPos(plant.getPotPos().get());
             var state = level.getBlockState(pos);
@@ -67,15 +67,27 @@ public abstract class AbstractPotBlock extends Block {
         }
     }
 
-    public static boolean isOccupied(AbstractPlant plant, Level level, boolean occupied) {
-        if (plant.isPotted() && plant.getPotPos().isPresent()) {
-            var pos = new BlockPos(plant.getPotPos().get());
-            var state = level.getBlockState(pos);
-            if (state.getBlock() instanceof AbstractPotBlock) {
-                return state.getValue(OCCUPIED);
-            }
+    public static boolean isOccupied(AbstractPlant plant, Level level) {
+        var pos = plant.blockPosition();
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof AbstractPotBlock) {
+            return state.getValue(OCCUPIED);
         }
         return false;
+    }
+
+    public static Map<Item, PotInteraction> getPotType(AbstractPlant plant, Level level) {
+        var pos = plant.blockPosition();
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof AbstractPotBlock pot) {
+            return pot.getInteractions();
+        }
+        return null;
+    }
+
+    @Override public @Nullable PushReaction getPistonPushReaction(BlockState state) {
+//        state.setValue(OCCUPIED, false);
+        return PushReaction.NORMAL;
     }
 
     @Override
@@ -100,6 +112,8 @@ public abstract class AbstractPotBlock extends Block {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
+    public Map<Item, PotInteraction> getInteractions() { return interactions; }
+
     @Override
     public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
         ItemStack itemstack = player.getItemInHand(hand);
@@ -113,14 +127,10 @@ public abstract class AbstractPotBlock extends Block {
                 if (level.isClientSide) return InteractionResult.CONSUME;
                 else if (state.getValue(OCCUPIED)) {
                     player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Interaction.occupiedPot, "Pot is occupied"), true);
-                } else if (packetItem.defaultType != null) {
-                    EntityType<?> entityType = packetItem.getType(itemStack.getTag());
-                    return packetItem.plantOnPot(interactions, level, player, hand, itemStack, pos, entityType);
-                }
+                } else return packetItem.plantOnPot(interactions, level, player, itemStack, pos);
             }
             return potInteraction.interact(state, level, pos, player, hand, itemstack);
         }
-//        return potInteraction.interact(state, level, pos, player, hand, itemstack);
     }
 
     protected double getContentHeight(BlockState state) { return 0; }

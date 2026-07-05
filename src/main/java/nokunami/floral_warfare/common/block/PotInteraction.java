@@ -53,6 +53,10 @@ public interface PotInteraction {
     static void addDefaultInteractions(Map<Item, PotInteraction> map) {
         map.put(Items.WATER_BUCKET, FILL_WATER);
         map.put(Items.DIRT, FILL_DIRT);
+        map.put(Items.GRASS_BLOCK, FILL_DIRT);
+        map.put(Items.PODZOL, FILL_DIRT);
+        map.put(Items.MYCELIUM, FILL_DIRT);
+        map.put(Items.DIRT_PATH, FILL_DIRT);
     }
 
     static InteractionResult emptyPot(BlockState state, Level pLevel, BlockPos pPos, Player player, InteractionHand pHand, ItemStack emptyStack, ItemStack pFilledStack, Predicate<BlockState> predicate, SoundEvent pFillSound, boolean isLiquid) {

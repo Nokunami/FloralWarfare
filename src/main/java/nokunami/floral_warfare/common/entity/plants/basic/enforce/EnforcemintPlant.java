@@ -2,9 +2,9 @@ package nokunami.floral_warfare.common.entity.plants.basic.enforce;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.plants.abstracts.ActionPerformingPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
-public abstract class EnforcemintPlant extends ActionPerformingPlant {
+public abstract class EnforcemintPlant extends BasePlant {
 
     public EnforcemintPlant(EntityType<? extends EnforcemintPlant> type, Level level) { super(type, level); }
 }

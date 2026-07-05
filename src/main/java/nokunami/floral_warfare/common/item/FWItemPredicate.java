@@ -11,6 +11,9 @@ import static nokunami.floral_warfare.FloralWarfare.id;
 
 public class FWItemPredicate {
     public static ResourceLocation DEGRADATION = id("degradation");
+    public static ResourceLocation UPGRADE_PACKET = id("modified_packet");
+    public static ResourceLocation WATERING = id("watering");
+    public static ResourceLocation COMMAND = id("command");
 
     public static void init() {
         peaType(FWItems.PEA_SEED.get());
@@ -26,6 +29,20 @@ public class FWItemPredicate {
 
         itemDegradation(FWItems.ZombieItems.ROWDY_CONE);
         itemDegradation(FWItems.ZombieItems.TOUGH_BUCKET);
+
+        upgradePacket(FWItems.PlantSeedPackets.GATLING_PEA_SEED_PACKET);
+        upgradePacket(FWItems.PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
+//        upgradePacket(FWItems.PlantSeedPackets.GLOOM_SHROOM_SEED_PACKET);
+        upgradePacket(FWItems.PlantSeedPackets.CATTAIL_SEED_PACKET);
+        upgradePacket(FWItems.PlantSeedPackets.WINTER_MELON_SEED_PACKET);
+//        upgradePacket(FWItems.PlantSeedPackets.GOLD_MAGNET_SEED_PACKET);
+//        upgradePacket(FWItems.PlantSeedPackets.SPIKEROCK_SEED_PACKET);
+//        upgradePacket(FWItems.PlantSeedPackets.COB_CANNON_SEED_PACKET);
+
+        watering(FWItems.WATERING_CAN);
+        watering(FWItems.GOLDEN_WATERING_CAN);
+
+        command(FWItems.PLANT_MEGAPHONE);
     }
 
     private static void peaType(Item item) {
@@ -36,5 +53,20 @@ public class FWItemPredicate {
     private static void itemDegradation(Supplier<Item> item) {
         ItemProperties.register(item.get(), DEGRADATION, (itemStack, level, entity, i)
                 -> (float) itemStack.getItem().getDamage(itemStack) / itemStack.getItem().getMaxDamage(itemStack));
+    }
+
+    private static void upgradePacket(Supplier<Item> item) {
+        ItemProperties.register(item.get(), UPGRADE_PACKET, (itemStack, level, entity, i)
+                -> itemStack.getOrCreateTag().getBoolean("ModifiedPacket") ? 1 : 0);
+    }
+
+    private static void watering(Supplier<Item> item) {
+        ItemProperties.register(item.get(), WATERING, (itemStack, level, entity, i)
+                -> entity != null && entity.isUsingItem() && entity.getUseItem() == itemStack ? 1 : 0);
+    }
+
+    private static void command(Supplier<Item> item) {
+        ItemProperties.register(item.get(), COMMAND, (itemStack, level, entity, i)
+                -> entity != null && entity.isUsingItem() && entity.getUseItem() == itemStack ? 1 : 0);
     }
 }

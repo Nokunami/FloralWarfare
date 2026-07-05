@@ -1,9 +1,9 @@
 package nokunami.floral_warfare;
 
-import net.minecraft.world.entity.Mob;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.common.Mod;
 import nokunami.floral_warfare.client.FWClientItemExtensions;
+import nokunami.floral_warfare.client.events.ClientGardenRaidInfo;
 import nokunami.floral_warfare.client.events.RaidBarEvents;
 
 import java.util.UUID;
@@ -15,8 +15,6 @@ public class FWClientProxy extends FWCommonProxy {
 
     @Override public Object getCustomItemRenderer() { return new FWClientItemExtensions(); }
 
-    @Override
-    public void addBossBar(UUID id, Mob mob) { RaidBarEvents.addBossBar(id, mob); }
-    @Override
-    public void removeBossBar(UUID id, Mob mob) { RaidBarEvents.removeBossBar(id, mob); }
+    @Override public void addBossBar(UUID id, ClientGardenRaidInfo raidInfo) { RaidBarEvents.addBossBar(id, raidInfo); }
+    @Override public void removeBossBar(UUID id) { RaidBarEvents.removeBossBar(id); }
 }

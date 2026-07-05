@@ -53,7 +53,7 @@ public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalM
             poseStack.pushPose();
             Item item = itemstack.getItem();
             getParentModel().translateToHead(poseStack);
-//            poseStack.scale(scaleX, scaleY, scaleZ);
+            poseStack.scale(scaleX, scaleY, scaleZ);
 
 //            getParentModel().getHead().translateAndRotate(poseStack);
 //            if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof AbstractSkullBlock) {
@@ -98,7 +98,7 @@ public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalM
                 CompoundTag tag = itemstack.getTag();
                 GameProfile gameprofile = tag != null && tag.contains("SkullOwner", 10) ? NbtUtils.readGameProfile(tag.getCompound("SkullOwner")) : null;
 //
-                poseStack.translate(-0.5, -0.25, -0.5);
+                poseStack.translate(-0.5, -0, -0.5);
                 SkullBlock.Type skullblock$type = skull.getType();
                 SkullModelBase skullmodelbase = skullModels.get(skullblock$type);
                 RenderType rendertype = SkullBlockRenderer.getRenderType(skullblock$type, gameprofile);
@@ -126,32 +126,6 @@ public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalM
             poseStack.popPose();
         }
     }
-
-//    private void renderHelmet(ItemStack headItem, LivingEntity entity, PoseStack matrixStackIn, MultiBufferSource bufferIn, int packedLightIn, boolean glintIn, HumanoidModel modelIn, float red, float green, float blue, ResourceLocation armorResource, boolean notAVanillaModel) {
-//        VertexConsumer ivertexbuilder = ItemRenderer.getFoilBuffer(bufferIn, RenderType.entityCutoutNoCull(armorResource), false, glintIn);
-//        parentRenderer.getModel().copyPropertiesTo(modelIn);
-//        modelIn.head.xRot = 0F;
-//        modelIn.head.yRot = 0F;
-//        modelIn.head.zRot = 0F;
-//        modelIn.hat.xRot = 0F;
-//        modelIn.hat.yRot = 0F;
-//        modelIn.hat.zRot = 0F;
-//        modelIn.head.x = 0F;
-//        modelIn.head.y = 0F;
-//        modelIn.head.z = 0F;
-//        modelIn.hat.x = 0F;
-//        modelIn.hat.y = 0F;
-//        modelIn.hat.z = 0F;
-//        parentRenderer.getModel().headPartArmors().forEach(part -> {
-//            matrixStackIn.pushPose();
-//            parentRenderer.getModel().translateToHead(part, matrixStackIn);
-////            modelIn.head.render(matrixStackIn, ivertexbuilder, packedLightIn, OverlayTexture.NO_OVERLAY);
-////            renderTrim(modelIn.head, headItem, entity, matrixStackIn, bufferIn, packedLightIn, glintIn, EquipmentSlot.HEAD, modelIn);
-//            matrixStackIn.popPose();
-//        });
-//
-//    }
-
 
     public void translateToHead(PoseStack poseStack) {
         float f = 0.625F;

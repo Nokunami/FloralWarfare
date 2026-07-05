@@ -25,5 +25,15 @@ public class FWDamageTypesGen {
         context.register(FWDamageTypes.ENFORCE, new DamageType(FWID + ".enforce_damage", 0.1F));
         context.register(FWDamageTypes.CONCEAL, new DamageType(FWID + ".conceal_damage", 0.1F));
         context.register(FWDamageTypes.ENLIGHTEN, new DamageType(FWID + ".enlighten_damage", 0.1F));
+
+        context.register(FWDamageTypes.PLANT_NORMAL, new DamageType(FWID + ".plant_normal", 0.1F));
+        context.register(FWDamageTypes.PLANT_BLAST, new DamageType(FWID + ".plant_blast", 0.1F));
+        context.register(FWDamageTypes.PLANT_SMITE, new DamageType(FWID + ".plant_smite", 0.1F));
+        context.register(FWDamageTypes.PLANT_FREEZE, new DamageType(FWID + ".plant_freeze", 0.1F));
+        context.register(FWDamageTypes.PLANT_BURN, new DamageType(FWID + ".plant_burn", 0.1F));
+        context.register(FWDamageTypes.PLANT_PIERCE, new DamageType(FWID + ".plant_pierce", 0.1F));
+        context.register(FWDamageTypes.PLANT_MAGIC, new DamageType(FWID + ".plant_magic", 0.1F));
+        context.register(FWDamageTypes.PLANT_FUME, new DamageType(FWID + ".plant_fume", 0.1F));
+//        context.register(FWDamageTypes.PLANT_AILMENT, new DamageType(FWID + ".plant_ailment", 0.1F));
     }
 }

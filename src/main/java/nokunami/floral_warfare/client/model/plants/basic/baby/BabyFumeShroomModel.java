@@ -31,7 +31,8 @@ public class BabyFumeShroomModel<T extends FumeShroom> extends FumeShroomModel<T
 
 		PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
 
-		stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 17).addBox(-4, -5, -4, 8, 5, 8), PartPose.ZERO);
+		PartDefinition head = stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 17).addBox(-4, -5, -4, 8, 5, 8), PartPose.ZERO);
+		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 30).addBox(-4, -5, -4, 8, 5, 8), PartPose.ZERO);
 		PartDefinition cap = stemBase.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 0).addBox(-5, -7, -5, 10, 7, 10), PartPose.offset(0, -4.5F, 0));
 
 		PartDefinition barrel = cap.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(30, 4).addBox(-1, -1, -1.5F, 2, 2, 2), PartPose.offset(0, -4, -5));

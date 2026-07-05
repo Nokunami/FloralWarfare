@@ -20,7 +20,8 @@ public class GloomShroom extends AbstractShroom implements IUpgradePlant {
 
     @Override
     public EntityType<?> getUpgradedPlant() {
-        return FWEntityTypes.Plants.GLOOM_SHROOM.get();
+//        return FWEntityTypes.Plants.GLOOM_SHROOM.get();
+        return null;
     }
 
     @Override

@@ -3,6 +3,7 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 // Paste this class into your mod and generate all required imports
 
 
+import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -14,8 +15,11 @@ import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomM
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
+
 public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T> {
     protected final ModelPart head;
+    private final ModelPart headBlink;
     protected final ModelPart cap;
     protected final ModelPart barrel;
     protected final ModelPart barrelTrim;
@@ -23,6 +27,7 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
 	public FumeShroomModel(ModelPart root) {
         super(root);
 		head = stemBase.getChild("head");
+        headBlink = head.getChild("headBlink");
 		cap = stemBase.getChild("cap");
 		barrel = cap.getChild("barrel");
 		barrelTrim = barrel.getChild("barrelTrim");
@@ -34,9 +39,10 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
 
         PartDefinition stemBase = partdefinition.getChild("bone").getChild("stemBase");
 
-        stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 23).addBox(-6, -7, -6, 12, 7, 12), PartPose.ZERO);
-        PartDefinition cap = stemBase.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 0).addBox(-7, -9, -7, 14, 9, 14), PartPose.offset(0, -6.5F, 0));
+        PartDefinition head = stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 23).addBox(-6, -7, -6, 12, 7, 12), PartPose.ZERO);
+        head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 42).addBox(-6, -7, -6, 12, 7, 12), PartPose.ZERO);
 
+        PartDefinition cap = stemBase.addOrReplaceChild("cap", CubeListBuilder.create().texOffs(0, 0).addBox(-7, -9, -7, 14, 9, 14), PartPose.offset(0, -6.5F, 0));
         PartDefinition barrel = cap.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(42, 5).addBox(-1.5F, -1.5F, -2.5F, 3, 3, 3), PartPose.offset(0, -4, -7));
         barrel.addOrReplaceChild("barrelTrim", CubeListBuilder.create().texOffs(42, 0).addBox(-2, -2, -1, 4, 4, 1), PartPose.offset(0, 0, -2));
         
@@ -60,12 +66,8 @@ public class FumeShroomModel<T extends FumeShroom> extends AbstractShroomModel<T
         animate(entity.sleepIdleAnim, FumeShroomAnimation.sleepIdle, ageInTicks);
     }
 
-//    @Override
-//    public void resetPosRot(float partialTicks, T entity) {
-//        super.resetPosRot(partialTicks, entity);
-//        setPart(head).zero();
-//        setPart(cap).pos(0, -5.5, 0);
-//        setPart(barrel).pos(0, -3.25, -5.75);
-//        setPart(barrelTrim).pos(0.5, 0.5, -1);
-//    }
+    @Override
+    public List<ModelPart> blinkParts() {
+        return ImmutableList.of(headBlink);
+    }
 }

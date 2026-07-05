@@ -93,7 +93,9 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		animations(false, entity, netHeadYaw, headPitch);
+//		setupInvertedAnim(false, entity, netHeadYaw, headPitch);
+		tail.yRot += -netHeadYaw * Mth.DEG_TO_RAD;
+		tailSeg.yRot += -netHeadYaw * Mth.DEG_TO_RAD;
 	}
 
 	@Override
@@ -101,14 +103,14 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 		super.renderToBuffer(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
 	}
 
-	public void animations(boolean reverse, T entity, float netHeadYaw, float headPitch) {
-		netHeadYaw = reverse ? netHeadYaw : -netHeadYaw;
+	public void setupInvertedAnim(T entity, FWModelProperties properties, float netHeadYaw, float headPitch) {
 		tail.yRot += netHeadYaw * Mth.DEG_TO_RAD;
 		tailSeg.yRot += netHeadYaw * Mth.DEG_TO_RAD;
 	}
 
 	@Override
 	public void extraAnim(T entity, FWModelProperties properties) {
+		super.extraAnim(entity, properties);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

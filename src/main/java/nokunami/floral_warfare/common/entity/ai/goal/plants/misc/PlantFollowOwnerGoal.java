@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -17,6 +18,8 @@ import nokunami.floral_warfare.common.tag.FWBlockTags;
 import nokunami.floral_warfare.common.tag.FWFluidTags;
 
 import java.util.EnumSet;
+
+import static nokunami.floral_warfare.common.entity.ai.control.PlantMoveControl.sprintJumping;
 
 public class PlantFollowOwnerGoal extends Goal {
     public static final int TELEPORT_DISTANCE = 16;
@@ -38,7 +41,7 @@ public class PlantFollowOwnerGoal extends Goal {
         level = abstractPlant.level();
         speedModifier = speed;
         navigation = abstractPlant.getNavigation();
-        startDist = startDistance;
+        startDist = Mth.square(startDistance);
         stopDist = stopDistance;
         setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         if (!(abstractPlant.getNavigation() instanceof GroundPathNavigation) && !(abstractPlant.getNavigation() instanceof FlyingPathNavigation)) {
@@ -48,7 +51,7 @@ public class PlantFollowOwnerGoal extends Goal {
 
     public boolean canUse() {
         LivingEntity livingentity = plant.getOwner();
-        if (livingentity == null || livingentity.isSpectator() || unableToMove() || plant.distanceToSqr(livingentity) < Mth.square(startDist)) {
+        if (livingentity == null || livingentity.isSpectator() || unableToMove() || plant.distanceToSqr(livingentity) < startDist) {
             return false;
         } else {
             owner = livingentity;
@@ -79,6 +82,7 @@ public class PlantFollowOwnerGoal extends Goal {
         navigation.stop();
         plant.setPathfindingMalus(BlockPathTypes.WATER, oldWaterCost);
         if (plant.isSprinting()) plant.setSprinting(false);
+        sprintJumping(plant, false);
     }
 
     /**
@@ -91,7 +95,16 @@ public class PlantFollowOwnerGoal extends Goal {
             if (plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE)) {
                 teleportToOwner();
             } else {
-                if (plant.plantProperties().isAbleToSprint() && plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2)) plant.setSprinting(true);
+//                if (plant.plantProperties().isAbleToSprint() && plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2))
+//                    plant.setSprinting(true);
+                if (plant.plantProperties().isAbleToSprint()) {
+                    boolean dist = plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2);
+                    plant.setSprinting(dist || owner.isSprinting());
+//                    sprintJumping(plant, true);
+//                    if (!owner.onGround() && dist) plant.getJumpControl().jump();
+                } else {
+                    sprintJumping(plant, false);
+                }
                 if (owner.getVehicle() != null) {
                     navigation.moveTo(owner.getVehicle(), speedModifier);
                     if (plant.distanceToSqr(owner.getVehicle()) < Mth.square(4)) plant.startRiding(owner.getVehicle());

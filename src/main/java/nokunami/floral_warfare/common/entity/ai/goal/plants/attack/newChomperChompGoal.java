@@ -75,9 +75,9 @@ public class newChomperChompGoal<T extends BasePlant & IChomper> extends Goal {
             if (resetChompCooldown()) {
                 isAnimStarted = false;
                 isActionPerformed = false;
-                mob.invalidateAction();
+                mob.resetAction();
             }
-        } else mob.invalidateAction();
+        } else mob.resetAction();
     }
 
     public boolean isFoodWithinDistance(LivingEntity food, double distance) { return distance <= getAttackReachSqr(food) * 1.5; }

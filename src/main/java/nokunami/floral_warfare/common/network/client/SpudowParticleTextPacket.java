@@ -5,7 +5,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
-import nokunami.floral_warfare.client.particle.SpudowTextParticle;
+import nokunami.floral_warfare.client.particles.SpudowTextParticle;
 
 import java.util.function.Supplier;
 

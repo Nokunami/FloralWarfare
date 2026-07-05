@@ -12,13 +12,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile2;
+import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-public class MelonProjectile extends AbstractLobbingProjectile2 {
+public class MelonProjectile extends AbstractLobbingProjectile {
     private static final EntityDataAccessor<Integer> MELON_TYPE = SynchedEntityData.defineId(MelonProjectile.class, EntityDataSerializers.INT);
 
     public MelonProjectile(EntityType<? extends MelonProjectile> type, Level level) { super(type, level); }

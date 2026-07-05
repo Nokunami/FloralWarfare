@@ -1,9 +1,9 @@
-// 1.20.1	2025-12-29T02:23:35.6800874	Recipes
+// 1.20.1	2026-07-03T01:42:57.9072552	Recipes
+ccb76246362bccc9608c0afdc504a08ca3b8eee9 data/floral_warfare/advancements/recipes/misc/garden_pot.json
 d1280974bc0ad4eb42595e2e17640cf5cf659b53 data/floral_warfare/advancements/recipes/misc/icy_sun_bomb.json
-446556a5465649519516e5b5b50dde77a391768a data/floral_warfare/advancements/recipes/misc/seed_packet.json
 537ed457f6e145dade6b43b4708fd8d4dd4aa18b data/floral_warfare/advancements/recipes/misc/sun_bomb.json
 da30f9b226db74ed12225d117b81d327ee01311f data/floral_warfare/advancements/recipes/misc/sun_pouch.json
+e3e72a64f35d7f535d7c823732666fc85abb78d5 data/floral_warfare/recipes/garden_pot.json
 1855a34db8c7c38c277ac072e62ba5a79d807428 data/floral_warfare/recipes/icy_sun_bomb.json
-97a948a31ea9d98315e36fc8f4664fef187aad07 data/floral_warfare/recipes/seed_packet.json
 ac1244cab6f52dfcb7f9102eaea1246f3b12262d data/floral_warfare/recipes/sun_bomb.json
 f8c4691f76ef97c00169dbc435d163e6a2899490 data/floral_warfare/recipes/sun_pouch.json

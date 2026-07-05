@@ -69,15 +69,15 @@ public class MoveToGardenRaidGoal<T extends AbstractBrainMuncher> extends Goal {
 
     }
 
-    private void recruitNearby(GardenRaid pRaid) {
-        if (pRaid.isActive()) {
+    private void recruitNearby(GardenRaid raid) {
+        if (raid.isActive()) {
             Set<AbstractBrainMuncher> set = Sets.newHashSet();
             List<AbstractBrainMuncher> list = zombie.level().getEntitiesOfClass(AbstractBrainMuncher.class, zombie.getBoundingBox().inflate(16.0D), (p_25712_)
-                    -> !p_25712_.hasActiveRaid() && GardenRaidSavedData.canJoinRaid(p_25712_, pRaid));
+                    -> !p_25712_.hasActiveRaid() && GardenRaidSavedData.canJoinRaid(p_25712_, raid));
             set.addAll(list);
 
             for(AbstractBrainMuncher raider : set) {
-                pRaid.joinRaid(pRaid.getWaveManagement().getCurrentWaveCount(), raider, null, true);
+                raid.joinRaid(raid.getWaveManager().getWaveCount(), raider, null, true);
             }
         }
 

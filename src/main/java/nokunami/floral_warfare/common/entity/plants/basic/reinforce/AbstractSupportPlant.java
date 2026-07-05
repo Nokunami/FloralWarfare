@@ -7,20 +7,22 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
+import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
-import nokunami.floral_warfare.common.entity.plants.abstracts.ActionPerformingPlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.item.SunPouchItem;
 import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -28,7 +30,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public abstract class AbstractSupportPlant extends ActionPerformingPlant implements ISupportPlant {
+import static nokunami.floral_warfare.common.entity.MobUtil.*;
+
+public abstract class AbstractSupportPlant extends BasePlant implements ISupportPlant {
     private static final EntityDataAccessor<Integer> SOLAR_BANK = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACCUMULATE_TICK = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SUPPORT = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.BOOLEAN);
@@ -54,9 +58,11 @@ public abstract class AbstractSupportPlant extends ActionPerformingPlant impleme
     // ----- [ SUPPORT LOGIC ]
 
     public void supportGoals() {
-        goalSelector.addGoal(2, new PlantSupportGoal<>(this));
+//        goalSelector.addGoal(2, new PlantSupportGoal<>(this));
         goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
     }
+
+    @Override public boolean pauseSolarGeneration() { return level().isNight() || !isPlantAlive() || !getBank().shouldAccumulate(); }
 
     @Override public SolarBank getBank() { return SolarBank.instance(this); }
 
@@ -67,35 +73,47 @@ public abstract class AbstractSupportPlant extends ActionPerformingPlant impleme
 
     @Override public boolean shouldPathToTarget() { return false; }
 
-    @Override public void healTargets() { }
+//    @Override public void healTargets() { }
 
-    @Override public void effectTargets() { }
+//    @Override public void effectTargets() { }
 
-    @Override public void reviveTargets() { }
+//    @Override public void reviveTargets() { }
 
-    @Override public List<LivingEntity> getSearchTarget() { return supportList; }
+//    @Override public List<LivingEntity> getSearchTarget() { return supportList; }
 
     @Override public @Nullable LivingEntity getSupportTarget() { return supportTarget; }
     @Override public void setSupportTarget(@Nullable LivingEntity target) { supportTarget = target; }
 
-    @Override public boolean targetsForHeal() { return getSupportState(); }
+//    @Override public boolean targetsForHeal() { return getSupportState(); }
 
-    @Override public boolean targetsForEffect() { return getSupportState(); }
+//    @Override public boolean targetsForEffect() { return getSupportState(); }
 
-    @Override public boolean targetsForRevive() { return getSupportState(); }
+//    @Override public boolean targetsForRevive() { return getSupportState(); }
 
     @Override public ActionConfig actConfig() {
-        return new ActionConfig(this)
-                .actStatus(true);
+        return new ActionConfig()
+                .predicate(plant -> {
+                    if (getSupportTarget() instanceof AbstractPlant target && !target.isPlantAlive()) {
+                        if (target.getSwoonTime() < 2400) {
+                            return getBank().lessThan(5);
+                        } else {
+                            return getBank().hasSun();
+                        }
+                    }
+                    return getBank().hasSun() && getSupportState() && getSupportTarget() != null;
+                })
+                .actStatus(getSupportState() || getSupportTarget() != null)
+                ;
     }
 
-    @Override public boolean canUseActionGoal(Entity target) { return true; }
-
     @Override public void preAction() { }
-    @Override public void performAction(double damage) { }
+    @Override public void performAction(double damage) {
+        broadcastSyncedActionsEvent();
+        broadcastAnimEvent(1);
+    }
     @Override public void postActionTick() { }
 
-    @Override public void invalidateAction() { }
+    @Override public void resetAction() { }
 
     // ----- [ DATA ]
 
@@ -110,44 +128,37 @@ public abstract class AbstractSupportPlant extends ActionPerformingPlant impleme
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-//        tag.putInt("SolarBank", getSolarBank());
-//        tag.putInt("AccumulateTick", getAccumulateTick());
         tag.putBoolean("SupportState", getSupportState());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-//        setSolarBank(tag.getInt("SolarBank"));
-//        setAccumulateTick(tag.getInt("AccumulateTick"));
         setSupportState(tag.getBoolean("SupportState"));
     }
-
-//    @Override public int getMaxSolarBank() { return 64; }
-//    @Override public int getSolarBank() { return entityData.get(SOLAR_BANK); }
-//    @Override public void setSolarBank(int solarBank) { entityData.set(SOLAR_BANK, solarBank); }
-
-//    @Override public int getAccumulateTick() { return entityData.get(ACCUMULATE_TICK); }
-//    @Override public void setAccumulateTick(int accumulateTick) { entityData.set(ACCUMULATE_TICK, accumulateTick); }
 
     @Override public boolean getSupportState() { return entityData.get(SUPPORT); }
     @Override public void setSupportState(boolean state) { entityData.set(SUPPORT, state); }
 
     @Override
-    public void saveToPacketTag(ItemStack stack) {
-        super.saveToPacketTag(stack);
+    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, isTamed, isBaby);
         CompoundTag tag = stack.getOrCreateTag();
-//        tag.putInt("SolarBank", getSolarBank());
-//        tag.putInt("AccumulateTick", getAccumulateTick());
-        SolarBank.saveToPacket(this, tag);
+        SolarBank.saveToPacket(this, tag, isTamed, isBaby);
     }
 
     @Override
     public void loadFromPacketTag(CompoundTag tag) {
         super.loadFromPacketTag(tag);
-//        if (tag.contains("SolarBank")) setSolarBank(tag.getInt("SolarBank"));
-//        if (tag.contains("AccumulateTick")) setAccumulateTick(tag.getInt("AccumulateTick"));
         SolarBank.loadFromPacket(this, tag);
+    }
+
+    @Override
+    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
+        super.displayInfo(player, almanacTexts);
+        if (getSupportTarget() != null)
+            almanacTexts.add(AlmanacText.component(getSupportTarget().getName())
+                    .setAdminOnly(true));
     }
 
     // ----- [ ENTITY LOGIC ]
@@ -156,33 +167,65 @@ public abstract class AbstractSupportPlant extends ActionPerformingPlant impleme
     public void tick() {
         super.tick();
 
-        float f = getActTick() < this.getStartAnimDelay() && getSupportTarget() != null ? 1 : -2;
+//        float f = getActTick() < getStartAnimDelay() && getSupportTarget() != null ? 1 : -1;
+        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
         brightnessLayerO = brightnessLayer;
-        brightnessLayer = Mth.clamp(brightnessLayer + (f / (this.getStartAnimDelay())), 0, 1);
+//        brightnessLayer = Mth.clamp(brightnessLayer + (f / (this.getStartAnimDelay())), 0, 1);
+        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1);
+    }
+
+    @Override
+    public void syncedActions(int id) {
+        if (getSyncedActId() == 10) {
+            level().addParticle(FWParticles.ACCUMULATE_SUN.get(), getX(), getEyeY(), getZ(), 0, 0, 0);
+            boolean producingSun = getActTick() <= getStartAnimDelay() && isAct();
+            if (!producingSun) blink(true, getStartAnimDelay());
+        }
+        super.syncedActions(id);
     }
 
     // ----- [ INTERACTION ]
 
+//    @Override
+//    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+//        ItemStack itemStack = player.getItemInHand(hand);
+//        if (player.isSecondaryUseActive()) {
+//            setSupportState(!getSupportState());
+//            return InteractionResult.SUCCESS;
+//        }
+//        if ((itemStack.is(FWItems.SUN.get()) || itemStack.is(FWItems.SUN_POUCH.get())) && getHealth() >= getMaxHealth() && getBank().lessThan(64)) {
+//            playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
+//            getBank().addSolarBank(1);
+//            if (!playerInstaBuild(player)) {
+//                if (itemStack.is(FWItems.SUN_POUCH.get())) SunPouchItem.removeSun(itemStack, 1);
+//                else itemStack.shrink(1);
+//            }
+//            return InteractionResult.SUCCESS;
+//        }
+//        return super.mobInteract(player, hand);
+//    }
+
     @Override
-    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive()) {
-            setSupportState(!getSupportState());
-            return InteractionResult.SUCCESS;
-        }
-//        if ((itemStack.is(FWItems.SUN.get()) || itemStack.is(FWItems.SUN_POUCH.get())) && getHealth() >= getMaxHealth() && getSolarBank() < 64) {
-        if ((itemStack.is(FWItems.SUN.get()) || itemStack.is(FWItems.SUN_POUCH.get())) && getHealth() >= getMaxHealth() && getBank().lessThan(64)) {
-            playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
-//            setSolarBank(getSolarBank() + 1);
-            getBank().addSolarBank(1);
-            if (!player.getAbilities().instabuild) {
-                if (itemStack.is(FWItems.SUN_POUCH.get())) SunPouchItem.removeSun(itemStack, 1);
-                else itemStack.shrink(1);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return super.mobInteract(player, hand);
+    public boolean secondaryInteract(Player player, ItemStack stack) {
+        return hasSunInHand(stack) ? !getBank().capReached() && !isEntityHurt(this) : player.isSecondaryUseActive();
     }
+
+    @Override
+    public InteractionResult secondaryResult(Player player, ItemStack stack) {
+        if (!hasSunInHand(stack)) {
+            setSupportState(!getSupportState());
+        } else {
+            playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
+            getBank().addSolarBank(1);
+            if (!playerInstaBuild(player)) {
+                if (stack.is(FWItems.SUN_POUCH.get())) SunPouchItem.removeSun(stack, 1);
+                else stack.shrink(1);
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    public boolean hasSunInHand(ItemStack stack) { return stack.is(FWItems.SUN.get()) || stack.getItem() instanceof SunPouchItem; }
 
     // ----- [ CLIENT ]
 }

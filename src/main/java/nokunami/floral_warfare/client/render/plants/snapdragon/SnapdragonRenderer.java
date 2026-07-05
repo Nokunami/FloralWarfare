@@ -9,7 +9,6 @@ import nokunami.floral_warfare.client.model.plants.basic.baby.BabySnapdragonMode
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
 import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
-import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.client.render.FWTextureUtils.genericPlant;
 
@@ -17,14 +16,15 @@ public class SnapdragonRenderer<T extends Snapdragon> extends AgeablePlantRender
 
     public SnapdragonRenderer(EntityRendererProvider.Context context) {
         super(context, new SnapdragonModel<>(context.bakeLayer(FWModelLayers.SNAPDRAGON)), 0.5F);
+        addLayer(new SnapdragonGlowLayer<>(this));
     }
 
-    @Override
-    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
+//    @Override
+//    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
 //        int i = (!entity.canPerformActions() || entity.blink ? 1 : 0) + (entity.isBaby() ? 2 : 0);
 //        return FWTextureUtils.SNAPDRAGON[i];
-        return genericPlant(entity);
-    }
+//        return genericPlant(entity);
+//    }
 
     @Override
     public IAgeableModelProvider<T, SnapdragonModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {

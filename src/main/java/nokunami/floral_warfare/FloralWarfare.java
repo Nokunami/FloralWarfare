@@ -30,6 +30,8 @@ import static nokunami.floral_warfare.common.item.SeedPacketItem.SEED_PACKET;
 @Mod.EventBusSubscriber(modid = FloralWarfare.FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class FloralWarfare {
 
+//    public static final IEventBus FW_EVENT_BUS = BusBuilder.builder().startShutdown().useModLauncher().build();
+
     public static final String FWID = "floral_warfare";
     public static final Logger LOGGER = LogManager.getLogger();
     public static FWCommonProxy PROXY = DistExecutor.safeRunForDist(() -> FWClientProxy::new, () -> FWCommonProxy::new);
@@ -44,6 +46,8 @@ public class FloralWarfare {
         IEventBus modEventBus = context.getModEventBus();
         modEventBus.addListener(this::commonSetup);
 
+        FWConfig.init();
+
         FWEntityTypes.register(modEventBus);
         FWEffects.register(modEventBus);
         FWBlocks.register(modEventBus);
@@ -51,13 +55,14 @@ public class FloralWarfare {
         FWSounds.register(modEventBus);
         FWParticles.register(modEventBus);
         FWTabs.register(modEventBus);
-        FWPersonality.register(modEventBus);
+        FWPersonalities.register(modEventBus);
         FWGardenRaiders.register(modEventBus);
         FWPoiTypes.register(modEventBus);
         FWLootModifiers.register(modEventBus);
         FWBlockEntities.register(modEventBus);
         FWAttributes.register(modEventBus);
         FWPlantFamilies.register(modEventBus);
+        FWPlantTileTypes.register(modEventBus);
 
         modEventBus.addListener(PotInteraction::bootstrap);
 
@@ -67,8 +72,6 @@ public class FloralWarfare {
 
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, FWCapability::attachCapability);
-        context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-        context.registerConfig(ModConfig.Type.CLIENT, FWClientConfig.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

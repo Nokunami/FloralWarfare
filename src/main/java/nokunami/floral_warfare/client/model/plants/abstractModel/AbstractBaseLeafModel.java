@@ -16,7 +16,6 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.joml.Vector3f;
 
 public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWHierarchicalModel<T> implements HeadedModel {
-//    protected final ModelPart root;
     protected final ModelPart bone;
     protected final ModelPart stemBase;
     protected final ModelPart leaf1;
@@ -26,7 +25,6 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
 
     public AbstractBaseLeafModel(ModelPart root) {
         super(root);
-//        root = root;
         bone = root.getChild("bone");
         stemBase = bone.getChild("stemBase");
         leaf1 = stemBase.getChild("leaf1");
@@ -73,10 +71,9 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
         animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
     }
 
-//    @Override public @NotNull ModelPart root() { return root; }
-
     @Override
     public void extraAnim(T entity, FWModelProperties properties) {
+        super.extraAnim(entity, properties);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();

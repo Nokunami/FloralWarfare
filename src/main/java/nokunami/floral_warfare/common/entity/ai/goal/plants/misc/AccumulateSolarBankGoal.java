@@ -3,17 +3,16 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.ISolarPower;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
-public class AccumulateSolarBankGoal<T extends BasePlant & ISolarPower> extends Goal {
+public class AccumulateSolarBankGoal<T extends AbstractPlant & ISolarPower> extends Goal {
     private final T plant;
 
     public AccumulateSolarBankGoal(T solarAccumulator) { plant = solarAccumulator; }
 
     @Override
     public boolean canUse() {
-        boolean use = plant.level().isDay() && plant.isPlantAlive() && plant.getBank().shouldAccumulate();
-        return use && !plant.pauseSolarGeneration();
+        return !plant.pauseSolarGeneration();
     }
 
     @Override

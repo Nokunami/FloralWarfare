@@ -91,6 +91,11 @@ public class SunPouchItem extends Item {
         return tag.getInt(tagName);
     }
 
+    public static boolean hasSun(ItemStack stack) {
+        CompoundTag tag = stack.getOrCreateTag();
+        return tag.getInt(tagName) > 0;
+    }
+
     @Override public boolean isBarVisible(@NotNull ItemStack stack) { return getSun(stack) > 0; }
 
     @Override

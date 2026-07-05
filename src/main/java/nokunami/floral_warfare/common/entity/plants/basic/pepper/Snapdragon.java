@@ -2,6 +2,7 @@ package nokunami.floral_warfare.common.entity.plants.basic.pepper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.*;
@@ -15,13 +16,17 @@ import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWParticles;
+import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
+
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 
 public class Snapdragon extends AbstractRangedPlant {
 
@@ -50,8 +55,25 @@ public class Snapdragon extends AbstractRangedPlant {
     }
 
     @Override public void attackingGoals() {
-        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
-            .range(4, getFollowRange())));
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(7, getFollowRange())));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+
+        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -0.1F;
+        brightnessLayerO = brightnessLayer;
+//        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1);
+        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f * 0.5) * getActionSpeed(), 0, 1);
+    }
+
+    @Override
+    protected void tickDeath() {
+        ++deathTime;
+        if (deathTime >= 40 && !level().isClientSide() && !isRemoved()) {
+            super.tickDeath();
+        }
     }
 
     @Override
@@ -86,8 +108,9 @@ public class Snapdragon extends AbstractRangedPlant {
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig(this)
-                .action(40, 15, 25);
+        return super.actConfig()
+                .actStatus(true)
+                .action(45, 15, 25);
     }
 
     @Override
@@ -97,7 +120,7 @@ public class Snapdragon extends AbstractRangedPlant {
     }
 
     public void particles() {
-        Vec3 eyePosition = getEyePosition().add(Vec3.directionFromRotation(getViewXRot(1), getViewYRot(1)).scale(0.75)).add(0, -0.5, 0);
+        Vec3 eyePosition = getEyePosition().add(Vec3.directionFromRotation(getViewXRot(1), getViewYRot(1)).scale(0.55)).add(0, -0.4, 0);
         Vec3 viewVector = getViewVector(1);
         Vec3 targetPosition = eyePosition.add(viewVector);
         Vec3 correctedDirection = targetPosition.subtract(eyePosition).normalize();
@@ -110,15 +133,22 @@ public class Snapdragon extends AbstractRangedPlant {
         double spreadZ = (random.nextDouble() - 0.5) * spread;
 
         Vec3 spreadVector = new Vec3(spreadX, spreadY, spreadZ);
+        var randomStartPos = eyePosition.add(spreadVector.scale(0.25));
         correctedDirection = correctedDirection.add(spreadVector).normalize().scale(1);
 
-        level().addParticle(ParticleTypes.FLAME,
-                eyePosition.x,
-                eyePosition.y,
-                eyePosition.z,
+//        level().addParticle(ParticleTypes.FLAME,
+        level().addParticle(FWParticles.FLAME.get(),
+                randomStartPos.x,
+                randomStartPos.y,
+                randomStartPos.z,
 
                 correctedDirection.x,
                 correctedDirection.y,
                 correctedDirection.z);
+    }
+
+    @Override
+    public void playAttackSound() {
+        playSound(SoundEvents.FIRECHARGE_USE);
     }
 }

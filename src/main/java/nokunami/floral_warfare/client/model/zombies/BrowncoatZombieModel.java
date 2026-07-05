@@ -5,10 +5,7 @@ package nokunami.floral_warfare.client.model.zombies;// Made with Blockbench 5.0
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrowncoat;
 
 public class BrowncoatZombieModel<T extends AbstractBrowncoat> extends AbstractBaseZombieModel<T> {
@@ -23,9 +20,11 @@ public class BrowncoatZombieModel<T extends AbstractBrowncoat> extends AbstractB
 		MeshDefinition meshdefinition = AbstractBaseZombieModel.createMesh();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition body = partdefinition.getChild("bone").getChild("body");
-		body.addOrReplaceChild("tie", CubeListBuilder.create().texOffs(24, 20).addBox(-1, 0, 0, 2, 9, 0), PartPose.offsetAndRotation(0, -10, -2.025F, -0.2182F, 0, 0));
+		PartDefinition body = partdefinition.getChild("bone").addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 16).addBox(-4, -12, -2, 8, 12, 4)
+				.texOffs(64, 16).addBox(-4, -12, -2, 8, 12, 4, new CubeDeformation(0.25F)), PartPose.offsetAndRotation(0, -12, 0, 0.2182F, 0, 0));
 
-		return LayerDefinition.create(meshdefinition, 64, 64);
+		body.addOrReplaceChild("tie", CubeListBuilder.create().texOffs(24, 20).addBox(-1, 0, 0, 2, 9, 0), PartPose.offsetAndRotation(0, -10, -2.025F, -0.2182F, 0, 0));
+		
+		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 }

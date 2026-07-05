@@ -10,6 +10,7 @@ public enum PlantPose implements IExtensibleEnum {
     STAND("stand"),
     SIT("sit"),
     UN_SIT("un_sit"),
+    SLEEPING("sleeping"),
     SLEEP("sleep"),
     WAKING_UP("waking_up"),
     DYING("dying"),
@@ -18,6 +19,8 @@ public enum PlantPose implements IExtensibleEnum {
     UNHIDE("unhide"),
     FUSE("fuse"),
     DE_FUSED("de_fused"),
+    TRANSFORMING("transforming"),
+    TRANSFORMED("transformed"),
     ;
 
     final String id;

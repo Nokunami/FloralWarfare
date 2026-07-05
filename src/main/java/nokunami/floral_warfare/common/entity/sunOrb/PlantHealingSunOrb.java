@@ -24,16 +24,19 @@ public class PlantHealingSunOrb extends AbstractSunOrb {
 
     public PlantHealingSunOrb(EntityType<? extends AbstractSunOrb> type, Level level) { super(type, level); }
 
-    public static void spawnSun(ServerLevel level, @NotNull Vec3 pos, LivingEntity summoner, boolean sunCostBased, double healAmount, int i) {
+    public static void spawnSun(ServerLevel level, @NotNull Vec3 pos, boolean sunCostBased, double healAmount, int i) {
+        spawnSun(level, null, pos, sunCostBased, healAmount, i);
+    }
+    public static void spawnSun(ServerLevel level, LivingEntity summoner, boolean sunCostBased, double healAmount, int count) {
+        spawnSun(level, summoner, summoner.position(), sunCostBased, healAmount, count);
+    }
+    public static void spawnSun(ServerLevel level, LivingEntity summoner, Vec3 pos, boolean sunCostBased, double healAmount, int count) {
         PlantHealingSunOrb orb = new PlantHealingSunOrb(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB.get(), level);
-        orb.setPos(pos.x(), pos.y(), pos.z());
-        orb.setYRot((float)(orb.random.nextDouble() * 360));
-        orb.setDeltaMovement((orb.random.nextDouble() * 0.2 - 0.1) * 2, orb.random.nextDouble() * 0.2 * 2, (orb.random.nextDouble() * 0.2 - 0.1) * 2);
-        orb.setCount(i);
-        orb.healAmount = healAmount;
-//        if (summoner != null) orb.setCaster(summoner);
-        if (summoner != null) orb.setOwnerId(summoner.getId());
+        orb.setOrbProperties(summoner, pos, count);
+        orb.launchSun(summoner, false);
+
         orb.shouldHealOnSunCost(sunCostBased);
+        orb.setHealAmount(healAmount);
         level.addFreshEntity(orb);
     }
 
@@ -89,12 +92,10 @@ public class PlantHealingSunOrb extends AbstractSunOrb {
 
     @Override public void plantTouch(@NotNull AbstractPlant plant) {
         if (!level().isClientSide) {
-//            if (plant.takeSunDelay == 0 && (plant != getCaster())) {
             if (plant.takeSunDelay == 0 && (plant != getOwner())) {
                 if (isCostBasedHealing()) plant.heal((float) ((plant.getMaxHealth() / Math.max(plant.getSunCost(), 1)) * getHealAmount()));
                 else plant.heal((float) getHealAmount());
                 plant.takeSunDelay = 2;
-//                plant.take(this, 1);
                 decrement(plant);
                 playSound(FWSounds.COLLECT_SUN.get(), 0.5F, 1 + random.nextFloat() * 0.2F);
             }

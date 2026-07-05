@@ -16,7 +16,6 @@ public class PlantLookAtPlayerGoal extends LookAtPlayerGoal {
 
     @Override
     public boolean canUse() {
-        boolean act = plant.canPerformActions();
-        return act && !plant.getMood(IS_DEPRESSED) && super.canUse();
+        return plant.canPerformActions() && !plant.isAct() && !plant.getMood(IS_DEPRESSED) && super.canUse();
     }
 }

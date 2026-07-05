@@ -22,9 +22,7 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Predicate;
 
 public abstract class AbstractSunOrb extends Entity implements IPlantConsumable {
@@ -40,13 +38,22 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     protected int timeout;
     protected int health = 5;
     protected Entity followingEntity;
-//    protected Entity followingMerge;
-    @Nullable private UUID casterUUID;
-    @Nullable private Entity cachedCaster;
 
     public AbstractSunOrb(EntityType<? extends AbstractSunOrb> type, Level level) { super(type, level); }
 
     @Override protected @NotNull MovementEmission getMovementEmission() { return MovementEmission.NONE; }
+
+    public void launchSun(Entity entity, boolean randomY) {
+        if (randomY || entity == null) setYRot((float)(random.nextDouble() * 360));
+        else setYRot(entity.getYRot());
+        setDeltaMovement((random.nextDouble() * 0.2 - 0.1) * 2, /*random.nextDouble() * 0.4 * 2*/ 0.5, (random.nextDouble() * 0.2 - 0.1) * 2);
+    }
+
+    public void setOrbProperties(Entity entity, Vec3 vec3, int i) {
+        setOwner(entity);
+        setPos(vec3);
+        setCount(i);
+    }
 
     // ----- [ DATA ]
 
@@ -67,7 +74,6 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         tag.putShort("Health", (short) health);
         tag.putShort("Age", (short) age);
         tag.putInt("SunCount", getCount());
-//        if (getCasterUUID() != null) tag.putUUID("Caster", getCasterUUID());
         tag.putInt("Owner", getOwnerId());
         tag.putInt("MergeEntityId", getMergeId());
     }
@@ -77,19 +83,16 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         health = tag.getShort("Health");
         age = tag.getShort("Age");
         setCount(tag.getInt("SunCount"));
-//        if (tag.hasUUID("Caster")) {
-//            setCasterUUID(tag.getUUID("Caster"));
-//            setCaster(null);
-//        }
         setOwnerId(tag.getInt("Owner"));
         setMergeId(tag.getInt("MergeEntityId"));
     }
 
     public int getCount() { return entityData.get(COUNT); }
     public void setCount(int i) { entityData.set(COUNT, Math.max(i, 1)); }
+    public void setRawCount(int i) { entityData.set(COUNT, i); }
     public void decrement(LivingEntity entity) {
         entity.take(this, getCount());
-        setCount(getCount() - 1);
+        setRawCount(getCount() - 1);
         if (getCount() == 0) discard();
     }
 
@@ -100,17 +103,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     public int getOwnerId() { return entityData.get(OWNER); }
     public void setOwnerId(int i) { entityData.set(OWNER, i); }
     public Entity getOwner() { return level().getEntity(getOwnerId()); }
-
-//    public @Nullable UUID getCasterUUID() { return casterUUID; }
-//    public void setCasterUUID(@Nullable UUID uuid) { casterUUID = uuid; }
-//    public @Nullable Entity getCaster() {
-//        if (cachedCaster != null && !cachedCaster.isRemoved()) return cachedCaster;
-//        else if (getCasterUUID() != null && level() instanceof ServerLevel) {
-//            cachedCaster = ((ServerLevel) level()).getEntity(getCasterUUID());
-//            return cachedCaster;
-//        } else return null;
-//    }
-//    public void setCaster(Entity entity) { cachedCaster = entity; }
+    public void setOwner(Entity entity) { if (entity != null) setOwnerId(entity.getId()); }
 
     // ----- [ ENTITY LOGIC ]
 
@@ -142,10 +135,6 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         }
         List<AbstractSunOrb> list = level().getEntitiesOfClass(AbstractSunOrb.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST), this::gravitateTowardsMerge);
         for (AbstractSunOrb orb : list) {
-//            if (followingMerge == null) {
-//                followingMerge = orb;
-//                break;
-//            }
             if (getMerge() == null) {
                 setMergeId(orb.getId());
                 break;
@@ -206,8 +195,6 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
                 setDeltaMovement(getDeltaMovement().add(vec3.normalize().scale(d1 * d1 * 0.1D)));
             }
         }
-//        if (followingMerge != null) {
-//            Vec3 vec3 = new Vec3(followingMerge.getX() - getX(), followingMerge.getY() + (double)followingMerge.getEyeHeight() / 2 - getY(), followingMerge.getZ() - getZ());
         if (getMerge() != null) {
             Vec3 vec3 = new Vec3(getMerge().getX() - getX(), getMerge().getY() + (double)getMerge().getEyeHeight() / 2 - getY(), getMerge().getZ() - getZ());
             double d0 = vec3.lengthSqr();

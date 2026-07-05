@@ -4,6 +4,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraftforge.common.data.LanguageProvider;
 import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.common.entity.plants.PlantFamily;
 import nokunami.floral_warfare.common.registries.*;
 
 import java.util.function.Supplier;
@@ -65,8 +66,10 @@ public class FWLangGen extends LanguageProvider {
         mobEffects();
         damageTypes();
         plantEntities();
+        zombieEntities();
         personalityNames();
         blockInteraction();
+        families();
     }
 
     private void gardenRaid() {
@@ -205,6 +208,7 @@ public class FWLangGen extends LanguageProvider {
         add(FWItems.WATERING_CAN.get(), "Watering Can");
         add(FWItems.GOLDEN_WATERING_CAN.get(), "Golden Watering Can");
         add(FWItems.SUN_POUCH.get(), "Sun Pouch");
+        add(FWItems.ALMANAC.get(), "Almanac");
 
         add(FWItems.ZombieItems.BRAIN_FLAG.get(), "Brain Flag");
         add(FWItems.ZombieItems.SAFETY_CONE.get(), "Safety Cone");
@@ -216,20 +220,20 @@ public class FWLangGen extends LanguageProvider {
         add(FWItems.ZombieItems.ROWDY_CONE.get(), "Rowdy Cone");
         add(FWItems.ZombieItems.TOUGH_BUCKET.get(), "Tough Bucket");
 
-        add(FWItems.SEED_PACKET.get(), "Empty Seed Packet");
+//        add(FWItems.SEED_PACKET.get(), "Empty Seed Packet");
 
         add(FWItems.SPROUT.get(), "Sprout");
         add(FWItems.PEA_SPROUT.get(), "Pea Sprout");
-        add(FWItems.SUN_SPROUT.get(), "Sun Sprout");
-        add(FWItems.LATENT_SPROUT.get(), "Latent Sprout");
+//        add(FWItems.SUN_SPROUT.get(), "Sun Sprout");
+//        add(FWItems.LATENT_SPROUT.get(), "Latent Sprout");
         add(FWItems.SHROOM_SPROUT.get(), "Shroom Sprout");
 
-        add(FWItems.SPROUTENTIAL.get(), "Sproutential");
+//        add(FWItems.SPROUTENTIAL.get(), "Sproutential");
 
         add(FWItems.SUN_BOMB.get(), "Sun Bomb");
         add(FWItems.ICY_SUN_BOMB.get(), "Icy Sun Bomb");
 
-        add(FWItems.PLANT_COMMAND_ITEM.get(), "Plant Megaphone");
+        add(FWItems.PLANT_MEGAPHONE.get(), "Plant Megaphone");
 
         add(FWItems.SUNFLOWER_SEED_COOKIE.get(), "Sunflower Seed Cookie");
         add(FWItems.PEA_SOUP.get(), "Pea Soup");
@@ -291,15 +295,6 @@ public class FWLangGen extends LanguageProvider {
 //        add(FWItems.SPIKEROCK_SEED_PACKET.get(), "Spikerock Seed Packet");
 //        add(FWItems.COB_CANNON_SEED_PACKET.get(), "Cob Cannon Seed Packet");
 
-        add(FWItems.PlantSeedPackets.GATLING_PEA_UPGRADE_PACKET.get(), "Gatling Pea Upgrade Packet");
-        add(FWItems.PlantSeedPackets.TWIN_SUNFLOWER_UPGRADE_PACKET.get(), "Twin Sunflower Upgrade Packet");
-//        add(FWItems.GLOOM_SHROOM_UPGRADE_PACKET.get(), "Gloom Shroom Upgrade Packet");
-        add(FWItems.PlantSeedPackets.CATTAIL_UPGRADE_PACKET.get(), "Cattail Upgrade Packet");
-        add(FWItems.PlantSeedPackets.WINTER_MELON_UPGRADE_PACKET.get(), "Winter Melon Upgrade Packet");
-//        add(FWItems.GOLD_MAGNET_UPGRADE_PACKET.get(), "Gold Magnet Upgrade Packet");
-//        add(FWItems.SPIKEROCK_UPGRADE_PACKET.get(), "Spikerock Upgrade Packet");
-//        add(FWItems.COB_CANNON_UPGRADE_PACKET.get(), "Cob Cannon Upgrade Packet");
-
         add(FWItems.PlantSeedPackets.EXPLODE_O_NUT_SEED_PACKET.get(), "Explode-O-Nut Seed Packet");
 
         add(FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET.get(), "Fire Pea Seed Packet");
@@ -318,6 +313,11 @@ public class FWLangGen extends LanguageProvider {
         add(FWItems.PlantSeedPackets.AMPLIFLOWER_SEED_PACKET.get(), "Ampliflower Seed Packet");
 
         add(FWItems.PlantSeedPackets.SOLAR_PEA_SEED_PACKET.get(), "Solar Pea Seed Packet");
+
+        // ZOMBIES
+        add(FWItems.ZombiePackets.BROWNCOAT_GRAVE_PACKET.get(), "Browncoat Grave Packet");
+        add(FWItems.ZombiePackets.CONEHEAD_GRAVE_PACKET.get(), "Conehead Grave Packet");
+        add(FWItems.ZombiePackets.BUCKETHEAD_GRAVE_PACKET.get(), "Buckethead Grave Packet");
     }
     private void blockNames() {
 //        add(FWBlocks.GARDEN_POT.get(), "Garden Pot");
@@ -340,6 +340,8 @@ public class FWLangGen extends LanguageProvider {
     }
     private void plantEntities() {
         add(FWEntityTypes.Projectiles.PEA.get(), "Pea");
+        add(FWEntityTypes.Projectiles.FROZEN_PEA.get(), "Frozen Pea");
+        add(FWEntityTypes.Projectiles.FLAMED_PEA.get(), "Flamed Pea");
         add(FWEntityTypes.Projectiles.SPORE.get(), "Spore");
         add(FWEntityTypes.Projectiles.FUME.get(), "Fume");
         add(FWEntityTypes.Misc.SUN_ORB.get(), "Sun");
@@ -424,6 +426,9 @@ public class FWLangGen extends LanguageProvider {
 
         add(FWEntityTypes.Plants.SOLAR_PEA.get(), "Solar Pea");
     }
+    private void zombieEntities() {
+        add(FWEntityTypes.Zombies.BROWN_COAT.get(), "Browncoat");
+    }
     private void personalityNames() {
         add("jade.floral_warfare.plant_personality.mood", "Mood");
         add("jade.floral_warfare.plant_personality.cheerful", "Cheerful");
@@ -442,6 +447,22 @@ public class FWLangGen extends LanguageProvider {
         add("personality.floral_warfare.narcissistic", "Narcissistic");
         add("personality.floral_warfare.neurotic", "Neurotic");
     }
+    private void families() {
+        addFamily(FWPlantFamilies.FILA_MINT, "Fila-mint");
+        addFamily(FWPlantFamilies.REINFORCE_MINT, "Reinforce-mint");
+        addFamily(FWPlantFamilies.BOMBARD_MINT, "Bombard-mint");
+        addFamily(FWPlantFamilies.ARMA_MINT, "Arma-mint");
+        addFamily(FWPlantFamilies.CONTAIN_MINT, "Contain-mint");
+        addFamily(FWPlantFamilies.SPEAR_MINT, "Spear-mint");
+        addFamily(FWPlantFamilies.PEPPER_MINT, "Pepper-mint");
+        addFamily(FWPlantFamilies.ENCHANT_MINT, "Enchant-mint");
+        addFamily(FWPlantFamilies.WINTER_MINT, "Winter-mint");
+        addFamily(FWPlantFamilies.APPEASE_MINT, "Appease-mint");
+        addFamily(FWPlantFamilies.AIL_MINT, "Ail-mint");
+        addFamily(FWPlantFamilies.ENFORCE_MINT, "Enforce-mint");
+        addFamily(FWPlantFamilies.CONCEAL_MINT, "Conceal-mint");
+        addFamily(FWPlantFamilies.ENLIGHTEN_MINT, "Enlighten-mint");
+    }
 
     public void addSoundSubtitles(String sub, String name) {
         add("subtitle.entity.floral_warfare." + sub, name);
@@ -457,4 +478,5 @@ public class FWLangGen extends LanguageProvider {
     public void add(Supplier<Attribute> attribute, String name) {
         add(attribute.get().getDescriptionId(), name);
     }
+    public void addFamily(Supplier<PlantFamily> familySupplier, String name) { add(familySupplier.get().getDescriptionId(), name); }
 }

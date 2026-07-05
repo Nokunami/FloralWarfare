@@ -11,6 +11,7 @@ import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.projectile.straight.FlamedPeaProjectile;
 
 public class FirePea extends AbstractPeashooter {
 
@@ -37,12 +38,14 @@ public class FirePea extends AbstractPeashooter {
 
     @Override
     public void playHydrateSound() {
+        setPeaType(1);
         FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.CAMPFIRE_COSY_SMOKE, this, UniformInt.of(5, 20), 0, 1.2);
         playSound(SoundEvents.FIRE_EXTINGUISH);
     }
 
     @Override
     public void playDehydrateSound() {
+        setPeaType(2);
         FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(5, 5), 0.55, 1);
         playSound(SoundEvents.FIRECHARGE_USE);
     }
@@ -51,5 +54,12 @@ public class FirePea extends AbstractPeashooter {
     public PlantProperties plantProperties() {
         return super.plantProperties()
                 .packet(PlantSunCost.firePea, PacketCooldown.firePea);
+    }
+
+    @Override
+    public void performAction(double damage) {
+        broadcastSyncedActionsEvent();
+        setPeaType(isWet() ? 1 : 2);
+        FlamedPeaProjectile.defaultPea(this, level(), damage);
     }
 }

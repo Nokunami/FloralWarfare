@@ -5,7 +5,10 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.projectile.straight.FrozenPeaProjectile;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
+
+import static nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile.defaultPea;
 
 public class FrostPea extends SnowPea {
 
@@ -13,15 +16,6 @@ public class FrostPea extends SnowPea {
         super(type, level);
         setFrostWalker(5);
         setPeaType(-2);
-    }
-
-    @Override
-    public void performAction(double damage) {
-        PeaProjectile pea = PeaProjectile.instance(this, level());
-        pea.setKnockback(0);
-        pea.setPierceLevel((byte) 0);
-        pea.shootPea(this, getPeaType(), 1F, damage);
-        level().addFreshEntity(pea);
     }
 
     @Override

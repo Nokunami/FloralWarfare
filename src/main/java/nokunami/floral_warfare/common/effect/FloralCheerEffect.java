@@ -17,6 +17,7 @@ public class FloralCheerEffect extends MobEffect {
         super(MobEffectCategory.BENEFICIAL, 9154528);
 //        addAttributeModifier(Attributes.ATTACK_DAMAGE, "6b7b1dfe-690c-41f7-84d9-11543569a350", 0.25D, AttributeModifier.Operation.MULTIPLY_TOTAL);
         addAttributeModifier(Attributes.ATTACK_SPEED, "da07607c-0664-4924-a411-b5f11314a55e", 0.1D, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        addAttributeModifier(Attributes.MOVEMENT_SPEED, "0a7bc6f2-8f52-4f19-9ded-162bba135219", 0.1D, AttributeModifier.Operation.MULTIPLY_TOTAL);
 //        addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, "0a7bc6f2-8f52-4f19-9ded-162bba135219", 0.1D, AttributeModifier.Operation.MULTIPLY_TOTAL);
 //        addAttributeModifier(Attributes.ARMOR, "a59a53b9-2f93-4111-8889-7f3fcfcfa977", 0.25D, AttributeModifier.Operation.MULTIPLY_TOTAL);
 //        addAttributeModifier(Attributes.ARMOR, "38960677-b39d-4e7a-b51e-83fe00924211", 4D, AttributeModifier.Operation.ADDITION);

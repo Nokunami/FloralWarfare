@@ -5,21 +5,21 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeMod;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinSeedProjectile;
@@ -35,14 +35,18 @@ public class ScatterTail extends AbstractRangedPlant {
     @Override
     public void targetingGoals() {
         super.targetingGoals();
-        goalSelector.addGoal(2, new PlantNearestTargetGoal(this, false, 8));
+//        goalSelector.addGoal(2, new PlantNearestTargetGoal(this, false, 8));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, targetGoalProperties()
+//                .setMustSee(false)
+//                .setHorizontalRange(8)));
     }
 
     @Override
     public void attackingGoals() {
 //        goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this, false, 90, true, getFollowRange(), getFollowRange()));
-        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
-                .aim(false, 180, false).range(getFollowRange())));
+//        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
+//                .aim(false, 180, false).range(getFollowRange())));
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -52,6 +56,7 @@ public class ScatterTail extends AbstractRangedPlant {
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.FOLLOW_RANGE, 48)
+                .add(ForgeMod.SWIM_SPEED.get(), 2)
                 ;
     }
 
@@ -78,8 +83,7 @@ public class ScatterTail extends AbstractRangedPlant {
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig(this)
-//                .action(40, 15, 25)
+        return super.actConfig()
                 .action(40, 20, 20)
                 ;
     }
@@ -92,7 +96,6 @@ public class ScatterTail extends AbstractRangedPlant {
     }
 
     public void shotPumpKatSeeds(ScatterPumpkinBombProjectile bomb, float velocity, double xOffset, double yOffset) {
-//        ScatterPumpkinSeedProjectile seed = new ScatterPumpkinSeedProjectile(FWEntityTypes.SCATTER_PUMPKAT_SEED.get(), this, level());
         ScatterPumpkinSeedProjectile seed = ScatterPumpkinSeedProjectile.instance(this, level());
         Vec3 eyePos = bomb.getEyePosition();
         Vec3 target = eyePos.add(Vec3.directionFromRotation((float) (bomb.getXRot() + xOffset), (float) (bomb.getYRot() + yOffset)).scale(1));
@@ -143,14 +146,27 @@ public class ScatterTail extends AbstractRangedPlant {
                 .packet(PlantSunCost.scatterTail, PacketCooldown.scatterTail);
     }
 
+//    @Override
+//    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+//        if (!isSleeping() && player.getItemInHand(hand).isEmpty() && animationDelay <= 0 && player.isSecondaryUseActive()) {
+//            setMode(!getMode());
+//            broadcastAnimEvent(3);
+//            animationDelay = 20;
+//            return InteractionResult.SUCCESS;
+//        }
+//        return super.mobInteract(player, hand);
+//    }
+
     @Override
-    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-        if (!isSleeping() && player.getItemInHand(hand).isEmpty() && animationDelay <= 0 && player.isSecondaryUseActive()) {
-            setMode(!getMode());
-            broadcastAnimEvent(3);
-            animationDelay = 20;
-            return InteractionResult.SUCCESS;
-        }
-        return super.mobInteract(player, hand);
+    public boolean secondaryInteract(Player player, ItemStack stack) {
+        return !isSleeping() && stack.isEmpty() && animationDelay <= 0 && player.isSecondaryUseActive();
+    }
+
+    @Override
+    public InteractionResult secondaryResult(Player player, ItemStack stack) {
+        setMode(!getMode());
+        broadcastAnimEvent(3);
+        animationDelay = 20;
+        return InteractionResult.SUCCESS;
     }
 }

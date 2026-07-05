@@ -64,8 +64,6 @@ public class SunDonatorGoal<T extends LivingEntity, M extends BasePlant & ISunPr
     }
 
     protected void findTarget() {
-//        target = plant.level().getNearestEntity(plant.level().getEntitiesOfClass(targetType, getTargetSearchArea(horizontalRange), e -> true), targetConditions, plant, plant.getX(), plant.getEyeY(), plant.getZ());
-
         if (targetType != Player.class && targetType != ServerPlayer.class) {
             target = plant.level().getNearestEntity(plant.level().getEntitiesOfClass(targetType, getTargetSearchArea(horizontalRange), e -> true), targetConditions, plant, plant.getX(), plant.getEyeY(), plant.getZ());
         } else {

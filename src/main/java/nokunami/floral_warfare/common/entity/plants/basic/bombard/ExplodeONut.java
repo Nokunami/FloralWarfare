@@ -24,19 +24,15 @@ public class ExplodeONut extends WallNut {
     @Override
     public void die(@NotNull DamageSource source) {
         if (!level().isClientSide) {
-            dead = true;
-//            broadcastSyncedActionsEvent();
             ParticleEffects.cherryBomb(this);
             playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
             List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.isSeenAsEnemy(this, c));
             for (Mob target : list) {
-//                target.hurt(damageSources().source(FWDamageTypes.BOMBARD, this), 180);
-//                target.invulnerableTime = 0;
                 MobUtil.customHurt(target, FWDamageTypes.BOMBARD, isTamed() ? 360 : 180);
             }
-            discard();
         }
         super.die(source);
+        discard();
     }
 
 //    @Override

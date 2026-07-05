@@ -26,15 +26,18 @@ public class PlantSunOrb extends AbstractSunOrb {
 
     public PlantSunOrb(EntityType<? extends PlantSunOrb> type, Level level) { super(type, level); }
 
-    public static void spawnSun(ServerLevel level, @NotNull Vec3 pos, LivingEntity summoner, LivingEntity requester, int i) {
+    public static void spawnSun(ServerLevel level, LivingEntity summoner, LivingEntity requester, int i) {
+        spawnSun(level, summoner, summoner.position(), requester, i);
+    }
+    public static void spawnSun(ServerLevel level, Vec3 pos, LivingEntity requester, int i) {
+        spawnSun(level, null, pos, requester, i);
+    }
+    public static void spawnSun(ServerLevel level, LivingEntity summoner, Vec3 pos, LivingEntity requester, int count) {
         PlantSunOrb orb = new PlantSunOrb(FWEntityTypes.Misc.PLANT_SUN_ORB.get(), level);
-        orb.setPos(pos.x(), pos.y(), pos.z());
-        orb.setYRot((float)(orb.random.nextDouble() * 360));
-        orb.setDeltaMovement((orb.random.nextDouble() * 0.2 - 0.1) * 2, orb.random.nextDouble() * 0.2 * 2, (orb.random.nextDouble() * 0.2 - 0.1) * 2);
-        orb.setCount(i);
-//        if (summoner != null) orb.setCaster(summoner);
-        if (summoner != null) orb.setOwnerId(summoner.getId());
-        if (requester != null) orb.setRequester(requester);
+        orb.setOrbProperties(summoner, pos, count);
+        orb.launchSun(summoner, false);
+
+        orb.setRequester(requester);
         level.addFreshEntity(orb);
     }
 
@@ -83,7 +86,6 @@ public class PlantSunOrb extends AbstractSunOrb {
         List<BasePlant> plantList = level().getEntitiesOfClass(BasePlant.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST));
         BasePlant plant = null;
         double d0 = -1.0D;
-//        Predicate<LivingEntity> predicate = p -> p != getCaster() && p == getRequester();
         Predicate<LivingEntity> predicate = p -> p != getOwner() && p == getRequester();
         for(BasePlant abstractPlant : plantList) {
             if (predicate.test(abstractPlant)) {
@@ -100,11 +102,9 @@ public class PlantSunOrb extends AbstractSunOrb {
     @Override public void plantTouch(@NotNull AbstractPlant plant) {
         if (!level().isClientSide) {
             if (plant instanceof ISolarPower solarPower) {
-//                if (plant.takeSunDelay == 0 && (getCaster() != null && plant != getCaster() && plant == getRequester())) {
                 if (plant.takeSunDelay == 0 && (getOwner() != null && plant != getOwner() && plant == getRequester())) {
                     plant.takeSunDelay = 2;
                     plant.take(this, 1);
-//                    solarPower.setSolarBank(solarPower.getSolarBank() + getCount());
                     solarPower.getBank().addSolarBank(getCount());
                     decrement(plant);
                     playSound(FWSounds.COLLECT_SUN.get(), 1, 1 + random.nextFloat() * 0.2F);

@@ -77,7 +77,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(Plants.SOLAR_PEA.get())
         ;
 
-        normalSprout();
+        sproutPoolTags();
     }
 
     private void seedPacketInteractionTags() {
@@ -98,7 +98,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     }
     private void thawingPlants() {
         tag(FWEntityTypeTags.THAWING_PLANTS)
-                .add(Plants.TORCHWOOD.get())
+//                .add(Plants.TORCHWOOD.get())
 //                .add(FWEntityTypes.SNAP_DRAGON.get())
 //                .add(FWEntityTypes.HOT_POTATO.get())
 //                .add(FWEntityTypes.PEPPER_PULT.get())
@@ -270,7 +270,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(Plants.PEASHOOTER.get())
                 .add(Plants.REPEATER.get())
                 .add(Plants.THREEPEATER.get())
-                .add(Plants.TORCHWOOD.get())
+//                .add(Plants.TORCHWOOD.get())
                 .add(Plants.SPLIT_PEA.get())
 //                .add(FWEntityTypes.STARFRUIT.get())
                 .add(Plants.GATLING_PEA.get())
@@ -278,6 +278,10 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
 //                .add(FWEntityTypes.RED_STINGER.get())
 //                .add(FWEntityTypes.ROTOBAGA.get())
 //                .add(FWEntityTypes.SEA_SHOOTER.get())
+                .add(Plants.FIRE_PEA.get())
+                .add(Plants.ELECTRO_PEA.get())
+                .add(Plants.FROST_PEA.get())
+                .add(Plants.SOLAR_PEA.get())
         ;
     }
     private void ailMintPlants() {
@@ -336,9 +340,15 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
         ;
     }
 
-    void normalSprout() {
+    void sproutPoolTags() {
         tag(FWEntityTypeTags.NORMAL_SPROUT_POOL)
-                .add(Plants.PEASHOOTER.get(), Plants.SUNFLOWER.get(), Plants.CHERRY_BOMB.get(), Plants.WALL_NUT.get(), Plants.POTATO_MINE.get(), Plants.SNOW_PEA.get(), Plants.CHOMPER.get(), Plants.REPEATER.get());
+                .add(Plants.PEASHOOTER.get(), Plants.SUNFLOWER.get(), Plants.CHERRY_BOMB.get(), Plants.WALL_NUT.get(), Plants.POTATO_MINE.get(), Plants.SNOW_PEA.get(), Plants.CHOMPER.get(), Plants.REPEATER.get())
+        ;
+        tag(FWEntityTypeTags.PEA_SPROUT_POOL)
+                .add(Plants.PEASHOOTER.get(), Plants.SNOW_PEA.get(), Plants.REPEATER.get())
+        ;
+        tag(FWEntityTypeTags.SHROOM_SPROUT_POOL)
+                .add(Plants.PUFF_SHROOM.get(), Plants.SUN_SHROOM.get(), Plants.FUME_SHROOM.get(), Plants.SCAREDY_SHROOM.get(), Plants.ICE_SHROOM.get(), Plants.DOOM_SHROOM.get())
         ;
     }
 }

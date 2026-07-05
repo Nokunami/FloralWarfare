@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.gardenOps;
 
-import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -11,72 +10,68 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.IExtensibleEnum;
+import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.AbstractRaiderInstance;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
+import nokunami.floral_warfare.common.item.BrainFlagItem;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.tag.FWPoiTags;
 
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
 import static nokunami.floral_warfare.common.gardenOps.GardenRaidStatus.*;
 import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
+import static nokunami.floral_warfare.common.gardenOps.PoiSearcher.getAllNearby;
 
 public class GardenRaid {
-    private static final int SECTION_RADIUS_FOR_FINDING_NEW_VILLAGE_CENTER = 2;
-    private static final int ATTEMPT_RAID_FARTHEST = 0;
-    private static final int ATTEMPT_RAID_CLOSE = 1;
-    private static final int ATTEMPT_RAID_INSIDE = 2;
-    private static final int GARDEN_SEARCH_RADIUS = 32;
-    private static final int RAID_TIMEOUT_TICKS = 48000;
-    private static final int NUM_SPAWN_ATTEMPTS = 3;
-//    private static final String OMINOUS_BANNER_PATTERN_NAME = "block.minecraft.ominous_banner";
-    private static final String RAIDERS_REMAINING = "event.floral_warfare.garden_raid.zombies_remaining";
+    public static final int SECTION_RADIUS_FOR_FINDING_NEW_VILLAGE_CENTER = 2;
+    public static final int ATTEMPT_RAID_FARTHEST = 0;
+    public static final int ATTEMPT_RAID_CLOSE = 1;
+    public static final int ATTEMPT_RAID_INSIDE = 2;
+    public static final int GARDEN_SEARCH_RADIUS = 32;
+    public static final int RAID_TIMEOUT_TICKS = 48000;
+    public static final int NUM_SPAWN_ATTEMPTS = 3;
+//    public static final String OMINOUS_BANNER_PATTERN_NAME = "block.minecraft.ominous_banner";
+    public static final String RAIDERS_REMAINING = "event.floral_warfare.garden_raid.zombies_remaining";
     public static final int VILLAGE_RADIUS_BUFFER = 16;
-    private static final int POST_RAID_TICK_LIMIT = 40;
-    private static final int DEFAULT_COOLDOWN_TICKS = 300;
+    public static final int POST_RAID_TICK_LIMIT = 40;
+    public static final int DEFAULT_COOLDOWN_TICKS = 300;
     public static final int MAX_NO_ACTION_TIME = 2400;
     public static final int MAX_CELEBRATION_TICKS = 600;
-    private static final int OUTSIDE_RAID_BOUNDS_TIMEOUT = 30;
+    public static final int OUTSIDE_RAID_BOUNDS_TIMEOUT = 30;
     public static final int TICKS_PER_DAY = 24000;
     public static final int DEFAULT_MAX_BAD_OMEN_LEVEL = 5;
-    private static final int LOW_MOB_THRESHOLD = 2;
-    private static final Component RAID_NAME_COMPONENT = Component.translatable("event.floral_warfare.garden_raid").copy().append(" - ");
-    private static final Component VICTORY_COMPONENT = Component.translatable("event.floral_warfare.garden_raid.victory");
-    private static final Component DEFEAT_COMPONENT = Component.translatable("event.floral_warfare.garden_raid.defeat");
-    private static final Component RAID_BAR_VICTORY_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(VICTORY_COMPONENT);
-    private static final Component RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(DEFEAT_COMPONENT);
-    private static final int HERO_OF_THE_VILLAGE_DURATION = 48000;
+    public static final int LOW_MOB_THRESHOLD = 2;
+    public static final Component RAID_NAME_COMPONENT = Component.translatable("event.floral_warfare.garden_raid");
+    public static final Component VICTORY_COMPONENT = Component.translatable("event.floral_warfare.garden_raid.victory");
+    public static final Component DEFEAT_COMPONENT = Component.translatable("event.floral_warfare.garden_raid.defeat");
+    public static final Component RAID_BAR_VICTORY_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(VICTORY_COMPONENT);
+    public static final Component RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(DEFEAT_COMPONENT);
+    public static final int HERO_OF_THE_VILLAGE_DURATION = 48000;
     public static final int VALID_RAID_RADIUS_SQR = Mth.square(96);
     public static final int RAID_REMOVAL_THRESHOLD_SQR = 12544;
-    private final Map<Integer, AbstractBrainMuncher> groupToLeaderMap = Maps.newHashMap();
-    private final Map<Integer, Set<AbstractBrainMuncher>> groupZombieMap = Maps.newHashMap();
 
     private final ServerLevel level;
     private final int id;
@@ -85,31 +80,28 @@ public class GardenRaid {
     private long ticksActive;
     private int ZSignalLevel;
 
-    private RaidWaveManagement waveManagement = new RaidWaveManagement(DEFAULT_COOLDOWN_TICKS);
+    private RaidWaveManager waveManager = new RaidWaveManager(DEFAULT_COOLDOWN_TICKS, 0, RaidGroup.FALLBACK);
 
     private float totalHealth;
     private BlockPos center;
-    private final int numGroups;
-    private RaidGroup raidGroup;
     private GardenRaidStatus raidStatus;
     private final Set<UUID> heroes = Sets.newHashSet();
 
-    private final ServerBossEvent bossBar = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
+//    private final ServerBossEvent bossBar = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
+    public final RaidBossBarEvent bossBar = new RaidBossBarEvent(RAID_NAME_COMPONENT);
     private final RandomSource random = RandomSource.create();
     private int celebrationTicks;
     private Optional<BlockPos> waveSpawnPos = Optional.empty();
+    private ZenBeaconBlockEntity zenBeacon;
 
     public GardenRaid(int raidId, ServerLevel serverLevel, BlockPos pos, RaidGroup group) {
         id = raidId;
         level = serverLevel;
         active = true;
-//        raidCooldownTicks = DEFAULT_COOLDOWN_TICKS;
-
-        bossBar.setProgress(0.0F);
+        bossBar.setProgress(0);
         center = pos;
-        numGroups = getNumGroups(serverLevel.getDifficulty());
-        raidGroup = group;
         raidStatus = ONGOING;
+        waveManager = new RaidWaveManager(DEFAULT_COOLDOWN_TICKS, getTotalWaveCountOnDifficulty(serverLevel.getDifficulty()), group);
     }
 
     public GardenRaid(ServerLevel serverLevel, CompoundTag tag) {
@@ -118,24 +110,15 @@ public class GardenRaid {
         started = tag.getBoolean("Started");
         active = tag.getBoolean("Active");
         ticksActive = tag.getLong("TicksActive");
-        ZSignalLevel = tag.getInt("ZSignalLevel");
+        setZSignalLevel(tag.getInt("ZSignalLevel"));
 
-//        currentWaveCount = tag.getInt("CurrentWaveCount");
-//        totalWaveCount = tag.getInt("TotalWaveCount");
-//        nextFlagWave = tag.getInt("FlagWave");
-//        raidCooldownTicks = tag.getInt("PreRaidTicks");
-//        postRaidTicks = tag.getInt("PostRaidTicks");
-
-//        waveManagement = new RaidWaveManagement(tag);
-        waveManagement.set(tag);
+        waveManager.load(tag);
 
         totalHealth = tag.getFloat("TotalHealth");
         center = new BlockPos(tag.getInt("CX"), tag.getInt("CY"), tag.getInt("CZ"));
-        numGroups = tag.getInt("NumGroups");
-        raidGroup = RaidGroup.getGroupById(tag.getString("RaidGroupId"));
         raidStatus = GardenRaidStatus.getByName(tag.getString("Status"));
-        if (tag.contains("HeroesOfNeighbourville", 9)) {
-            ListTag listtag = tag.getList("HeroesOfNeighbourville", 11);
+        if (tag.contains("HeroesOfTheGarden", 9)) {
+            ListTag listtag = tag.getList("HeroesOfTheGarden", 11);
             for (Tag value : listtag) heroes.add(NbtUtils.loadUUID(value));
         }
     }
@@ -145,19 +128,11 @@ public class GardenRaid {
         tag.putBoolean("Started", started);
         tag.putBoolean("Active", active);
         tag.putLong("TicksActive", ticksActive);
-        tag.putInt("ZSignalLevel", ZSignalLevel);
+        tag.putInt("ZSignalLevel", getZSignalLevel());
 
-//        tag.putInt("CurrentWaveCount", currentWaveCount);
-//        tag.putInt("TotalWaveCount", totalWaveCount);
-//        tag.putInt("FlagWave", nextFlagWave);
-//        tag.putInt("PreRaidTicks", raidCooldownTicks);
-//        tag.putInt("PostRaidTicks", postRaidTicks);
-
-        waveManagement.save(tag);
+        waveManager.save(tag);
 
         tag.putFloat("TotalHealth", totalHealth);
-        tag.putInt("NumGroups", numGroups);
-        tag.putString("RaidGroupId", raidGroup.getOrCreateDescriptionId());
         tag.putString("Status", raidStatus.getName());
         tag.putInt("CX", center.getX());
         tag.putInt("CY", center.getY());
@@ -165,43 +140,63 @@ public class GardenRaid {
         ListTag listtag = new ListTag();
         for(UUID uuid : heroes) listtag.add(NbtUtils.createUUID(uuid));
 
-        tag.put("HeroesOfNeighbourville", listtag);
+        tag.put("HeroesOfTheGarden", listtag);
         return tag;
     }
 
-    // ------ [ GETTERS ]
+    // ------ [ GETTERS & SETTERS ]
 
-    public RaidWaveManagement getWaveManagement() { return waveManagement; }
+    public RaidWaveManager getWaveManager() { return waveManager; }
+    public RaidGroup getRaidGroup() { return waveManager.getRaidGroup(); }
+
+    public ServerLevel level() { return level; }
+    public boolean isStarted() { return started; }
+
+    public Map<Integer, Set<AbstractBrainMuncher>> getGroupZombieMap() { return getWaveManager().getGroupZombieMap(); }
+    public Map<Integer, AbstractBrainMuncher> getGroupToLeaderMap() { return getWaveManager().getGroupToLeaderMap(); }
+
+    public float getTotalHealth() { return totalHealth; }
+    public void setTotalHealth(float health) { totalHealth = health; }
+
+    public BlockPos getCenter() { return center; }
+    private void setCenter(BlockPos pos) { center = pos; }
+
+    public ZenBeaconBlockEntity getBeacon() { return zenBeacon; }
+    private void setBeacon(ZenBeaconBlockEntity beacon) { zenBeacon = beacon; }
+
+    public int getRaidCooldown() { return getWaveManager().getRaidCooldown(); }
+    public void setRaidCooldown(int i) { getWaveManager().setRaidCooldown(i); }
+
+    public int getWaveCount() { return getWaveManager().getWaveCount(); }
+    public void setWaveCount(int i) { getWaveManager().setWaveCount(i); }
+
+    public int getTotalWaves() { return getWaveManager().getTotalWaves(); }
+
+    public Optional<BlockPos> getWaveSpawnPos() { return waveSpawnPos; }
+    public void setWaveSpawnPos(BlockPos pos) { waveSpawnPos = Optional.of(pos); }
+    public void setWaveSpawnPos(Optional<BlockPos> pos) { waveSpawnPos = pos; }
+    public void clearWaveSpawnPos() { waveSpawnPos = Optional.empty(); }
+
+    public int getId() { return id; }
 
     // ------ [ STATUS ]
+
+    public boolean isActive() { return active; }
 
     public boolean isOver() { return getStatus(VICTORY) || getStatus(LOSS); }
 
     public boolean getStatus(GardenRaidStatus status) { return raidStatus.equals(status); }
 
-    public float getTotalHealth() {
-        return totalHealth;
-    }
-
     public Set<AbstractBrainMuncher> getAllZombies() {
         Set<AbstractBrainMuncher> set = Sets.newHashSet();
-        for(Set<AbstractBrainMuncher> set1 : groupZombieMap.values()) {
+        for(Set<AbstractBrainMuncher> set1 : getGroupZombieMap().values()) {
             set.addAll(set1);
         }
         return set;
     }
 
-    public Level getLevel() { return level; }
-    public RaidGroup getRaidGroup() { return raidGroup; }
-    public boolean isStarted() { return started; }
-
     private Predicate<ServerPlayer> validPlayer() {
-        return player -> {
-            BlockPos blockpos = player.blockPosition();
-//            return player.isAlive() && ((FWServerLevelAccessor) level).FW$isGardenInvaded(blockpos);
-//            return player.isAlive() && ((FWServerLevelAccessor) level).FW$getGardenRaidAt(blockpos) == this;
-            return player.isAlive() && GRUtil(level).getGardenRaidAt(blockpos) == this;
-        };
+        return player -> player.isAlive() && GRUtil(level).isGardenInvaded(player.blockPosition());
     }
 
     private void updatePlayers() {
@@ -214,16 +209,22 @@ public class GardenRaid {
 
     //---------- [ Z-Signal ]
 
-    public int getMaxZSignalLevel() { return 5; }
+    public int getMaxZSignalLevel() { return 10; }
     public int getZSignalLevel() { return ZSignalLevel; }
     public void setZSignalLevel(int pBadOmenLevel) { ZSignalLevel = pBadOmenLevel; }
 
-    public void strengthenZSignal(Player player) {
-        if (player.hasEffect(FWEffects.Z_SIGNAL.get())) {
-            ZSignalLevel += player.getEffect(FWEffects.Z_SIGNAL.get()).getAmplifier() + 1;
-            ZSignalLevel = Mth.clamp(ZSignalLevel, 0, getMaxZSignalLevel());
+    public void strengthenZSignal(Player player, ItemStack stack) {
+        int i = getZSignalLevel();
+        int m = getMaxZSignalLevel();
+        var effect = player.getEffect(FWEffects.Z_SIGNAL.get());
+        if (effect != null) {
+            setZSignalLevel(Mth.clamp(i + effect.getAmplifier(), 0, m));
+            player.removeEffect(effect.getEffect());
         }
-        player.removeEffect(FWEffects.Z_SIGNAL.get());
+        if (stack != null && stack.getItem() instanceof BrainFlagItem) {
+            stack.shrink(/*player.getAbilities().instabuild*/playerInstaBuild(player) ? 0 : 1);
+            setZSignalLevel(Mth.clamp(i + 1, 0, m));
+        }
     }
 
     public void stop() {
@@ -233,29 +234,9 @@ public class GardenRaid {
     }
 
     public void tick() {
-        var raid = GRUtil(level);
         if (!getStatus(STOPPED)) {
-            if (raidStatus == ONGOING) {
-                boolean flag = active;
-                active = level.hasChunkAt(center);
-                if (level.getDifficulty() == Difficulty.PEACEFUL) {
-                    stop();
-                    return;
-                }
-
-                if (flag != active) bossBar.setVisible(active);
-
-                if (!active) return;
-
-//                if (!((FWServerLevelAccessor) level).FW$isGarden(center)) moveRaidCenterToNearbyGardenSection();
-                if (!raid.isGarden(center)) moveRaidCenterToNearbyGardenSection();
-
-//                if (!((FWServerLevelAccessor) level).FW$isGarden(center)) {
-                if (!raid.isGarden(center)) {
-//                    if (currentWaveCount > 0) raidStatus = LOSS;
-                    if (waveManagement.getCurrentWaveCount() > 0) raidStatus = LOSS;
-                    else stop();
-                }
+            if (getStatus(ONGOING)) {
+                raidValidation();
 
                 ++ticksActive;
                 if (ticksActive >= RAID_TIMEOUT_TICKS) {
@@ -263,80 +244,42 @@ public class GardenRaid {
                     return;
                 }
 
-                int i = getTotalZombiesAlive();
-//                if (i == 0 && hasMoreWaves()) {
-                if (i == 0 && waveManagement.hasMoreWaves(numGroups, getZSignalLevel())) {
-//                    if (raidCooldownTicks <= 0) {
-                    if (waveManagement.getRaidCooldown() <= 0) {
-//                        if (raidCooldownTicks == 0 && currentWaveCount > 0) {
-                        if (waveManagement.getRaidCooldown() == 0 && waveManagement.getCurrentWaveCount() > 0) {
-//                            raidCooldownTicks = DEFAULT_COOLDOWN_TICKS;
-                            waveManagement.setRaidCooldown(DEFAULT_COOLDOWN_TICKS);
+                if (getBeacon() != null)
+                    bossBar.setBeaconHealth(getBeacon().getHealth() / getBeacon().getMaxHealth());
+                bossBar.update();
+
+                //TODO rework spawn logic
+                if (getWaveManager().shouldProgressWave(this)) {
+                    if (getRaidCooldown() <= 0) {
+                        if (getRaidCooldown() == 0 && getWaveCount() > 0) {
+                            setRaidCooldown(DEFAULT_COOLDOWN_TICKS);
+                            getWaveManager().setWaveTime(Mth.clamp(getWaveManager().getWaveTime(), 0, DEFAULT_COOLDOWN_TICKS));
                             bossBar.setName(RAID_NAME_COMPONENT);
                             return;
                         }
-                    } else {
-                        boolean flag1 = waveSpawnPos.isPresent();
-//                        boolean flag2 = !flag1 && raidCooldownTicks % 5 == 0;
-                        boolean flag2 = !flag1 && waveManagement.getRaidCooldown() % 5 == 0;
-                        if (flag1 && !level.isPositionEntityTicking(waveSpawnPos.get())) {
-                            flag2 = true;
-                        }
-
-                        if (flag2) {
-                            int j = 0;
-//                            if (raidCooldownTicks < 100) {
-                            if (waveManagement.getRaidCooldown() < 100) {
-                                j = 1;
-//                            } else if (raidCooldownTicks < POST_RAID_TICK_LIMIT) {
-                            } else if (waveManagement.getRaidCooldown() < POST_RAID_TICK_LIMIT) {
-                                j = 2;
-                            }
-
-                            waveSpawnPos = getValidSpawnPos(j);
-                        }
-
-//                        if (raidCooldownTicks == DEFAULT_COOLDOWN_TICKS || raidCooldownTicks % 20 == 0) {
-                        if (waveManagement.getRaidCooldown() == DEFAULT_COOLDOWN_TICKS || waveManagement.getRaidCooldown() % 20 == 0) {
-                            updatePlayers();
-                        }
-
-//                        --raidCooldownTicks;
-                        waveManagement.incrementRaidCooldown(-1);
-//                        bossBar.setProgress(Mth.clamp((float)(DEFAULT_COOLDOWN_TICKS - raidCooldownTicks) / DEFAULT_COOLDOWN_TICKS, 0.0F, 1.0F));
-                        bossBar.setProgress(Mth.clamp((float)(DEFAULT_COOLDOWN_TICKS - waveManagement.getRaidCooldown()) / DEFAULT_COOLDOWN_TICKS, 0.0F, 1.0F));
                     }
+                    else validateSpawnPosition();
+                }
+                else {
+                    getWaveManager().incrementWaveTime(-1);
+                    getWaveManager().setWaveHealth(getWaveManager().getHealthOfLivingRaiders());
                 }
 
-                if (ticksActive % 20L == 0L) {
-                    updatePlayers();
-                    updateRaiders();
-                    if (i > 0) {
-                        if (i <= 2) {
-                            bossBar.setName(RAID_NAME_COMPONENT.copy().append(" - ").append(Component.translatable(RAIDERS_REMAINING, i)));
-                        } else {
-                            bossBar.setName(RAID_NAME_COMPONENT);
-                        }
-                    } else {
-                        bossBar.setName(RAID_NAME_COMPONENT);
-                    }
-                }
+                updateRaidProgress();
 
                 boolean flag3 = false;
                 int k = 0;
-
-                while(shouldSpawnGroup()) {
-                    BlockPos blockpos = waveSpawnPos.isPresent() ? waveSpawnPos.get() : findRandomSpawnPos(k, 20);
-                    if (blockpos != null) {
+                while(getWaveManager().shouldSpawnGroup(this)) {
+                    BlockPos spawnPos = waveSpawnPos.isPresent() ? waveSpawnPos.get() : findRandomSpawnPos(k, 20);
+                    if (spawnPos != null) {
                         started = true;
-                        spawnGroup(blockpos);
+                        getWaveManager().spawnZombie(this, spawnPos);
                         if (!flag3) {
-                            playSound(blockpos);
+                            playRaidSirenSound(spawnPos);
                             flag3 = true;
                         }
-                    } else {
-                        ++k;
                     }
+                    else ++k;
 
                     if (k > NUM_SPAWN_ATTEMPTS) {
                         stop();
@@ -344,26 +287,7 @@ public class GardenRaid {
                     }
                 }
 
-//                if (isStarted() && !hasMoreWaves() && i == 0) {
-                if (isStarted() && !waveManagement.hasMoreWaves(numGroups, getZSignalLevel()) && i == 0) {
-                    if (waveManagement.getPostRaidTicks() < 40) {
-//                        ++postRaidTicks;
-                        waveManagement.incrementPostRaidTicks(1);
-                    } else {
-                        raidStatus = VICTORY;
-
-                        for(UUID uuid : heroes) {
-                            Entity entity = level.getEntity(uuid);
-                            if (entity instanceof LivingEntity livingentity && !entity.isSpectator()) {
-                                livingentity.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, HERO_OF_THE_VILLAGE_DURATION, ZSignalLevel - 1, false, false, true));
-                                if (livingentity instanceof ServerPlayer serverplayer) {
-                                    serverplayer.awardStat(Stats.RAID_WIN);
-                                    CriteriaTriggers.RAID_WIN.trigger(serverplayer);
-                                }
-                            }
-                        }
-                    }
-                }
+                raidVictory();
 
                 setDirty();
             } else if (isOver()) {
@@ -377,39 +301,152 @@ public class GardenRaid {
                     updatePlayers();
                     bossBar.setVisible(true);
                     if (getStatus(VICTORY)) {
-                        bossBar.setProgress(0.0F);
+                        bossBar.setProgress(0);
                         bossBar.setName(RAID_BAR_VICTORY_COMPONENT);
                     } else {
                         bossBar.setName(RAID_BAR_DEFEAT_COMPONENT);
                     }
                 }
+                if (getBeacon() != null && getBeacon().getRaidInstance() == this) getBeacon().setRaidInstance(null);
+                if (getStatus(LOSS)) {
+                    if (getBeacon() != null)
+                        getBeacon().setActive(false);
+                }
             }
-
         }
     }
 
-    private void moveRaidCenterToNearbyGardenSection() {
-        Stream<SectionPos> stream = SectionPos.cube(SectionPos.of(this.center), 2);
-//        stream.filter(((FWServerLevelAccessor) level)::FW$isGarden).map(SectionPos::center).min(Comparator.comparingDouble(
-        stream.filter(p -> GRUtil(level).isGarden(p)).map(SectionPos::center).min(Comparator.comparingDouble(
-                (pos) -> pos.distSqr(this.center))).ifPresent(this::setCenter);
+    public void raidValidation() {
+        var raid = GRUtil(level);
+//        boolean flag = active;
+//        active = level.hasChunkAt(center);
+
+//        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+//            stop();
+//            return;
+//        }
+//        setBeaconRaidInstance();
+//        if (flag != active) bossBar.setVisible(active);
+//        if (!active) return;
+//        if (!raidUtil.isGarden(center))
+//            moveRaidCenterToNearbyGardenSection();
+//        if (!raidUtil.isGarden(center)) {
+//            if (getWaveManager().getCurrentWaveCount() > 0)
+//                raidStatus = LOSS;
+//            else stop();
+//        }
+        boolean flag = active;
+        active = level.hasChunkAt(center);
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            stop();
+            return;
+        }
+        setBeaconRaidInstance();
+        if (flag != active) bossBar.setVisible(active);
+        if (!active) return;
+        if (!raid.isGarden(center)) {
+            moveRaidCenterToGardenSection();
+            if (getWaveManager().getWaveCount() > 0) raidStatus = LOSS;
+            else stop();
+        }
     }
 
-    private Optional<BlockPos> getValidSpawnPos(int pOffsetMultiplier) {
+    public void validateSpawnPosition() {
+        boolean spawnPosPresent = getWaveSpawnPos().isPresent();
+        boolean flag2 = !spawnPosPresent && getRaidCooldown() % 5 == 0;
+        if (spawnPosPresent && !level.isPositionEntityTicking(getWaveSpawnPos().get())) {
+            flag2 = true;
+        }
+
+        if (flag2) {
+            int spawnOffset = 0;
+            if (getRaidCooldown() < 100)
+                spawnOffset = 1;
+            else if (getRaidCooldown() < POST_RAID_TICK_LIMIT)
+                spawnOffset = 2;
+            setWaveSpawnPos(getValidSpawnPos(spawnOffset));
+//            waveSpawnPos = getValidSpawnPos(spawnOffset);
+        }
+
+        if (getWaveManager().shouldUpdatePlayers())
+            updatePlayers();
+
+        getWaveManager().incrementRaidCooldown(-1);
+        getWaveManager().incrementWaveTime(-1);
+        bossBar.setProgress(Mth.clamp((float)(DEFAULT_COOLDOWN_TICKS - waveManager.getRaidCooldown()) / DEFAULT_COOLDOWN_TICKS, 0, 1));
+    }
+
+    public void updateRaidProgress() {
+        if (ticksActive % 20L == 0L) {
+            int i = getTotalZombiesAlive();
+            updatePlayers();
+            updateRaiders();
+//            bossBar.setName(i > 0 ? RAID_NAME_COMPONENT.copy()
+//                    .append(" - ").append(Component.literal(String.valueOf(getWaveManager().getWaveTime())))
+//                    .append(" - ").append(Component.literal(String.valueOf(getWaveManager().getWaveHealth() / getWaveManager().getTotalWaveHealth())))
+//                    .append(" - ").append(Component.translatable(RAIDERS_REMAINING, i)) : RAID_NAME_COMPONENT);
+            bossBar.setName(RAID_NAME_COMPONENT);
+            bossBar.setZombies(getTotalZombiesAlive());
+            bossBar.setTotalZombies(getTotalZombiesAlive());
+            bossBar.setTimerPercent((float) getWaveManager().getWaveTime() / getWaveManager().getTotalWaveTime());
+            bossBar.setTime(getWaveManager().getWaveTime());
+            bossBar.setTotalTime(getWaveManager().getTotalWaveTime());
+        }
+    }
+
+    private void setBeaconRaidInstance() {
+        if (getBeacon() == null) {
+            getAllNearby(level, typeHolder -> typeHolder.is(FWPoiTags.GARDEN_POI), SectionPos.of(center)).forEach(pos -> {
+                if (level.getBlockEntity(pos) instanceof ZenBeaconBlockEntity beacon && beacon.isActive()) {
+                    setBeacon(beacon);
+                    beacon.setRaidInstance(this);
+                }
+            });
+        }
+    }
+
+    private void moveRaidCenterToGardenSection() {
+        Stream<SectionPos> stream = SectionPos.cube(SectionPos.of(center), 2);
+        stream.filter(section -> GRUtil(level).isGarden(section))
+                .map(SectionPos::center)
+                .min(Comparator.comparingDouble((pos) -> pos.distSqr(center)))
+                .ifPresent(this::setCenter);
+    }
+
+    private Optional<BlockPos> getValidSpawnPos(int offsetMultiplier) {
         for(int i = 0; i < 3; ++i) {
-            BlockPos blockpos = this.findRandomSpawnPos(pOffsetMultiplier, 1);
-            if (blockpos != null) {
+            BlockPos blockpos = findRandomSpawnPos(offsetMultiplier, 4);
+            if (blockpos != null)
                 return Optional.of(blockpos);
+        }
+        return Optional.empty();
+    }
+
+    private void raidVictory() {
+        if (waveManager.noMoreWaves(this)) {
+            if (waveManager.getPostRaidTicks() < 40) {
+                waveManager.incrementPostRaidTicks(1);
+            } else {
+                raidStatus = VICTORY;
+
+                for(UUID uuid : heroes) {
+                    Entity entity = level.getEntity(uuid);
+                    if (entity instanceof LivingEntity livingentity && !entity.isSpectator()) {
+//                        livingentity.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, HERO_OF_THE_VILLAGE_DURATION, ZSignalLevel - 1, false, false, true));
+                        if (livingentity instanceof ServerPlayer serverplayer) {
+                            serverplayer.awardStat(Stats.RAID_WIN);
+                            CriteriaTriggers.RAID_WIN.trigger(serverplayer);
+                        }
+                    }
+                }
             }
         }
-
-        return Optional.empty();
     }
 
     //---------- [ Wave Management ]
 
     private void updateRaiders() {
-        Iterator<Set<AbstractBrainMuncher>> iterator = groupZombieMap.values().iterator();
+        Iterator<Set<AbstractBrainMuncher>> iterator = getGroupZombieMap().values().iterator();
         Set<AbstractBrainMuncher> set = Sets.newHashSet();
 
         while(iterator.hasNext()) {
@@ -417,19 +454,16 @@ public class GardenRaid {
 
             for(AbstractBrainMuncher raider : set1) {
                 BlockPos blockpos = raider.blockPosition();
-                if (!raider.isRemoved() && raider.level().dimension() == level.dimension() && !(this.center.distSqr(blockpos) >= RAID_REMOVAL_THRESHOLD_SQR)) {
+                if (!raider.isRemoved() && raider.level().dimension() == level.dimension() && !(center.distSqr(blockpos) >= RAID_REMOVAL_THRESHOLD_SQR)) {
                     if (raider.tickCount > 600) {
-                        if (this.level.getEntity(raider.getUUID()) == null) {
+                        if (level.getEntity(raider.getUUID()) == null)
                             set.add(raider);
-                        }
 
-                        if (!this.level.isVillage(blockpos) && raider.getNoActionTime() > 2400) {
+                        if (!level.isVillage(blockpos) && raider.getNoActionTime() > 2400)
                             raider.setTicksOutsideRaid(raider.getTicksOutsideRaid() + 1);
-                        }
 
-                        if (raider.getTicksOutsideRaid() >= 30) {
+                        if (raider.getTicksOutsideRaid() >= 30)
                             set.add(raider);
-                        }
                     }
                 } else {
                     set.add(raider);
@@ -437,25 +471,24 @@ public class GardenRaid {
             }
         }
 
-        for(AbstractBrainMuncher raider1 : set) {
-            removeFromRaid(raider1, true);
-        }
+        for(AbstractBrainMuncher farAwayZombie : set)
+            removeFromRaid(farAwayZombie, true);
 
     }
 
-    private void playSound(BlockPos pPos) {
+    private void playRaidSirenSound(BlockPos pPos) {
         float f = 13.0F;
         int i = 64;
-        Collection<ServerPlayer> collection = this.bossBar.getPlayers();
-        long j = this.random.nextLong();
+        Collection<ServerPlayer> collection = bossBar.getPlayers();
+        long j = random.nextLong();
 
-        for(ServerPlayer serverplayer : this.level.players()) {
+        for(ServerPlayer serverplayer : level.players()) {
             Vec3 vec3 = serverplayer.position();
             Vec3 vec31 = Vec3.atCenterOf(pPos);
             double d0 = Math.sqrt((vec31.x - vec3.x) * (vec31.x - vec3.x) + (vec31.z - vec3.z) * (vec31.z - vec3.z));
-            double d1 = vec3.x + 13.0D / d0 * (vec31.x - vec3.x);
-            double d2 = vec3.z + 13.0D / d0 * (vec31.z - vec3.z);
-            if (d0 <= 64.0D || collection.contains(serverplayer)) {
+            double d1 = vec3.x + f / d0 * (vec31.x - vec3.x);
+            double d2 = vec3.z + f / d0 * (vec31.z - vec3.z);
+            if (d0 <= i || collection.contains(serverplayer)) {
                 serverplayer.connection.send(new ClientboundSoundPacket(FWSounds.RAID_SIREN.getHolder().get(), SoundSource.NEUTRAL, d1, serverplayer.getY(), d2, 80.0F, 1.0F, j));
 //                serverplayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, d1, serverplayer.getY(), d2, 64.0F, 1.0F, j));
             }
@@ -466,11 +499,11 @@ public class GardenRaid {
     private void spawnGroup(BlockPos pos) {
         boolean flag = false;
 //        int i = this.currentWaveCount + 1;
-        int i = waveManagement.getCurrentWaveCount() + 1;
+        int i = getWaveManager().getWaveCount() + 1;
         this.totalHealth = 0.0F;
         DifficultyInstance difficultyinstance = this.level.getCurrentDifficultyAt(pos);
 //        boolean flag1 = this.shouldSpawnBonusGroup();
-        boolean flag1 = waveManagement.shouldSpawnBonusGroup(getTotalZombiesAlive(), numGroups, getZSignalLevel());
+        boolean flag1 = getWaveManager().shouldSpawnBonusGroup(getTotalZombiesAlive(), getZSignalLevel());
 
 //        for(GardenRaid.RaiderType raid$raidertype : GardenRaid.RaiderType.VALUES) {
 //            int j = getDefaultNumSpawns(raid$raidertype, i, flag1) + getPotentialBonusSpawns(raid$raidertype, random, i, difficultyinstance, flag1);
@@ -509,7 +542,7 @@ public class GardenRaid {
 ////                }
 //            }
 //        }
-        for (AbstractRaiderInstance group : raidGroup.getEntries()) {
+        for (AbstractRaiderInstance group : getRaidGroup().getEntries()) {
             int j = 5;
 
             for(int l = 0; l < j; ++l) {
@@ -518,79 +551,31 @@ public class GardenRaid {
             }
         }
 
-        waveSpawnPos = Optional.empty();
-//        ++currentWaveCount;
-        waveManagement.incrementCurrentWaveCount(1);
+//        waveSpawnPos = Optional.empty();
+        clearWaveSpawnPos();
+        getWaveManager().incrementWaveCount(1);
         updateEventBar();
         setDirty();
     }
 
-    private int getDefaultNumSpawns(int wave, boolean shouldSpawnBonusGroup) {
-//        return shouldSpawnBonusGroup ? raiderType.spawnsPerWaveBeforeBonus[this.numGroups] : raiderType.spawnsPerWaveBeforeBonus[wave];
-        return 0;
-    }
-
-    public void joinRaid(int pWave, AbstractBrainMuncher zombie, @Nullable BlockPos pos, boolean isRecruited) {
-        boolean flag = this.addWaveMob(pWave, zombie);
-        if (flag) {
-            zombie.setCurrentRaid(this);
-            zombie.setWave(pWave);
-            zombie.setCanJoinRaid(true);
-            zombie.setTicksOutsideRaid(0);
-            if (!isRecruited && pos != null) {
-                zombie.setPos((double)pos.getX() + 0.5D, (double)pos.getY() + 1.0D, (double)pos.getZ() + 0.5D);
-                zombie.finalizeSpawn(level, this.level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
-                zombie.applyRaidBuffs(pWave, false);
-                zombie.setOnGround(true);
-                level.addFreshEntityWithPassengers(zombie);
-            }
-        }
+    public void joinRaid(int wave, AbstractBrainMuncher zombie, @Nullable BlockPos pos, boolean isRecruited) {
+        getWaveManager().joinRaid(this, wave, zombie, pos, isRecruited);
     }
 
     public void updateEventBar() {
-        this.bossBar.setProgress(Mth.clamp(this.getHealthOfLivingRaiders() / this.totalHealth, 0.0F, 1.0F));
-    }
-
-    public float getHealthOfLivingRaiders() {
-        float f = 0.0F;
-
-        for(Set<AbstractBrainMuncher> set : this.groupZombieMap.values()) {
-            for(AbstractBrainMuncher raider : set) {
-                f += raider.getHealth();
-            }
-        }
-
-        return f;
-    }
-
-    private boolean shouldSpawnGroup() {
-//        return this.raidCooldownTicks == 0 && (this.currentWaveCount < this.numGroups || this.shouldSpawnBonusGroup()) && this.getTotalZombiesAlive() == 0;
-        return waveManagement.getRaidCooldown() == 0 && (waveManagement.getCurrentWaveCount() < numGroups || waveManagement.shouldSpawnBonusGroup(getTotalZombiesAlive(), numGroups, getZSignalLevel())) && this.getTotalZombiesAlive() == 0;
+//        bossBar.setProgress(Mth.clamp(getWaveManager().getHealthOfLivingRaiders() / totalHealth, 0, 1));
+        bossBar.setProgress(Mth.clamp(getWaveCount() / getTotalWaves(), 0, 1));
     }
 
     public int getTotalZombiesAlive() {
-        return this.groupZombieMap.values().stream().mapToInt(Set::size).sum();
+        return getWaveManager().getTotalZombiesAlive();
     }
 
-    public void removeFromRaid(AbstractBrainMuncher zombie, boolean pWanderedOutOfRaid) {
-        Set<AbstractBrainMuncher> set = this.groupZombieMap.get(zombie.getWave());
-        if (set != null) {
-            boolean flag = set.remove(zombie);
-            if (flag) {
-                if (pWanderedOutOfRaid) {
-                    this.totalHealth -= zombie.getHealth();
-                }
-
-                zombie.setCurrentRaid(null);
-                this.updateEventBar();
-                this.setDirty();
-            }
-        }
-
+    public void removeFromRaid(AbstractBrainMuncher zombie, boolean wanderedOutOfRaid) {
+        getWaveManager().removeFromRaid(this, zombie, wanderedOutOfRaid);
     }
 
-//    private void setDirty() { ((FWServerLevelAccessor) level).FW$getGardenRaids().setDirty(); }
-    private void setDirty() { GRUtil(level).get().setDirty(); }
+    void setDirty() { GRUtil(level).get().setDirty(); }
 
     public static ItemStack getLeaderBannerInstance() {
 //        ItemStack itemstack = new ItemStack(Items.WHITE_BANNER);
@@ -602,186 +587,61 @@ public class GardenRaid {
 //        itemstack.setHoverName(Component.translatable(OMINOUS_BANNER_PATTERN_NAME).withStyle(ChatFormatting.GOLD));
 
         return new ItemStack(FWItems.ZombieItems.BRAIN_FLAG.get());
-//        return
     }
 
-    @Nullable
-    public AbstractBrainMuncher getLeader(int pWave) {
-        return this.groupToLeaderMap.get(pWave);
-    }
+    @Nullable public AbstractBrainMuncher getLeader(int pWave) { return getGroupToLeaderMap().get(pWave); }
 
     @Nullable
     private BlockPos findRandomSpawnPos(int pOffsetMultiplier, int pMaxTry) {
         int i = pOffsetMultiplier == 0 ? 2 : 2 - pOffsetMultiplier;
-        BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for(int i1 = 0; i1 < pMaxTry; ++i1) {
-            float f = this.level.random.nextFloat() * ((float)Math.PI * 2F);
-            int j = this.center.getX() + Mth.floor(Mth.cos(f) * GARDEN_SEARCH_RADIUS * (float)i) + this.level.random.nextInt(5);
-            int l = this.center.getZ() + Mth.floor(Mth.sin(f) * GARDEN_SEARCH_RADIUS * (float)i) + this.level.random.nextInt(5);
-            int k = this.level.getHeight(Heightmap.Types.WORLD_SURFACE, j, l);
-            blockpos$mutableblockpos.set(j, k, l);
-            if (!this.level.isVillage(blockpos$mutableblockpos) || pOffsetMultiplier >= 2) {
+            float f = level.random.nextFloat() * ((float)Math.PI * 2F);
+            int j = center.getX() + Mth.floor(Mth.cos(f) * GARDEN_SEARCH_RADIUS * (float)i) + level.random.nextInt(5);
+            int l = center.getZ() + Mth.floor(Mth.sin(f) * GARDEN_SEARCH_RADIUS * (float)i) + level.random.nextInt(5);
+            int k = level.getHeight(Heightmap.Types.WORLD_SURFACE, j, l);
+            mutableBlockPos.set(j, k, l);
+            if (!level.isVillage(mutableBlockPos) || pOffsetMultiplier >= 2) {
                 int j1 = 10;
-                if (this.level.hasChunksAt(blockpos$mutableblockpos.getX() - 10, blockpos$mutableblockpos.getZ() - 10, blockpos$mutableblockpos.getX() + 10, blockpos$mutableblockpos.getZ() + 10) && this.level.isPositionEntityTicking(blockpos$mutableblockpos) && (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, this.level, blockpos$mutableblockpos, EntityType.RAVAGER) || this.level.getBlockState(blockpos$mutableblockpos.below()).is(Blocks.SNOW) && this.level.getBlockState(blockpos$mutableblockpos).isAir())) {
-                    return blockpos$mutableblockpos;
+                if (level.hasChunksAt(mutableBlockPos.getX() - j1, mutableBlockPos.getZ() - j1, mutableBlockPos.getX() + j1, mutableBlockPos.getZ() + j1)
+                        && level.isPositionEntityTicking(mutableBlockPos)
+                        && (NaturalSpawner.isSpawnPositionOk(SpawnPlacements.Type.ON_GROUND, level, mutableBlockPos, EntityType.RAVAGER)
+                        || level.getBlockState(mutableBlockPos.below()).is(Blocks.SNOW)
+                        && level.getBlockState(mutableBlockPos).isAir())) {
+                    return mutableBlockPos;
                 }
             }
         }
-
         return null;
     }
 
     public boolean addWaveMob(int wave, AbstractBrainMuncher raider) {
-        return this.addWaveMob(wave, raider, true);
+        return addWaveMob(wave, raider, true);
     }
 
-    public boolean addWaveMob(int pWave, AbstractBrainMuncher pRaider, boolean pIsRecruited) {
-        this.groupZombieMap.computeIfAbsent(pWave, (p_37746_) -> {
-            return Sets.newHashSet();
-        });
-        Set<AbstractBrainMuncher> set = this.groupZombieMap.get(pWave);
-        AbstractBrainMuncher raider = null;
-
-        for(AbstractBrainMuncher raider1 : set) {
-            if (raider1.getUUID().equals(pRaider.getUUID())) {
-                raider = raider1;
-                break;
-            }
-        }
-
-        if (raider != null) {
-            set.remove(raider);
-            set.add(pRaider);
-        }
-
-        set.add(pRaider);
-        if (pIsRecruited) {
-            this.totalHealth += pRaider.getHealth();
-        }
-
-        this.updateEventBar();
-        this.setDirty();
-        return true;
+    public boolean addWaveMob(int wave, AbstractBrainMuncher zombie, boolean isRecruited) {
+        return getWaveManager().addWaveMob(this, wave, zombie, isRecruited);
     }
 
-    public void setLeader(int wave, AbstractBrainMuncher zombie) {
-        groupToLeaderMap.put(wave, zombie);
-//        zombie.setItemSlot(EquipmentSlot.HEAD, getLeaderBannerInstance());
-//        zombie.setDropChance(EquipmentSlot.HEAD, 2.0F);
-//        zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(FWItems.ZombieItems.BRAIN_FLAG.get()));
-        zombie.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
-    }
+    public void removeLeader(int wave) { getWaveManager().removeLeader(wave); }
 
-    public void removeLeader(int pWave) {
-        groupToLeaderMap.remove(pWave);
-    }
-
-    public void setZombieEquipment(int wave, AbstractBrainMuncher zombie) {
-
-    }
-
-    public BlockPos getCenter() { return this.center; }
-    private void setCenter(BlockPos pos) { center = pos; }
-
-    public int getId() { return this.id; }
-
-//    private int getDefaultNumSpawns(GardenRaid.RaiderType raiderType, int wave, boolean shouldSpawnBonusGroup) {
-//        return shouldSpawnBonusGroup ? raiderType.spawnsPerWaveBeforeBonus[this.numGroups] : raiderType.spawnsPerWaveBeforeBonus[wave];
-//    }
-
-    private int getPotentialBonusSpawns(GardenRaid.RaiderType pRaiderType, RandomSource pRandom, int pWave, DifficultyInstance pDifficulty, boolean pShouldSpawnBonusGroup) {
-        Difficulty difficulty = pDifficulty.getDifficulty();
-        boolean flag = difficulty == Difficulty.EASY;
-        boolean flag1 = difficulty == Difficulty.NORMAL;
-        int i = 0;
-//        switch (pRaiderType) {
-//            case BROWNCOAT3:
-//                if (flag || pWave <= 2 || pWave == 4) {
-//                    return 0;
-//                }
-//
-//                i = 1;
-//                break;
-//            case BROWNCOAT2:
-//            case BROWNCOAT:
-//                if (flag) {
-//                    i = pRandom.nextInt(2);
-//                } else if (flag1) {
-//                    i = 1;
-//                } else {
-//                    i = 2;
-//                }
-//                break;
-//            case BROWNCOAT4:
-//                i = !flag && pShouldSpawnBonusGroup ? 1 : 0;
-//                break;
-//            default:
-//                return 0;
-//        }
-
-        return i > 0 ? pRandom.nextInt(i + 1) : 0;
-    }
-
-    public boolean isActive() {
-        return this.active;
-    }
-
-    public int getNumGroups(Difficulty pDifficulty) {
-        // TODO: make this connect to the zen beacon system.
-//        return switch (pDifficulty) {
+    public int getTotalWaveCountOnDifficulty(Difficulty difficulty) {
+//         TODO: make this connect to the zen beacon system.
+//        return switch (difficulty) {
 //            case EASY -> 10;
 //            case NORMAL -> 20;
 //            case HARD -> 30;
 //            default -> 0;
 //        };
-        return 4;
-    }
-
-    public float getEnchantOdds() {
-        int i = this.getZSignalLevel();
-        if (i == 2) {
-            return 0.1F;
-        } else if (i == 3) {
-            return 0.25F;
-        } else if (i == 4) {
-            return 0.5F;
-        } else {
-            return i == 5 ? 0.75F : 0.0F;
-        }
+        return switch (difficulty) {
+            case EASY -> 5;
+            case NORMAL -> 10;
+            case HARD -> 15;
+            default -> 0;
+        };
+//        return 4;
     }
 
     public void addHeroOfNeighbourville(Entity pPlayer) { heroes.add(pPlayer.getUUID()); }
-
-    public enum RaiderType implements IExtensibleEnum {
-//        BROWNCOAT(FWEntityTypes.BROWN_COAT.get(), new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
-//        BROWNCOAT1(FWEntityTypes.BROWN_COAT.get(), new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
-//        BROWNCOAT2(FWEntityTypes.BROWN_COAT.get(), new int[]{0, 4, 3, 3, 4, 4, 4, 2}),
-//        BROWNCOAT3(FWEntityTypes.BROWN_COAT.get(), new int[]{0, 0, 0, 0, 3, 0, 0, 1}),
-//        BROWNCOAT4(FWEntityTypes.BROWN_COAT.get(), new int[]{0, 0, 0, 1, 0, 1, 0, 2}),
-        ;
-
-        static GardenRaid.RaiderType[] VALUES = values();
-        final EntityType<? extends AbstractBrainMuncher> entityType;
-        final int[] spawnsPerWaveBeforeBonus;
-
-        RaiderType(EntityType<? extends AbstractBrainMuncher> pEntityType, int[] pSpawnsPerWaveBeforeBonus) {
-            this.entityType = pEntityType;
-            this.spawnsPerWaveBeforeBonus = pSpawnsPerWaveBeforeBonus;
-        }
-
-        /**
-         * The waveCountsIn integer decides how many entities of the EntityType defined in typeIn will spawn in each wave.
-         * For example, one ravager will always spawn in wave 3.
-         */
-        public static RaiderType create(String name, EntityType<? extends PatrollingMonster> typeIn, int[] waveCountsIn) {
-            throw new IllegalStateException("Enum not extended");
-        }
-
-        @Override
-        @Deprecated
-        public void init() {
-            VALUES = values();
-        }
-    }
 }

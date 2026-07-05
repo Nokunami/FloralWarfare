@@ -66,6 +66,9 @@ public class FWSounds {
 
     public static final RegistryObject<SoundEvent> GATLING_PEA_SHOT = entitySound("gatling_pea_shot");
 
+    public static final RegistryObject<SoundEvent> WATERING_CAN_USE = itemSound("watering_can_use");
+    public static final RegistryObject<SoundEvent> WATER_DROPLET_SPLASH = entitySound("water_droplet_splash");
+
     private static RegistryObject<SoundEvent> entitySound(String name) {
         return entitySound(name, 16);
     }

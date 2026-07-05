@@ -13,6 +13,8 @@ import nokunami.floral_warfare.common.entity.projectile.IcySunBombProjectile;
 import nokunami.floral_warfare.common.entity.projectile.SunBombProjectile;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
+
 public class SunBombItem extends Item {
     int type;
 
@@ -40,7 +42,8 @@ public class SunBombItem extends Item {
         }
 
         player.awardStat(Stats.ITEM_USED.get(this));
-        if (!player.getAbilities().instabuild) {
+//        if (!player.getAbilities().instabuild) {
+        if (!playerInstaBuild(player)) {
             itemstack.shrink(1);
         }
 

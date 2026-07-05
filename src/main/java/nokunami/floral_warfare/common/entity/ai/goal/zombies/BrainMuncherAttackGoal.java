@@ -11,18 +11,9 @@ public class BrainMuncherAttackGoal extends MeleeAttackGoal {
         this.zombie = zombie;
     }
 
-    @Override
-    public void start() {
-        super.start();
-    }
+    @Override public void start() { super.start(); }
 
-    @Override
-    public void stop() {
-        super.stop();
-    }
+    @Override public void stop() { super.stop(); }
 
-    @Override
-    public void tick() {
-        super.tick();
-    }
+    @Override public void tick() { super.tick(); }
 }

@@ -29,11 +29,6 @@ public class PlantHidingS2CPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-//            var player = ctx.get().getSender();
-//            if (player != null) {
-//                var hidingEntity = player.level().getEntity(entityId);
-//                PlantHiding.instance(hidingEntity).shouldHide(isHiding);
-//            }
             var level = Minecraft.getInstance().level;
             if (level != null) {
                 var hidingEntity = level.getEntity(entityId);

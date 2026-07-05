@@ -59,7 +59,7 @@ public abstract class AbstractSunBombProjectile extends ThrowableItemProjectile 
 
     public void splash(List<Entity> entityList) {
         for (int j = 0; j < 12; j++) {
-            PlantHealingSunOrb.spawnSun((ServerLevel) level(), position(), null, true, 1, 1);
+            PlantHealingSunOrb.spawnSun((ServerLevel) level(), null, position(), true, 1, 1);
         }
         for(Entity entity : entityList) {
             if (entity instanceof LivingEntity livingEntity && !(entity instanceof AbstractPlant)) {
@@ -77,7 +77,6 @@ public abstract class AbstractSunBombProjectile extends ThrowableItemProjectile 
                     plant.revivePlant(2);
                 }
                 if (entity instanceof ISolarPower solarPower) {
-//                    solarPower.setSolarBank(solarPower.getSolarBank() + 2);
                     solarPower.getBank().addSolarBank(2);
                 }
             }

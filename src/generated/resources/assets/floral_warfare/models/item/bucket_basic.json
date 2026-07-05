@@ -1,18 +1,26 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "minecraft:item/generated",
   "base": {
-    "parent": "floral_warfare:item/bucket_basic_handheld"
+    "parent": "floral_warfare:item/bucket_basic_gui"
   },
   "loader": "forge:separate_transforms",
+  "overrides": [
+    {
+      "model": "floral_warfare:item/bucket_basic_1",
+      "predicate": {
+        "floral_warfare:degradation": 0.3
+      }
+    },
+    {
+      "model": "floral_warfare:item/bucket_basic_2",
+      "predicate": {
+        "floral_warfare:degradation": 0.6
+      }
+    }
+  ],
   "perspectives": {
-    "fixed": {
-      "parent": "floral_warfare:item/bucket_basic_gui"
-    },
-    "ground": {
-      "parent": "floral_warfare:item/bucket_basic_gui"
-    },
-    "gui": {
-      "parent": "floral_warfare:item/bucket_basic_gui"
+    "head": {
+      "parent": "floral_warfare:item/bucket_basic_head"
     }
   }
 }

@@ -46,6 +46,8 @@ public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> CHEER_UP_OTHERS = FWEntityType("personality/cheer_up_others");
 
     public static final TagKey<EntityType<?>> NORMAL_SPROUT_POOL = FWEntityType("sprout_pool/normal_sprout_pool");
+    public static final TagKey<EntityType<?>> PEA_SPROUT_POOL = FWEntityType("sprout_pool/pea_sprout_pool");
+    public static final TagKey<EntityType<?>> SHROOM_SPROUT_POOL = FWEntityType("sprout_pool/shroom_sprout_pool");
 
     public static final TagKey<EntityType<?>> FRIENDLY_FIRE_PLAYER_PROTECTION = baseEntityTypeTag("friendlyfire", "player_protection");
 

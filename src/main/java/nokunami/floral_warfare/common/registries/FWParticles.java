@@ -1,11 +1,16 @@
 package nokunami.floral_warfare.common.registries;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import nokunami.floral_warfare.client.particles.DropletEffectParticleOption;
+import nokunami.floral_warfare.client.particles.DropletSpellParticleOption;
+import nokunami.floral_warfare.client.particles.ElectricChainParticleOption;
+import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
@@ -54,6 +59,7 @@ public class FWParticles {
 
     public static final RegistryObject<SimpleParticleType> WATER_DROPLET = register("water_droplet");
     public static final RegistryObject<SimpleParticleType> FERTILIZER = register("fertilizer");
+    public static final RegistryObject<SimpleParticleType> BONE_MEAL = register("bone_meal");
 
     public static final RegistryObject<SimpleParticleType> CHERRY_BOMB_SMOKE = register("cherry_bomb_smoke");
     public static final RegistryObject<SimpleParticleType> CHERRY_BOMB_SMOKE_DARK = register("cherry_bomb_smoke_dark");
@@ -63,6 +69,8 @@ public class FWParticles {
     public static final RegistryObject<SimpleParticleType> DOOM_CLOUD_RING = register("doom_cloud_ring");
     public static final RegistryObject<SimpleParticleType> DOOM_CLOUD_STEM = register("doom_cloud_stem");
 
+    public static final RegistryObject<SimpleParticleType> FLAME = register("flame");
+
     //Special
     public static final RegistryObject<SimpleParticleType> PEA_SPLAT = register("pea_splat");
     public static final RegistryObject<SimpleParticleType> SNOW_PEA_SPLAT = register("snow_pea_splat");
@@ -70,6 +78,19 @@ public class FWParticles {
     public static final RegistryObject<SimpleParticleType> SPUDOW = register("spudow");
     public static final RegistryObject<SimpleParticleType> CHERRY_BOMB_SMOKE_EMITTER = register("cherry_bomb_smoke_emitter");
     public static final RegistryObject<SimpleParticleType> DOOM_SHROOM_CLOUD = register("doom_shroom_cloud");
+
+    public static final RegistryObject<ParticleType<ElectricChainParticleOption>> ELECTRIC_CHAIN = PARTICLE.register("electric_chain",
+            () -> new ParticleType<>(false, ElectricChainParticleOption.DESERIALIZER) {
+                @Override public @NotNull Codec<ElectricChainParticleOption> codec() { return ElectricChainParticleOption.CODEC; }
+            });
+    public static final RegistryObject<ParticleType<DropletEffectParticleOption>> DROPLET_EFFECT = PARTICLE.register("droplet_effect",
+            () -> new ParticleType<>(false, DropletEffectParticleOption.DESERIALIZER) {
+                @Override public @NotNull Codec<DropletEffectParticleOption> codec() { return DropletEffectParticleOption.CODEC; }
+            });
+    public static final RegistryObject<ParticleType<DropletSpellParticleOption>> DROPLET_SPELL = PARTICLE.register("droplet_spell",
+            () -> new ParticleType<>(false, DropletSpellParticleOption.DESERIALIZER) {
+                @Override public @NotNull Codec<DropletSpellParticleOption> codec() { return DropletSpellParticleOption.CODEC; }
+            });
 
     public static RegistryObject<SimpleParticleType> register(String id) { return register(id, true); }
     public static RegistryObject<SimpleParticleType> register(String id, boolean overrideLimiter) {

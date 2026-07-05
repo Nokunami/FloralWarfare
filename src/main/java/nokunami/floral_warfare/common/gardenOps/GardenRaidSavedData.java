@@ -11,13 +11,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
+import nokunami.floral_warfare.common.item.BrainFlagItem;
 import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWGameRules;
@@ -71,17 +74,17 @@ public class GardenRaidSavedData extends SavedData {
     }
 
     public static boolean canJoinRaid(AbstractBrainMuncher zombie, GardenRaid event) {
-        if (zombie != null && event != null && event.getLevel() != null) {
-            return zombie.isAlive() && zombie.canJoinRaid() && zombie.getNoActionTime() <= 2400 && zombie.level().dimensionType() == event.getLevel().dimensionType();
+        if (zombie != null && event != null && event.level() != null) {
+            return zombie.isAlive() && zombie.canJoinRaid() && zombie.getNoActionTime() <= 2400 && zombie.level().dimensionType() == event.level().dimensionType();
         } else return false;
     }
 
     @Nullable
     public GardenRaid createOrExtendRaid(ServerPlayer player) {
-        return createOrExtendRaid(player, FWGardenRaiders.TEST);
+        return createOrExtendRaid(player, FWGardenRaiders.TEST, null);
     }
 
-    public GardenRaid createOrExtendRaid(ServerPlayer player, Supplier<RaidGroup> groupSupplier) {
+    public GardenRaid createOrExtendRaid(ServerPlayer player, Supplier<RaidGroup> groupSupplier, ItemStack stack) {
         if (player.isSpectator() || FWGameRules.disableGardenRaids(level)) {
             return null;
         } else {
@@ -89,27 +92,29 @@ public class GardenRaidSavedData extends SavedData {
             if (!dimensiontype.hasRaids()) {
                 return null;
             } else {
-                BlockPos blockpos = player.blockPosition();
-                List<PoiRecord> list = level.getPoiManager().getInRange(
-                        (poi) -> poi.is(FWPoiTags.GARDEN_POI), blockpos, 64, PoiManager.Occupancy.ANY).toList();
+                BlockPos playerPos = player.blockPosition();
+                List<PoiRecord> list = level.getPoiManager().getInRange(poi -> poi.is(FWPoiTags.GARDEN_POI), playerPos, 64, PoiManager.Occupancy.ANY).toList();
                 int i = 0;
                 Vec3 vec3 = Vec3.ZERO;
 
-                for(PoiRecord poirecord : list) {
-                    BlockPos blockpos2 = poirecord.getPos();
-                    vec3 = vec3.add(blockpos2.getX(), blockpos2.getY(), blockpos2.getZ());
+                for(PoiRecord record : list) {
+                    BlockPos recordPos = record.getPos();
+                    vec3 = vec3.add(recordPos.getX(), recordPos.getY(), recordPos.getZ());
                     ++i;
                 }
 
-                BlockPos blockpos1;
+                BlockPos raidPos;
                 if (i > 0) {
-                    vec3 = vec3.scale(1.0D / (double)i);
-                    blockpos1 = BlockPos.containing(vec3);
+                    vec3 = vec3.scale(1 / (double) i);
+                    raidPos = BlockPos.containing(vec3);
                 } else {
-                    blockpos1 = blockpos;
+                    raidPos = playerPos;
                 }
+                if (!ZenBeaconBlockEntity.isBeaconActive(level, raidPos)) return null;
 
-                GardenRaid raid = getOrCreateRaid(player.serverLevel(), blockpos1, groupSupplier.get());
+                var raidGroup = groupSupplier.get();
+                if (stack != null && stack.getItem() instanceof BrainFlagItem flagItem) raidGroup = flagItem.getGroup();
+                GardenRaid raid = getOrCreateRaid(player.serverLevel(), raidPos, raidGroup);
                 boolean flag = false;
                 if (!raid.isStarted()) {
                     if (!gardenRaidMap.containsKey(raid.getId())) {
@@ -125,9 +130,9 @@ public class GardenRaidSavedData extends SavedData {
                 }
 
                 if (flag) {
-                    raid.strengthenZSignal(player);
+                    raid.strengthenZSignal(player, stack);
                     player.connection.send(new ClientboundEntityEventPacket(player, (byte)43));
-                    if (!raid.getWaveManagement().hasFirstWaveSpawned()) {
+                    if (!raid.getWaveManager().hasFirstWaveSpawned()) {
                         player.awardStat(Stats.RAID_TRIGGER);
                         FWCriteriaTriggers.Z_SIGNAL.trigger(player);
                     }

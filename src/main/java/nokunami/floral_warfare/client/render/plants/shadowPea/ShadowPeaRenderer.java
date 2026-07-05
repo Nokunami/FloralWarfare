@@ -18,7 +18,7 @@ public class ShadowPeaRenderer<T extends ShadowPea> extends AgeablePlantRenderer
     public ShadowPeaRenderer(EntityRendererProvider.Context context) {
         super(context, new ShadowPeaModel<>(context.bakeLayer(FWModelLayers.SHADOW_PEA)), 0.5F);
         addLayer(new ShadowPeaEmissiveLayer<>(this, context));
-//        addLayer(new FirePeaFireLayer<>(this, context));
+//        addLayer(new FirePeaLayer<>(this, context));
     }
 
     @Override

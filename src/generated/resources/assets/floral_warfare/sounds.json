@@ -246,6 +246,14 @@
     ],
     "subtitle": "subtitles.floral_warfare.entity.throw"
   },
+  "entity.water_droplet_splash": {
+    "sounds": [
+      "floral_warfare:water_droplet/water_droplet_splash1",
+      "floral_warfare:water_droplet/water_droplet_splash2",
+      "floral_warfare:water_droplet/water_droplet_splash3"
+    ],
+    "subtitle": "subtitles.floral_warfare.entity.water_droplet_splash"
+  },
   "entity.zombie_brains": {
     "sounds": [
       "floral_warfare:entity/zombies/zombie_brains1",
@@ -290,5 +298,15 @@
       "floral_warfare:item/zombie_item/plastic_hit2"
     ],
     "subtitle": "subtitle.item.floral_warfare.plastic_hit"
+  },
+  "item.watering_can_use": {
+    "sounds": [
+      "liquid/swim1",
+      "liquid/swim2",
+      "liquid/swim3",
+      "liquid/swim4",
+      "liquid/swim5"
+    ],
+    "subtitle": "subtitles.floral_warfare.item.watering_can_use"
   }
 }

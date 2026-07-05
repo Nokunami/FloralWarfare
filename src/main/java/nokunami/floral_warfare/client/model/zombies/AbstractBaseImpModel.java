@@ -70,10 +70,23 @@ public class AbstractBaseImpModel<T extends AbstractImp> extends FWHierarchicalM
 		animate(entity.mouthAnim, AbstractBaseZombieAnimation.mouthAnim, ageInTicks);
 	}
 
+	@Override
+	public void translateToHead(PoseStack poseStack) {
+		poseStack.translate(0, 0, 0);
+		bone.translateAndRotate(poseStack);
+		body.translateAndRotate(poseStack);
+		head.translateAndRotate(poseStack);
+		poseStack.mulPose((new Quaternionf()).rotateX((float) Math.PI));
+		poseStack.mulPose((new Quaternionf()).rotateY((float) Math.PI));
+		poseStack.translate(0.0F, 0.15F, 0.0F);
+		poseStack.scale(0.625F, 0.625F, 0.625F);
+	}
+
 	protected ModelPart getArm(HumanoidArm arm) { return arm == HumanoidArm.LEFT ? leftArm : rightArm; }
 
 	@Override
 	public void extraAnim(T entity, FWModelProperties properties) {
+		super.extraAnim(entity, properties);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();
@@ -101,17 +114,19 @@ public class AbstractBaseImpModel<T extends AbstractImp> extends FWHierarchicalM
 
 	@Override
 	public void translateToHead(ModelPart part, PoseStack poseStack) {
-		poseStack.translate(0, -0.125, 0);
 		bone.translateAndRotate(poseStack);
 		body.translateAndRotate(poseStack);
 		head.translateAndRotate(poseStack);
+		poseStack.translate(0, 0, 0);
+		poseStack.scale(0.75F, 0.75F, 0.75F);
 	}
 
 	@Override
 	public void translateToChest(ModelPart part, PoseStack poseStack) {
 		bone.translateAndRotate(poseStack);
 		body.translateAndRotate(poseStack);
-		poseStack.translate(0, -0.75, 0);
+		poseStack.translate(0, -0.35, 0.03F);
+		poseStack.scale(0.75F, 0.475F, 1.1F);
 	}
 
 	@Override
@@ -125,6 +140,8 @@ public class AbstractBaseImpModel<T extends AbstractImp> extends FWHierarchicalM
 			body.translateAndRotate(poseStack);
 			rightArm.translateAndRotate(poseStack);
 		}
+		poseStack.scale(0.75F, 0.5F, 0.75F);
+//		poseStack.scale(0, 0, 0);
 	}
 
 	@Override
@@ -136,6 +153,8 @@ public class AbstractBaseImpModel<T extends AbstractImp> extends FWHierarchicalM
 			bone.translateAndRotate(poseStack);
 			rightLeg.translateAndRotate(poseStack);
 		}
+		poseStack.translate(0, -0.35, 0);
+		poseStack.scale(0.75F, 0.5F, 0.75F);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return head; }

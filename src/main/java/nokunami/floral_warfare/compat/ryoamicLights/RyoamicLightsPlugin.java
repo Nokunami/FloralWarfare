@@ -3,7 +3,7 @@ package nokunami.floral_warfare.compat.ryoamicLights;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import nokunami.floral_warfare.FWClientConfig;
+import nokunami.floral_warfare.FWConfig;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.thinkingstudio.ryoamiclights.api.DynamicLightHandlers;
@@ -22,7 +22,7 @@ public class RyoamicLightsPlugin {
 
     /** Here we register our dynamic light handlers. */
     public static void registerHandlers() {
-        int maxBrightness = FWClientConfig.sunPlantLightBrightness;
+        int maxBrightness = FWConfig.client.dynamicLightsConfig.sunProducingBrightness.get();
 
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Misc.SUN_ORB.get(), sun -> 6);
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Projectiles.SOLAR_PEA_PROJECTILE.get(), p -> 6);
@@ -30,7 +30,7 @@ public class RyoamicLightsPlugin {
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.SUNFLOWER.get(), p -> getLight(p, maxBrightness));
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.SUN_SHROOM.get(), p -> getLight(p, maxBrightness));
 
-        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.TORCHWOOD.get(), p -> p.isWet() ? 0 : 10);
+//        DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.TORCHWOOD.get(), p -> p.isWet() ? 0 : 10);
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.PLANTERN.get(), p -> 15);
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Plants.TWIN_SUNFLOWER.get(), p -> getLight(p, maxBrightness));
 
@@ -44,7 +44,7 @@ public class RyoamicLightsPlugin {
     }
 
     private static int getLight(BasePlant plant, int maxValue) {
-        return switch (FWClientConfig.sunPlantLightQuality) {
+        return switch (FWConfig.client.dynamicLightsConfig.sunLightQuality) {
             case OFF -> 0;
             case SIMPLE -> maxValue;
             case FANCY -> (int) (plant.brightnessLayer * maxValue);

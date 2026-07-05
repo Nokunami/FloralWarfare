@@ -12,11 +12,13 @@ import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import nokunami.floral_warfare.client.events.RaidBarEvents;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.gardenOps.RaidBossBarEvent;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
@@ -37,7 +39,7 @@ public class ForgeEvents {
             float ageInTicks = getBob(entity, partialTick);
 
             if (model instanceof FWHierarchicalModel<T> fwModel) {
-                fwModel.resetPosRot(partialTick, (T) entity);
+//                fwModel.resetPosRot(partialTick, (T) entity);
                 fwModel.blink((T) entity, partialTick);
                 if (entity instanceof AbstractPlant plant) {
                     float leafSwing = plant.customWalkAnim.position(partialTick), leafSwingAmount = plant.customWalkAnim.speed(partialTick);
@@ -132,6 +134,7 @@ public class ForgeEvents {
     @SubscribeEvent
     public static void renderBossBar(CustomizeGuiOverlayEvent.BossEventProgress event){
 //        RaidBarEvents
+//        RaidBarEvents.renderBossBar(event);
     }
 
 //    @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.DEDICATED_SERVER)

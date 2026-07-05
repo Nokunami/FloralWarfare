@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/handheld",
-  "textures": {
-    "layer0": "floral_warfare:item/watering_can"
+  "parent": "minecraft:item/generated",
+  "base": {
+    "parent": "floral_warfare:item/watering_can_in_hand_model"
+  },
+  "loader": "forge:separate_transforms",
+  "overrides": [
+    {
+      "model": "floral_warfare:item/watering_can_watering",
+      "predicate": {
+        "floral_warfare:watering": 1.0
+      }
+    }
+  ],
+  "perspectives": {
+    "fixed": {
+      "parent": "floral_warfare:item/watering_can_gui"
+    },
+    "ground": {
+      "parent": "floral_warfare:item/watering_can_gui"
+    },
+    "gui": {
+      "parent": "floral_warfare:item/watering_can_gui"
+    }
   }
 }

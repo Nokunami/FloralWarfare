@@ -6,7 +6,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -14,8 +13,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.PlantAttackGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
@@ -45,8 +42,8 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new PlantLookAtPlayerGoal(this, 5));
         this.goalSelector.addGoal(2, new PlantRandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new PlantNearestTargetGoal(this, true));
-        this.goalSelector.addGoal(0, new PlantAttackGoal<>(this));
+//        this.targetSelector.addGoal(1, new PlantNearestTargetGoal(this, true));
+//        this.goalSelector.addGoal(0, new PlantAttackGoal<>(this));
     }
 
     @Override
@@ -93,7 +90,7 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     }
 
     @Override
-    public void invalidateAction() {
+    public void resetAction() {
 
     }
 
@@ -104,7 +101,7 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
     @Override
     public ActionConfig actConfig() {
 //        return new ActionProperties(new ActionProperties.builder());
-        return new ActionConfig(this);
+        return new ActionConfig();
     }
 
 //    @Override
@@ -112,10 +109,10 @@ public class AbstractPeaHead extends PlantPartEntity implements IRangedAttacker 
 //        return this.entityData.get(PEA_SHOOTING_INTERVAL);
 //    }
 
-    @Override
-    public boolean canUseActionGoal(Entity target) {
-        return false;
-    }
+//    @Override
+//    public boolean canUseActionGoal(Entity target) {
+//        return false;
+//    }
 
     public void setPeashootingInterval(int interval) {
         this.entityData.set(PEA_SHOOTING_INTERVAL, interval);

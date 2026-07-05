@@ -24,8 +24,6 @@ public class DistractEnemyGoal extends Goal {
 
     @Override
     public void tick() {
-        super.tick();
-
         List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(scale), MobUtil::isTargetingFriendly);
         for (LivingEntity entity : list) {
             if (entity instanceof Mob mob) {

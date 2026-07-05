@@ -41,6 +41,21 @@ public class FWRenderType extends RenderType {
                         .setWriteMaskState(COLOR_DEPTH_WRITE)
                         .createCompositeState(false));
     }
+
+    public static RenderType cutoutNoCullZOffsetTranslucent(ResourceLocation p_110489_) {
+        RenderStateShard.TextureStateShard textureStateShard = new RenderStateShard.TextureStateShard(p_110489_, false, false);
+        RenderType.CompositeState compositeState = RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_Z_OFFSET_SHADER)
+                .setTextureState(textureStateShard)
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setCullState(NO_CULL)
+                .setLightmapState(LIGHTMAP)
+                .setOverlayState(OVERLAY)
+                .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                .createCompositeState(true);
+        return create("plant_cosmetic", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, compositeState);
+    }
+
     protected static final RenderStateShard.TransparencyStateShard TEST_TRANSPARENCY = new RenderStateShard.TransparencyStateShard("test_transparency", () -> {
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);

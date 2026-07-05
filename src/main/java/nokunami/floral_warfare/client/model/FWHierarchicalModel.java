@@ -11,22 +11,27 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public abstract class FWHierarchicalModel<T extends Entity> extends HierarchicalModel<T> implements IFloralWarfareModel<T> {
-    protected final ModelPart root;
+    private final ModelPart root;
 
     public FWHierarchicalModel(ModelPart rootPart) { root = rootPart; }
 
     @Override public @NotNull ModelPart root() { return root; }
 
-    @Override public void resetPosRot(float partialTicks, T entity) {
+    public void extraAnim(T entity, FWModelProperties properties) {
         root().getAllParts().forEach(ModelPart::resetPose);
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
     }
-
-    public abstract void extraAnim(T entity, FWModelProperties properties);
 
     public List<ModelPart> blinkParts() { return ImmutableList.of(); }
 
     public void blink(T entity, float partialTick) {
-        if (blinkParts() != null && entity instanceof AbstractPlant plant) {
+        if (!blinkParts().isEmpty() && entity instanceof AbstractPlant plant) {
             blinkParts().forEach(p -> p.visible = plant.blink);
         }
     }

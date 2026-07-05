@@ -8,16 +8,18 @@ import nokunami.floral_warfare.common.registries.FWItems;
 import java.util.ArrayList;
 import java.util.List;
 
+import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
+
 public class SunGetter {
 
     public static boolean getSunFrom(Player player, int cost) {
-        if (player.getAbilities().instabuild) return true;
+        if (/*player.getAbilities().instabuild*/playerInstaBuild(player)) return true;
         if (getSunFromPouches(player, cost)) return true;
         else return getSunFromInv(player, cost);
     }
 
     public static boolean getSunFromPouches(Player player, int cost) {
-        if (player.getAbilities().instabuild) return true;
+        if (/*player.getAbilities().instabuild*/playerInstaBuild(player)) return true;
         ItemStack pouch = null;
         for (ItemStack stack : player.getInventory().items) {
             if (stack.getItem() instanceof SunPouchItem && pouch == null) pouch = stack;
@@ -31,7 +33,7 @@ public class SunGetter {
 
     public static boolean getSunFromInv(Player player, int cost) {
         ItemStack sun = new ItemStack(FWItems.SUN.get(), cost);
-        if (player.getAbilities().instabuild) return true;
+        if (/*player.getAbilities().instabuild*/playerInstaBuild(player)) return true;
         List<ItemStack> stacks = new ArrayList<>();
         for (ItemStack item : player.getInventory().items) {
             if (ItemStack.isSameItem(item, sun)) {
@@ -57,7 +59,7 @@ public class SunGetter {
     }
 
     public static boolean decrementPouch(Player player, int amount) {
-        if (player.getAbilities().instabuild) return true;
+        if (/*player.getAbilities().instabuild*/playerInstaBuild(player)) return true;
         ItemStack pouch = null;
         for (ItemStack stack : player.getInventory().items) {
             if (stack.getItem() instanceof SunPouchItem) {
@@ -76,7 +78,7 @@ public class SunGetter {
 
     public static boolean decrementInv(Player player, int amount) {
         ItemStack sun = new ItemStack(FWItems.SUN.get(), amount);
-        if (player.getAbilities().instabuild) return true;
+        if (/*player.getAbilities().instabuild*/playerInstaBuild(player)) return true;
         List<ItemStack> stacks = new ArrayList<>();
         for (ItemStack item : player.getInventory().items) {
             if (ItemStack.isSameItem(item, sun)) {

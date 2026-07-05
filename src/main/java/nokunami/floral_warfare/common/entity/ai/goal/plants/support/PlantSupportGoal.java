@@ -117,9 +117,9 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
             }
             if (timeToStartSupport()) {
                 if (!isActionPerformed) {
-                    if (plant.targetsForRevive()) plant.reviveTargets();
-                    if (plant.targetsForHeal()) plant.healTargets();
-                    if (plant.targetsForEffect()) plant.effectTargets();
+//                    if (plant.targetsForRevive()) plant.reviveTargets();
+//                    if (plant.targetsForHeal()) plant.healTargets();
+//                    if (plant.targetsForEffect()) plant.effectTargets();
                     plant.performAction(plant.getAttackDamage());
                     plant.playAttackSound();
                     isActionPerformed = true;
@@ -128,15 +128,15 @@ public class PlantSupportGoal<T extends BasePlant & ISupportPlant> extends Goal 
 //                plant.setActTick((float) Math.max((plant.getMinActionDelay()) / attackSpeed, 1));
                 if (reset()) {
                     plant.setActTick(plant.getDefaultDelay());
-                    plant.invalidateAction();
+                    plant.resetAction();
                     isActionPerformed = false;
                     isAnimStarted = false;
                 }
             }
         } else {
-            plant.setAct(false);
+//            plant.setAct(false);
             plant.setSupportTarget(null);
-            plant.invalidateAction();
+            plant.resetAction();
         }
     }
 

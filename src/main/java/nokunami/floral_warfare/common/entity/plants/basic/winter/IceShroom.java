@@ -12,7 +12,7 @@ import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodingAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -20,14 +20,19 @@ import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
+
 public class IceShroom extends AbstractExplodingPlant {
 
     public IceShroom(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
-        setDefaultExplosionCooldown(240);
+        setDefaultCooldown(240);
     }
 
-    @Override protected void explodeGoals() { goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 18, 8)); }
+    @Override protected void explodeGoals() {
+//        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 18, 8));
+        goalSelector.addGoal(0, new ExplodeActionGoal<>(this, info(10, getFollowRange())));
+    }
 
     @Override
     protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
@@ -75,13 +80,13 @@ public class IceShroom extends AbstractExplodingPlant {
         genericAttack(8, FWDamageTypes.WINTER, (float) damage, new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 2), FWSounds.FROZEN, 1, 2);
     }
 
-    @Override
-    public ActionConfig actConfig() {
-        int interval = isTamed() || isManuallyActivated() ? 80 : 20;
-        return new ActionConfig(this)
-                .action(interval, 15, 5)
-//                .animDelay(15)
-//                .actionDelay(isTamed() || isManuallyActivated() ? 80 : 20)
-                ;
-    }
+//    @Override
+//    public ActionConfig actConfig() {
+//        int interval = isTamed() || isManuallyActivated() ? 80 : 20;
+//        return super.actConfig()
+//                .action(interval, 15, 5)
+////                .animDelay(15)
+////                .actionDelay(isTamed() || isManuallyActivated() ? 80 : 20)
+//                ;
+//    }
 }

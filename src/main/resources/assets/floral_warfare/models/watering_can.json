@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/handheld",
+  "base": {
+    "parent": "minecraft:builtin/entity"
+  },
+  "loader": "forge:separate_transforms",
+  "overrides": [
+    {
+      "model": "dummy:dummy",
+      "predicate": {
+        "floral_warfare:watering": 1.0
+      }
+    }
+  ],
+  "perspectives": {
+    "fixed": {
+      "parent": "floral_warfare:item/watering_can_gui"
+    },
+    "ground": {
+      "parent": "floral_warfare:item/watering_can_gui"
+    },
+    "gui": {
+      "parent": "floral_warfare:item/watering_can_gui"
+    }
+  }
+}

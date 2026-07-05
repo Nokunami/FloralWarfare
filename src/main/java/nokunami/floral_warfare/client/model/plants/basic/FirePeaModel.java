@@ -9,9 +9,13 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.FirePeaAnimation;
+import nokunami.floral_warfare.client.animations.PeashooterAnimation;
+import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import java.util.function.Supplier;
@@ -36,12 +40,30 @@ public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> 
 
         PartDefinition backLeaf = getPart(partdefinition).backLeaf();
         backLeaf.addOrReplaceChild("backLeaf1", justFeatures ? CubeListBuilder.create() : CubeListBuilder.create().texOffs(28, 6).addBox(-1.5F, -2, 0, 3, 2, 4), PartPose.offsetAndRotation(0, -4, 4, -0.7418F, 0, 0));
-        backLeaf.addOrReplaceChild("backFire", CubeListBuilder.create().texOffs(0, 34).mirror(justFeatures).addBox(-3, -7, 0, 6, 8, 4, deformCube(0.25F)), PartPose.ZERO);
+        backLeaf.addOrReplaceChild("backFire", CubeListBuilder.create().texOffs(0, 34).addBox(-3, -9, 0, 6, 10, 4, deformCube(0.25F)), PartPose.ZERO);
 
         return () -> LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-    public void setupInvertedAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    @Override
+    public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        animate(entity.spawnAnim, PeashooterAnimation.spawnUnique, ageInTicks);
+        animate(entity.spawnAnim, FirePeaAnimation.spawnUnique, ageInTicks);
+    }
+
+    public void setupInvertedAnim(T entity, FWModelProperties properties, float netHeadYaw, float headPitch) {
+        root().getAllParts().forEach(ModelPart::resetPose);
+        float partialTick = properties.partialTick();
+        float ageInTicks = properties.ageInTicks();
+        float limbSwing = properties.limbSwing();
+        float limbSwingAmount = properties.limbSwingAmount();
+        float leafSwing = properties.leafSwing();
+        float leafSwingAmount = properties.leafSwingAmount();
+        float bodyRot = properties.bodyRotation();
+        float bodyRotAmount = properties.bodyRotationAmount();
+        float fall = properties.fall();
+
         animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
         animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
         boolean flag = entity.getFallFlyingTicks() > 4;
@@ -66,5 +88,25 @@ public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> 
         animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
         animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks);
+
+        float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
+
+        float s1 = Mth.cos(leafSwing) * lfsm;
+        float s1p = Mth.cos(leafSwing + Mth.PI) * lfsm;
+
+        float s2 = Mth.sin(leafSwing) * lfsm;
+        float s2p = Mth.sin(leafSwing + Mth.PI) * lfsm;
+
+        stemBase.y += -lfsm * 2;
+        stemBase.zRot += s2 * 0.15F;
+        leaf1.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
+        leaf2.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
+        leaf3.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
+        leaf4.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
+
+        stem.zRot += s2 * -0.1F;
+
+        animate(entity.spawnAnim, PeashooterAnimation.spawnUnique, ageInTicks);
+        animate(entity.spawnAnim, FirePeaAnimation.spawnUnique, ageInTicks);
     }
 }

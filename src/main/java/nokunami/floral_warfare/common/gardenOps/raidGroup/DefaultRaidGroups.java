@@ -4,5 +4,5 @@ import java.util.function.Supplier;
 
 public class DefaultRaidGroups {
 
-    public static Supplier<RaidGroup> DEFAULT = RaidGroup::new;
+    public static Supplier<RaidGroup> DEFAULT = () -> RaidGroup.FALLBACK;
 }

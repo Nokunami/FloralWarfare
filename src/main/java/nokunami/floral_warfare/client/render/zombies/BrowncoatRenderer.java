@@ -24,4 +24,9 @@ public class BrowncoatRenderer<T extends Browncoat> extends MobRenderer<T, Brown
     }
 
     @Override public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return FWTextureUtils.BROWNCOAT; }
+
+    @Override
+    protected float getFlipDegrees(T pLivingEntity) {
+        return 0;
+    }
 }

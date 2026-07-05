@@ -5,12 +5,15 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.client.ParticleEffects;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodingAttackGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
+
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
 
 public class CherryBomb extends AbstractExplodingPlant {
 
@@ -19,7 +22,8 @@ public class CherryBomb extends AbstractExplodingPlant {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 5));
+//        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 5));
+        goalSelector.addGoal(0, new ExplodeActionGoal<>(this, info(5, getFollowRange())));
     }
 
     @Override

@@ -2,10 +2,11 @@ package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.registries.FWPersonality;
+import nokunami.floral_warfare.common.registries.FWPersonalities;
 
 import java.util.*;
 
@@ -24,6 +25,8 @@ public class Personality {
     private final double negInCombatMul;
     private final double negExCombatMul;
     private final boolean cheerful;
+
+    public static final Personality NULL = new Personality(new Traits());
 
     public Personality(Traits builder) {
         posInMul = builder.posInMul;
@@ -89,9 +92,7 @@ public class Personality {
         return RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this).getPath();
     }
 
-    public String get() {
-        return RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this).getPath();
-    }
+    public String get() { return RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this).getPath(); }
     public String getWithNamespace() {
         ResourceLocation rl = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getKey(this);
         return rl.getNamespace() != null ? rl.getNamespace() : "test" + "." + rl.getPath();
@@ -109,40 +110,42 @@ public class Personality {
         return this.getOrCreateDescriptionId();
     }
 
+    public static Set<Map.Entry<ResourceKey<Personality>, Personality>> getPersonalityRegistryKey = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
+
     public static void setRandom(BasePlant plant) {
-        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries().stream().toList();
+        var i = getPersonalityRegistryKey.stream().toList();
         setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1));
     }
 
     public static void setRandomPositive(BasePlant plant) {
-        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries().stream().filter(p -> p.getValue().getOverallPositive()).toList();
+        var i = getPersonalityRegistryKey.stream().filter(p -> p.getValue().getOverallPositive()).toList();
         setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.stream().toList().size() - 1));
     }
 
     public static void setRandomNegative(BasePlant plant) {
-        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries().stream().toList();
+        var i = getPersonalityRegistryKey.stream().toList();
         var l = i.stream().filter(p -> p.getValue().getOverallNegative()).findAny();
         setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, l.stream().toList().size() - 1));
     }
 
     public static void setPersonality(BasePlant plant, int value) {
-        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
+        var i = getPersonalityRegistryKey;
         var l = i.stream().toList();
-        plant.setPersonality(l.get(Math.min(value, l.size() - 1)).getValue().getOrCreateDescriptionId());
+        plant.setPersonalityId(l.get(Math.min(value, l.size() - 1)).getValue().getOrCreateDescriptionId());
     }
 
     public static Personality getPersonality(BasePlant plant) {
-        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
-        var e = i.stream().filter(p -> Objects.equals(p.getValue().getOrCreateDescriptionId(), plant.getPersonality())).findAny();
+        var i = getPersonalityRegistryKey;
+        var e = i.stream().filter(p -> Objects.equals(p.getValue().getOrCreateDescriptionId(), plant.getPersonalityId())).findAny();
         if (e.isPresent()) return e.get().getValue();
-        return FWPersonality.MOOD.get();
+        return FWPersonalities.MOOD.get();
     }
 
     public static Personality getPersonality(String personalityString) {
-        var i = RegistryManager.ACTIVE.getRegistry(PERSONALITY_KEY).getEntries();
+        var i = getPersonalityRegistryKey;
         var e = i.stream().filter(p -> Objects.equals(p.getValue().getOrCreateDescriptionId(), personalityString)).findAny();
         if (e.isPresent()) return e.get().getValue();
-        return FWPersonality.MOOD.get();
+        return FWPersonalities.MOOD.get();
     }
 
     public static class Traits {

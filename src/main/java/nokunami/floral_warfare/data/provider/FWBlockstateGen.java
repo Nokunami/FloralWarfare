@@ -6,14 +6,17 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
+import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.common.registries.FWBlocks;
+import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.data.provider.FWItemModelGen.genModel;
 
 public class FWBlockstateGen extends BlockStateProvider {
 
@@ -27,7 +30,9 @@ public class FWBlockstateGen extends BlockStateProvider {
 //        simpleBlock(FWBlocks.DIRT_GARDEN_POT.get(), pot("dirt_garden_pot", id("block/water_garden_pot")));
 //        simpleBlock(FWBlocks.WATER_GARDEN_POT.get(), pot("water_garden_pot", mcLoc("water_still")));
         pot(FWBlocks.GARDEN_POT);
-        simpleBlockItem(FWBlocks.GARDEN_POT.get(), emptyPot(blockName(FWBlocks.GARDEN_POT)));
+//        simpleBlockItem(FWBlocks.GARDEN_POT.get(), emptyPot(blockName(FWBlocks.GARDEN_POT)));
+//        itemModels().withExistingParent(itemName(FWItems.GARDEN_POT), genModel);
+        generatedItem(FWItems.GARDEN_POT);
         pot(FWBlocks.DIRT_GARDEN_POT, id("block/dirt_pot"));
         pot(FWBlocks.WATER_GARDEN_POT, mcLoc("block/water_still"));
 //        simpleBlock(FWBlocks.ZEN_BEACON.get());
@@ -36,6 +41,7 @@ public class FWBlockstateGen extends BlockStateProvider {
     }
 
     public String itemName(Supplier<? extends Item> item) { return ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
+    public String itemNamePath(Supplier<? extends Item> item) { return "item/" + ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
     public String blockName(Supplier<? extends Block> block) { return ForgeRegistries.BLOCKS.getKey(block.get()).getPath(); }
 
     public void builtinModel(Supplier<? extends Block> block) {
@@ -84,5 +90,14 @@ public class FWBlockstateGen extends BlockStateProvider {
                 .texture("side", id("block/garden_pot_side"))
                 .texture("top", id("block/garden_pot_top"))
                 .texture("content", texture);
+    }
+
+    public ItemModelBuilder generatedItem(Supplier<? extends Item> item) {
+        return generatedItem(item, itemNamePath(item));
+    }
+
+    public ItemModelBuilder generatedItem(Supplier<? extends Item> item, String layer0) {
+        return itemModels().withExistingParent(itemName(item), genModel)
+                .texture("layer0", layer0);
     }
 }

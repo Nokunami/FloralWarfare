@@ -1,9 +1,7 @@
 package nokunami.floral_warfare.common.entity.plants.basic.bombard;
 
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
@@ -21,12 +19,10 @@ import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.HashSet;
-import java.util.Set;
-
 public class PotatoMine extends AbstractExplodingPlant {
-    public double detectorTick = 0;
-    public double delayTick = 0;
+    public double detectorTickO;
+    public double detectorTick;
+    public double delayTick;
 
     public PotatoMine(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
@@ -66,19 +62,19 @@ public class PotatoMine extends AbstractExplodingPlant {
             playSound(FWSounds.DIRT_RISE.get());
         }
 
-        Set<Mob> hitSet = new HashSet<>(level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(10), c -> c instanceof Enemy || getTarget() == c));
-        if (isPrimed()) {
-            if (detectorTick == 1) delayTick = 1; else if (detectorTick == 0) delayTick = 0;
-            float step = detectorTick < 1 && delayTick != 1 ? -0.1F : 0.1F;
-            if (!hitSet.isEmpty()) {
-                for (Mob target : hitSet) {
-                    float mobDist = Math.max(target.distanceTo(this)/10, 0.1F);
-//                    step = detectorTick < 1 && delayTick != 1 ? mobDist : -mobDist;
-                    step = detectorTick < 1 && delayTick != 1 ? -mobDist : mobDist;
-                }
-            }
-            detectorTick = Mth.clampedLerp(0, 1, detectorTick + step);
-        }
+//        Set<Mob> hitSet = new HashSet<>(level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(10), c -> c instanceof Enemy || getTarget() == c));
+//        if (isPrimed()) {
+//            if (detectorTick == 1) delayTick = 1; else if (detectorTick == 0) delayTick = 0;
+//            float step = detectorTick < 1 && delayTick != 1 ? -0.1F : 0.1F;
+//            if (!hitSet.isEmpty()) {
+//                for (Mob target : hitSet) {
+//                    float mobDist = Math.max(target.distanceTo(this)/10, 0.1F);
+////                    step = detectorTick < 1 && delayTick != 1 ? mobDist : -mobDist;
+//                    step = detectorTick < 1 && delayTick != 1 ? -mobDist : mobDist;
+//                }
+//            }
+//            detectorTick = Mth.clampedLerp(0, 1, detectorTick + step);
+//        }
     }
 
     @Override

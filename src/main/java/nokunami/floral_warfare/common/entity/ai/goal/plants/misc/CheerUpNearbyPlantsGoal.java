@@ -17,7 +17,7 @@ public class CheerUpNearbyPlantsGoal extends Goal {
     @Override
     public boolean canUse() {
         return plant.canPerformActions()
-                && plant.getRawPersonality().isCheerful()
+                && plant.getPersonality().isCheerful()
                 && EmotionUtils.isFeelingHappy(plant)
                 && plant.getType().is(FWEntityTypeTags.CHEER_UP_OTHERS)
                 && !plant.getNearbyPlants(8).isEmpty();

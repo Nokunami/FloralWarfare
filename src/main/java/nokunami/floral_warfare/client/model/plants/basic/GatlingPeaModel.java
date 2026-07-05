@@ -5,10 +5,7 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.GatlingPeaAnimation;
@@ -21,7 +18,7 @@ import org.joml.Vector3f;
 
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
-public class GatlingPeaModel<T extends GatlingPea> extends /*AbstractBaseLeafModel<T>*/AbstractPeashooterModel<T> {
+public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterModel<T> {
 //    private final ModelPart stem;
 //    private final ModelPart stemPart;
 //    private final ModelPart head;
@@ -146,10 +143,11 @@ public class GatlingPeaModel<T extends GatlingPea> extends /*AbstractBaseLeafMod
 
         PartDefinition neckBase = getPart(partdefinition).neckBase();
         PartDefinition head = getPart(partdefinition).head();
+        head.addOrReplaceChild("faceMarkings", CubeListBuilder.create().texOffs(12, 14).addBox(-3.0F, -0.5F, -4.0F, 6.0F, 1.0F, 1.0F, new CubeDeformation(0.001F)), PartPose.ZERO);
 
         PartDefinition eyeBrows = head.addOrReplaceChild("eyeBrows", CubeListBuilder.create(), PartPose.ZERO);
-        eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(0, 20).addBox(-1.75F, -1, -0.25F, 2, 1, 3), PartPose.offset(3, -3, -4));
-        eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(10, 20).addBox(-0.25F, -1, -0.25F, 2, 1, 3), PartPose.offset(-3, -3, -4));
+        eyeBrows.addOrReplaceChild("leftBrow", CubeListBuilder.create().texOffs(0, 34).addBox(-1.75F, -1, -0.25F, 2, 1, 3), PartPose.offset(3, -3, -4));
+        eyeBrows.addOrReplaceChild("rightBrow", CubeListBuilder.create().texOffs(10, 34).addBox(-0.25F, -1, -0.25F, 2, 1, 3), PartPose.offset(-3, -3, -4));
 
         PartDefinition backLeaf = getPart(partdefinition).backLeaf();
         backLeaf.addOrReplaceChild("backLeafLeft", CubeListBuilder.create().texOffs(28, 6).addBox(-1.5F, 0, 0, 3, 2, 4), PartPose.offsetAndRotation(2.5F, -1.25F, 5, -1.4835F, 0.2182F, -0.2182F));
@@ -158,20 +156,20 @@ public class GatlingPeaModel<T extends GatlingPea> extends /*AbstractBaseLeafMod
 
         PartDefinition gatlingBarrel = head.addOrReplaceChild("gatlingBarrel", CubeListBuilder.create(), PartPose.offset(0, -0.75F, -6.75F));
         PartDefinition gatlingBarrel1 = gatlingBarrel.addOrReplaceChild("gatlingBarrel1", CubeListBuilder.create(), PartPose.offset(0, -1, 0));
-        gatlingBarrel1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(26, 32).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(26, 38).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
         PartDefinition gatlingBarrel2 = gatlingBarrel.addOrReplaceChild("gatlingBarrel2", CubeListBuilder.create(), PartPose.offset(1, 0, 0));
-        gatlingBarrel2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(34, 32).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(34, 38).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
         PartDefinition gatlingBarrel3 = gatlingBarrel.addOrReplaceChild("gatlingBarrel3", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
-        gatlingBarrel3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(26, 36).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        gatlingBarrel3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(26, 42).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
         PartDefinition gatlingBarrel4 = gatlingBarrel.addOrReplaceChild("gatlingBarrel4", CubeListBuilder.create(), PartPose.offset(-1, 0, 0));
-        gatlingBarrel4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(34, 36).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
-
+        gatlingBarrel4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(34, 42).addBox(-0.5F, -0.5F, -1, 1, 1, 3), PartPose.offsetAndRotation(0, 0, -0.75F, 0, 0, -0.7854F));
+        
         PartDefinition helmetJoint = neckBase.addOrReplaceChild("helmetJoint", CubeListBuilder.create(), PartPose.offset(0, -1, 0));
-        PartDefinition helmet = helmetJoint.addOrReplaceChild("helmet", CubeListBuilder.create().texOffs(0, 32).addBox(-4, -7.5F, -4.75F, 8, 4, 10)
-                .texOffs(0, 48).addBox(-5, -5.5F, 0.25F, 10, 4, 6)
-                .texOffs(0, 46).addBox(-4, -4.5F, -5.75F, 8, 1, 1), PartPose.offsetAndRotation(0, 1, -1, -0.2618F, 0, 0));
-        helmet.addOrReplaceChild("helmetStrap", CubeListBuilder.create().texOffs(26, 46).addBox(-3.5F, -1, -0.5F, 7, 6, 1), PartPose.offsetAndRotation(0, -3.5F, 0.75F, -0.4363F, 0, 0));
-
+        PartDefinition helmet = helmetJoint.addOrReplaceChild("helmet", CubeListBuilder.create().texOffs(0, 38).addBox(-4, -7.5F, -4.75F, 8, 4, 10)
+                .texOffs(0, 54).addBox(-5, -5.5F, 0.25F, 10, 4, 6)
+                .texOffs(0, 52).addBox(-4, -4.5F, -5.75F, 8, 1, 1), PartPose.offsetAndRotation(0, 1, -1, -0.2618F, 0, 0));
+        helmet.addOrReplaceChild("helmetStrap", CubeListBuilder.create().texOffs(26, 52).addBox(-3.5F, -1, -0.5F, 7, 6, 1), PartPose.offsetAndRotation(0, -3.5F, 0.75F, -0.4363F, 0, 0));
+        
         return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
@@ -179,6 +177,7 @@ public class GatlingPeaModel<T extends GatlingPea> extends /*AbstractBaseLeafMod
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         animate(entity.spawnAnim, GatlingPeaAnimation.spawnUnique, ageInTicks);
+        animate(entity.transformed, GatlingPeaAnimation.transformed, ageInTicks);
     }
 
     @Override
@@ -200,14 +199,17 @@ public class GatlingPeaModel<T extends GatlingPea> extends /*AbstractBaseLeafMod
             stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
-        animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, entity.isGatlingMode() ? GatlingPeaAnimation.idleGatling : GatlingPeaAnimation.idle, ageInTicks);
-        animate(entity.leafAnim, entity.isGatlingMode() ? GatlingPeaAnimation.leafIdleGatling : GatlingPeaAnimation.leafIdle, ageInTicks);
-        animate(entity.dyingAnim, GatlingPeaAnimation.deadOrDown, ageInTicks);
-        animate(entity.reviveAnim, GatlingPeaAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks);
-        animate(entity.actionAnim2, GatlingPeaAnimation.activateGatling, ageInTicks);
-        animate(entity.actionAnim3, GatlingPeaAnimation.deactivateGatling, ageInTicks);
+        float i = (float) entity.getActionSpeed();
+        animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks, i);
+        animate(entity.idleAnim, entity.isGatlingMode() ? GatlingPeaAnimation.idleGatling : GatlingPeaAnimation.idle, ageInTicks, i);
+        animate(entity.leafAnim, entity.isGatlingMode() ? GatlingPeaAnimation.leafIdleGatling : GatlingPeaAnimation.leafIdle, ageInTicks, i);
+        animate(entity.sitAnim, AbstractPeashooterAnimation.sit, ageInTicks, i);
+        animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks, i);
+        animate(entity.dyingAnim, GatlingPeaAnimation.deadOrDown, ageInTicks, i);
+        animate(entity.reviveAnim, GatlingPeaAnimation.revive, ageInTicks, i);
+        animate(entity.actionAnim1, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks, i);
+        animate(entity.actionAnim2, GatlingPeaAnimation.activateGatling, ageInTicks, i);
+        animate(entity.actionAnim3, GatlingPeaAnimation.deactivateGatling, ageInTicks, i);
     }
 
     @Override

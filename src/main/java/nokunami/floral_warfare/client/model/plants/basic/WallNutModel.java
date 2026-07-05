@@ -12,7 +12,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.client.animations.WallNutAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
 import org.jetbrains.annotations.NotNull;
 
@@ -70,21 +69,11 @@ public class WallNutModel<T extends WallNut> extends FWHierarchicalModel<T> impl
         leftPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + leftEyeOrigin.x), 2, 5), eyeY, 0);
         rightPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + rightEyeOrigin.x), -5, -2), eyeY, 0);
 
-        animate(entity.idleAnim, WallNutAnimation.idle, !entity.isBeingPushed() ? 0 : 1);
+        animate(entity.spawnAnim, WallNutAnimation.spawn, ageInTicks);
+        animate(entity.idleAnim, WallNutAnimation.idle, ageInTicks, entity.isBeingPushed() ? 0 : 1);
 	}
 
     @Override public @NotNull ModelPart getHead() { return body; }
-
-    @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        float partialTick = properties.partialTick();
-        float ageInTicks = properties.ageInTicks();
-        float limbSwing = properties.limbSwing();
-        float limbSwingAmount = properties.limbSwingAmount();
-        float bodyRot = properties.bodyRotation();
-        float bodyRotAmount = properties.bodyRotationAmount();
-        float fall = properties.fall();
-    }
 
     @Override public List<ModelPart> blinkParts() { return ImmutableList.of(faceBlink); }
 

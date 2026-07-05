@@ -80,7 +80,7 @@ public class DarkFlower extends AbstractSunProducer implements IRangedAttacker {
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig(this)
+        return new ActionConfig()
                 .action(80, 10, 20)
 //                .burst(80, true);
 //                .actionDelay(80)

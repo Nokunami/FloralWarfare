@@ -40,14 +40,8 @@ public class PlanternEmissiveLayer<T extends Plantern> extends RenderLayer<T, Pl
             poseStack.scale(-1, -1, -1);
             getParentModel().copyPropertiesTo(model);
             model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-            model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-//            model.extraAnim(entity, new FWModelProperties()
-//                    .setLimbSwings(limbSwing, limbSwingAmount)
-//                    .setLeafSwings(leafSwing, leafSwingAmount)
-//                    .setBodyRotation(bodyRot, bodyRotAmount)
-//                    .setFall(fall)
-//                    .ticks(partialTick, ageInTicks));
             model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks));
+            model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             poseStack.popPose();
         }

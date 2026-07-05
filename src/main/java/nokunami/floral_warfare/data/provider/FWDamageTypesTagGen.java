@@ -5,8 +5,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.tag.FWDamageTags;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.tag.FWDamageTags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -34,7 +34,17 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
                 .addOptionalTag(FWDamageTypes.AIL.location())
                 .addOptionalTag(FWDamageTypes.ENFORCE.location())
                 .addOptionalTag(FWDamageTypes.CONCEAL.location())
-                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location());
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+
+                .addOptionalTag(FWDamageTypes.PLANT_NORMAL.location())
+                .addOptionalTag(FWDamageTypes.PLANT_BLAST.location())
+                .addOptionalTag(FWDamageTypes.PLANT_SMITE.location())
+                .addOptionalTag(FWDamageTypes.PLANT_FREEZE.location())
+                .addOptionalTag(FWDamageTypes.PLANT_BURN.location())
+                .addOptionalTag(FWDamageTypes.PLANT_PIERCE.location())
+                .addOptionalTag(FWDamageTypes.PLANT_MAGIC.location())
+                .addOptionalTag(FWDamageTypes.PLANT_FUME.location())
+        ;
 
         tag(DamageTypeTags.NO_IMPACT)
                 .addOptionalTag(FWDamageTypes.FILA.location())
@@ -52,29 +62,47 @@ public class FWDamageTypesTagGen extends DamageTypeTagsProvider {
                 .addOptionalTag(FWDamageTypes.AIL.location())
                 .addOptionalTag(FWDamageTypes.ENFORCE.location())
                 .addOptionalTag(FWDamageTypes.CONCEAL.location())
-                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location());
+                .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+
+                .addOptionalTag(FWDamageTypes.PLANT_NORMAL.location())
+                .addOptionalTag(FWDamageTypes.PLANT_BLAST.location())
+                .addOptionalTag(FWDamageTypes.PLANT_SMITE.location())
+                .addOptionalTag(FWDamageTypes.PLANT_FREEZE.location())
+                .addOptionalTag(FWDamageTypes.PLANT_BURN.location())
+                .addOptionalTag(FWDamageTypes.PLANT_PIERCE.location())
+                .addOptionalTag(FWDamageTypes.PLANT_MAGIC.location())
+                .addOptionalTag(FWDamageTypes.PLANT_FUME.location())
+        ;
 
         tag(DamageTypeTags.BYPASSES_ARMOR)
                 .addOptionalTag(FWDamageTypes.AIL.location())
                 .addOptionalTag(FWDamageTypes.ENCHANT.location())
                 .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+
+                .addOptionalTag(FWDamageTypes.PLANT_PIERCE.location())
         ;
 
         tag(DamageTypeTags.BYPASSES_ENCHANTMENTS)
                 .addOptionalTag(FWDamageTypes.AIL.location())
                 .addOptionalTag(FWDamageTypes.ENCHANT.location())
                 .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+
+                .addOptionalTag(FWDamageTypes.PLANT_SMITE.location())
         ;
 
         tag(DamageTypeTags.BYPASSES_SHIELD)
                 .addOptionalTag(FWDamageTypes.FUME.location())
                 .addOptionalTag(FWDamageTypes.AIL.location())
+
+                .addOptionalTag(FWDamageTypes.PLANT_FUME.location())
         ;
 
         tag(DamageTypeTags.BYPASSES_RESISTANCE)
                 .addOptionalTag(FWDamageTypes.AIL.location())
                 .addOptionalTag(FWDamageTypes.ENCHANT.location())
                 .addOptionalTag(FWDamageTypes.ENLIGHTEN.location())
+
+                .addOptionalTag(FWDamageTypes.PLANT_MAGIC.location())
         ;
 
         tag(FWDamageTags.PLANT_WEAK)
