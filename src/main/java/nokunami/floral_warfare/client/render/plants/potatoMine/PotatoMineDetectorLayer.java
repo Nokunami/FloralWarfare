@@ -2,7 +2,6 @@ package nokunami.floral_warfare.client.render.plants.potatoMine;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -10,12 +9,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
-import nokunami.floral_warfare.client.model.plants.basic.PlanternModel;
 import nokunami.floral_warfare.client.model.plants.basic.PotatoMineModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
-import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
-import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;

@@ -1,8 +1,6 @@
 package nokunami.floral_warfare.common.entity;
 
-import nokunami.floral_warfare.common.item.PlantCosmeticType;
-
-import javax.annotation.Nullable;
+import nokunami.floral_warfare.common.config.PlantPropertiesConfig;
 
 public class PlantProperties {
     private int sunCost = 0;
@@ -24,6 +22,15 @@ public class PlantProperties {
     public boolean isAbleToMove() { return canMove; }
     public boolean isAbleToSprint() { return canSprint; }
     public boolean canVisuallyShake() { return visuallyShake; }
+
+    public PlantProperties setWithConfig(PlantPropertiesConfig section) {
+        sunCost = section.sunCost();
+        packetCooldown = section.packetCooldown();
+        maxLevel = section.maxLevel();
+        canMove = section.canMove();
+        canSprint = section.canSprint();
+        return this;
+    }
 
     public PlantProperties packet(int cost, int cooldown) {
         sunCost = cost;

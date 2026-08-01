@@ -9,7 +9,7 @@ import nokunami.floral_warfare.client.model.plants.basic.SunflowerModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabySunflowerModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
 import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
-import nokunami.floral_warfare.client.render.entity.FWCustomHeadLayer;
+import nokunami.floral_warfare.client.render.entity.layers.FWCustomHeadLayer;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 
 @OnlyIn(Dist.CLIENT)

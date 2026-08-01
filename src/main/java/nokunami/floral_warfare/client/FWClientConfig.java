@@ -3,13 +3,14 @@ package nokunami.floral_warfare.client;
 import me.fzzyhmstrs.fzzy_config.config.Config;
 import me.fzzyhmstrs.fzzy_config.config.ConfigSection;
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.compat.ryoamicLights.SunLightQuality;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWClientConfig extends Config {
 
-    public FWClientConfig() { super(id("client")); }
+    public FWClientConfig() { super(FloralWarfare.fwId("client")); }
 
     public dynamicLightsConfig dynamicLightsConfig = new dynamicLightsConfig();
 

@@ -2,11 +2,10 @@ package nokunami.floral_warfare.common.entity.plants.basic.winter;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.projectile.straight.FrozenPeaProjectile;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class SnowPea extends AbstractPeashooter {
 
@@ -19,13 +18,13 @@ public class SnowPea extends AbstractPeashooter {
     @Override
     public PlantProperties plantProperties() {
         return super.plantProperties()
-                .packet(PlantSunCost.snowPea, PacketCooldown.snowPea)
+                .setWithConfig(plantPropertiesConfig().snowPea)
                 .visuallyShake(false);
     }
 
-    @Override
-    public void performAction(double damage) {
-        broadcastSyncedActionsEvent();
-        FrozenPeaProjectile.defaultPea(this, level(), damage);
-    }
+//    @Override
+//    public void performAction(double damage) {
+//        broadcastSyncedActionsEvent();
+//        FrozenPeaProjectile.defaultPea(this, level(), damage);
+//    }
 }

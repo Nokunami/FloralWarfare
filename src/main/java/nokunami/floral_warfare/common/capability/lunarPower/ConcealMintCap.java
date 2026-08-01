@@ -12,14 +12,15 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.common.IConcealMint;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class ConcealMintCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
-    public static ResourceLocation ID = id("conceal_mint");
+    public static ResourceLocation ID = FloralWarfare.fwId("conceal_mint");
     public static Capability<ConcealMintPowered> CAP = CapabilityManager.get(new CapabilityToken<>() { });
     private ConcealMintPowered concealMint = null;
     private final LazyOptional<ConcealMintPowered> optional = LazyOptional.of(this::create);

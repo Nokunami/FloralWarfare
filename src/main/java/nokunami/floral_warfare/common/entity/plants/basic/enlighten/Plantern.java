@@ -20,9 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWItems;
@@ -36,6 +34,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class Plantern extends BasePlant {
     protected static final EntityDataAccessor<Optional<UUID>> CURSOR1 = SynchedEntityData.defineId(Plantern.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -185,8 +185,10 @@ public class Plantern extends BasePlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.plantern, PacketCooldown.plantern)
-                .canMove(false);
+//                .packet(PlantSunCost.plantern, PacketCooldown.plantern)
+//                .canMove(false)
+                .setWithConfig(plantPropertiesConfig().plantern)
+                ;
     }
 
     @Override
@@ -202,6 +204,7 @@ public class Plantern extends BasePlant {
     static <T extends BasePlant> void getRadiantSun(Player player, InteractionHand hand, T plant) {
         ItemStack itemstack = player.getItemInHand(hand);
         if (itemstack.getItem() == FWItems.SUN.get() && plant.isPlantAlive()) {
+//            plant.playSound(FWSounds.COLLECT_SUN_OLD.get(), 0.5F, 1);
             plant.playSound(FWSounds.COLLECT_SUN.get(), 0.5F, 1);
             ItemStack itemStack = new ItemStack(FWItems.RADIANT_SUN.get());
             ItemStack filledResult = ItemUtils.createFilledResult(itemstack, player, itemStack, false);

@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.registries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
@@ -11,15 +10,16 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 import nokunami.floral_warfare.common.entity.plants.PlantFamily;
+import nokunami.floral_warfare.common.tag.FWBiomeTags;
 import nokunami.floral_warfare.common.tag.FWDamageTags;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 
 public class FWPlantFamilies {
 
-    public static final DeferredRegister<PlantFamily> FAMILY = DeferredRegister.create(FWCustomRegistries.PLANT_FAMILY_KEY, FWID);
+    public static final DeferredRegister<PlantFamily> FAMILY = DeferredRegister.create(FWRegistries.Keys.PLANT_FAMILY, FWID);
 
 //    public static final RegistryObject<PlantFamily> FILA_MINT = register("fila_mint", ChatFormatting.AQUA, FWEntityTypeTags.FILA_MINT, FWDamageTags.FILA_MINT_WEAK, FWDamageTags.FILA_MINT_RESIST, FWDamageTags.FILA_MINT_IMMUNE);
     public static final RegistryObject<PlantFamily> FILA_MINT = FAMILY.register("fila_mint",
@@ -46,6 +46,10 @@ public class FWPlantFamilies {
                     plant.setPathfindingMalus(BlockPathTypes.LAVA, 0);
                     plant.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0);
                     plant.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0);
+                })
+                .biomeTick((plant, biome) -> {
+                    if (biome.is(FWBiomeTags.HOT_BIOMES))
+                        if (plant.isAlive() && plant.tickCount % 30 == 0) plant.heal(1);
                 }));
     public static final RegistryObject<PlantFamily> ENCHANT_MINT = register("enchant_mint", ChatFormatting.LIGHT_PURPLE, FWEntityTypeTags.ENCHANT_MINT, FWDamageTags.ENCHANT_MINT_WEAK, FWDamageTags.ENCHANT_MINT_RESIST, FWDamageTags.ENCHANT_MINT_IMMUNE);
 //    public static final RegistryObject<PlantFamily> WINTER_MINT = register("winter_mint", ChatFormatting.BLUE, FWEntityTypeTags.WINTER_MINT, FWDamageTags.WINTER_MINT_WEAK, FWDamageTags.WINTER_MINT_RESIST, FWDamageTags.WINTER_MINT_IMMUNE);
@@ -54,6 +58,12 @@ public class FWPlantFamilies {
                 .setPathfindingMalus(plant -> {
                     plant.setPathfindingMalus(BlockPathTypes.WATER, 0);
                     plant.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, 0);
+                })
+                .biomeTick((plant, biome) -> {
+                    if (biome.is(FWBiomeTags.COLD_BIOMES)) {
+                        if (plant.isAlive() && plant.tickCount % 30 == 0) plant.heal(1);
+                        plant.setTicksFrozen(Math.min(plant.getTicksRequiredToFreeze(), plant.getTicksFrozen() + 3));
+                    }
                 }));
     public static final RegistryObject<PlantFamily> APPEASE_MINT = register("appease_mint", ChatFormatting.GREEN, FWEntityTypeTags.APPEASE_MINT, FWDamageTags.APPEASE_MINT_WEAK, FWDamageTags.APPEASE_MINT_RESIST, FWDamageTags.APPEASE_MINT_IMMUNE);
     public static final RegistryObject<PlantFamily> AIL_MINT = register("ail_mint", ChatFormatting.DARK_PURPLE, FWEntityTypeTags.AIL_MINT, FWDamageTags.AIL_MINT_WEAK, FWDamageTags.AIL_MINT_RESIST, FWDamageTags.AIL_MINT_IMMUNE);

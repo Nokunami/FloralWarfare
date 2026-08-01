@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.client.animations.WallNutAnimation;
+import nokunami.floral_warfare.client.animations.entity.WallNutAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
 import org.jetbrains.annotations.NotNull;
@@ -18,13 +18,13 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class WallNutModel<T extends WallNut> extends FWHierarchicalModel<T> implements HeadedModel {
-    private final ModelPart bone;
-    private final ModelPart body;
-    private final ModelPart face;
-    private final ModelPart faceBlink;
-    private final ModelPart pupils;
-    private final ModelPart leftPupil;
-    private final ModelPart rightPupil;
+    protected final ModelPart bone;
+    protected final ModelPart body;
+    protected final ModelPart face;
+    protected final ModelPart faceBlink;
+    protected final ModelPart pupils;
+    protected final ModelPart leftPupil;
+    protected final ModelPart rightPupil;
 
 	public WallNutModel(ModelPart root) {
         super(root);
@@ -56,7 +56,7 @@ public class WallNutModel<T extends WallNut> extends FWHierarchicalModel<T> impl
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         // Credits: Crops and Corpses WallNutModel
         Vec3 leftEyeOrigin = new Vec3(3, 0, 0);
         Vec3 rightEyeOrigin = new Vec3(-3, 0, 0);
@@ -68,10 +68,13 @@ public class WallNutModel<T extends WallNut> extends FWHierarchicalModel<T> impl
 
         leftPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + leftEyeOrigin.x), 2, 5), eyeY, 0);
         rightPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + rightEyeOrigin.x), -5, -2), eyeY, 0);
+    }
 
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
         animate(entity.spawnAnim, WallNutAnimation.spawn, ageInTicks);
         animate(entity.idleAnim, WallNutAnimation.idle, ageInTicks, entity.isBeingPushed() ? 0 : 1);
-	}
+    }
 
     @Override public @NotNull ModelPart getHead() { return body; }
 
@@ -80,7 +83,7 @@ public class WallNutModel<T extends WallNut> extends FWHierarchicalModel<T> impl
     @Override
     public void blink(T entity, float partialTick) {
         super.blink(entity, partialTick);
-        face.visible = !entity.blink;
-        pupils.visible = !entity.blink;
+        face.visible = !entity.isBlinking();
+        pupils.visible = !entity.isBlinking();
     }
 }

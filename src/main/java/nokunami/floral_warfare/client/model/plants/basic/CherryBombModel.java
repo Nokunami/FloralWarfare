@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.CherryBombAnimation;
+import nokunami.floral_warfare.client.animations.entity.CherryBombAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.CherryBomb;
 import org.jetbrains.annotations.NotNull;
@@ -64,12 +64,12 @@ public class CherryBombModel<T extends CherryBomb> extends FWHierarchicalModel<T
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
-		animate(entity.spawnAnim, CherryBombAnimation.spawn, ageInTicks, i);
+		animate(entity.spawnAnim, CherryBombAnimation.spawn, ageInTicks);
 		animate(entity.idleAnim, CherryBombAnimation.idle, ageInTicks, i);
 		animate(entity.actionAnim1, CherryBombAnimation.explode, ageInTicks, i);
 	}
 
-    @Override public @NotNull ModelPart getHead() { return stem; }
+	@Override public @NotNull ModelPart getHead() { return stem; }
 }

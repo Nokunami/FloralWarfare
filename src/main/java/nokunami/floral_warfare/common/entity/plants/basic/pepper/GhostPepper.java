@@ -17,8 +17,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
@@ -26,6 +24,8 @@ import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSleepGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantRandomLookAroundGoal;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class GhostPepper extends AbstractExplodingPlant {
     protected static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(GhostPepper.class, EntityDataSerializers.INT);
@@ -159,8 +159,10 @@ public class GhostPepper extends AbstractExplodingPlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.ghostPepper, PacketCooldown.ghostPepper)
-                .canMove(true, false);
+//                .packet(PlantSunCost.ghostPepper, PacketCooldown.ghostPepper)
+//                .canMove(true, false)
+                .setWithConfig(plantPropertiesConfig().ghostPepper)
+                ;
     }
 
     @Override

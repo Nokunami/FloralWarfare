@@ -7,10 +7,9 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.PuffShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.PuffShroomAnimation;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -42,13 +41,17 @@ public class PuffShroomModel<T extends PuffShroom> extends AbstractShroomModel<T
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    @Override
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.canPerformActions()) {
             bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
             bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
             cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
         animate(entity.spawnAnim, PuffShroomAnimation.spawn, ageInTicks);
         animate(entity.idleAnim, PuffShroomAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, PuffShroomAnimation.deadOrDown, ageInTicks);

@@ -6,7 +6,7 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.animations.ScatterTailAnimation;
+import nokunami.floral_warfare.client.animations.entity.ScatterTailAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
 import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
@@ -68,31 +68,20 @@ public class ScatterTailModel<T extends ScatterTail> extends AbstractBaseLeafMod
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        animate(entity.idleAnim, ScatterTailAnimation.leafIdle, ageInTicks);
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        super.keyFramedAnim(entity, ageInTicks);
+        float i = (float) entity.getActionSpeed();
+        animate(entity.idleAnim, ScatterTailAnimation.leafIdle, ageInTicks, i);
         animate(entity.dyingAnim, ScatterTailAnimation.deadOrDown, ageInTicks);
-        animate(entity.actionAnim1, ScatterTailAnimation.lobbing, ageInTicks);
-        animate(entity.actionAnim2, ScatterTailAnimation.shoot, ageInTicks);
+        animate(entity.actionAnim1, ScatterTailAnimation.lobbing, ageInTicks, i);
+        animate(entity.actionAnim2, ScatterTailAnimation.shoot, ageInTicks, i);
         if (entity.getMode()) {
-            animate(entity.actionAnim3, ScatterTailAnimation.burstMode, ageInTicks);
+            animate(entity.actionAnim3, ScatterTailAnimation.burstMode, ageInTicks, i);
         } else {
-            animate(entity.idleAnim, ScatterTailAnimation.idle, ageInTicks);
+            animate(entity.idleAnim, ScatterTailAnimation.idle, ageInTicks, i);
         }
-	}
-
-//    public void resetPosRot(float partialTicks, T entity) {
-//        super.resetPosRot(partialTicks, entity);
-//        setPart(head).pos(0, -2, 0);
-//        setPart(hat).posRot(0, -1.75F, 4.5F, -0.3054F, 0, 0);
-//        setPart(eyeBrows).pos(0, -5, -3.5);
-//        setPart(leftBrow).pos(2.5, 1, 0);
-//        setPart(rightBrow).pos(-2.5, 1, 0);
-//        setPart(tail).posRot(0, -2, 3.5, -0.7854, 0, 0);
-//        setPart(tailSeg).posRot(0, -8, 0.5, 1.3963, 0, 0);
-//        setPart(scatterGun).zero();
-//    }
+    }
 
     @Override public @NotNull ModelPart getHead() { return head; }
 }

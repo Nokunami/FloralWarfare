@@ -8,13 +8,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.common.capabilities.*;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import nokunami.floral_warfare.FloralWarfare;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class HypnotizedMobCap implements ICapabilityProvider, ICapabilitySerializable<CompoundTag> {
-    public static ResourceLocation ID = id("hypnotized_cap");
+    public static ResourceLocation ID = FloralWarfare.fwId("hypnotized_cap");
     public static Capability<HypnotizedMob> CAP = CapabilityManager.get(new CapabilityToken<>() { });
     private HypnotizedMob hypnotizedMob = null;
     private final LazyOptional<HypnotizedMob> opt = LazyOptional.of(this::create);

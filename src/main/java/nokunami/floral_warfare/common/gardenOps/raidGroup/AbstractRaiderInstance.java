@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.gardenOps.raidGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.ServerLevelAccessor;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 
@@ -15,17 +14,17 @@ import java.util.function.Supplier;
 
 public class AbstractRaiderInstance {
 //    public Map<AbstractBrainMuncher, Integer>
-    private final EntityType<? extends AbstractBrainMuncher> entity;
+    private final Supplier<? extends EntityType<? extends AbstractBrainMuncher>> entity;
     private final int pointCost;
     private final int minWave;
 
-    public AbstractRaiderInstance(Supplier<EntityType<? extends AbstractBrainMuncher>> raider, int cost, int minWaveToAppear) {
-        entity = raider.get();
+    public AbstractRaiderInstance(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> raider, int cost, int minWaveToAppear) {
+        entity = raider;
         pointCost = cost;
         minWave = minWaveToAppear;
     }
 
-    public EntityType<? extends AbstractBrainMuncher> getEntity() { return entity; }
+    public EntityType<? extends AbstractBrainMuncher> getEntity() { return entity.get(); }
     public int getPointCost() { return pointCost; }
     public int getMinWave() { return minWave; }
 

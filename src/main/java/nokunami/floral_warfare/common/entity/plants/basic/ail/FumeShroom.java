@@ -7,11 +7,8 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.FWParticleUtil;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
@@ -23,6 +20,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashSet;
 import java.util.Set;
 
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 
 public class FumeShroom extends AbstractRangedShroom {
@@ -36,9 +35,7 @@ public class FumeShroom extends AbstractRangedShroom {
     }
 
     @Override public void attackingGoals() {
-//        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
-//            .range(8, getFollowRange())));
-        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(8, getFollowRange())));
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(9, getFollowRange())));
     }
 
     @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.4F; }
@@ -50,7 +47,7 @@ public class FumeShroom extends AbstractRangedShroom {
             Vec3 offsetToTarget = target.subtract(eyePos);
             Vec3 pos = eyePos.add(offsetToTarget.normalize().scale(0.5));
 
-            level().addParticle(FWParticles.SLEEPING.get(), pos.x, pos.y, pos.z, 0, 10, 0);
+            particleUtil(level(), FWParticles.SLEEPING.get(), pos).sendParticle(0, 10, 0);
         }
     }
 
@@ -91,7 +88,9 @@ public class FumeShroom extends AbstractRangedShroom {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.fumeShroom, PacketCooldown.fumeShroom);
+//                .packet(PlantSunCost.fumeShroom, PacketCooldown.fumeShroom)
+                .setWithConfig(plantPropertiesConfig().fumeShroom)
+                ;
     }
 
     @Override
@@ -123,8 +122,10 @@ public class FumeShroom extends AbstractRangedShroom {
 //                correctedDirection.x,
 //                correctedDirection.y,
 //                correctedDirection.z);
-        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
-        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
-        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
+//        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
+//        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
+//        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
+        for (int i = 0; i < 3; i++)
+            particleUtil(level(), FWParticles.SPORE_TRAIL.get(), eyePosition).addParticle(correctedDirection);
     }
 }

@@ -29,7 +29,7 @@ public class KernelProjectileModel<T extends KernelProjectile> extends EntityMod
 
 		PartDefinition projectile = partdefinition.addOrReplaceChild("projectile", CubeListBuilder.create(), PartPose.ZERO);
 		projectile.addOrReplaceChild("kernel", CubeListBuilder.create().texOffs(0, 0).addBox(-1, -1, -1, 2, 2, 2), PartPose.ZERO);
-		projectile.addOrReplaceChild("butter", CubeListBuilder.create().texOffs(8, 0).addBox(-3.5F, -4.5F, -2, 7, 9, 4, new CubeDeformation(-0.5F)), PartPose.ZERO);
+		projectile.addOrReplaceChild("butter", CubeListBuilder.create().texOffs(8, 0).addBox(-3.5F, -4.5F, -2, 7, 9, 4), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 32, 32);
 	}

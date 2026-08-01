@@ -10,10 +10,11 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabyPotatoMineAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabyPotatoMineAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.PotatoMineModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
+import org.jetbrains.annotations.NotNull;
 
 public class BabyPotatoMineModel<T extends PotatoMine> extends PotatoMineModel<T> {
 
@@ -49,7 +50,7 @@ public class BabyPotatoMineModel<T extends PotatoMine> extends PotatoMineModel<T
 	}
 
 	@Override
-	public void setupAnim(PotatoMine entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.idleAnim, BabyPotatoMineAnimation.idle, ageInTicks);
 		if (entity.isPrimed()) animate(entity.actionAnim1, BabyPotatoMineAnimation.primed, ageInTicks);
 		else applyStatic(BabyPotatoMineAnimation.priming);

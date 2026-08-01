@@ -4,8 +4,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,10 +17,14 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -40,6 +46,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings("deprecation")
+//TODO make this abstract
 public class ZenBeaconBlock extends BaseEntityBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     protected VoxelShape BOTTOM = Shapes.join(Shapes.or(
@@ -154,7 +161,7 @@ public class ZenBeaconBlock extends BaseEntityBlock {
     @Override
     public @NotNull InteractionResult use(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player, @NotNull InteractionHand hand, @NotNull BlockHitResult hitResult) {
         if (level.isClientSide())
-            return InteractionResult.CONSUME;
+            return InteractionResult.SUCCESS;
         else {
             ItemStack stack = player.getItemInHand(hand);
             if (state.getValue(HALF) == DoubleBlockHalf.UPPER) pos = pos.below();
@@ -164,11 +171,20 @@ public class ZenBeaconBlock extends BaseEntityBlock {
                     zen.healBeacon(2);
                     level.playSound(null, pos, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.BLOCKS);
                 } else {
-                    zen.attemptActivation(player, !zen.isActive());
-                    level.playSound(null, pos, zen.isActive() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
+                    openMenu(level, pos, player);
+//                    zen.attemptActivation(player, !zen.isActive());
+//                    level.playSound(null, pos, zen.isActive() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
                 }
             }
-            return InteractionResult.SUCCESS;
+            return InteractionResult.CONSUME;
+        }
+    }
+
+    public void openMenu(Level level, BlockPos pos, Player player) {
+        BlockEntity blockentity = level.getBlockEntity(pos);
+        if (blockentity instanceof ZenBeaconBlockEntity) {
+            player.openMenu((MenuProvider) blockentity);
+            player.awardStat(Stats.INTERACT_WITH_FURNACE);
         }
     }
 

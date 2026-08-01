@@ -1,7 +1,5 @@
 package nokunami.floral_warfare.client.render.plants.sunShroom;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -13,7 +11,6 @@ import nokunami.floral_warfare.client.model.plants.basic.baby.BabySunShroomModel
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
 import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
-import nokunami.floral_warfare.client.render.entity.PlantRenderer;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import org.jetbrains.annotations.NotNull;
 

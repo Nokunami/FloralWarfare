@@ -21,9 +21,9 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.FloralWarfare;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -32,8 +32,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.levelPlaySound;
-import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
+import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 
 public class WateringCanItem extends Item {
     public final int waterLimit;
@@ -190,7 +189,7 @@ public class WateringCanItem extends Item {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level pLevel, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
         if (getWaterLevel(stack) > 0) {
-            tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.wateringCanLevel, "Water Level: %s / %s", getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.wateringCanLevel, "Water Level: %s / %s", getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
         }
     }
 }

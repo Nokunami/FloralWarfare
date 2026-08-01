@@ -1,0 +1,22 @@
+{
+	"format_version": "1.9.0",
+	"parent": "builtin/entity",
+	"textures": {
+		"particle": "floral_warfare:item/watering_can"
+	},
+	"display": {
+		"thirdperson_righthand": {
+			"translation": [0, 3, 2]
+		},
+		"firstperson_righthand": {
+			"rotation": [-20, 14, 0],
+			"translation": [0, 0, -2]
+		},
+		"gui": {
+			"rotation": [45, -45, 45]
+		},
+		"fixed": {
+			"rotation": [0, 90, 0]
+		}
+	}
+}

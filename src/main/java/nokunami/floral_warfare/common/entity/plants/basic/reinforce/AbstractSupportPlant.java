@@ -5,7 +5,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,7 +16,6 @@ import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.item.SunPouchItem;
@@ -30,7 +28,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.*;
+import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
+import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 
 public abstract class AbstractSupportPlant extends BasePlant implements ISupportPlant {
     private static final EntityDataAccessor<Integer> SOLAR_BANK = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.INT);
@@ -43,8 +42,8 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
 
     public AbstractSupportPlant(EntityType<? extends AbstractSupportPlant> type, Level level) {
         super(type, level);
-        setActTick(getDefaultDelay());
-        setSupportState(true);
+//        setActTick(getDefaultDelay());
+//        setSupportState(true);
     }
 
     @Override
@@ -92,7 +91,7 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
 
     @Override public ActionConfig actConfig() {
         return new ActionConfig()
-                .predicate(plant -> {
+                .actionPredicate(plant -> {
                     if (getSupportTarget() instanceof AbstractPlant target && !target.isPlantAlive()) {
                         if (target.getSwoonTime() < 2400) {
                             return getBank().lessThan(5);
@@ -141,9 +140,9 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     @Override public void setSupportState(boolean state) { entityData.set(SUPPORT, state); }
 
     @Override
-    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
-        super.saveToPacketTag(stack, isTamed, isBaby);
-        CompoundTag tag = stack.getOrCreateTag();
+    public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, tag, isTamed, isBaby);
+//        CompoundTag tag = tag.getOrCreateTag();
         SolarBank.saveToPacket(this, tag, isTamed, isBaby);
     }
 
@@ -168,18 +167,26 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
         super.tick();
 
 //        float f = getActTick() < getStartAnimDelay() && getSupportTarget() != null ? 1 : -1;
-        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
-        brightnessLayerO = brightnessLayer;
+//        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
+//        brightnessLayerO = brightnessLayer;
 //        brightnessLayer = Mth.clamp(brightnessLayer + (f / (this.getStartAnimDelay())), 0, 1);
-        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1);
+//        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1);
+    }
+
+    @Override
+    public void brightnessTick() {
+        super.brightnessTick();
+        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
+        setBrightness((float) Mth.clamp(getBrightness() + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1));
     }
 
     @Override
     public void syncedActions(int id) {
         if (getSyncedActId() == 10) {
             level().addParticle(FWParticles.ACCUMULATE_SUN.get(), getX(), getEyeY(), getZ(), 0, 0, 0);
-            boolean producingSun = getActTick() <= getStartAnimDelay() && isAct();
-            if (!producingSun) blink(true, getStartAnimDelay());
+            int i = getStartAnimDelay();
+            boolean producingSun = getActTick() <= i && isAct();
+            if (!producingSun) blink(true, i);
         }
         super.syncedActions(id);
     }
@@ -215,6 +222,7 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
         if (!hasSunInHand(stack)) {
             setSupportState(!getSupportState());
         } else {
+//            playSound(FWSounds.COLLECT_SUN_OLD.get(), 1, 0.9F);
             playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
             getBank().addSolarBank(1);
             if (!playerInstaBuild(player)) {

@@ -2,7 +2,6 @@ package nokunami.floral_warfare.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -23,14 +22,18 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
+import nokunami.floral_warfare.client.model.items.MalletModel;
 import nokunami.floral_warfare.client.model.items.WateringCanModel;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.FlowerHeadGiftRibbonCosmetic;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.ShadesFlowerHeadCosmetic;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.TestFlowerHeadCosmetic;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
+import nokunami.floral_warfare.common.item.MalletItem;
 import nokunami.floral_warfare.common.item.PlantCosmeticItem;
 import nokunami.floral_warfare.common.item.WateringCanItem;
 import nokunami.floral_warfare.common.registries.FWBlocks;
@@ -39,7 +42,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static Minecraft mcInst = Minecraft.getInstance();
@@ -56,6 +59,7 @@ public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
     static ShadesFlowerHeadCosmetic<?> shadesCosmetic;
     static WateringCanModel<?> wateringCanModel;
     static WateringCanModel<?> wateringCanWaterModel;
+    static MalletModel<?> malletModel;
 
     void initializeModels() {
     }
@@ -70,6 +74,8 @@ public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
         shadesCosmetic = new ShadesFlowerHeadCosmetic<>(bake.bakeLayer(FWModelLayers.SHADES_COSMETIC));
         wateringCanModel = new WateringCanModel<>(bake.bakeLayer(FWModelLayers.WATERING_CAN));
         wateringCanWaterModel = new WateringCanModel<>(bake.bakeLayer(FWModelLayers.WATERING_CAN_WATER));
+        malletModel = new MalletModel<>(bake.bakeLayer(FWModelLayers.MALLET));
+
         blockEntityRenderDispatcher = mcInst.getBlockEntityRenderDispatcher();
     }
 
@@ -89,31 +95,34 @@ public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (item instanceof BlockItem blockItem) {
             Block block = blockItem.getBlock();
             BlockState blockState = block.defaultBlockState();
+            BlockEntity blockEntity = null;
             if (blockState.is(FWBlocks.ZEN_BEACON.get())) {
-                if (displayContext == ItemDisplayContext.GUI) {
-                    poseStack.translate(0, 0.25, 0);
-                    poseStack.mulPose(Axis.XP.rotationDegrees(30));
-                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
-                    poseStack.scale(0.675F, 0.675F, 0.675F);
-                } else if (displayContext == ItemDisplayContext.GROUND) {
-                    poseStack.translate(0.375, 0.375, 0.375);
-                    poseStack.scale(0.25F, 0.25F, 0.25F);
-                } else if (displayContext.firstPerson()) {
-                    poseStack.translate(0, -0.5, 0);
-                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
-                } else {
-                    poseStack.scale(0.45F, 0.45F, 0.45F);
-                    poseStack.translate(0.25, 1.25, 0.9);
-                    poseStack.mulPose(Axis.XP.rotationDegrees(75F));
-                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
-                }
-                blockEntityRenderDispatcher.renderItem(zenBeacon, poseStack, buffer, packedLight, packedOverlay);
+                blockEntity = zenBeacon;
+//                if (displayContext == ItemDisplayContext.GUI) {
+//                    poseStack.translate(0, 0.25, 0);
+//                    poseStack.mulPose(Axis.XP.rotationDegrees(30));
+//                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
+//                    poseStack.scale(0.675F, 0.675F, 0.675F);
+//                } else if (displayContext == ItemDisplayContext.GROUND) {
+//                    poseStack.translate(0.375, 0.375, 0.375);
+//                    poseStack.scale(0.25F, 0.25F, 0.25F);
+//                } else if (displayContext.firstPerson()) {
+//                    poseStack.translate(0, -0.5, 0);
+//                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
+//                } else {
+//                    poseStack.scale(0.45F, 0.45F, 0.45F);
+//                    poseStack.translate(0.25, 1.25, 0.9);
+//                    poseStack.mulPose(Axis.XP.rotationDegrees(75F));
+//                    poseStack.mulPose(Axis.YP.rotationDegrees(45));
+//                }
             }
+            if (blockEntity != null)
+                blockEntityRenderDispatcher.renderItem(blockEntity, poseStack, buffer, packedLight, packedOverlay);
         }
         if (is(stack, FWItems.TEST_FLOWER_HEAD_COSMETIC)) {
             poseStack.pushPose();
             poseStack.translate(0.5, -1, 0.4375);
-            VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.entityCutoutNoCullZOffset(id("textures/entity/test_cosmetic.png")), false, stack.hasFoil());
+            VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.entityCutoutNoCullZOffset(FloralWarfare.fwId("textures/entity/test_cosmetic.png")), false, stack.hasFoil());
             testCosmetic.renderToBuffer(poseStack, vertexconsumer, packedLight, packedOverlay, 1, 1, 1 ,1);
             poseStack.popPose();
         }
@@ -159,6 +168,10 @@ public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
             }
             poseStack.popPose();
         }
+        if (item instanceof MalletItem) {
+            VertexConsumer vertexconsumer = ItemRenderer.getArmorFoilBuffer(buffer, FWRenderType.cutoutNoCullZOffsetTranslucent(getItemTexture(stack)), false, stack.hasFoil());
+            malletModel.renderToBuffer(poseStack, vertexconsumer, packedLight, packedOverlay, 1, 1, 1, 1);
+        }
     }
 
     private boolean is(ItemStack stack, Supplier<Item> item) { return is(stack, item.get()); }
@@ -174,9 +187,9 @@ public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     public ResourceLocation getCosmeticTexture(ItemStack stack) {
         String name = stack.getItem().toString();
-        return stack.getItem() instanceof PlantCosmeticItem cosmeticItem ? id("textures/entity/cosmetics/" + BuiltInRegistries.ENTITY_TYPE.getKey(cosmeticItem.getType()).getPath() + "/" + name + ".png") : id("textures/entity/test_cosmetic.png");
+        return stack.getItem() instanceof PlantCosmeticItem ? FloralWarfare.fwId("textures/entity/cosmetics/" + name + ".png") : FloralWarfare.fwId("textures/entity/test_cosmetic.png");
     }
 
-    public ResourceLocation getItemTexture(ItemStack stack) { return id("textures/item/" + stack.getItem() + "_handheld.png"); }
-    public ResourceLocation getWateringCanWater(int i) { return id("textures/item/watering_can_water_" + i + ".png"); }
+    public ResourceLocation getItemTexture(ItemStack stack) { return FloralWarfare.fwId("textures/item/" + stack.getItem() + "_handheld.png"); }
+    public ResourceLocation getWateringCanWater(int i) { return FloralWarfare.fwId("textures/item/watering_can_water_" + i + ".png"); }
 }

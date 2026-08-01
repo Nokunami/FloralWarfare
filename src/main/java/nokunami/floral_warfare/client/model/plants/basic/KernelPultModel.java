@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.KernelPultAnimation;
+import nokunami.floral_warfare.client.animations.entity.KernelPultAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -119,28 +119,33 @@ public class KernelPultModel<T extends KernelPult> extends AbstractBaseLeafModel
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		kernel.visible = entity.getButterAmount() <= 0;
 		butter.visible = entity.getButterAmount() > 0;
 		if (entity.isPlantAlive()) {
-			head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-			head.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+			head.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.75F;
+			head.xRot += headPitch * Mth.DEG_TO_RAD * 0.25F;
 		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, KernelPultAnimation.spawn, ageInTicks);
 		animate(entity.pottedAnim, KernelPultAnimation.potted, ageInTicks);
-		animate(entity.idleAnim, KernelPultAnimation.idle, ageInTicks);
+		animate(entity.idleAnim, KernelPultAnimation.idle, ageInTicks, i);
 		animate(entity.sitAnim, KernelPultAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, KernelPultAnimation.unSit, ageInTicks);
 		animate(entity.dyingAnim, KernelPultAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, KernelPultAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, entity.getButterAmount() > 0 ? KernelPultAnimation.pultButter : KernelPultAnimation.pult, ageInTicks);
+		animate(entity.actionAnim1, entity.getButterAmount() > 0 ? KernelPultAnimation.pultButter : KernelPultAnimation.pult, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return headBase; }
 
 	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

@@ -7,10 +7,9 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.SunShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.SunShroomAnimation;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -56,9 +55,9 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.canPerformActions()) {
-            if (entity.isGrown()) {
+            if (entity.getGrowthStage() == 0) {
                 capBig.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
                 boneBig.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
                 boneBig.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
@@ -68,16 +67,22 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
                 boneSmall.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
             }
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, SunShroomAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, !entity.isGrown() ? 1.67F : 1);
+//        animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, !entity.isGrown() ? 1.67F : 1);
+        animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, i);
         animate(entity.dyingAnim, SunShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, SunShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks);
+        animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks, i);
         animate(entity.actionAnim2, SunShroomAnimation.small, ageInTicks);
         animate(entity.actionAnim3, SunShroomAnimation.growUp, ageInTicks);
         animate(entity.sleepStartAnim, SunShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, SunShroomAnimation.sleepStop, ageInTicks);
-        animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks);
+        animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks, i);
     }
 
     @Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlinkBig, headBlinkSmall); }

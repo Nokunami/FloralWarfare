@@ -75,10 +75,4 @@ public class WateringCanModel<T extends WateringCanItem> extends Model {
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		vessel.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
-
-	public void renderWater(float percent, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-		liquid.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		vessel.getAllParts().forEach(ModelPart::resetPose);
-		liquid.y -= 5.75F * percent;
-	}
 }

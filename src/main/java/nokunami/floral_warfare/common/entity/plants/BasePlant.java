@@ -1,11 +1,9 @@
 package nokunami.floral_warfare.common.entity.plants;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -37,11 +35,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
-import nokunami.floral_warfare.FWIdentifiers;
-import nokunami.floral_warfare.api.common.IPlantAction;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
+import nokunami.floral_warfare.api.common.IPersonality;
 import nokunami.floral_warfare.common.FWParticleUtil;
-import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.EmotionUtils;
 import nokunami.floral_warfare.common.entity.MoraleEventType;
 import nokunami.floral_warfare.common.entity.Personality;
@@ -63,11 +58,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 
-public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPlantAction {
+public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPersonality {
     private static final EntityDataAccessor<Boolean> CAFFEINATED = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
 
     private static final EntityDataAccessor<Float> MORALE = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
@@ -77,9 +73,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     private static final EntityDataAccessor<Integer> REMAINING_ANGER_TIME = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> WET_TICK = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.INT);
-
-    private static final EntityDataAccessor<Boolean> ACT = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Float> ACT_TICK = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.FLOAT);
 
     public int frostWalker = 0;
     private UUID persistentAngerTarget;
@@ -140,8 +133,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
         entityData.define(REMAINING_ANGER_TIME, 0);
         entityData.define(WET, false);
         entityData.define(WET_TICK, 0);
-        entityData.define(ACT, false);
-        entityData.define(ACT_TICK, 20F);
     }
 
     @Override
@@ -152,11 +143,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
         tag.putFloat("TempMorale", getTempMorale());
         tag.putString("Personality", getPersonalityId());
         tag.putInt("SwoonTime", getSwoonTime());
-        tag.putInt("ExpPoints", getExp());
         tag.putBoolean("Wet", isWet());
         tag.putInt("WetTick", getWetTick());
-        tag.putBoolean("Act", isAct());
-        tag.putFloat("ActTick", getActTick());
 
         addPersistentAngerSaveData(tag);
     }
@@ -168,11 +156,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
         setTempMorale(tag.getFloat("TempMorale"));
         setPersonalityId(tag.getString("Personality"));
         setSwoonTime(tag.getInt("SwoonTime"));
-        setExp(tag.getInt("ExpPoints"));
         setWet(tag.getBoolean("Wet"));
         setWetTick(tag.getInt("WetTick"));
-        setAct(tag.getBoolean("Act"));
-        setActTick(tag.getFloat("ActTick"));
 
         readPersistentAngerSaveData(level(), tag);
     }
@@ -187,30 +172,30 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     public boolean isCaffeinated() { return entityData.get(CAFFEINATED); }
     public void setCaffeinated(boolean set) { entityData.set(CAFFEINATED, set); }
 
-    public float getMorale() { return entityData.get(MORALE);}
-    public void setMorale(float set) { entityData.set(MORALE, set); }
+    @Override public float getMorale() { return entityData.get(MORALE);}
+    @Override public void setMorale(float morale) { entityData.set(MORALE, morale); }
 
-    public float getTempMorale() { return entityData.get(TEMP_MORALE); }
-    public void setTempMorale(float set) { entityData.set(TEMP_MORALE, set); }
+    @Override public float getTempMorale() { return entityData.get(TEMP_MORALE); }
+    @Override public void setTempMorale(float morale) { entityData.set(TEMP_MORALE, morale); }
 
-    public float getAllMorale() { return getMorale() + getTempMorale(); }
+//    public float getAllMorale() { return getMorale() + getTempMorale(); }
 
     public void addMorale(float set, MoraleEventType type) { setMorale(getMorale() + EmotionUtils.calculateMorale1(this, set, type)); }
 
-    public boolean getMood(PlantMood mood) {
-        return switch (mood) {
-            case IS_VERY_HAPPY -> getAllMorale() >= 50;
-            case IS_HAPPY -> getAllMorale() >= 20;
-            case IS_MOOD -> getAllMorale() >= 0 && getAllMorale() < 20;
-            case IS_SAD -> getAllMorale() < 0;
-            case IS_DEPRESSED -> getAllMorale() <= -15;
-        };
-    }
+//    public boolean getMood(PlantMood mood) {
+//        return switch (mood) {
+//            case IS_VERY_HAPPY -> getAllMorale() >= 50;
+//            case IS_HAPPY -> getAllMorale() >= 20;
+//            case IS_MOOD -> getAllMorale() >= 0 && getAllMorale() < 20;
+//            case IS_SAD -> getAllMorale() < 0;
+//            case IS_DEPRESSED -> getAllMorale() <= -15;
+//        };
+//    }
 
     public void setPersonalityId(String id) { entityData.set(PERSONALITY, id); }
     public String getPersonalityId() { return entityData.get(PERSONALITY); }
-    public Personality getPersonality() { return Personality.getPersonality(this); }
-    public boolean isPersonality(Personality personality) { return Personality.getPersonality(this) == personality; }
+//    public Personality getPersonality() { return Personality.getPersonality(this); }
+//    public boolean isPersonality(Personality personality) { return Personality.getPersonality(this) == personality; }
 
     public void setWet(boolean override) { entityData.set(WET, override); }
     public boolean isWet() { return entityData.get(WET); }
@@ -218,16 +203,10 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     public void setWetTick(int tick) { entityData.set(WET_TICK, tick); }
     public int getWetTick() { return entityData.get(WET_TICK); }
 
-    public void setAct(boolean override) { entityData.set(ACT, override); }
-    public boolean isAct() { return entityData.get(ACT); }
-
-    public void setActTick(float tick) { entityData.set(ACT_TICK, tick); }
-    public float getActTick() { return entityData.get(ACT_TICK); }
-
     @Override
-    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
-        super.saveToPacketTag(stack, isTamed, isBaby);
-        CompoundTag tag = stack.getOrCreateTag();
+    public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, tag, isTamed, isBaby);
+//        CompoundTag tag = tag.getOrCreateTag();
         if (isCaffeinated()) tag.putBoolean("Caffeinated", isCaffeinated());
         if (isTamed) {
             tag.putFloat("Morale", getMorale());
@@ -275,9 +254,7 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
         if (isPlantAlive()) {
             goalSelector.addGoal(1, new FloatGoal(this) {
                 @Override
-                public boolean canUse() {
-                    return super.canUse() && !isRooted() && !isPlantSleeping() && isAbleToMove();
-                }
+                public boolean canUse() { return super.canUse() && !isRooted() && !isPlantSleeping() && isAbleToMove(); }
             });
         }
         goalSelector.addGoal(0, new PlantSleepGoal<>(this, false));
@@ -289,15 +266,12 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     }
 
     public void targetingGoals() {
+        targetSelector.addGoal(1, (new HurtByTargetGoal(this) {
+            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
+        }).setAlertOthers());
         targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
         targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
         targetSelector.addGoal(3, new DefendGardenerGoal(this));
-        targetSelector.addGoal(4, new HurtByTargetGoal(this, AbstractPlant.class) {
-            @Override
-            public boolean canUse() {
-                return super.canUse() && canPerformActions();
-            }
-        });
 //        targetSelector.addGoal(4, new CustomHurtByGoal(this, AbstractPlant.class).setAlertOthers());
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
@@ -313,6 +287,9 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide) {
+            updatePersistentAnger((ServerLevel)level(), true);
+        }
 
 //        if (getTarget() != null) {
 //            getTarget().addEffect(new MobEffectInstance(MobEffects.GLOWING, 10));
@@ -345,26 +322,24 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     }
 
     protected void thawTick() {
-        if (getType().is(FWEntityTypeTags.THAWING_PLANTS)) {
-            List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(5), c -> c.getTicksFrozen() > 0 && !(c instanceof Enemy));
-            for (Mob target : list)
-                if (target.getTarget() != this && getTarget() != target)
-                    if (tickCount % 60 == 0) {
+        if (tickCount % 60 == 0) {
+            if (getType().is(FWEntityTypeTags.THAWING_PLANTS)) {
+                List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(5), c -> c.getTicksFrozen() > 0 && !(c instanceof Enemy));
+                for (Mob target : list)
+                    if (target.getTarget() != this && getTarget() != target) {
                         target.setTicksFrozen(target.getTicksFrozen() - 80);
                         FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(3, 5));
                         effectUtil(target, FWEffects.CHILLED_EFFECT).decrement();
                         effectUtil(target, FWEffects.FREEZE_EFFECT).clear();
                     }
+            }
         }
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (!level().isClientSide) {
-            updatePersistentAnger((ServerLevel)level(), true);
-        }
-    }
+//    @Override
+//    public void aiStep() {
+//        super.aiStep();
+//    }
 
     @Override
     public void tickPoseStates() {
@@ -390,6 +365,7 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
         super.tame(player);
         spawnWithPersonality();
         addMorale(MoraleValue.ABSOLUTE_CINEMA.value(), MoraleEventType.EXTRINSIC);
+//        playSound(FWSounds.COLLECT_SUN_OLD.get());
         playSound(FWSounds.COLLECT_SUN.get());
     }
 
@@ -468,22 +444,26 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
     }
 
     @Override
-    public <T extends AbstractPlant> T extraData(T type) {
-        if (type instanceof BasePlant plant) {
+    public <T extends AbstractPlant> T extraData(T transformingInto) {
+        if (transformingInto instanceof BasePlant plant) {
             plant.setCaffeinated(isCaffeinated());
             plant.setMorale(getMorale());
             plant.setPersonalityId(getPersonalityId());
         }
-        return super.extraData(type);
+        return super.extraData(transformingInto);
     }
 
-    @Override
-    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
-        super.displayInfo(player, almanacTexts);
-        almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIdentifiers.AlmanacTooltip.experience, "Exp: %s", getExp())));
-        if (getActTick() != getDefaultDelay())
-            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIdentifiers.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
-    }
+//    @Override
+//    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
+//        super.displayInfo(player, almanacTexts);
+//
+//        var levelString = FWIds.AlmanacTooltip.experience;
+//        if (getExp() >= getMaxLevel()) levelString = FWIds.AlmanacTooltip.maxLevel;
+//
+//        almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(levelString, "Exp: %s", getExp())));
+//        if (getActTick() != getDefaultDelay())
+//            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
+//    }
 
     // -------------------------------- [ CLIENT ] -------------------------------- //
 
@@ -535,7 +515,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
                     .subtract(eyePos)
                     .normalize().scale(0.35));
 
-            level().addParticle(FWParticles.SLEEPING.get(), pos.x, pos.y, pos.z, 0, 10, 0);
+            particleUtil(level(), FWParticles.SLEEPING.get(), pos).sendParticle(0, 10, 0);
+//            level().addParticle(FWParticles.SLEEPING.get(), pos.x, pos.y, pos.z, 0, 10, 0);
         }
     }
 
@@ -547,26 +528,5 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPl
 //            textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.morale", "Morale: %s", getMorale()).withStyle(ChatFormatting.GRAY));
 //            textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.personality", "Personality: %s", getPersonality()).withStyle(ChatFormatting.GRAY));
 //        }
-//    }
-
-    // -------------------------------- [ PLANT ACTION ] -------------------------------- //
-
-    @Override public ActionConfig actConfig() { return new ActionConfig(); }
-
-//    @Override public boolean canUseActionGoal(Entity target) { return false; }
-
-    @Override public void preAction() { broadcastAnimEvent(1, false); }
-
-    @Override public void performAction(double damage) { }
-
-    @Override public void postActionTick() { }
-
-    @Override public void resetAction() { }
-
-//    @Override
-//    public void startAction() {
-//        double baseValue = getActionSpeed();
-//        float randomValue = Mth.randomBetweenInclusive(random, getStartAnimDelay(), getDefaultDelay());
-//        setActTick(Mth.clamp(randomValue, getStartAnimDelay(), getDefaultDelay()));
 //    }
 }

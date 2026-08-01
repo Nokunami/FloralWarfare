@@ -1,15 +1,16 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
 import net.minecraft.world.entity.LivingEntity;
-import nokunami.floral_warfare.api.common.IPlantAction;
-import nokunami.floral_warfare.api.common.ISolarPower;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.SunProducerPriority;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
 
-public interface ISunProducer extends ISolarPower, IPlantAction {
+public interface ISunProducer extends ISolarPower, IFWAction {
 
     boolean pauseSunProduction();
 
     boolean isProducingSun();
+
+    boolean isDoubleSun();
+    void setDoubleSun(boolean doubleSun);
 
     @Deprecated default int getDefaultSunDelay() { return 0; };
 

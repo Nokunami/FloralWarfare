@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 public class BrowncoatRaiderInstance extends AbstractRaiderInstance {
     Supplier<Item> hat;
 
-    public BrowncoatRaiderInstance(Supplier<EntityType<? extends AbstractBrainMuncher>> raider, int cost, int minWaveToAppear, Supplier<Item> helmet) {
+    public BrowncoatRaiderInstance(Supplier<? extends EntityType<? extends AbstractBrainMuncher>> raider, int cost, int minWaveToAppear, Supplier<Item> helmet) {
         super(raider, cost, minWaveToAppear);
         hat = helmet;
     }

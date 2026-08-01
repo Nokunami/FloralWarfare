@@ -7,13 +7,12 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.AbstractPeashooterAnimation;
-import nokunami.floral_warfare.client.animations.GatlingPeaAnimation;
+import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
+import nokunami.floral_warfare.client.animations.entity.GatlingPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.GatlingPea;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
@@ -174,14 +173,7 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterMod
 	}
 
     @Override
-    public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        animate(entity.spawnAnim, GatlingPeaAnimation.spawnUnique, ageInTicks);
-        animate(entity.transformed, GatlingPeaAnimation.transformed, ageInTicks);
-    }
-
-    @Override
-    protected void defaultAnimations(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         boolean flag = entity.getFallFlyingTicks() > 4;
         float f = 1.5F;
         if (flag) {
@@ -189,32 +181,39 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterMod
             f /= 0.25F;
             f *= f * f;
         }
+        float invertM = invert ? -1 : 1;
         if (entity.isPlantAlive()) {
-            head.yRot = netHeadYaw * ((float)Math.PI / 180F);
-            head.xRot = headPitch * ((float)Math.PI / 180F);
-            helmetJoint.yRot = netHeadYaw * ((float)Math.PI / 180F);
-            helmetJoint.xRot = headPitch * ((float)Math.PI / 180F);
+            head.yRot += netHeadYaw * ((float)Math.PI / 180F);
+            head.xRot += (headPitch * ((float)Math.PI / 180F)) * invertM;
+            helmetJoint.yRot += netHeadYaw * ((float)Math.PI / 180F);
+            helmetJoint.xRot += (headPitch * ((float)Math.PI / 180F)) * invertM;
         }
         if (entity.walkAnimation.speed() > 0.01) {
-            stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-            head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+            stem.offsetRotation(new Vector3f((Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f) * invertM, 0, 0));
+            head.offsetRotation(new Vector3f((Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f) * invertM, 0, 0));
         }
-        float i = (float) entity.getActionSpeed();
-        animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks, i);
-        animate(entity.idleAnim, entity.isGatlingMode() ? GatlingPeaAnimation.idleGatling : GatlingPeaAnimation.idle, ageInTicks, i);
-        animate(entity.leafAnim, entity.isGatlingMode() ? GatlingPeaAnimation.leafIdleGatling : GatlingPeaAnimation.leafIdle, ageInTicks, i);
-        animate(entity.sitAnim, AbstractPeashooterAnimation.sit, ageInTicks, i);
-        animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks, i);
-        animate(entity.dyingAnim, GatlingPeaAnimation.deadOrDown, ageInTicks, i);
-        animate(entity.reviveAnim, GatlingPeaAnimation.revive, ageInTicks, i);
-        animate(entity.actionAnim1, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks, i);
-        animate(entity.actionAnim2, GatlingPeaAnimation.activateGatling, ageInTicks, i);
-        animate(entity.actionAnim3, GatlingPeaAnimation.deactivateGatling, ageInTicks, i);
     }
 
     @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        super.extraAnim(entity, properties);
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        float i = (float) entity.getActionSpeed();
+        animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
+        animate(entity.spawnAnim, GatlingPeaAnimation.spawnUnique, ageInTicks);
+        animate(entity.idleAnim, entity.isGatlingMode() ? GatlingPeaAnimation.idleGatling : GatlingPeaAnimation.idle, ageInTicks, i);
+        animate(entity.leafAnim, entity.isGatlingMode() ? GatlingPeaAnimation.leafIdleGatling : GatlingPeaAnimation.leafIdle, ageInTicks, i);
+        animate(entity.sitAnim, AbstractPeashooterAnimation.sit, ageInTicks);
+        animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
+        animate(entity.dyingAnim, GatlingPeaAnimation.deadOrDown, ageInTicks);
+        animate(entity.reviveAnim, GatlingPeaAnimation.revive, ageInTicks);
+        animate(entity.actionAnim1, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks, i);
+        animate(entity.actionAnim2, GatlingPeaAnimation.activateGatling, ageInTicks);
+        animate(entity.actionAnim3, GatlingPeaAnimation.deactivateGatling, ageInTicks);
+        animate(entity.transformed, GatlingPeaAnimation.transformed, ageInTicks);
+    }
+
+    @Override
+    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+        super.extraAnim(entity, properties, invert);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();
@@ -280,5 +279,11 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterMod
 //        leaf2.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot1, wRot2));
 //        leaf3.offsetRotation(new Vector3f(wRot2 + walkRot, cosRot2, wRot3));
 //        leaf4.offsetRotation(new Vector3f(wRot1 + walkRot, cosRot2, wRot3));
+    }
+
+    @Override
+    public void blink(T entity, float partialTick) {
+        super.blink(entity, partialTick);
+        eyeBrows.y += entity.isBlinking() ? 1 : 0;
     }
 }

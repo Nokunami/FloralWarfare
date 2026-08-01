@@ -9,13 +9,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class KernelPult extends AbstractLobbingPlant {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelPult.class, EntityDataSerializers.INT);
@@ -54,7 +54,9 @@ public class KernelPult extends AbstractLobbingPlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.kernelPult, PacketCooldown.kernelPult);
+//                .packet(PlantSunCost.kernelPult, PacketCooldown.kernelPult)
+                .setWithConfig(plantPropertiesConfig().kernelPult)
+                ;
     }
 
     public int getButterAmount() { return this.entityData.get(BUTTER_AMOUNT); }

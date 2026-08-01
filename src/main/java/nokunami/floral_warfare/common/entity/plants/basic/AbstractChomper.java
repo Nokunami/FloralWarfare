@@ -8,15 +8,20 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.plantTypes.IChomper;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.*;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.ChewingGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetPriority;
 import nokunami.floral_warfare.common.entity.plants.basic.enforce.EnforcemintPlant;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 
 public abstract class AbstractChomper extends EnforcemintPlant implements IChomper {
@@ -45,9 +50,14 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
 
     protected void chomperGoals() {
         goalSelector.addGoal(1, new ChewingGoal<>(this));
-        goalSelector.addGoal(2, new PlantCombatMovementGoal1(this, new MoveGoalProperties()
+    }
+
+    @Override
+    public void movementGoals() {
+        super.movementGoals();
+        goalSelector.addGoal(1, new CombatMovementGoal(this, defaultPlant()
                 .goalProperties(mob -> getChewingTime() <= 0)
-                .setStrafeDistance(0)));
+                .setStrafe(0)));
     }
 
     @Override
@@ -86,17 +96,24 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .predicate(plant -> getTarget() != null && getTarget().isAlive() && canPerformActions() && getChompState() < 2)
+//                .predicate(plant -> getTarget() != null && getTarget().isAlive() && canPerformActions() && getChompState() < 2)
+//                .goalStop(entity -> {
+//                    if (getChewingTime() > 0) setChompState(2);
+//                    else setChompState(0);
+//                })
+                .actionPredicate(DefaultActionPredicates.chomper)
                 ;
     }
 
     @Override public void resetAction() {
         if (getChewingTime() > 0) setChompState(2);
         else setChompState(0);
-        setActTick(getDefaultDelay());
+//        setActTick(getDefaultDelay());
     }
 
-    @Override public void startAction() { setActTick(getDefaultDelay()); }
+    @Override public void startAction() {
+//        setActTick(getDefaultDelay());
+    }
 
     @Override public void stopAction() {
         if (getChewingTime() > 0) setChompState(3);

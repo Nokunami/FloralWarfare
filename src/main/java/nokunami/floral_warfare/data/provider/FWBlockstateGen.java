@@ -10,12 +10,13 @@ import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ModelFile;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.registries.FWBlocks;
 import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 import static nokunami.floral_warfare.data.provider.FWItemModelGen.genModel;
 
 public class FWBlockstateGen extends BlockStateProvider {
@@ -33,7 +34,7 @@ public class FWBlockstateGen extends BlockStateProvider {
 //        simpleBlockItem(FWBlocks.GARDEN_POT.get(), emptyPot(blockName(FWBlocks.GARDEN_POT)));
 //        itemModels().withExistingParent(itemName(FWItems.GARDEN_POT), genModel);
         generatedItem(FWItems.GARDEN_POT);
-        pot(FWBlocks.DIRT_GARDEN_POT, id("block/dirt_pot"));
+        pot(FWBlocks.DIRT_GARDEN_POT, FloralWarfare.fwId("block/dirt_pot"));
         pot(FWBlocks.WATER_GARDEN_POT, mcLoc("block/water_still"));
 //        simpleBlock(FWBlocks.ZEN_BEACON.get());
         justParticle(FWBlocks.ZEN_BEACON);
@@ -47,12 +48,15 @@ public class FWBlockstateGen extends BlockStateProvider {
     public void builtinModel(Supplier<? extends Block> block) {
         itemModels().getBuilder(blockName(block)).parent(new ModelFile.UncheckedModelFile("builtin/entity"));
     }
+    public void blockParentModel(Supplier<? extends Block> block) {
+        itemModels().getBuilder(blockName(block)).parent(new ModelFile.UncheckedModelFile("builtin/entity"));
+    }
 
     public void justParticle(Supplier<? extends Block> block) {
-        justParticle(block, id("block/" + blockName(block)), id("block/" + blockName(block) + "_particle"));
+        justParticle(block, FloralWarfare.fwId("block/" + blockName(block)), FloralWarfare.fwId("block/" + blockName(block) + "_particle"));
     }
     public void justParticle(Supplier<? extends Block> block, ResourceLocation particle) {
-        justParticle(block, id("block/" + blockName(block)), particle);
+        justParticle(block, FloralWarfare.fwId("block/" + blockName(block)), particle);
     }
     public void justParticle(Supplier<? extends Block> block, ResourceLocation blockModel, ResourceLocation particle) {
         justParticle(block, blockModel.toString(), particle.toString());
@@ -74,21 +78,21 @@ public class FWBlockstateGen extends BlockStateProvider {
     }
 
     public ModelFile emptyPot(String name) {
-        return models().withExistingParent(name, id("template_garden_pot"))
-                .texture("particle", id("block/garden_pot_particle"))
-                .texture("bottom", id("block/garden_pot_bottom"))
-                .texture("inside", id("block/garden_pot_inner"))
-                .texture("side", id("block/garden_pot_side"))
-                .texture("top", id("block/garden_pot_top"));
+        return models().withExistingParent(name, FloralWarfare.fwId("template_garden_pot"))
+                .texture("particle", FloralWarfare.fwId("block/garden_pot_particle"))
+                .texture("bottom", FloralWarfare.fwId("block/garden_pot_bottom"))
+                .texture("inside", FloralWarfare.fwId("block/garden_pot_inner"))
+                .texture("side", FloralWarfare.fwId("block/garden_pot_side"))
+                .texture("top", FloralWarfare.fwId("block/garden_pot_top"));
     }
 
     public ModelFile contentPot(String name, ResourceLocation texture) {
-        return models().withExistingParent(name, id("template_content_garden_pot"))
-                .texture("particle", id("block/garden_pot_particle"))
-                .texture("bottom", id("block/garden_pot_bottom"))
-                .texture("inside", id("block/garden_pot_inner"))
-                .texture("side", id("block/garden_pot_side"))
-                .texture("top", id("block/garden_pot_top"))
+        return models().withExistingParent(name, FloralWarfare.fwId("template_content_garden_pot"))
+                .texture("particle", FloralWarfare.fwId("block/garden_pot_particle"))
+                .texture("bottom", FloralWarfare.fwId("block/garden_pot_bottom"))
+                .texture("inside", FloralWarfare.fwId("block/garden_pot_inner"))
+                .texture("side", FloralWarfare.fwId("block/garden_pot_side"))
+                .texture("top", FloralWarfare.fwId("block/garden_pot_top"))
                 .texture("content", texture);
     }
 

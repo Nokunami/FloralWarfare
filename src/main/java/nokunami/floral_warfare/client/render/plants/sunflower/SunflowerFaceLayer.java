@@ -23,7 +23,7 @@ public class SunflowerFaceLayer<T extends Sunflower> extends RenderLayer<T, Sunf
 //            boolean producingSun1 = entity.getActTick() > entity.getDefaultDelay() - (entity.getStartAnimDelay() + 5) && entity.isProducingSun();
             boolean producingSun = entity.getActTick() <= entity.getStartAnimDelay() && entity.isProducingSun();
             boolean producingSun1 = entity.getActTick() <= entity.getPostAnimDelay() && entity.isProducingSun();
-            int blink = entity.isPlantAlive() && entity.blink && !producingSun ? 1 : 0;
+            int blink = entity.isPlantAlive() && entity.isBlinking() && !producingSun ? 1 : 0;
 //            int i = !entity.isPlantAlive() ? 11 : entity.isPlantSleeping() ? 9 : entity.isMood(IS_SAD) || entity.isMood(IS_DEPRESSED) ? (producingSun1 ? 8 : producingSun ? 7 : 3) : (producingSun1 ? 6 : producingSun ? 5 : 1);
             int i = !entity.isPlantAlive() ? 9 : entity.isPlantSleeping() ? 7 : entity.getMood(IS_SAD) || entity.getMood(IS_DEPRESSED) ? (producingSun1 ? 6 : producingSun ? 5 : 4) : (producingSun1 ? 3 : producingSun ? 2 : 1);
 

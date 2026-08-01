@@ -1,9 +1,8 @@
 package nokunami.floral_warfare.common.entity.zombies;
 
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.common.entity.ai.goal.zombies.UseShieldGoal;
 
 public class AbstractBrowncoat extends AbstractBrainMuncher {
 
@@ -12,10 +11,8 @@ public class AbstractBrowncoat extends AbstractBrainMuncher {
     }
 
     @Override
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-    }
-
-    @Override public SoundEvent getCelebrateSound() {
-        return SoundEvents.FIREWORK_ROCKET_BLAST;
+    public void attackingGoals() {
+        super.attackingGoals();
+        goalSelector.addGoal(1, new UseShieldGoal<>(this));
     }
 }

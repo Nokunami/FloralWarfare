@@ -70,6 +70,7 @@ public class FWParticles {
     public static final RegistryObject<SimpleParticleType> DOOM_CLOUD_STEM = register("doom_cloud_stem");
 
     public static final RegistryObject<SimpleParticleType> FLAME = register("flame");
+    public static final RegistryObject<SimpleParticleType> ELECTRIC_SPARK = register("electric_spark");
 
     //Special
     public static final RegistryObject<SimpleParticleType> PEA_SPLAT = register("pea_splat");

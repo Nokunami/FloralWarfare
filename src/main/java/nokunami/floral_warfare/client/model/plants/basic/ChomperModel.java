@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.ChomperAnimation;
+import nokunami.floral_warfare.client.animations.entity.ChomperAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enforce.Chomper;
@@ -122,7 +122,7 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         boolean flag = entity.getFallFlyingTicks() > 4;
         float f = 1.5F;
         if (flag) {
@@ -131,41 +131,43 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
             f *= f * f;
         }
         if (entity.isPlantAlive()) {
-            stemSeg1.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.175F;
-            stemSeg2.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.125F;
-            neckBase.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.2F;
+            stemSeg1.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.175F;
+            stemSeg2.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.125F;
+            neckBase.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.2F;
 
-            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.5F;
-            stemSeg1.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
-            stemSeg2.xRot += headPitch * ((float)Math.PI / 180F) * 0.125F;
-            neckBase.xRot += headPitch * ((float)Math.PI / 180F) * 0.125F;
+            stem.xRot += headPitch * Mth.DEG_TO_RAD * 0.5F;
+            stemSeg1.xRot += headPitch * Mth.DEG_TO_RAD * 0.25F;
+            stemSeg2.xRot += headPitch * Mth.DEG_TO_RAD * 0.125F;
+            neckBase.xRot += headPitch * Mth.DEG_TO_RAD * 0.125F;
         }
         if (entity.walkAnimation.speed() > 0.01) {
             stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
         float i = (float) entity.getActionSpeed();
-        animate(entity.spawnAnim, ChomperAnimation.spawn, ageInTicks, i);
-//        animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks, i);
-//        animate(entity.idleAnim, ChomperAnimation.idle2, ageInTicks, i);
+        animate(entity.spawnAnim, ChomperAnimation.spawn, ageInTicks);
         animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks, i);
         animate(entity.leafAnim, ChomperAnimation.leafIdle, ageInTicks, i);
+
+        animate(entity.dyingAnim, ChomperAnimation.deadOrDown, ageInTicks);
+        animate(entity.reviveAnim, ChomperAnimation.revive, ageInTicks);
+        animate(entity.sitAnim, ChomperAnimation.sit, ageInTicks);
+        animate(entity.unSitAnim, ChomperAnimation.unSit, ageInTicks);
+        animate(entity.pottedAnim, ChomperAnimation.potted, ageInTicks);
 
         animate(entity.actionAnim1, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompAttack, ageInTicks, i);
         animate(entity.actionAnim2, ChomperAnimation.jawIdle, ageInTicks, i);
         animate(entity.actionAnim3, ChomperAnimation.jawChewing, ageInTicks, i);
         animate(entity.actionAnim4, ChomperAnimation.finishedChewing, ageInTicks, i);
-
-        animate(entity.dyingAnim, ChomperAnimation.deadOrDown, ageInTicks, i);
-        animate(entity.reviveAnim, ChomperAnimation.revive, ageInTicks, i);
-        animate(entity.sitAnim, ChomperAnimation.sit, ageInTicks, i);
-        animate(entity.unSitAnim, ChomperAnimation.unSit, ageInTicks, i);
-        animate(entity.pottedAnim, ChomperAnimation.potted, ageInTicks, i);
     }
 
     @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        super.extraAnim(entity, properties);
+    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+        super.extraAnim(entity, properties, invert);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();
@@ -178,7 +180,7 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
     @Override public @NotNull ModelPart getHead() { return neckBase; }
 
     @Override
-    protected void walkAnim(T entity, FWModelProperties properties) {
+    protected void walkAnim(T entity, FWModelProperties properties, boolean invert) {
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();

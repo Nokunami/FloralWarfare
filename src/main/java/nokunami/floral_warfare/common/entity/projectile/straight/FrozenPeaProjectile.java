@@ -5,10 +5,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.registries.*;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
+import nokunami.floral_warfare.common.registries.FWEffects;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
+import nokunami.floral_warfare.common.statusBuff.BuffStatusInstance;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
+import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 
 public class FrozenPeaProjectile extends PeaProjectile {
 
@@ -42,7 +47,7 @@ public class FrozenPeaProjectile extends PeaProjectile {
 
     @Override
     protected boolean damageEntity(Entity entity) {
-        int i = effectUtil(entity, FWEffects.CHILLED_EFFECT).getAmp();
+        int i = buffUtil(entity, FWBuffStatuses.CHILLED).getAmp();
         addBonusDamage(i);
         return super.damageEntity(entity);
     }
@@ -50,8 +55,12 @@ public class FrozenPeaProjectile extends PeaProjectile {
     @Override
     public void doPostHurtEffects(LivingEntity target) {
         super.doPostHurtEffects(target);
-        if (getPeaType() <= -2) {
-            effectUtil(target, FWEffects.CHILLED_EFFECT).increment(0, 6);
+        int i = getPeaType();
+//        if (getPeaType() <= -2) {
+        if (i <= -2) {
+//            effectUtil(target, FWEffects.CHILLED_EFFECT).increment(0, 6);
+            buffUtil(target, FWBuffStatuses.CHILLED).increment(0, 6);
+//            statusData(target).stackBuff(new BuffStatusInstance(FWBuffStatuses.CHILLED.get(), 200, 1, false, false));
         }
     }
 }

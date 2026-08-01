@@ -39,7 +39,36 @@ public class FWRenderType extends RenderType {
                         .setTextureState(renderstateshard$texturestateshard)
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                         .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
                         .createCompositeState(false));
+    }
+
+    /**
+     * RenderType counterpart to ElectricChainParticle.ADDITIVE. Particles use
+     * ParticleRenderType (its own tiny interface with just begin()/end()), which
+     * only works with the particle system's own render loop — entity render
+     * layers (like ElectricArcLayer) need an actual RenderType instead, since
+     * that's what MultiBufferSource.getBuffer(...) expects. The GL state is the
+     * same idea in both: additive blending (colors sum instead of one layer
+     * painting over another) plus a LEQUAL depth test with depth writes on
+     * (rather than vanilla's disabled depth mask for translucent things), so a
+     * wide faint outline pass and a narrow bright core pass sharing nearly the
+     * same depth don't cause one to reject the other, and the bolt still
+     * correctly occludes things (like clouds) drawn after it in the frame.
+     */
+    public static RenderType additive(ResourceLocation p_110489_) {
+        RenderStateShard.TextureStateShard textureStateShard = new RenderStateShard.TextureStateShard(p_110489_, false, false);
+        RenderType.CompositeState compositeState = RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENERGY_SWIRL_SHADER)
+                .setTextureState(textureStateShard)
+                .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
+//                .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                .setWriteMaskState(COLOR_DEPTH_WRITE)
+                .setDepthTestState(RenderStateShard.LEQUAL_DEPTH_TEST)
+                .setCullState(NO_CULL)
+                .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                .createCompositeState(false);
+        return create("electric_additive", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true, compositeState);
     }
 
     public static RenderType cutoutNoCullZOffsetTranslucent(ResourceLocation p_110489_) {

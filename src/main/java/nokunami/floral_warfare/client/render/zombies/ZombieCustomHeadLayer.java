@@ -26,7 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.setPart;
 
 public class ZombieCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalModel<T> & ICustomHeadedModel> extends RenderLayer<T, M> {
     private final float scaleX;

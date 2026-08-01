@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "floral_warfare:item/gloom_shroom_seed_packet_modified",
+      "predicate": {
+        "floral_warfare:modified_packet": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "floral_warfare:item/packet/plants/gloom_shroom_upgrade_packet"
+  }
+}

@@ -7,13 +7,14 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.api.ActionState;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
@@ -24,8 +25,7 @@ import nokunami.floral_warfare.common.entity.ai.goal.plants.support.SunProducerG
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.NearestSunTargetGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
-import nokunami.floral_warfare.common.entity.sunOrb.PlantSunOrb;
-import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
@@ -33,18 +33,19 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.function.Predicate;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.isEntityHurt;
-import static nokunami.floral_warfare.common.entity.MobUtil.isRequestingSun;
+import static nokunami.floral_warfare.api.common.SunSpawner.produceSun;
+import static nokunami.floral_warfare.api.common.SunSpawner.spawnSun;
+import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
+import static nokunami.floral_warfare.api.util.MobUtil.isRequestingSun;
 
 public abstract class AbstractSunProducer extends BasePlant implements ISunProducer {
     private static final EntityDataAccessor<Boolean> PRODUCE_SUN = SynchedEntityData.defineId(AbstractSunProducer.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DOUBLE_SUN = SynchedEntityData.defineId(AbstractSunProducer.class, EntityDataSerializers.BOOLEAN);
     @Nullable public LivingEntity sunTarget;
 
-    public Predicate<Entity> PLAYERS = e -> e instanceof Player;
-    public List<Entity> nearbyPlayers = level().getEntities(this, getBoundingBox().inflate(8), PLAYERS);
+//    public Predicate<Entity> PLAYERS = e -> e instanceof Player;
+//    public List<Entity> nearbyPlayers = level().getEntities(this, getBoundingBox().inflate(8), PLAYERS);
 
     public AbstractSunProducer(EntityType<? extends AbstractSunProducer> type, Level level) { super(type, level); }
 
@@ -55,21 +56,22 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     }
 
     @Override public void targetingGoals() {
-        targetSelector.addGoal(0, new NearestSunTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
-                .setTargetType(LivingEntity.class)
-                .setPredicate(entity -> {
-                    boolean player = entity instanceof Player;
-                    boolean injuredPlant = entity instanceof AbstractPlant && isEntityHurt(entity);
-                    boolean solarPlant = entity instanceof ISolarPower && isRequestingSun(entity);
-
-                    if (isProducingSun()) {
-                        return player || injuredPlant || solarPlant;
-                    } else {
-                        return injuredPlant || solarPlant;
-                    }
-                })
-                .setHorizontalRange(8)
-        ));
+//        targetSelector.addGoal(0, new NearestSunTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+//                .setTargetType(LivingEntity.class)
+//                .setPredicate(entity -> {
+//                    boolean player = entity instanceof Player;
+//                    boolean injuredPlant = entity instanceof AbstractPlant && isEntityHurt(entity);
+//                    boolean solarPlant = entity instanceof ISolarPower && isRequestingSun(entity);
+//
+//                    if (isProducingSun()) {
+//                        return player || injuredPlant || solarPlant;
+//                    } else {
+//                        return injuredPlant || solarPlant;
+//                    }
+//                })
+//                .setHorizontalRange(8)
+//        ));
+        targetSelector.addGoal(0, new NearestSunTargetGoal<>(this, TargetGoalConfig.defaultSunPlant(this)));
     }
 
     // ----- [ SUN PRODUCER LOGIC ]
@@ -101,7 +103,9 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
 //                .actStatus(pauseSunProduction())
                 .actStatus(isProducingSun() || getSunTarget() != null)
                 .action(400, 20, 20)
-                .predicate(plant -> (canPerformActions() || getSunTarget() != null && getBank().hasSun()) && !isPlantBaby())
+//                .predicate(plant -> (canPerformActions() || getSunTarget() != null && getBank().hasSun()) && !isPlantBaby())
+//                .predicate(e -> false)
+                .actionPredicate(DefaultActionPredicates.sunProducingPlant)
                 ;
     }
 
@@ -117,25 +121,27 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
 
     @Override
     public void performAction(double damage) {
+//        if (level().isNight()) getBank().addSolarBank(-1);
         gainExp(random.nextIntBetweenInclusive(0, 2));
-        spawnSun();
+        sun();
     }
 
-    public void spawnSun() {
+    public void sun() {
         int sunCount = isDoubleSun() ? 4 : 2;
         if (level() instanceof ServerLevel serverLevel) {
-            boolean normalSun = getSunTarget() instanceof Player && isProducingSun();
-            boolean plantSun = getSunTarget() instanceof AbstractPlant;
+//            boolean normalSun = getSunTarget() instanceof Player && isProducingSun();
+//            boolean plantSun = getSunTarget() instanceof AbstractPlant;
 
-            if (normalSun) SunOrb.spawnSun(serverLevel, this, sunCount);
-            else if (plantSun) {
-                if (isRequestingSun(getSunTarget())) PlantSunOrb.spawnSun(serverLevel, this, getSunTarget(), sunCount);
-                else PlantHealingSunOrb.spawnSun(serverLevel, this, true, sunCount, sunCount);
-            }
-            else if (!getBank().capReached()) {
-                getBank().addSolarBank(1);
-                broadcastSyncedActionsEvent();
-            }
+//            if (normalSun) SunOrb.spawnSun(serverLevel, this, sunCount);
+//            else if (plantSun) {
+//                if (isRequestingSun(getSunTarget())) PlantSunOrb.spawnSun(serverLevel, this, getSunTarget(), sunCount);
+//                else PlantHealingSunOrb.spawnSun(serverLevel, this, true, sunCount, sunCount);
+//            }
+//            else if (!getBank().capReached()) {
+//                getBank().addSolarBank(1);
+//                broadcastSyncedActionsEvent();
+//            }
+            produceSun(this, sunCount);
         }
     }
 
@@ -171,9 +177,9 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     public void setDoubleSun(boolean doubleSun) { entityData.set(DOUBLE_SUN, doubleSun); }
 
     @Override
-    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
-        super.saveToPacketTag(stack, isTamed, isBaby);
-        CompoundTag tag = stack.getOrCreateTag();
+    public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, tag, isTamed, isBaby);
+//        CompoundTag tag = tag.getOrCreateTag();
         SolarBank.saveToPacket(this, tag, isTamed, isBaby);
     }
 
@@ -199,20 +205,12 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
         } else super.syncedActions(id);
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
-        brightnessLayerO = brightnessLayer;
-        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1);
-    }
-
     @Override public boolean sleepingConditions() { return getType().is(FWEntityTypeTags.SOLAR_SLEEPER) ? !getBank().hasSun() && super.sleepingConditions() : super.sleepingConditions(); }
 
     @Override
     public void onSleepStart() {
         super.onSleepStart();
-        setActTick(getDefaultDelay());
+//        setActTick(getDefaultDelay());
     }
 
     @Override
@@ -225,6 +223,8 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
 
     // ----- [ INTERACTION ]
 
+    @Override public boolean secondaryInteract(Player player, ItemStack stack) { return player.isSecondaryUseActive(); }
+
     @Override
     public InteractionResult secondaryResult(Player player, ItemStack stack) {
         shouldProduceSun(!isProducingSun());
@@ -235,16 +235,28 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     // ----- [ CLIENT ]
 
     @Override
-    public void idleTick() {
-        ageIdleTick++;
-        idleTickO = idleTick;
-        float f1 = isAct() && isProducingSun() && getActTick() > getPreAnimDelay() || walkAnimation.isMoving() || isPlantSleeping() ? 1 : -1;
-        idleTick = Mth.clamp(idleTick + (f1 * 0.1F), 0, 1);
+    public void brightnessTick() {
+        super.brightnessTick();
+        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
+        setBrightness((float) Mth.clamp(getBrightness() + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1));
     }
 
-    @Override public void playAttackSound() {
-        playSound(FWSounds.PRODUCE_SUN.get(), isAct() ? 1 : 0.15F, 1);
-    }
+//    @Override
+//    public void blinkTick() {
+//        if (getActionState().is(ActionState.PRE_ACTION)) blink = true;
+//        else super.blinkTick();
+//    }
 
-    @Override public boolean playIdleAnim() { return !(brightnessLayer > 0) && super.playIdleAnim(); }
+    //    @Override
+//    public void idleTick() {
+//        ageIdleTick++;
+//        idleTickO = idleTick;
+//        float f1 = isAct() && isProducingSun() && getActTick() > getPreAnimDelay() || walkAnimation.isMoving() || isPlantSleeping() ? 1 : -1;
+//        idleTick = Mth.clamp(idleTick + (f1 * 0.1F), 0, 1);
+//    }
+
+    @Override public void playAttackSound() { playSound(FWSounds.PRODUCE_SUN.get(), isAct() ? 1 : 0.15F, 1); }
+
+    //    @Override public boolean playIdleAnim() { return !(brightnessLayer > 0) && super.playIdleAnim(); }
+    @Override public boolean playIdleAnim() { return !(getBrightness() > 0) && super.playIdleAnim(); }
 }

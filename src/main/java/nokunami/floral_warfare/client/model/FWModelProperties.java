@@ -9,9 +9,14 @@ public class FWModelProperties {
     float leafSwing, leafSwingAmount;
     float bodyRotation, bodyRotationAmount;
     float fall;
+    float netHeadYaw, headPitch;
 
     public FWModelProperties() { }
 
+    public FWModelProperties(AbstractPlant plant, float pTick, float ageTicks, float netHeadYaw, float headPitch) {
+        this(plant, pTick, ageTicks);
+        setHeadYawPitch(netHeadYaw, headPitch);
+    }
     public FWModelProperties(AbstractPlant plant, float pTick, float ageTicks) {
         ticks(pTick, ageTicks);
         setLimbSwings(plant.walkAnimation, plant.isBaby());
@@ -64,6 +69,12 @@ public class FWModelProperties {
 
     public FWModelProperties setFall(float amount) {
         fall = amount;
+        return this;
+    }
+
+    public FWModelProperties setHeadYawPitch(float netHeadYaw, float headPitch) {
+        this.netHeadYaw = netHeadYaw;
+        this.headPitch = headPitch;
         return this;
     }
 

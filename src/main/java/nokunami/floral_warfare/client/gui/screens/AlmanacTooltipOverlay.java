@@ -9,7 +9,9 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,7 @@ import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.MathFunc;
 import nokunami.floral_warfare.api.common.IAlmanacHoverInfo;
 import nokunami.floral_warfare.common.network.FWNet;
@@ -29,10 +32,10 @@ import org.joml.Vector2ic;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class AlmanacTooltipOverlay implements IGuiOverlay {
-    private final ResourceLocation ALMANAC_BACKGROUND = id("textures/gui/almanac_info_overlay.png");
+    private final ResourceLocation ALMANAC_BACKGROUND = FloralWarfare.fwId("textures/gui/almanac_info_overlay.png");
     public static List<AlmanacText> almanacTextList = Lists.newArrayList();
     public static boolean receiveList = false;
 
@@ -93,21 +96,29 @@ public class AlmanacTooltipOverlay implements IGuiOverlay {
 
                     int shift = 0;
                     int amount = almanacTextList.size();
+                    int lineWidth = x - 72;
 
 //                List<ClientTooltipComponent> components = ForgeHooksClient.gatherTooltipComponents(ItemStack.EMPTY, tooltips, xBg + 5, yBg + 5, guiG.guiHeight(), fGui.getFont());
 //                RenderTooltipEvent.Pre preEvent = ForgeHooksClient.onRenderTooltipPre(ItemStack.EMPTY, guiG, xBg + 5, yBg + 5, guiG.guiWidth(), guiG.guiHeight(), components, fGui.getFont(), DefaultTooltipPositioner.INSTANCE);
+
                     for (AlmanacText text : almanacTextList) {
-                        int k = fGui.getFont().width(text.getComponent()) + 9;
-                        if (k > sizeX) sizeX = k;
-                        sizeY += fGui.getFont().lineHeight;
+//                        int k = fGui.getFont().width(text.getComponent()) + 9;
+//                        if (k > sizeX) sizeX = k;
+//                        sizeY += fGui.getFont().lineHeight;
+                        sizeX = getWordWrapWidth(fGui, text.getComponent(), lineWidth, sizeX) + 9;
+                        sizeY += getWordWrapHeight(fGui, text.getComponent(), lineWidth);
                     }
                     guiG.blitNineSliced(ALMANAC_BACKGROUND, xBg, yBg, sizeX, sizeY + 2, 10, 10, 30, 30, 1, 1);
                     RenderSystem.disableBlend();
 
+                    var poseStack = guiG.pose();
+                    poseStack.pushPose();
+
+                    poseStack.translate(0, (20 - (20 * slide)), 0);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     RenderSystem.setShaderColor(1, 1, 1, fgFade);
-                    guiG.blitNineSliced(ALMANAC_BACKGROUND, xBg + 3, yBgS + 3, sizeX - 6, sizeY - 4, 8, 8, 24, 25, 33, 1);
+                    guiG.blitNineSliced(ALMANAC_BACKGROUND, xBg + 3, yBg + 3, sizeX - 6, sizeY - 4, 8, 8, 24, 25, 33, 1);
                     RenderSystem.disableBlend();
 
                     RenderSystem.enableBlend();
@@ -115,17 +126,46 @@ public class AlmanacTooltipOverlay implements IGuiOverlay {
                     RenderSystem.setShaderColor(1, 1, 1, txtFade);
                     for (int l1 = 0; l1 < amount; ++l1) {
                         var component = almanacTextList.get(l1);
-                        renderText(fGui, guiG, component, xBg + 5, yBgS + 5 + shift);
-                        shift += fGui.getFont().lineHeight + (l1 == 0 ? 2 : 0);
+//                        renderText(fGui, guiG, component, xBg + 5, yBgS + 5 + shift, 100);
+//                        shift += fGui.getFont().lineHeight + (l1 == 0 ? 2 : 0);
+                        shift += renderText(fGui, guiG, component, xBg + 5, yBg + 5 + shift, lineWidth);
                     }
                     RenderSystem.disableBlend();
+                    poseStack.popPose();
                 }
             }
         }
     }
 
-    public void renderText(ForgeGui fGui, GuiGraphics guiG, AlmanacText almanacText, int x, int y) {
-        guiG.drawString(fGui.getFont(), almanacText.getComponent(), x, y, almanacText.getColor(), almanacText.hasDropShadow());
+    public int renderText(ForgeGui fGui, GuiGraphics guiG, AlmanacText almanacText, int x, int y, int lineWidth) {
+//        guiG.drawString(fGui.getFont(), almanacText.getComponent(), x, y, almanacText.getColor(), almanacText.hasDropShadow());
+//        guiG.drawWordWrap(fGui.getFont(), almanacText.getComponent(), x, y, 100, almanacText.getColor());
+        return drawWordWrap(fGui, guiG, almanacText.getComponent(), x, y, almanacText.getColor(), almanacText.hasDropShadow(), lineWidth);
+    }
+
+    public int drawWordWrap(ForgeGui fGui, GuiGraphics guiG, FormattedText pText, int x, int y, int color, boolean dropShadow, int lineWidth) {
+        int shift = 0;
+        for(FormattedCharSequence formattedcharsequence : fGui.getFont().split(pText, lineWidth)) {
+            guiG.drawString(fGui.getFont(), formattedcharsequence, x, y, color, dropShadow);
+            shift += 9;
+            y += 9;
+        }
+        return shift;
+    }
+
+    public int getWordWrapHeight(ForgeGui fGui, FormattedText text, int width) {
+        int shift = 0;
+        for (FormattedCharSequence ignored : fGui.getFont().split(text, width)) shift += 9;
+        return shift;
+    }
+
+    public int getWordWrapWidth(ForgeGui fGui, FormattedText text, int width, int sizeX) {
+        for (FormattedCharSequence fcs : fGui.getFont().split(text, width)) {
+            int k = fGui.getFont().width(fcs);
+            if (k > sizeX) sizeX = k;
+//            shift += fGui.getFont().width(fcs);
+        }
+        return sizeX;
     }
 
     private void renderTooltipInternal(GuiGraphics guiG, Font pFont, List<ClientTooltipComponent> pComponents, int pMouseX, int pMouseY, ClientTooltipPositioner pTooltipPositioner) {

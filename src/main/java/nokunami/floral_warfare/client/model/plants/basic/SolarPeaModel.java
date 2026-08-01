@@ -5,30 +5,42 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.SolarPeaAnimation;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
+import nokunami.floral_warfare.client.animations.entity.SolarPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SolarPea;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3f;
 
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class SolarPeaModel<T extends SolarPea> extends AbstractPeashooterModel<T> {
-	private final ModelPart backLeaf1;
-	private final ModelPart halo;
-	private final ModelPart haloBig;
-	private final ModelPart haloSmall;
+	protected final ModelPart backLeaf1;
+	protected final ModelPart headHalo;
+	protected final ModelPart haloBig;
+	protected final ModelPart haloSmall;
+	protected final ModelPart leftHalo;
+	protected final ModelPart haloBig2;
+	protected final ModelPart haloSmall2;
+	protected final ModelPart rightHalo;
+	protected final ModelPart haloBig3;
+	protected final ModelPart haloSmall3;
 
 	public SolarPeaModel(ModelPart root) {
 		super(root);
 		backLeaf1 = backLeaf.getChild("backLeaf1");
-		halo = backLeaf.getChild("halo");
-		haloBig = halo.getChild("haloBig");
-		haloSmall = halo.getChild("haloSmall");
+		headHalo = backLeaf.getChild("headHalo");
+		haloBig = headHalo.getChild("haloBig");
+		haloSmall = headHalo.getChild("haloSmall");
+		leftHalo = backLeaf.getChild("leftHalo");
+		haloBig2 = leftHalo.getChild("haloBig2");
+		haloSmall2 = leftHalo.getChild("haloSmall2");
+		rightHalo = backLeaf.getChild("rightHalo");
+		haloBig3 = rightHalo.getChild("haloBig3");
+		haloSmall3 = rightHalo.getChild("haloSmall3");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -38,23 +50,35 @@ public class SolarPeaModel<T extends SolarPea> extends AbstractPeashooterModel<T
 		PartDefinition backLeaf = getPart(partdefinition).backLeaf();
 		backLeaf.addOrReplaceChild("backLeaf1", CubeListBuilder.create().texOffs(28, 6).addBox(-1.5F, -2, 0, 3, 2, 4), PartPose.offsetAndRotation(0, -4, 4, 0.3491F, 0, 0));
 
-		PartDefinition halo = backLeaf.addOrReplaceChild("halo", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -5.5F, 5, 0.3927F, 0, 0));
-		PartDefinition haloBig = halo.addOrReplaceChild("haloBig", CubeListBuilder.create().texOffs(0, 34).addBox(-5.5F, -5.5F, 0, 11, 11, 0), PartPose.ZERO);
-		haloBig.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(0, 34).addBox(-5.5F, -5.5F, 0, 11, 11, 0), PartPose.rotation(0, 3.1416F, 0));
-		PartDefinition haloSmall = halo.addOrReplaceChild("haloSmall", CubeListBuilder.create().texOffs(0, 45).addBox(-4.5F, -4.5F, 0, 9, 9, 0), PartPose.offsetAndRotation(0, 0, 2, 0, 0, -0.7854F));
-		haloSmall.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(0, 45).addBox(-4.5F, -5, 0, 9, 9, 0), PartPose.offsetAndRotation(0, 0.5F, 0, 0, 3.1416F, 0));
+		PartDefinition headHalo = backLeaf.addOrReplaceChild("headHalo", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -5.5F, 5, 0.3927F, 0, 0));
+		headHalo.addOrReplaceChild("haloBig", CubeListBuilder.create().texOffs(0, 34).addBox(-5.5F, -5.5F, 0, 11, 11, 0), PartPose.offset(0, 0, 0));
+		headHalo.addOrReplaceChild("haloSmall", CubeListBuilder.create().texOffs(0, 45).addBox(-4.5F, -4.5F, 0, 9, 9, 0), PartPose.offsetAndRotation(0, 0, 2, 0, 0, -0.7854F));
+
+		PartDefinition leftHalo = backLeaf.addOrReplaceChild("leftHalo", CubeListBuilder.create(), PartPose.offsetAndRotation(5, 1.5F, 4, 0, 1.1345F, 0.6109F));
+		leftHalo.addOrReplaceChild("haloBig2", CubeListBuilder.create().texOffs(0, 34).addBox(-5.5F, -5.5F, 0, 11, 11, 0), PartPose.offset(0, 0, 0));
+		leftHalo.addOrReplaceChild("haloSmall2", CubeListBuilder.create().texOffs(0, 45).addBox(-4.5F, -4.5F, 0, 9, 9, 0), PartPose.offsetAndRotation(0, 0, 2, 0, 0, -0.7854F));
+
+		PartDefinition rightHalo = backLeaf.addOrReplaceChild("rightHalo", CubeListBuilder.create(), PartPose.offsetAndRotation(-5, 1.5F, 4, 0, -1.1345F, -0.6109F));
+		rightHalo.addOrReplaceChild("haloBig3", CubeListBuilder.create().texOffs(0, 34).addBox(-5.5F, -5.5F, 0, 11, 11, 0), PartPose.offset(0, 0, 0));
+		rightHalo.addOrReplaceChild("haloSmall3", CubeListBuilder.create().texOffs(0, 45).addBox(-4.5F, -4.5F, 0, 9, 9, 0), PartPose.offsetAndRotation(0, 0, 2, 0, 0, -0.7854F));
 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-		animate(entity.idleAnim, SolarPeaAnimation.idleHalo, ageInTicks);
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
+		animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
+		animate(entity.spawnAnim, SolarPeaAnimation.spawnUnique, ageInTicks);
+		animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks, i);
+		animate(entity.idleAnim, SolarPeaAnimation.idleHalo, ageInTicks, i);
+		animate(entity.leafAnim, AbstractPeashooterAnimation.leafIdle, ageInTicks, i);
+		animate(entity.sitAnim, AbstractPeashooterAnimation.sit, ageInTicks);
+		animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
+		animate(entity.dyingAnim, SolarPeaAnimation.deadOrDown, ageInTicks);
+		animate(entity.reviveAnim, SolarPeaAnimation.revive, ageInTicks);
+		animate(entity.actionAnim1, entity.isLobbingMode() ? SolarPeaAnimation.lob : SolarPeaAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim2, SolarPeaAnimation.hideHalos, ageInTicks);
+		animate(entity.actionAnim3, SolarPeaAnimation.showHalos, ageInTicks);
 	}
-
-//	@Override
-//	public void extraAnim(T entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, float fall, float partialTicks, float ageInTicks) {
-//		super.extraAnim(entity, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
-//	}
 }

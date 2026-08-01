@@ -78,4 +78,7 @@ public class PacketCooldown {
     public static final int solarPea = fastRecharge;
 
     public static final int darkFlower = slowRecharge;
+
+    public static final int lightningReed = fastRecharge;
+    public static final int coldSnapdragon = verySlowRecharge;
 }

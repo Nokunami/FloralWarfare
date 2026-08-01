@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.registries;
 
-import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
@@ -11,7 +10,7 @@ import static nokunami.floral_warfare.FloralWarfare.FWID;
 
 public class FWAlmanacEntries {
 
-    public static final DeferredRegister<AbstractAlmanacEntry> ENTRIES = DeferredRegister.create(FWCustomRegistries.ALMANAC_ENTRY_KEY, FWID);
+    public static final DeferredRegister<AbstractAlmanacEntry> ENTRIES = DeferredRegister.create(FWRegistries.Keys.ALMANAC_ENTRY, FWID);
 
     public static final RegistryObject<AbstractAlmanacEntry> TEST_SUNFLOWER = ENTRIES.register("test_sunflower", TestAlmanacEntry::new);
 

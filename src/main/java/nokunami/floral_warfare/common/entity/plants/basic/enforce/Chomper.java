@@ -8,18 +8,16 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChompActionGoal;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedStat;
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
 
 public class Chomper extends AbstractChomper {
 
@@ -28,8 +26,7 @@ public class Chomper extends AbstractChomper {
     @Override
     protected void chomperGoals() {
         super.chomperGoals();
-//        goalSelector.addGoal(0, new newChomperChompGoal<>(this));
-        goalSelector.addGoal(0, new ChompActionGoal<>(this));
+//        goalSelector.addGoal(0, new ChompActionGoal<>(this));
     }
 
     @Override
@@ -55,14 +52,16 @@ public class Chomper extends AbstractChomper {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        tamedHealthStat(this, 20, 30);
-        tamedStat(this, Attributes.ATTACK_DAMAGE, 20, 25);
+        tamedHealthStat(this, 30);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 25);
     }
 
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.chomper, PacketCooldown.chomper);
+                .setWithConfig(plantPropertiesConfig().chomper)
+//                .packet(PlantSunCost.chomper, PacketCooldown.chomper)
+                ;
     }
 
     @Override
@@ -89,8 +88,12 @@ public class Chomper extends AbstractChomper {
     @Override
     public void performAction(double damage) {
         var living = getTarget();
+        var eat = false;
+        var chewTime = 200;
+        var expdChewTime = 60;
         if (living != null) {
             if (MobUtil.isChompable(this, living, 1.6, 1.35)) {
+                eat = true;
                 heal(living.getMaxHealth() / 2);
                 MobUtil.customHurt(living, damageSources().mobAttack(this), (float) getAttackDamage());
                 if (!(living instanceof Player)) {
@@ -101,11 +104,12 @@ public class Chomper extends AbstractChomper {
                     living.die(level().damageSources().mobAttack(this));
                     living.setHealth(0);
                 }
-                setDefaultChewingTime(200);
+                setDefaultChewingTime(chewTime - (expdChewTime * ((float) getExp() / getMaxLevel())));
                 setChewingTime(getDefaultChewingTime());
             } else {
                 MobUtil.customHurt(living, damageSources().mobAttack(this), (float) damage);
             }
+            gainExp(eat ? random.nextIntBetweenInclusive(1, 4) : random.nextIntBetweenInclusive(0, 2));
         }
         super.performAction(damage);
     }

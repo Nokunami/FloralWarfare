@@ -8,16 +8,17 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.MathFunc;
 import nokunami.floral_warfare.client.model.plants.basic.SunflowerModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class SunflowerGlowLayer<T extends Sunflower> extends RenderLayer<T, SunflowerModel<T>> {
-    public static ResourceLocation GLOW = id("textures/entity/plants/sunflower/sunflower_glow.png");
+    public static ResourceLocation GLOW = FloralWarfare.fwId("textures/entity/plants/sunflower/sunflower_glow.png");
 
     public SunflowerGlowLayer(RenderLayerParent<T, SunflowerModel<T>> renderer) { super(renderer); }
 

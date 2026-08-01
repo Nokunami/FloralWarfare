@@ -10,9 +10,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
-import nokunami.floral_warfare.api.common.IUpgradePlant;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
@@ -27,8 +25,9 @@ import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedStat;
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
 
 public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
 
@@ -68,14 +67,16 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        tamedHealthStat(this, 20, 30);
-        tamedStat(this, Attributes.ATTACK_DAMAGE, 2, 3);
+        tamedHealthStat(this, 30);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 3);
     }
 
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.cattail, PacketCooldown.cattail);
+//                .packet(PlantSunCost.cattail, PacketCooldown.cattail)
+                .setWithConfig(plantPropertiesConfig().cattail)
+                ;
     }
 
     @Override
@@ -91,8 +92,6 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
         return FWEntityTypes.Plants.CATTAIL.get();
     }
 
-    @Override public int getDefaultAmmoAmount() { return 2; }
-
     @Override
     public void performAction(double damage) {
         StingerProjectile stinger = StingerProjectile.instance(this, level());
@@ -105,6 +104,7 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .action(25, 0, 5);
+                .action(25, 0, 5)
+                .repeat(2, true);
     }
 }

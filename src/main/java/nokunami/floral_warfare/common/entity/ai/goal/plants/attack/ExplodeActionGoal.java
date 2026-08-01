@@ -1,14 +1,9 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.attack;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
-import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.AbstractActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.AbstractActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-
-import java.util.EnumSet;
-import java.util.List;
 
 public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extends AbstractActionGoal<T> {
     public double minRange;
@@ -32,22 +27,22 @@ public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extend
 
     @Override
     public void start() {
-        plant.setFuseTime(0);
-        plant.setPrimed(true);
+        entity.setFuseTime(0);
+        entity.setPrimed(true);
         super.start();
     }
 
     @Override
     public void stop() {
-        plant.setFuseTime(0);
-        plant.setPrimed(false);
+        entity.setFuseTime(0);
+        entity.setPrimed(false);
         super.stop();
     }
 
     @Override
     public void tick() {
         super.tick();
-        target = plant.getTarget();
+        target = entity.getTarget();
         if (target != null) {
             setLookAtEntity(target);
         }
@@ -57,18 +52,18 @@ public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extend
 
     @Override
     protected void preAction() {
-        plant.fuseSound();
+        entity.fuseSound();
         super.preAction();
     }
 
     @Override public boolean shouldTickAction() {
         return (
-                (target != null && target.distanceTo(plant) < minRange) || isAnimStarted || isActionPerformed
-        ) && plant.getCooldown() <= 0;
+                (target != null && target.distanceTo(entity) < minRange) || isAnimStarted || isActionPerformed
+        ) && entity.getCooldown() <= 0;
     }
-    @Override public boolean timeToStartAnim() { return target != null && target.distanceTo(plant) < minRange && super.timeToStartAnim(); }
+    @Override public boolean timeToStartAnim() { return target != null && target.distanceTo(entity) < minRange && super.timeToStartAnim(); }
 
-    public void setLookAtEntity(LivingEntity entity) { if (!plant.isPlantSleeping()) plant.getLookControl().setLookAt(entity.getX(), entity.getY(), entity.getZ()); }
+    public void setLookAtEntity(LivingEntity entity) { if (!this.entity.isPlantSleeping()) this.entity.getLookControl().setLookAt(entity.getX(), entity.getY(), entity.getZ()); }
 
     public static class Info {
         public double minRange;

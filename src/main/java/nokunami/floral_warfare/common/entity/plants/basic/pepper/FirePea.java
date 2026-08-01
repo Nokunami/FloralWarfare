@@ -6,12 +6,15 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.FWConfig;
 import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.straight.FlamedPeaProjectile;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class FirePea extends AbstractPeashooter {
 
@@ -21,18 +24,31 @@ public class FirePea extends AbstractPeashooter {
         setPeaType(2);
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        brightnessLayerO = brightnessLayer;
+//    @Override
+//    public void tick() {
+//        super.tick();
+//        brightnessLayerO = brightnessLayer;
 
-        if (isPlantAlive() && !isWet() && brightnessLayer != 1) {
-            brightnessLayer = 1;
+//        if (isPlantAlive() && !isWet() && brightnessLayer != 1) {
+//            brightnessLayer = 1;
+//        } else if (!isPlantAlive()) {
+//            float f = isPlantAlive() ? 1 : -1;
+//            brightnessLayer = Mth.clamp(brightnessLayer + (f / 20), 0, 1);
+//        } else if (isWet() && brightnessLayer != 0) {
+//            brightnessLayer = 0;
+//        }
+//    }
+
+    @Override
+    public void brightnessTick() {
+        super.brightnessTick();
+        if (isPlantAlive() && !isWet() && getBrightness() != 1) {
+            setBrightness(1);
         } else if (!isPlantAlive()) {
             float f = isPlantAlive() ? 1 : -1;
-            brightnessLayer = Mth.clamp(brightnessLayer + (f / 20), 0, 1);
-        } else if (isWet() && brightnessLayer != 0) {
-            brightnessLayer = 0;
+            setBrightness(Mth.clamp(getBrightness() + (f / 20), 0, 1));
+        } else if (isWet() && getBrightness() != 0) {
+            setBrightness(0);
         }
     }
 
@@ -53,13 +69,16 @@ public class FirePea extends AbstractPeashooter {
     @Override
     public PlantProperties plantProperties() {
         return super.plantProperties()
-                .packet(PlantSunCost.firePea, PacketCooldown.firePea);
+                .setWithConfig(plantPropertiesConfig().firePea)
+//                .packet(PlantSunCost.firePea, PacketCooldown.firePea)
+                ;
     }
 
     @Override
     public void performAction(double damage) {
         broadcastSyncedActionsEvent();
-        setPeaType(isWet() ? 1 : 2);
+//        if (isWet() && getPeaType() == 2) setPeaType(1);
+//        setPeaType(isWet() ? 1 : 2);
         FlamedPeaProjectile.defaultPea(this, level(), damage);
     }
 }

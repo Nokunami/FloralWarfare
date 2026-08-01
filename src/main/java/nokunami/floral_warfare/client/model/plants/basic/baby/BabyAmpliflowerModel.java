@@ -7,9 +7,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.AmpliflowerAnimation;
-import nokunami.floral_warfare.client.animations.BabyAmpliflowerAnimation;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.AmpliflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabyAmpliflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.AmpliflowerModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Ampliflower;
@@ -82,19 +82,8 @@ public class BabyAmpliflowerModel<T extends Ampliflower> extends AmpliflowerMode
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		if (entity.canPerformActions() || !(entity.getActTick() < entity.getStartAnimDelay())) {
-			float pitch = headPitch * ((float) Math.PI / 180F);
-			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-			if (headPitch < 0) {
-				head.xRot = -0.0873F + (float) (pitch - (pitch * 0.1));
-			}
-			stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-			if (headPitch > 0) {
-				stem.xRot = -0.2182F + (float) (pitch - (pitch * 0.1));
-			}
-		}
+    @Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) (entity.getActionSpeed());
 		animate(entity.spawnAnim, AmpliflowerAnimation.spawn, ageInTicks, i);
 		animate(entity.idleAnim, BabyAmpliflowerAnimation.idle, ageInTicks, i);

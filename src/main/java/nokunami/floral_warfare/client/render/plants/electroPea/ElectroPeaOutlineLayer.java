@@ -49,9 +49,10 @@ public class ElectroPeaOutlineLayer<T extends ElectroPea> extends RenderLayer<T,
     public void renderModel(ElectroPeaModel<T> model, PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.electroPea(entity, 1)));
 
-        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-//        model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks));
-        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks), netHeadYaw, headPitch);
+//        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks, netHeadYaw, headPitch));
+//        model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks), true);
+//        model.setupInvertedAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
     }
 }

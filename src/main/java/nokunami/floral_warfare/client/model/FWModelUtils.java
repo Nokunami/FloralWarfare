@@ -2,7 +2,11 @@ package nokunami.floral_warfare.client.model;
 
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
+
+import static net.minecraft.client.renderer.entity.LivingEntityRenderer.isEntityUpsideDown;
 
 public class FWModelUtils {
 
@@ -145,5 +149,38 @@ public class FWModelUtils {
         float fallX = (float) (fall * Math.toRadians(limit));
         leaf.xRot += fallX;
         leaf.getAllParts().forEach(c -> c.xRot += fallX);
+    }
+
+    public static void setupPartHead(LivingEntity entity, ModelPart head, PlantPartEntity partEntity, float partialTick, boolean shouldSit) {
+        float bodyRotY = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        float headRotY = Mth.rotLerp(partialTick, partEntity.yHeadRotO, partEntity.yHeadRot);
+        float netHeadYaw = headRotY - bodyRotY;
+        if (shouldSit && entity.getVehicle() instanceof LivingEntity livingentity) {
+            bodyRotY = Mth.rotLerp(partialTick, livingentity.yBodyRotO, livingentity.yBodyRot);
+            netHeadYaw = headRotY - bodyRotY;
+            float f3 = Mth.wrapDegrees(netHeadYaw);
+            if (f3 < -85) f3 = -85;
+
+            if (f3 >= 85) f3 = 85;
+
+            bodyRotY = headRotY - f3;
+            if (f3 * f3 > 2500) bodyRotY += f3 * 0.2F;
+
+            netHeadYaw = headRotY - bodyRotY;
+        }
+        float headPitch = Mth.lerp(partialTick, partEntity.xRotO, partEntity.getXRot());
+        if (isEntityUpsideDown(entity)) {
+            headPitch *= -1;
+            netHeadYaw *= -1;
+        }
+
+        head.yRot = netHeadYaw * ((float)Math.PI / 180F);
+        head.xRot = headPitch * ((float)Math.PI / 180F);
+    }
+
+    public static float setValue(float oValue, float value, boolean invert) {
+//        if (invert) oValue -= value;
+//        else oValue
+        return invert ? oValue - value : oValue + value;
     }
 }

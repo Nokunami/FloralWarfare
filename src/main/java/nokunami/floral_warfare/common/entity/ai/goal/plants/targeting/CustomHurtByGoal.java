@@ -12,7 +12,6 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.List;
 
 public class CustomHurtByGoal extends CustomTargetGoal {

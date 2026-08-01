@@ -25,9 +25,15 @@
   },
   "entity.collect_sun": {
     "sounds": [
-      "floral_warfare:entity/plants/collect_sun"
+      "floral_warfare:generic/sun_collect"
     ],
     "subtitle": "subtitles.floral_warfare.entity.collect_sun"
+  },
+  "entity.collect_sun_old": {
+    "sounds": [
+      "floral_warfare:entity/plants/collect_sun"
+    ],
+    "subtitle": "subtitles.floral_warfare.entity.collect_sun_old"
   },
   "entity.dirt_rise": {
     "sounds": [

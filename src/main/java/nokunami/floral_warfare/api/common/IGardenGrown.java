@@ -30,6 +30,12 @@ public interface IGardenGrown extends OwnableEntity {
     boolean isTamed();
     void setTame(boolean tame);
 
+    boolean isInPortal();
+    void setInPortal(boolean set);
+
+    int getPortalTime();
+    void setPortalTime(int time);
+
     default void addGardenGrownData(CompoundTag tag) {
         if (getOwnerUUID() != null) tag.putUUID("Owner", getOwnerUUID());
         if (getGardenerUUID() != null) tag.putUUID("Gardener", getGardenerUUID());

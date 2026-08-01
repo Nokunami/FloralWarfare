@@ -1,7 +1,6 @@
 package nokunami.floral_warfare.common.block.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -11,28 +10,28 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.api.common.IAlmanacHoverInfo;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
+import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
-import nokunami.floral_warfare.common.gardenOps.PoiSearcher;
+import nokunami.floral_warfare.common.inventory.menu.ZenBeaconMenu;
 import nokunami.floral_warfare.common.registries.FWBlockEntities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 import static nokunami.floral_warfare.common.block.ZenBeaconBlock.HALF;
 import static nokunami.floral_warfare.common.gardenOps.PoiSearcher.getNearbyActiveGardens;
 
-public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockEntity, IAlmanacHoverInfo {
+public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockEntity/*, IAlmanacHoverInfo*/, MenuProvider {
     private int tick;
     private float health = 100;
     private float maxHealth = 100;
@@ -127,11 +126,11 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
                 setActive(active);
 
             if (!hasHealth)
-                player.displayClientMessage(Component.translatableWithFallback("zen_beacon.failed_activation_health", "This Beacon needs to be repaired!"), true);
+                player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.zenBeaconFailedHealth, "This Beacon needs to be repaired!"), true);
             else if (isInRaid)
-                player.displayClientMessage(Component.translatableWithFallback("zen_beacon.raid_deactivation", "This Beacon is in a active raid!"), true);
+                player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.zenBeaconDeactivated, "This Beacon is in a active raid!"), true);
             else if (!isActive() && active)
-                player.displayClientMessage(Component.translatableWithFallback("zen_beacon.failed_activation", "Theres a active Beacon nearby!"), true);
+                player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.zenBeaconActivated, "Theres a active Beacon nearby!"), true);
         }
     }
 
@@ -229,10 +228,17 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
         return pos != null && level.getBlockEntity(pos) instanceof ZenBeaconBlockEntity beacon ? beacon : null;
     }
 
+//    @Override
+//    public void displayInfo(Player player, List<AlmanacText> textList) {
+//        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.status", "Active: %s", isActive())));
+//        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.health", "Health: %s", getHealth())));
+//        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.level", "Level: %s", getBeaconLevel())));
+//    }
+
+    @Override public @NotNull Component getDisplayName() { return Component.translatableWithFallback(FWIds.Inventory.zenBeacon, "Zen Beacon"); }
+
     @Override
-    public void displayInfo(Player player, List<AlmanacText> textList) {
-        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.status", "Active: %s", isActive())));
-        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.health", "Health: %s", getHealth())));
-        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.level", "Level: %s", getBeaconLevel())));
+    public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player pPlayer) {
+        return new ZenBeaconMenu(containerId, inventory, this);
     }
 }

@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.SnapdragonAnimation;
+import nokunami.floral_warfare.client.animations.entity.SnapdragonAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
@@ -162,15 +162,18 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 		neckLeaves.addOrReplaceChild("neckLeaf3", CubeListBuilder.create().texOffs(116, 82).addBox(-2.5F, -1, -1, 5, 7, 1), PartPose.offsetAndRotation(-2.5F, 2, 0, 0.3054F, -1.5708F, 0));
 
 		PartDefinition headJoint = neckBase.addOrReplaceChild("headJoint", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -8, 3, -0.48F, 0, 0));
+
 		PartDefinition head = headJoint.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-5, -6, -11, 10, 10, 11)
 				.texOffs(-11, 42).addBox(-5, 2, -11, 10, 0, 11), PartPose.offset(0, 4, 0));
+
 		head.addOrReplaceChild("rightHorn_r1", CubeListBuilder.create().texOffs(42, 6).addBox(-0.975F, -4, 0, 2, 4, 2)
 				.texOffs(42, 0).addBox(6.975F, -4, 0, 2, 4, 2), PartPose.offsetAndRotation(-4, -6, -2.25F, -0.48F, 0, 0));
 
 		PartDefinition jawWebs = head.addOrReplaceChild("jawWebs", CubeListBuilder.create(), PartPose.offset(0, 2, 1));
 		jawWebs.addOrReplaceChild("leftJawWebs", CubeListBuilder.create().texOffs(64, -8).addBox(0, -7, 0, 0, 11, 8), PartPose.offsetAndRotation(5, 0, -2, 0, 0.3491F, 0));
 		jawWebs.addOrReplaceChild("rightJawWebs", CubeListBuilder.create().texOffs(64, 3).addBox(0, -7, 0, 0, 11, 8), PartPose.offsetAndRotation(-5, 0, -2, 0, -0.3491F, 0));
-		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 21).addBox(-5, -8, -11, 10, 10, 11, new CubeDeformation(0.001F)), PartPose.offset(0, 2, 0));
+		
+		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 21).addBox(-5, -6, -11, 10, 10, 11), PartPose.ZERO);
 
 		PartDefinition jaw = head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(0, 53).addBox(-5, -2.01F, -9.01F, 10, 6, 11, new CubeDeformation(0.01F))
 				.texOffs(-11, 70).addBox(-5, 0.99F, -9.01F, 10, 0, 11), PartPose.offset(0, 2, -2));
@@ -200,9 +203,9 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		boolean flag = entity.getFallFlyingTicks() > 4;
-		if (entity.blink) browRidge.y += 1;
+		if (entity.isBlinking()) browRidge.y += 1;
 		float f = 1.5F;
 		if (flag) {
 			f = (float)entity.getDeltaMovement().lengthSqr();
@@ -214,23 +217,29 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 			head.xRot += headPitch * ((float)Math.PI / 180F);
 			neckBase.yRot += netHeadYaw * ((float)Math.PI / 180F) / 2;
 		}
-//		if (entity.walkAnimation.speed() > 0.01) {
-//			head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-//			neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-//		}
+		if (entity.walkAnimation.speed() > 0.01) {
+			head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+			neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		super.keyFramedAnim(entity, ageInTicks);
+		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, SnapdragonAnimation.spawn, ageInTicks);
-		animate(entity.idleAnim, SnapdragonAnimation.idle, ageInTicks);
-//		animate(entity.leafAnim, SnapdragonAnimation.leafIdle, ageInTicks);
+		animate(entity.idleAnim, SnapdragonAnimation.idle, ageInTicks, i);
+//		animate(entity.leafAnim, SnapdragonAnimation.leafIdle, ageInTicks, i);
 		animate(entity.sitAnim, SnapdragonAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, SnapdragonAnimation.unsit, ageInTicks);
 		animate(entity.dyingAnim, SnapdragonAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, SnapdragonAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, SnapdragonAnimation.breath, ageInTicks);
+		animate(entity.actionAnim1, SnapdragonAnimation.breath, ageInTicks, i);
 	}
 
 	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();
@@ -241,8 +250,8 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 
 		walkAnim(entity, properties);
 	}
-
-	void walkAnim(T entity, FWModelProperties properties) {
+	
+	protected void walkAnim(T entity, FWModelProperties properties) {
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();
@@ -256,7 +265,6 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 		float fallX = (float) (fall * Math.toRadians(30));
 
 		float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
-		leafSwing /= 2;
 
 		float s1 = Mth.cos(leafSwing) * lfsm;
 		float s11 = Math.min(0, s1);
@@ -268,33 +276,12 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 		float s2p = Mth.sin(leafSwing + Mth.PI) * lfsm;
 		float s21p = Math.min(0, s2p);
 
-		float l1 = (s11 * 2) + (s11p * -0.5F);
-		float r1 = (s11p * 2) + (s11 * -0.5F);
 		stemBase.y += -lfsm * 2;
-
-//		leaf1.offsetRotation(new Vector3f(-l1 + fallX, s11 / 2, s11 * 2));
-//		leaf2.offsetRotation(new Vector3f(-r1 + fallX, -s11p / 2, -s11p * 2));
-//		leaf3.offsetRotation(new Vector3f(-l1 + fallX, -s11p / 2, s11 * 2));
-//		leaf4.offsetRotation(new Vector3f(-r1 + fallX, s11p / 2, -s11p * 2));
-        leaf1.offsetRotation(new Vector3f(s1, s2p, s1p));
-        leaf2.offsetRotation(new Vector3f(s1p, s2p, s1p));
-		leaf3.offsetRotation(new Vector3f(Mth.sin(leafSwing * 2) * lfsm * 0.75F, -s21 + s21p, 0));
-
-		float brsm = Math.min(0.5F, 3 * bodyRotAmount);
-
-		float b1 = Mth.cos(bodyRot) * brsm;
-		float b11 = Math.min(0, b1);
-		float b1p = Mth.cos(bodyRot + Mth.PI) * brsm;
-		float b11p = Math.min(0, b1p);
-
-		float b2 = Mth.sin(bodyRot) * brsm;
-		float b21 = Math.min(0, b2);
-		float b2p = Mth.sin(bodyRot + Mth.PI) * brsm;
-		float b21p = Math.min(0, b2p);
-//        leaf1.offsetRotation(new Vector3f(b1, b2p / 2, b1p));
-//        leaf2.offsetRotation(new Vector3f(b1p, b2p / 2, b1p));
-//        leaf3.offsetRotation(new Vector3f(b1, b2p / 2, b1p));
-//        leaf4.offsetRotation(new Vector3f(b1p, b2p / 2, b1p));
+		stemBase.zRot += s2 * 0.15F;
+		leaf1.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
+		leaf2.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
+		leaf3.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
+		leaf4.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
 	}
 
 	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }

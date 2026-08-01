@@ -1,43 +1,53 @@
 package nokunami.floral_warfare.common.entity.plants.basic.reinforce;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.util.EffectUtil;
 import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.HealerType;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal1;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.NearestSupportGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEffects;
+import nokunami.floral_warfare.common.tag.FWEffectTags;
+import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.*;
-import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.*;
 
 public class Curendula extends AbstractSupportPlant {
-    private final Predicate<LivingEntity> VALID_FOR_EFFECT = entity -> validEffectTarget(entity, MobEffectCategory.HARMFUL) && !entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get());
+    protected static final EntityDataAccessor<ItemStack> POTION_STACK = SynchedEntityData.defineId(Curendula.class, EntityDataSerializers.ITEM_STACK);
+    protected static final EntityDataAccessor<Boolean> INVERT = SynchedEntityData.defineId(Curendula.class, EntityDataSerializers.BOOLEAN);
+    private final Predicate<LivingEntity> VALID_FOR_EFFECT = entity -> (validEffectTarget(entity, MobEffectCategory.HARMFUL) || isValidForCure(entity, FWEffectTags.CURENDULA_ALWAYS_CURE))
+            && !entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get());
 
     public Curendula(EntityType<? extends AbstractSupportPlant> type, Level level) { super(type, level); }
 
@@ -60,6 +70,39 @@ public class Curendula extends AbstractSupportPlant {
     }
 
     @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(POTION_STACK, ItemStack.EMPTY);
+        entityData.define(INVERT, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Invert", invertCondition());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setInvert(tag.getBoolean("Invert"));
+    }
+
+    public ItemStack getPotionStack() { return entityData.get(POTION_STACK); }
+    public void setPotionStack(ItemStack stack) { entityData.set(POTION_STACK, stack); }
+
+    public boolean invertCondition() { return entityData.get(INVERT); }
+    public void setInvert(boolean invert) { entityData.set(INVERT, invert); }
+
+//    public boolean shouldAffect(LivingEntity entity) {
+//        List<MobEffectInstance> mobEffects = PotionUtils.getMobEffects(getPotionStack());
+//        if (!mobEffects.isEmpty()) {
+//
+//        }
+//        return getPotionStack().isEmpty();
+//    }
+
+    @Override
     public void supportGoals() {
         super.supportGoals();
         goalSelector.addGoal(0, new PlantSupportGoal1<>(this));
@@ -69,7 +112,7 @@ public class Curendula extends AbstractSupportPlant {
     public void targetingGoals() {
         targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
                 .setTargetType(LivingEntity.class)
-                .setPredicate(entity -> {
+                .setSelectorPredicate(entity -> {
                     boolean swoonedPlant = entity instanceof AbstractPlant plant && !plant.isPlantAlive();
                     return getSupportState() && VALID_FOR_EFFECT.test(entity) || swoonedPlant;
                 })
@@ -82,9 +125,6 @@ public class Curendula extends AbstractSupportPlant {
                 })
                 .setHorizontalRange(8)
         ));
-//        targetSelector.addGoal(0, new NearestSupportGoal<>(this, BasePlant.class, true, MobUtil::validReviveTarget));
-//        targetSelector.addGoal(1, new NearestSupportGoal<>(this, LivingEntity.class, true, (e) -> MobUtil.validEffectTarget(e, MobEffectCategory.HARMFUL) && !(MobUtil.isValidAttackTarget(this, e) || MobUtil.isTargetingFriendly(e))));
-//        targetSelector.addGoal(2, new NearestSupportGoal<>(this, BasePlant.class, true, MobUtil::validHealTarget));
     }
 
     @Override
@@ -93,16 +133,22 @@ public class Curendula extends AbstractSupportPlant {
         super.syncedActions(id);
     }
 
-    @Override
-    public void aiStep() {
-        super.aiStep();
+//    @Override
+//    public void aiStep() {
+//        super.aiStep();
 //        if (getSupportTarget() != null) addEffect(new MobEffectInstance(MobEffects.GLOWING, 10));
+//    }
+
+    public boolean isValidForCure(Entity target, TagKey<MobEffect> effectTagKey) {
+        return target instanceof LivingEntity living
+                && living.getActiveEffects().stream().anyMatch(e -> EffectUtil.is(e.getEffect(), effectTagKey))
+                && !(living instanceof Enemy);
     }
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        tamedHealthStat(this, 20, 30);
-        tamedStat(this, Attributes.ATTACK_DAMAGE, 3, 4);
+        tamedHealthStat(this, 30);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 4);
     }
 
     @Override

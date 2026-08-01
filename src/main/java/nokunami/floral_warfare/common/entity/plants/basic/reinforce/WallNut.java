@@ -8,16 +8,18 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.FWParticleUtil;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class WallNut extends AbstractWallPlant {
     private static final EntityDataAccessor<Boolean> IS_BEING_PUSHED = SynchedEntityData.defineId(WallNut.class, EntityDataSerializers.BOOLEAN);
@@ -40,6 +42,10 @@ public class WallNut extends AbstractWallPlant {
 
             @Override protected boolean resetXRotOnTick() { return false; }
         };
+    }
+
+    @Override public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+        return isBaby() ? EntityDimensions.scalable(0.5F, 0.625F) : super.getDimensions(pose);
     }
 
     @Override
@@ -141,7 +147,9 @@ public class WallNut extends AbstractWallPlant {
 
     @Override
     public PlantProperties plantProperties() {
-        return super.plantProperties()
-                .packet(PlantSunCost.wallNut, PacketCooldown.wallNut);
+        return new PlantProperties()
+//                .packet(PlantSunCost.wallNut, PacketCooldown.wallNut)
+                .setWithConfig(plantPropertiesConfig().wallNut)
+                ;
     }
 }

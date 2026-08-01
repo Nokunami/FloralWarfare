@@ -5,9 +5,10 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+import nokunami.floral_warfare.FloralWarfare;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, FWID);
@@ -21,6 +22,7 @@ public class FWSounds {
     public static final RegistryObject<SoundEvent> GENERIC_SPLAT = entitySound("generic_splat");
     public static final RegistryObject<SoundEvent> PEA_SPLAT = entitySound("pea_splat");
     public static final RegistryObject<SoundEvent> PEA_SPLAT_FREEZE = entitySound("pea_splat_freeze");
+    public static final RegistryObject<SoundEvent> COLLECT_SUN_OLD = entitySound("collect_sun_old");
     public static final RegistryObject<SoundEvent> COLLECT_SUN = entitySound("collect_sun");
     public static final RegistryObject<SoundEvent> THROW = entitySound("throw");
     public static final RegistryObject<SoundEvent> PRODUCE_SUN = entitySound("produce_sun");
@@ -83,7 +85,7 @@ public class FWSounds {
     }
 
     private static RegistryObject<SoundEvent> register(String id, String name, float range) {
-        return SOUNDS.register(id, () -> SoundEvent.createFixedRangeEvent(id(name), range));
+        return SOUNDS.register(id, () -> SoundEvent.createFixedRangeEvent(FloralWarfare.fwId(name), range));
     }
 
     public static void register(IEventBus eventBus) {

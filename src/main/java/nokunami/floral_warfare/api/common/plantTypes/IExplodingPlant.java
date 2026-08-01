@@ -1,9 +1,9 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
 import nokunami.floral_warfare.api.common.IHaveCooldown;
-import nokunami.floral_warfare.api.common.IPlantAction;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
 
-public interface IExplodingPlant extends IPlantAction, IHaveCooldown {
+public interface IExplodingPlant extends IFWAction, IHaveCooldown {
 
     boolean isPrimed();
     void setPrimed(boolean primed);

@@ -19,7 +19,7 @@ public class TestElectricChainItem extends Item {
         var player = context.getPlayer();
 
         if (player != null) {
-            var particle = new ElectricChainParticleOption(pos, 80);
+            var particle = new ElectricChainParticleOption(pos, level.random.nextInt(), 4, 120);
             level.addParticle(particle, player.getX(), player.getEyeY(), player.getZ(), 0.0D, 0.0D, 0.0D);
             var source = player.position();
             Vec3 direction = pos.subtract(source);
@@ -28,7 +28,6 @@ public class TestElectricChainItem extends Item {
 
             for (double i = 0; i <= distance; i++) {
                 Vec3 pos1 = source.add(unitVector.scale(i));
-                // Use addParticle or addAlwaysVisibleParticle if you want it seen from far away
                 level.addAlwaysVisibleParticle(ParticleTypes.FLAME, pos1.x, pos1.y, pos1.z, 0.0, 0.0, 0.0);
             }
         }

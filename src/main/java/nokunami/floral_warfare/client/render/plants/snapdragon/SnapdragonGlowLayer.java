@@ -6,14 +6,9 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.MathFunc;
-import nokunami.floral_warfare.client.model.plants.basic.CurendulaModel;
 import nokunami.floral_warfare.client.model.plants.basic.SnapdragonModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
-import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.client.render.FWTextureUtils.plant;

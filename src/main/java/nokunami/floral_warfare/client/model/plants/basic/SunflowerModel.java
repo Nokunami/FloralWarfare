@@ -9,9 +9,10 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.api.ActionState;
 import nokunami.floral_warfare.api.client.ICustomHeadedModel;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
-import nokunami.floral_warfare.client.animations.SunflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.SunflowerAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -79,8 +80,7 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
 	}
 
     @Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         boolean flag = entity.getFallFlyingTicks() > 4;
         float f = 1.5F;
         if (flag) {
@@ -88,35 +88,40 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
             f /= 0.25F;
             f *= f * f;
         }
-        float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
-        float i = (float) (entity.getActionSpeed() * speed);
-
         if (entity.canPerformActions() || !(entity.getActTick() < entity.getStartAnimDelay())) {
-            float pitch = headPitch * ((float) Math.PI / 180F);
-            neckBase.yRot = netHeadYaw * ((float)Math.PI / 180F);
+            float pitch = headPitch * Mth.DEG_TO_RAD;
+            neckBase.yRot = netHeadYaw * Mth.DEG_TO_RAD;
             if (headPitch < 0)
                 neckBase.xRot = (float) (pitch - (pitch * 0.1));
         }
         if (entity.walkAnimation.speed() > 0.01) {
             neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
         }
-        animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks, i);
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        super.keyFramedAnim(entity, ageInTicks);
+        float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
+        float i = (float) (entity.getActionSpeed() * speed);
+        animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks);
         animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, i);
         animate(entity.idleAnim, SunflowerAnimation.idlePetals, ageInTicks, i);
         animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
         animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, SunflowerAnimation.revive, ageInTicks);
-        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, i);
-        animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, i);
-        animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, i);
+        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks);
+        animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
+
     }
 
     @Override public @NotNull ModelPart getHead() { return head; }
 
     @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        super.extraAnim(entity, properties);
+    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+        super.extraAnim(entity, properties, invert);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();
@@ -126,7 +131,7 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
         float fall = properties.fall();
 
 //        idleAnim(entity, properties);
-        walkAnim(entity, properties);
+        walkAnim(entity, properties, false);
     }
 
     void idleAnim(T entity, FWModelProperties properties) {
@@ -191,7 +196,7 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
 //        stem.zRot += 0.25F * (c1pi + c12p);
     }
 
-    public void walkAnim(T entity, FWModelProperties properties) {
+    public void walkAnim(T entity, FWModelProperties properties, boolean invert) {
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();
@@ -264,8 +269,10 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
     @Override
     public void blink(T entity, float partialTick) {
         if (!entity.isPlantSleeping()) {
-            super.blink(entity, partialTick);
+//            super.blink(entity, partialTick);
+            blinkParts().forEach(p -> p.visible = entity.isBlinking() || !entity.isPlantAlive() || entity.getActionState().is(ActionState.PRE_ACTION) );
             headAlt.visible = entity.getActTick() <= entity.getPostAnimDelay() && entity.isAct() || entity.hasPlantPose(PlantPose.SPAWN);
+//            headAlt.visible = entity.isAct() || entity.hasPlantPose(PlantPose.SPAWN);
         } else {
             headBlink.visible = true;
             headAlt.visible = false;

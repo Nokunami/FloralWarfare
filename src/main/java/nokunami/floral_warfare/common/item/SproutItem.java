@@ -7,7 +7,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
@@ -15,9 +14,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
-import nokunami.floral_warfare.common.entity.FWItemEntity;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
-import nokunami.floral_warfare.common.inventory.tooltip.SeedPacketTooltip;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,7 +53,7 @@ public class SproutItem extends SeedPacketItem {
     }
 
     @Override
-    public @NotNull Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+    public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack stack) {
         return Optional.empty();
 //        getType()
 //        return getPlantId(stack) != null ? Optional.of(new SeedPacketTooltip(getType(stack.getOrCreateTag()), stack)) : Optional.empty();

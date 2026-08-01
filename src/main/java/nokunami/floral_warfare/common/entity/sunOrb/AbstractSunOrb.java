@@ -12,12 +12,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import nokunami.floral_warfare.api.common.IPlantConsumable;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
@@ -29,6 +28,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     protected static final EntityDataAccessor<Integer> COUNT = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> MERGE = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> CAN_MERGE = SynchedEntityData.defineId(AbstractSunOrb.class, EntityDataSerializers.BOOLEAN);
     protected static final int LIFETIME = 200;
     protected static final int TIMEOUT_LIMIT = 200;
     protected static final int ENTITY_SCAN_PERIOD = 20;
@@ -46,7 +46,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     public void launchSun(Entity entity, boolean randomY) {
         if (randomY || entity == null) setYRot((float)(random.nextDouble() * 360));
         else setYRot(entity.getYRot());
-        setDeltaMovement((random.nextDouble() * 0.2 - 0.1) * 2, /*random.nextDouble() * 0.4 * 2*/ 0.5, (random.nextDouble() * 0.2 - 0.1) * 2);
+        setDeltaMovement((random.nextDouble() * 0.2 - 0.1) * 2, /*random.nextDouble() * 0.4 * 2*/ 0.15, (random.nextDouble() * 0.2 - 0.1) * 2);
     }
 
     public void setOrbProperties(Entity entity, Vec3 vec3, int i) {
@@ -61,6 +61,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         entityData.define(COUNT, 1);
         entityData.define(MERGE, -1);
         entityData.define(OWNER, -1);
+        entityData.define(CAN_MERGE, true);
     }
 
     @Override
@@ -76,6 +77,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         tag.putInt("SunCount", getCount());
         tag.putInt("Owner", getOwnerId());
         tag.putInt("MergeEntityId", getMergeId());
+        tag.putBoolean("CanMerge", canMergeWithOther());
     }
 
     @Override
@@ -85,13 +87,14 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         setCount(tag.getInt("SunCount"));
         setOwnerId(tag.getInt("Owner"));
         setMergeId(tag.getInt("MergeEntityId"));
+        setMergeWithOther(tag.getBoolean("CanMerge"));
     }
 
     public int getCount() { return entityData.get(COUNT); }
     public void setCount(int i) { entityData.set(COUNT, Math.max(i, 1)); }
     public void setRawCount(int i) { entityData.set(COUNT, i); }
     public void decrement(LivingEntity entity) {
-        entity.take(this, getCount());
+        entity.take(this, 1);
         setRawCount(getCount() - 1);
         if (getCount() == 0) discard();
     }
@@ -104,6 +107,9 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     public void setOwnerId(int i) { entityData.set(OWNER, i); }
     public Entity getOwner() { return level().getEntity(getOwnerId()); }
     public void setOwner(Entity entity) { if (entity != null) setOwnerId(entity.getId()); }
+
+    public boolean canMergeWithOther() { return entityData.get(CAN_MERGE); }
+    public void setMergeWithOther(boolean i) { entityData.set(CAN_MERGE, i); }
 
     // ----- [ ENTITY LOGIC ]
 
@@ -119,7 +125,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         movementPhysics();
         if (tickCount % ENTITY_SCAN_PERIOD == 1) {
             scanForEntities();
-            scanForMerge();
+            if (canMergeWithOther()) scanForMerge();
         }
         if (followingEntity != null && (followingEntity.isSpectator() || !followingEntity.isAlive())) followingEntity = null;
         despawnTick();
@@ -156,19 +162,19 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         return distanceTo(orb) > MERGE_DISTANCE && canMerge(orb) && canMerge(orb, 0, orb.getCount());
     }
 
-    protected boolean tryMergeToExisting(ServerLevel level, Vec3 pos, int amount) {
-        AABB aabb = AABB.ofSize(pos, 1, 1, 1);
-        int i = level.getRandom().nextInt(40);
-        List<AbstractSunOrb> list = level.getEntities(EntityTypeTest.forClass(AbstractSunOrb.class), aabb, (orb) -> canMerge(orb, i, amount));
-        if (!list.isEmpty()) {
-            AbstractSunOrb orb = list.get(0);
-            orb.setCount(orb.getCount() + 1);
-            orb.age = 0;
-            return true;
-        } else {
-            return false;
-        }
-    }
+//    protected boolean tryMergeToExisting(ServerLevel level, Vec3 pos, int amount) {
+//        AABB aabb = AABB.ofSize(pos, 1, 1, 1);
+//        int i = level.getRandom().nextInt(40);
+//        List<AbstractSunOrb> list = level.getEntities(EntityTypeTest.forClass(AbstractSunOrb.class), aabb, (orb) -> canMerge(orb, i, amount));
+//        if (!list.isEmpty()) {
+//            AbstractSunOrb orb = list.get(0);
+//            orb.setCount(orb.getCount() + 1);
+//            orb.age = 0;
+//            return true;
+//        } else {
+//            return false;
+//        }
+//    }
 
     protected void merge(AbstractSunOrb orb) {
         setCount(getCount() + orb.getCount());
@@ -181,7 +187,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
         xo = getX();
         yo = getY();
         zo = getZ();
-        setDeltaMovement(getDeltaMovement().add(0.0D, -0.03D, 0.0D));
+        setDeltaMovement(getDeltaMovement().add(0.0D, -0.003D, 0.0D));
 
         if (!level().noCollision(getBoundingBox())) {
             moveTowardsClosestSpace(getX(), (getBoundingBox().minY + getBoundingBox().maxY) / 2.0D, getZ());
@@ -256,4 +262,6 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
         return NetworkHooks.getEntitySpawningPacket(this);
     }
+
+    public AbstractSunOrb setupOrb(Entity summoner, Vec3 pos, int count) { return this; }
 }

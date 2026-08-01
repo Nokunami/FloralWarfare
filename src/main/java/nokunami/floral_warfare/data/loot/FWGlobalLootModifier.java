@@ -4,9 +4,7 @@ import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
@@ -15,6 +13,7 @@ import net.minecraftforge.common.data.GlobalLootModifierProvider;
 import net.minecraftforge.common.loot.LootTableIdCondition;
 import nokunami.floral_warfare.common.registries.FWItems;
 
+import java.util.Locale;
 import java.util.function.Supplier;
 
 public class FWGlobalLootModifier extends GlobalLootModifierProvider {
@@ -25,6 +24,8 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
 
     @Override
     protected void start() {
+        village();
+        villageGardening();
         abandonedMineshaft();
         ancientCity();
         ancientCityIceBox();
@@ -46,6 +47,56 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
 //        randomFarm("sproutential_netherwart_harvest", Items.SHEARS, Blocks.NETHER_WART, 2, Items.NETHER_WART, FWItems.SPROUTENTIAL.get());
     }
 
+    void village() {
+        String plains = "village_plains_house";
+        randomChance(plains, "peashooter", 0.5F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        randomChance(plains, "sunflower", 0.5F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        randomChance(plains, "wall_nut", 0.5F, FWItems.PlantSeedPackets.WALL_NUT_SEED_PACKET);
+        randomChance(plains, "potato_mine", 0.5F, FWItems.PlantSeedPackets.WALL_NUT_SEED_PACKET);
+
+        String desert = "village_desert_house";
+        randomChance(desert, "peashooter", 0.5F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        randomChance(desert, "repeater", 0.25F, FWItems.PlantSeedPackets.REPEATER_SEED_PACKET);
+        randomChance(desert, "sunflower", 0.4F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        randomChance(desert, "twin_sunflower", 0.15F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        randomChance(desert, "wall_nut", 0.35F, FWItems.PlantSeedPackets.WALL_NUT_SEED_PACKET);
+        randomChance(desert, "cabbage_pult", 0.4F, FWItems.PlantSeedPackets.CABBAGE_PULT_SEED_PACKET);
+
+        String savana = "village_savana_house";
+        randomChance(savana, "peashooter", 0.5F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        randomChance(savana, "repeater", 0.25F, FWItems.PlantSeedPackets.REPEATER_SEED_PACKET);
+        randomChance(savana, "sunflower", 0.5F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        randomChance(savana, "melon_pult", 0.25F, FWItems.PlantSeedPackets.MELON_PULT_SEED_PACKET);
+        randomChance(savana, "tall_nut", 0.3F, FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
+
+        String snowy = "village_swony_house";
+        randomChance(snowy, "peashooter", 0.5F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        randomChance(snowy, "repeater", 0.25F, FWItems.PlantSeedPackets.REPEATER_SEED_PACKET);
+        randomChance(snowy, "sunflower", 0.5F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        randomChance(snowy, "melon_pult", 0.25F, FWItems.PlantSeedPackets.MELON_PULT_SEED_PACKET);
+
+        String taiga = "village_taiga_house";
+        randomChance(taiga, "peashooter", 0.5F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        randomChance(taiga, "repeater", 0.25F, FWItems.PlantSeedPackets.REPEATER_SEED_PACKET);
+        randomChance(taiga, "sunflower", 0.5F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        randomChance(taiga, "kernel_pult", 0.45F, FWItems.PlantSeedPackets.KERNEL_PULT_SEED_PACKET);
+        randomChance(taiga, "tall_nut", 0.3F, FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
+    }
+
+    void villageGardening() {
+        randomChance("village_desert_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village_plains_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village_savana_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village_snowy_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village_taiga_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+
+        randomChance("village_desert_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village_plains_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village_savana_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village_snowy_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village_taiga_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+    }
+
     void abandonedMineshaft() {
         String id = "abandoned_mineshaft";
         sproutLootPool(id, 0.7F, 0.5F, 0.5F, 0.6F, 0.3F);
@@ -53,6 +104,7 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
         randomChance(id, "sunflower", 0.4F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
         randomChance(id, "puff_shroom", 0.5F, FWItems.PlantSeedPackets.PUFF_SHROOM_SEED_PACKET);
         randomChance(id, "sun_shroom", 0.5F, FWItems.PlantSeedPackets.SUN_SHROOM_SEED_PACKET);
+        randomChance(id, "tall_nut", 0.5F, FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
     }
     void ancientCity() {
         String id = "ancient_city";
@@ -70,6 +122,11 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
         randomChance(id, "fire_pea", 0.18F, FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET);
         randomChance(id, "plantern", 0.18F, FWItems.PlantSeedPackets.PLANTERN_SEED_PACKET);
         randomChance(id, "solar_pea", 0.18F, FWItems.PlantSeedPackets.SOLAR_PEA_SEED_PACKET);
+        randomChance(id, "twin_sunflower", 0.18F, FWItems.PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
+        randomChance(id, "winter_melon", 0.18F, FWItems.PlantSeedPackets.WINTER_MELON_SEED_PACKET);
+        randomChance(id, "cold_snapdragon", 0.18F, FWItems.PlantSeedPackets.COLD_SNAPDRAGON_SEED_PACKET);
+        seedPacketInChest(id, 0.18F, FWItems.PlantSeedPackets.GLOOM_SHROOM_SEED_PACKET);
+        randomChance(id, "golden_watering_can", 0.2F, FWItems.GOLDEN_WATERING_CAN);
     }
     void ancientCityIceBox() {
         String id = "ancient_city_ice_box";
@@ -142,8 +199,10 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
         sproutLootPool(id, 0.6F, 0.6F, 0.6F, 0, 0.3F);
         randomChance(id, "sun", 0.9F, FWItems.SUN);
         randomChance(id, "radian_sun", 0.15F, FWItems.RADIANT_SUN);
-        randomChance(id, "peashooter", 0.6F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
-        randomChance(id, "sunflower", 0.6F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+//        randomChance(id, "peashooter", 0.6F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+//        randomChance(id, "sunflower", 0.6F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        seedPacketInChest(id, 0.6F, FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        seedPacketInChest(id, 0.6F, FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
     }
 
     void sproutLootPool(String id, float sproutChance, float peaSproutChance, float sunSproutChance, float shroomSproutChance, float latentSproutChance) {
@@ -162,6 +221,9 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
 //            randomChance(suffix, id, "_latent_sprout", latentSproutChance, FWItems.LATENT_SPROUT);
     }
 
+    void seedPacketInChest(String id, float chance, Supplier<Item> item) {
+        randomChance(id, item.get().toString().toLowerCase(Locale.ROOT), chance, item);
+    }
     void randomChance(String id, String lootName, float chance, Supplier<Item> item) {
         randomChance("chests", id, lootName, chance, item);
     }

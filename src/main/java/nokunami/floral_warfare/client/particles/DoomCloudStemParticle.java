@@ -53,10 +53,12 @@ public class DoomCloudStemParticle extends DoomCloudRingParticle {
     public void render(@NotNull VertexConsumer consumer, @NotNull Camera camera, float partialTick) {
 //        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.mul(Axis.XP.rotationDegrees(0).rotationY((float) Math.toRadians(45))));
 //        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.mul(Axis.XP.rotationDegrees(180).rotationY((float) Math.toRadians(45))));
-        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(45), 0, 0));
-        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(45), (float) Math.toRadians(180), 0));
-        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(-45), 0, 0));
-        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(-45), (float) Math.toRadians(180), 0));
+
+//        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(45), 0, 0));
+//        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(45), (float) Math.toRadians(180), 0));
+//        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(-45), 0, 0));
+//        renderRotatedParticle1(consumer, camera, partialTick, (q) -> q.rotationYXZ((float) Math.toRadians(-45), (float) Math.toRadians(180), 0));
+        renderRotatedParticle1(consumer, camera, partialTick, (q) -> {});
     }
 
     private void renderRotatedParticle1(VertexConsumer consumer, Camera camera, float partialTick, Consumer<Quaternionf> quaternion) {
@@ -66,6 +68,7 @@ public class DoomCloudStemParticle extends DoomCloudRingParticle {
         float f2 = (float)(Mth.lerp(partialTick, zo, z) - vec3.z());
         Quaternionf quaternionf = (new Quaternionf()).setAngleAxis(0, ROTATION_VECTOR.x(), ROTATION_VECTOR.y(), ROTATION_VECTOR.z());
         quaternion.accept(quaternionf);
+        quaternionf.rotateY(camera.getYRot() * -Mth.DEG_TO_RAD);
 
         Vector3f[] avector3f = new Vector3f[]{new Vector3f(-1, -1, 0), new Vector3f(-1, 1, 0), new Vector3f(1, 1, 0), new Vector3f(1, -1, 0)};
         float f3 = getQuadSize(partialTick);

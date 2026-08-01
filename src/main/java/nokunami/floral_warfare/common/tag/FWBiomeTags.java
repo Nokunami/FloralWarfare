@@ -5,7 +5,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWBiomeTags {
 
@@ -14,5 +14,5 @@ public class FWBiomeTags {
 
     static TagKey<Biome> FWBiome(String path) { return baseBiomeTag(FWID, path); }
 
-    static TagKey<Biome> baseBiomeTag(String id, String path) { return TagKey.create(Registries.BIOME, id(id, path)); }
+    static TagKey<Biome> baseBiomeTag(String id, String path) { return TagKey.create(Registries.BIOME, fwId(id, path)); }
 }

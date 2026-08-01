@@ -43,9 +43,6 @@ public class ScatterTail extends AbstractRangedPlant {
 
     @Override
     public void attackingGoals() {
-//        goalSelector.addGoal(0, new PlantRangedAttackGoal<>(this, false, 90, true, getFollowRange(), getFollowRange()));
-//        goalSelector.addGoal(0, new PlantAttackGoal<>(this, new PlantAttackGoal.GoalInfo()
-//                .aim(false, 180, false).range(getFollowRange())));
         goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
     }
 

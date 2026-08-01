@@ -10,8 +10,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabySunShroomAnimation;
-import nokunami.floral_warfare.client.animations.SunShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabySunShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.SunShroomAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.SunShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
@@ -46,18 +46,7 @@ public class BabySunShroomModel<T extends SunShroom> extends SunShroomModel<T> {
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		if (entity.canPerformActions()) {
-			if (entity.isGrown()) {
-				capBig.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
-				boneBig.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-				boneBig.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
-			} else {
-				capSmall.xRot += headPitch * ((float) Math.PI / 180F) * 0.15F;
-				boneSmall.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-				boneSmall.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
-			}
-		}
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		int i = (int) entity.getActionSpeed();
 		animate(entity.spawnAnim, BabySunShroomAnimation.spawn, ageInTicks, i);
 		animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, (!entity.isGrown() ? 1.67F : 1) * i);

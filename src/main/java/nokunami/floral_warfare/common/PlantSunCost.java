@@ -84,4 +84,8 @@ public class PlantSunCost {
     public static final int solarPea = 30;
 
     public static final int darkFlower = 34;
+
+    public static final int lightningReed = 10;
+
+    public static final int coldSnapdragon = 30;
 }

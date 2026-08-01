@@ -7,8 +7,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.FloralWarfare.fwId;
+
 public class PacketedPlantTrigger extends SimpleCriterionTrigger<PacketedPlantTrigger.TriggerInstance> {
-    static final ResourceLocation ID = new ResourceLocation("packeted_plant");
+    static final ResourceLocation ID = fwId("packeted_plant");
 
     public @NotNull ResourceLocation getId() {
         return ID;

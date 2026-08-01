@@ -8,9 +8,9 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.BabyCurendulaAnimation;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
-import nokunami.floral_warfare.client.animations.CurendulaAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabyCurendulaAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.CurendulaAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.CurendulaModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
@@ -86,39 +86,18 @@ public class BabyCurendulaModel<T extends Curendula> extends CurendulaModel<T> {
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		boolean flag = entity.getFallFlyingTicks() > 4;
-		float f = 1.5F;
-		if (flag) {
-			f = (float)entity.getDeltaMovement().lengthSqr();
-			f /= 0.25F;
-			f *= f * f;
-		}
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		super.keyFramedAnim(entity, ageInTicks);
 		float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
-
-		if (entity.canPerformActions() || !(entity.getActTick() < entity.getStartAnimDelay())) {
-			float pitch = headPitch * ((float) Math.PI / 180F);
-			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-			if (headPitch < 0) {
-				head.xRot = (float) (pitch - (pitch * 0.1));
-			}
-			stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-			if (headPitch > 0) {
-				stem.xRot = -0.1745F + (float) (pitch - (pitch * 0.1));
-			}
-		}
-		if (entity.walkAnimation.speed() > 0.01) {
-			stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-			head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-		}
-		animate(entity.spawnAnim, CurendulaAnimation.spawn, ageInTicks, speed);
-		animate(entity.idleAnim, CurendulaAnimation.idle, ageInTicks, speed);
+		float i = (float) (entity.getActionSpeed() * speed);
+		animate(entity.spawnAnim, CurendulaAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, CurendulaAnimation.idle, ageInTicks, i);
 		if (!entity.walkAnimation.isMoving())
-			animate(entity.leafAnim, CurendulaAnimation.leafIdle, ageInTicks, speed);
+			animate(entity.leafAnim, CurendulaAnimation.leafIdle, ageInTicks, i);
 		animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
 		animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
 		animate(entity.dyingAnim, BabyCurendulaAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyCurendulaAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, CurendulaAnimation.heal, ageInTicks, speed);
+		animate(entity.actionAnim1, CurendulaAnimation.heal, ageInTicks, i);
 	}
 }

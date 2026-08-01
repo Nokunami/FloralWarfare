@@ -2,22 +2,22 @@ package nokunami.floral_warfare.api.common;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
 
 public interface Packetable {
 
-    void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby);
+    void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby);
 
     void loadFromPacketTag(CompoundTag tag);
-
-//    ItemStack getPacketItemStack();
 
     default SoundEvent getPickupSound() {
         return FWSounds.SHOVELING.get();
@@ -26,15 +26,15 @@ public interface Packetable {
     int getSunCost();
     int getPacketCooldown();
 
-    static void saveDefaultDataToPacketTag(AbstractPlant plant, ItemStack packet) {
+    static void saveDefaultDataToPacketTag(AbstractPlant plant, ItemStack packet, CompoundTag tag) {
         boolean isTamed = plant.isTamed();
         boolean isBaby = plant.isPlantBaby();
         boolean isUpgrade = plant instanceof IUpgradePlant;
-        CompoundTag tag = packet.getOrCreateTag();
+//        CompoundTag tag = packet.getOrCreateTag();
         if (isTamed || isBaby || isUpgrade) tag.putBoolean("ModifiedPacket", true);
         //Defaults
         if (isTamed) {
-            if (plant.hasCustomName()) packet.setHoverName(plant.getCustomName());
+            if (plant.hasCustomName() && packet != null) packet.setHoverName(plant.getCustomName());
             if (plant.isNoAi()) tag.putBoolean("NoAI", plant.isNoAi());
             if (plant.isSilent()) tag.putBoolean("Silent", plant.isSilent());
             if (plant.isNoGravity()) tag.putBoolean("NoGravity", plant.isNoGravity());

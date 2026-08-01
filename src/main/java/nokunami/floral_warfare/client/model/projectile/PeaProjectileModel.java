@@ -23,7 +23,8 @@ public class PeaProjectileModel<T extends PeaProjectile> extends EntityModel<T> 
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		partdefinition.addOrReplaceChild("bone", CubeListBuilder.create().texOffs(0, 0).addBox(-2, -2, -2, 4, 4, 4)
+		partdefinition.addOrReplaceChild("bone", CubeListBuilder.create()
+				.texOffs(0, 0).addBox(-2, -2, -2, 4, 4, 4)
 				.texOffs(0, 8).addBox(-2, -2, -2, 4, 4, 4, new CubeDeformation(0.25F)), PartPose.ZERO);
 
 		return meshdefinition;

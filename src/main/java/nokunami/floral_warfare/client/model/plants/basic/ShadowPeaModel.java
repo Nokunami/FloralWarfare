@@ -9,19 +9,26 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
+import nokunami.floral_warfare.client.animations.entity.ShadowPeaAnimation;
+import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3f;
 
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel<T> {
 	private final ModelPart shadowLeaf;
+	private final ModelPart shadow;
 
 	public ShadowPeaModel(ModelPart root) {
 		super(root);
 		shadowLeaf = backLeaf.getChild("shadowLeaf");
+		shadow = bone.getChild("shadow");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -37,31 +44,27 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 		PartDefinition head = getPart(partdefinition).head();
 
 		PartDefinition backLeaf = getPart(partdefinition).backLeaf();
-		backLeaf.addOrReplaceChild("shadowLeaf", CubeListBuilder.create().texOffs(0, 34).addBox(-3, -8, 0, 6, 8, 0), PartPose.offsetAndRotation(0, -3, 4, -0.2182F, 0, 0));
-
-		PartDefinition shadowLeaf = backLeaf.addOrReplaceChild("shadowLeaf", CubeListBuilder.create().texOffs(0, 34).addBox(-3, -8, 0, 6, 8, 0), PartPose.offsetAndRotation(0, -3, 4, -0.2182F, 0, 0));
-		shadowLeaf.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(0, 34).mirror().addBox(-3, -8, 0, 6, 8, 0).mirror(false), PartPose.offsetAndRotation(0, 0, 0, 0, 3.1416F, 0));
+		backLeaf.addOrReplaceChild("shadowLeaf", CubeListBuilder.create().texOffs(0, 34).addBox(-3, -8, -3, 6, 8, 3, new CubeDeformation(-0.1F)), PartPose.offsetAndRotation(0, -1, 5, -0.2182F, 0, 0));
 
 		head.addOrReplaceChild("barrel", CubeListBuilder.create().texOffs(20, 0).addBox(-1.5F, -1.5F, -2, 3, 3, 2), PartPose.offsetAndRotation(0, -0.75F, -3.5F, -0.1309F, 0, 0));
 
-		stemBase.addOrReplaceChild("leaf1", CubeListBuilder.create(), PartPose.ZERO);
-		stemBase.addOrReplaceChild("leaf2", CubeListBuilder.create(), PartPose.ZERO);
-		stemBase.addOrReplaceChild("leaf3", CubeListBuilder.create(), PartPose.ZERO);
-		stemBase.addOrReplaceChild("leaf4", CubeListBuilder.create(), PartPose.ZERO);
+		getPart(partdefinition).bone().addOrReplaceChild("shadow", CubeListBuilder.create().texOffs(22, 46).addBox(-7, 0, -7, 14, 0, 14), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-
-	}
-
-	public void fire(PoseStack stack, EntityRenderDispatcher dispatcher) {
-//		stack.mulPose(Axis.XN.rotationDegrees(180));
-		stack.mulPose(dispatcher.cameraOrientation());
-		stack.mulPose(Axis.YP.rotationDegrees(180));
-//		stack.translate(0, -1.875, 0.25);
-		shadowLeaf.translateAndRotate(stack);
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
+		animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks, i);
+		animate(entity.leafAnim, AbstractPeashooterAnimation.leafIdle, ageInTicks, i);
+		animate(entity.sitAnim, AbstractPeashooterAnimation.sit, ageInTicks);
+		animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
+		animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
+		animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
+		animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim1, ShadowPeaAnimation.showShadow, ageInTicks);
+		animate(entity.actionAnim1, ShadowPeaAnimation.hideShadow, ageInTicks);
 	}
 }

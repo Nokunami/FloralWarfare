@@ -8,7 +8,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import nokunami.floral_warfare.common.block.PotInteraction;
@@ -36,9 +35,9 @@ public class FloralWarfare {
     public static final Logger LOGGER = LogManager.getLogger();
     public static FWCommonProxy PROXY = DistExecutor.safeRunForDist(() -> FWClientProxy::new, () -> FWCommonProxy::new);
 
-    public static ResourceLocation id(String path) { return id(FWID, path); }
+    public static ResourceLocation fwId(String path) { return fwId(FWID, path); }
 
-    public static ResourceLocation id(String modId, String path) {
+    public static ResourceLocation fwId(String modId, String path) {
         return ResourceLocation.fromNamespaceAndPath(modId, path);
     }
 
@@ -63,6 +62,8 @@ public class FloralWarfare {
         FWAttributes.register(modEventBus);
         FWPlantFamilies.register(modEventBus);
         FWPlantTileTypes.register(modEventBus);
+        FWBuffStatuses.register(modEventBus);
+        FWMenus.register(modEventBus);
 
         modEventBus.addListener(PotInteraction::bootstrap);
 

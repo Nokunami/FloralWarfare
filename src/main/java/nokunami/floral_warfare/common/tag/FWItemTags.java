@@ -5,7 +5,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWItemTags {
     public static final TagKey<Item> PACKET_CAN_PLANT_ON = FWItem("seed_packet/can_plant_on");
@@ -19,6 +19,6 @@ public class FWItemTags {
     public static TagKey<Item> FWItem(String path) { return baseItemTag(FWID, path); }
 
     public static TagKey<Item> baseItemTag(String id, String path) {
-        return TagKey.create(Registries.ITEM, id(id, path));
+        return TagKey.create(Registries.ITEM, fwId(id, path));
     }
 }

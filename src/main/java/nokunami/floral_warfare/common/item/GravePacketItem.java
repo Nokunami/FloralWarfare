@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
+import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 
 public class GravePacketItem extends Item {
     public static final List<GravePacketItem> GRAVE_PACKET = new ArrayList<>();

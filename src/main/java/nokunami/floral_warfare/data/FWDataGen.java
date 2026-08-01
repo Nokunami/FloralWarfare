@@ -21,27 +21,30 @@ public class FWDataGen {
     @SubscribeEvent
     public static void gatherData(GatherDataEvent event) {
         DataGenerator gen = event.getGenerator();
-        PackOutput packOutput = gen.getPackOutput();
+        PackOutput output = gen.getPackOutput();
         ExistingFileHelper helper = event.getExistingFileHelper();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
         String modId = FWID;
 
-        gen.addProvider(event.includeClient(), new FWItemModelGen(packOutput, modId, helper));
-        gen.addProvider(event.includeClient(), new FWBlockstateGen(packOutput, modId, helper));
-        gen.addProvider(event.includeClient(), new FWLangGen(packOutput, modId, "en_us"));
-        gen.addProvider(event.includeClient(), new FWSoundsGen(packOutput, modId, helper));
+        gen.addProvider(event.includeClient(), new FWItemModelGen(output, modId, helper));
+        gen.addProvider(event.includeClient(), new FWBlockstateGen(output, modId, helper));
+        gen.addProvider(event.includeClient(), new FWLangGen(output, modId, "en_us"));
+        gen.addProvider(event.includeClient(), new FWSoundsGen(output, modId, helper));
 
-        gen.addProvider(event.includeServer(), new FWGlobalLootModifier(packOutput, modId));
-        gen.addProvider(event.includeServer(), new FWRecipeGen(packOutput));
-        FWBlockTagsGen blockTagGenerator = gen.addProvider(event.includeServer(), new FWBlockTagsGen(packOutput, lookupProvider, modId, helper));
-        gen.addProvider(event.includeServer(), new FWItemTagsGen(packOutput, lookupProvider, blockTagGenerator.contentsGetter(), modId, helper));
-        gen.addProvider(event.includeServer(), new FWFluidTagsGen(packOutput, lookupProvider, FWID, helper));
-        gen.addProvider(event.includeServer(), new FWEntityTypeTagsGen(packOutput, lookupProvider, modId, helper));
-        gen.addProvider(event.includeServer(), new FWDamageTypesTagGen(packOutput, lookupProvider, modId, helper));
-        gen.addProvider(event.includeServer(), new FWPoiTypeTagsGen(packOutput, lookupProvider, modId, helper));
-        gen.addProvider(event.includeServer(), new FWBiomeTagsGen(packOutput, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWSproutPoolProvider(output, helper));
+
+        gen.addProvider(event.includeServer(), new FWGlobalLootModifier(output, modId));
+        gen.addProvider(event.includeServer(), new FWRecipeGen(output));
+        FWBlockTagsGen blockTagGenerator = gen.addProvider(event.includeServer(), new FWBlockTagsGen(output, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWItemTagsGen(output, lookupProvider, blockTagGenerator.contentsGetter(), modId, helper));
+        gen.addProvider(event.includeServer(), new FWFluidTagsGen(output, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWEntityTypeTagsGen(output, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWDamageTypesTagGen(output, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWPoiTypeTagsGen(output, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWBiomeTagsGen(output, lookupProvider, modId, helper));
+        gen.addProvider(event.includeServer(), new FWEffectTagsProvider(output, lookupProvider, modId, helper));
 
 
-        gen.addProvider(event.includeServer(), new DatapackEntriesBuilder(packOutput, lookupProvider, Set.of(modId)));
+        gen.addProvider(event.includeServer(), new DatapackEntriesBuilder(output, lookupProvider, Set.of(modId)));
     }
 }

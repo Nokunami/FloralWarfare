@@ -1,11 +1,15 @@
 {
   "values": [
     {
-      "id": "#floral_warfare:fume",
+      "id": "floral_warfare:fume",
       "required": false
     },
     {
-      "id": "#floral_warfare:ail_damage",
+      "id": "floral_warfare:ail_damage",
+      "required": false
+    },
+    {
+      "id": "floral_warfare:plant_fume",
       "required": false
     }
   ]

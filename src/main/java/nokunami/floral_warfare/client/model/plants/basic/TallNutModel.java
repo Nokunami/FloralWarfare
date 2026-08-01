@@ -59,7 +59,7 @@ public class TallNutModel<T extends TallNut> extends FWHierarchicalModel<T> {
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		// Credits: Crops and Corpses WallNutModel
 		Vec3 leftEyeOrigin = new Vec3(3, 0, 0);
 		Vec3 rightEyeOrigin = new Vec3(-3, 0, 0);
@@ -75,7 +75,7 @@ public class TallNutModel<T extends TallNut> extends FWHierarchicalModel<T> {
 	@Override
 	public void blink(T entity, float partialTick) {
 		super.blink(entity, partialTick);
-		face.visible = !entity.blink;
-		pupils.visible = !entity.blink;
+		face.visible = !entity.isBlinking();
+		pupils.visible = !entity.isBlinking();
 	}
 }

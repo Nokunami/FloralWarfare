@@ -5,8 +5,8 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantCombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
@@ -28,12 +28,6 @@ public abstract class AbstractLobbingPlant extends AbstractRangedPlant {
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
                 .setHorizontalRange(getFollowRange() / 2)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
-    }
-
-    @Override
-    public void attackingGoals() {
-        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
-        goalSelector.addGoal(1, new PlantCombatMovementGoal(this, 16));
     }
 
     @Override public void syncedActions(int id) {

@@ -19,11 +19,13 @@ public class FollowOwnerVehicleGoal extends Goal {
             owner = plant.getOwner();
             if (owner.getVehicle() != null) {
                 vehicle = owner.getVehicle();
-                return true;
+                return !unableToMove();
             }
         }
         return false;
     }
+
+    private boolean unableToMove() { return plant.isOrderedToSit() || plant.isPlantSleeping() || plant.isPassenger() || plant.isLeashed() || !plant.isAbleToMove(); }
 
     @Override
     public void start() {

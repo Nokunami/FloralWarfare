@@ -7,10 +7,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.CactusAnimation;
+import nokunami.floral_warfare.client.animations.entity.CactusAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cactus;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 public class CactusModel<T extends Cactus> extends FWHierarchicalModel<T> {
@@ -99,7 +100,7 @@ public class CactusModel<T extends Cactus> extends FWHierarchicalModel<T> {
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		boolean flag = entity.getFallFlyingTicks() > 4;
 //		if (!entity.isTamed()) body.y = 1.5F;
 		float f = 1.5F;
@@ -109,28 +110,33 @@ public class CactusModel<T extends Cactus> extends FWHierarchicalModel<T> {
 			f *= f * f;
 		}
 		if (entity.isPlantAlive()) {
-			head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-			head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
-			body.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-			body.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+			head.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.75F;
+			head.xRot += headPitch * Mth.DEG_TO_RAD * 0.75F;
+			body.yRot += netHeadYaw * Mth.DEG_TO_RAD * 0.25F;
+			body.xRot += headPitch * Mth.DEG_TO_RAD * 0.25F;
 		}
 		if (entity.walkAnimation.speed() > 0.01) {
 			head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 			body.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
 //		animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
-//		animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks);
-//		animate(entity.leafAnim, AbstractPeashooterAnimation.leafIdle, ageInTicks);
+//		animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks, i);
+//		animate(entity.leafAnim, AbstractPeashooterAnimation.leafIdle, ageInTicks, i);
 		animate(entity.sitAnim, CactusAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, CactusAnimation.unsit, ageInTicks);
 //		animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
 //		animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, CactusAnimation.shoot, ageInTicks);
+		animate(entity.actionAnim1, CactusAnimation.shoot, ageInTicks, i);
 	}
 
 	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

@@ -7,15 +7,15 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.newChomperChompGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChompActionGoal;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
 import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedStat;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
 
 public class Toadstool extends AbstractChomper {
 
@@ -24,7 +24,8 @@ public class Toadstool extends AbstractChomper {
     @Override
     protected void chomperGoals() {
         super.chomperGoals();
-        goalSelector.addGoal(0, new newChomperChompGoal<>(this));
+//        goalSelector.addGoal(0, new newChomperChompGoal<>(this));
+        goalSelector.addGoal(0, new ChompActionGoal<>(this));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -39,8 +40,8 @@ public class Toadstool extends AbstractChomper {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        tamedHealthStat(this, 12, 20);
-        tamedStat(this, Attributes.ATTACK_DAMAGE, 16, 20);
+        tamedHealthStat(this, 20);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 20);
     }
 
     @Override public PlantProperties plantProperties() { return new PlantProperties(); }

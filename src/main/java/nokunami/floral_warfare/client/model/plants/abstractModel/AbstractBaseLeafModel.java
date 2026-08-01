@@ -7,13 +7,15 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.joml.Vector3f;
+
+import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
 
 public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWHierarchicalModel<T> implements HeadedModel {
     protected final ModelPart bone;
@@ -66,14 +68,14 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void keyFramedAnim(T entity, float ageInTicks) {
         animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
         animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
     }
 
     @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        super.extraAnim(entity, properties);
+    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+        super.extraAnim(entity, properties, invert);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();
@@ -127,44 +129,45 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
 //        leaf2.offsetRotation(new Vector3f(wRot2 + bRot2, cosRot1, wRot2 + bRot2));
 //        leaf3.offsetRotation(new Vector3f(wRot2 + bRot2, cosRot2, wRot3 + bRot3));
 //        leaf4.offsetRotation(new Vector3f(wRot1 + bRot1, cosRot2, wRot3 + bRot3));
-        walkAnim(entity, properties);
-        baseLeafFallAnimation(entity, properties);
+        walkAnim(entity, properties, invert);
+        baseLeafFallAnimation(entity, properties, invert);
     }
 
-    protected void walkAnim(T entity, FWModelProperties properties) {
-        float partialTick = properties.partialTick();
-        float ageInTicks = properties.ageInTicks();
-        float limbSwing = properties.limbSwing();
-        float limbSwingAmount = properties.limbSwingAmount();
+    protected void walkAnim(T entity, FWModelProperties properties, boolean invert) {
+//        float partialTick = properties.partialTick();
+//        float ageInTicks = properties.ageInTicks();
+//        float limbSwing = properties.limbSwing();
+//        float limbSwingAmount = properties.limbSwingAmount();
         float leafSwing = properties.leafSwing();
         float leafSwingAmount = properties.leafSwingAmount();
-        float bodyRot = properties.bodyRotation();
-        float bodyRotAmount = properties.bodyRotationAmount();
-        float fall = properties.fall();
+//        float bodyRot = properties.bodyRotation();
+//        float bodyRotAmount = properties.bodyRotationAmount();
+//        float fall = properties.fall();
 
-        float fallX = (float) (fall * Math.toRadians(30));
+//        float fallX = (float) (fall * Math.toRadians(30));
 
         float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
 
         float s1 = Mth.cos(leafSwing) * lfsm;
-        float s11 = Math.min(0, s1);
+//        float s11 = Math.min(0, s1);
         float s1p = Mth.cos(leafSwing + Mth.PI) * lfsm;
-        float s11p = Math.min(0, s1p);
+//        float s11p = Math.min(0, s1p);
 
         float s2 = Mth.sin(leafSwing) * lfsm;
-        float s21 = Math.min(0, s2);
+//        float s21 = Math.min(0, s2);
         float s2p = Mth.sin(leafSwing + Mth.PI) * lfsm;
-        float s21p = Math.min(0, s2p);
+//        float s21p = Math.min(0, s2p);
 
         stemBase.y += -lfsm * 2;
-        stemBase.zRot += s2 * 0.15F;
+//        stemBase.zRot += s2 * 0.15F;
+        stemBase.zRot = setValue(stemBase.zRot, s2 * 0.15F, invert);
         leaf1.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
         leaf2.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
         leaf3.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
         leaf4.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
     }
 
-    protected void baseLeafFallAnimation(T entity, FWModelProperties properties) {
+    protected void baseLeafFallAnimation(T entity, FWModelProperties properties, boolean invert) {
         FWModelUtils.baseLeafPhysicsAnim(leaf1, entity, properties);
         FWModelUtils.baseLeafPhysicsAnim(leaf2, entity, properties);
         FWModelUtils.baseLeafPhysicsAnim(leaf3, entity, properties);

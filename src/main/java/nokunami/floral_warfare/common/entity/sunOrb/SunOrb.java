@@ -37,11 +37,21 @@ public class SunOrb extends AbstractSunOrb {
 
     @Override public void playerTouch(@NotNull Player player) {
         if (!level().isClientSide) {
-            if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get(), getCount()))) {
+            if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get(), 1))) {
                 player.takeXpDelay = 2;
                 decrement(player);
+//                playSound(FWSounds.COLLECT_SUN_OLD.get(), 1, 1 + random.nextFloat() * 0.2F);
                 playSound(FWSounds.COLLECT_SUN.get(), 1, 1 + random.nextFloat() * 0.2F);
             }
         }
+    }
+
+    @Override
+    public AbstractSunOrb setupOrb(Entity summoner, Vec3 pos, int count) {
+        SunOrb orb = new SunOrb(FWEntityTypes.Misc.SUN_ORB.get(), level());
+        orb.setOrbProperties(summoner, pos, count);
+        orb.launchSun(summoner, false);
+//        level().addFreshEntity(orb);
+        return orb;
     }
 }

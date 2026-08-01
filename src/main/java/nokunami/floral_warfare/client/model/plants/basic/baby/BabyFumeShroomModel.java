@@ -10,8 +10,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabyFumeShroomAnimation;
-import nokunami.floral_warfare.client.animations.FumeShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabyFumeShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.FumeShroomAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.client.model.plants.basic.FumeShroomModel;
@@ -41,17 +41,14 @@ public class BabyFumeShroomModel<T extends FumeShroom> extends FumeShroomModel<T
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		if (entity.canPerformActions()) {
-			bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
-			bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
-			cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
-		}
-		animate(entity.idleAnim, FumeShroomAnimation.idle, ageInTicks);
+    @Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
+		animate(entity.idleAnim, BabyFumeShroomAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, FumeShroomAnimation.idle, ageInTicks, i);
 		animate(entity.dyingAnim, BabyFumeShroomAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyFumeShroomAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, FumeShroomAnimation.shoot, ageInTicks);
+		animate(entity.actionAnim1, FumeShroomAnimation.shoot, ageInTicks, i);
 		animate(entity.sleepStartAnim, FumeShroomAnimation.sleepStart, ageInTicks);
 		animate(entity.sleepStopAnim, FumeShroomAnimation.sleepStop, ageInTicks);
 		animate(entity.sleepIdleAnim, FumeShroomAnimation.sleepIdle, ageInTicks);

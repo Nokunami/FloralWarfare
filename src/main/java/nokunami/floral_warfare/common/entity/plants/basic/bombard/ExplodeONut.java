@@ -3,11 +3,13 @@ package nokunami.floral_warfare.common.entity.plants.basic.bombard;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.client.ParticleEffects;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.AbstractWallPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
@@ -20,6 +22,12 @@ import java.util.List;
 public class ExplodeONut extends WallNut {
 
     public ExplodeONut(EntityType<? extends AbstractWallPlant> type, Level level) { super(type, level); }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return MobUtil.defaultPlantAttributes()
+                .add(Attributes.MAX_HEALTH, 80)
+                ;
+    }
 
     @Override
     public void die(@NotNull DamageSource source) {

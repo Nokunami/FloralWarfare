@@ -7,19 +7,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import nokunami.floral_warfare.FloralWarfare;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 // Credits: Polarice3's Goety mod
 // https://github.com/Polarice3/Goety-2/blob/1.20/src/main/java/com/Polarice3/Goety/client/events/BossBarEvent.java
 public class RaidBarEvents {
     public static Map<UUID, ClientGardenRaidInfo> BOSS_BARS = new HashMap<>();
 //    public static List<UUID> BOSS_BARS = Lists.newArrayList();
-    protected static final ResourceLocation BACKGROUND = id("textures/gui/garden_raid_bar.png");
+    protected static final ResourceLocation BACKGROUND = FloralWarfare.fwId("textures/gui/garden_raid_bar.png");
 
     public static void addBossBar(UUID id, ClientGardenRaidInfo info) { BOSS_BARS.put(id, info); }
     public static void removeBossBar(UUID id) { BOSS_BARS.remove(id); }

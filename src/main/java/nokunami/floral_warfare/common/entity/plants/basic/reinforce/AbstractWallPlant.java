@@ -7,12 +7,11 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IHaveDegradationStages;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DistractEnemyGoal;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
@@ -21,8 +20,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.plants.PlantAttributeValues.reinforceMintHealth;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.common.entity.plants.PlantAttributeValues.reinforceMintTamedHealth;
 
 public abstract class AbstractWallPlant extends BasePlant implements IHaveDegradationStages {
@@ -31,9 +29,8 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
     public AbstractWallPlant(EntityType<? extends AbstractWallPlant> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return MobUtil.defaultPlantAttributes()
                 .add(Attributes.MAX_HEALTH, 100)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 ;
     }
 
@@ -78,7 +75,7 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        tamedHealthStat(this, reinforceMintHealth, reinforceMintTamedHealth);
+        tamedHealthStat(this, reinforceMintTamedHealth);
     }
 
 //    @Override public boolean isAbleToMove() { return false; }
@@ -86,10 +83,10 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
     @Override public int getDegradationStage() { return entityData.get(DEGRADATION_STAGE); }
     @Override public void setDegradationStage(int degradationStage) { entityData.set(DEGRADATION_STAGE, degradationStage); }
 
-    @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties().canMove(false);
-    }
+//    @Override
+//    public PlantProperties plantProperties() {
+//        return new PlantProperties().canMove(false);
+//    }
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {

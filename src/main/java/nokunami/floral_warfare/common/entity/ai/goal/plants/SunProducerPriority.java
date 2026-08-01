@@ -1,7 +1,5 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants;
 
-import nokunami.floral_warfare.common.entity.plants.PlantPose;
-
 import java.util.Arrays;
 import java.util.Objects;
 

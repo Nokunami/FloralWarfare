@@ -1,53 +1,5 @@
 package nokunami.floral_warfare.common.capability.gardenRaidTest;
 
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.server.level.ServerBossEvent;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.BossEvent;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.gardenOps.GardenRaidStatus;
-import nokunami.floral_warfare.common.gardenOps.PoiSearcher;
-import nokunami.floral_warfare.common.gardenOps.raidGroup.AbstractRaiderInstance;
-import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
-import nokunami.floral_warfare.common.registries.FWEffects;
-import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.common.registries.FWSounds;
-import nokunami.floral_warfare.common.tag.FWPoiTags;
-
-import javax.annotation.Nullable;
-import java.util.*;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
-
-import static nokunami.floral_warfare.common.gardenOps.GardenRaidStatus.*;
-import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
-
 //public class TestGardenRaid {
 //    private static final int SECTION_RADIUS_FOR_FINDING_NEW_VILLAGE_CENTER = 2;
 //    private static final int ATTEMPT_RAID_FARTHEST = 0;

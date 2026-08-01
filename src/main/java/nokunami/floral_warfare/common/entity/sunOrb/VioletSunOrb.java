@@ -42,7 +42,7 @@ public class VioletSunOrb extends AbstractSunOrb {
             if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get()))) {
                 player.takeXpDelay = 2;
                 decrement(player);
-                playSound(FWSounds.COLLECT_SUN.get(), 1, 1 + random.nextFloat() * 0.2F);
+                playSound(FWSounds.COLLECT_SUN_OLD.get(), 1, 1 + random.nextFloat() * 0.2F);
             }
         }
     }

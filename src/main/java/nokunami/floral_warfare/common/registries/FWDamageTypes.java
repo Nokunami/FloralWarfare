@@ -3,8 +3,9 @@ package nokunami.floral_warfare.common.registries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
+import nokunami.floral_warfare.FloralWarfare;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWDamageTypes {
 
@@ -33,6 +34,7 @@ public class FWDamageTypes {
     public static final ResourceKey<DamageType> PLANT_PIERCE = register("plant_pierce");
     public static final ResourceKey<DamageType> PLANT_MAGIC = register("plant_magic");
     public static final ResourceKey<DamageType> PLANT_FUME = register("plant_fume");
+    public static final ResourceKey<DamageType> PLANT_ELECTRIC = register("plant_electric");
 //    public static final ResourceKey<DamageType> PLANT_AILMENT = register("plant_ailment");
 
     public static final ResourceKey<DamageType> EAT = register("eat");
@@ -40,6 +42,6 @@ public class FWDamageTypes {
     public static final ResourceKey<DamageType> SMASH = register("smash");
 
     private static ResourceKey<DamageType> register(String name) {
-        return ResourceKey.create(Registries.DAMAGE_TYPE, id(name));
+        return ResourceKey.create(Registries.DAMAGE_TYPE, FloralWarfare.fwId(name));
     }
 }

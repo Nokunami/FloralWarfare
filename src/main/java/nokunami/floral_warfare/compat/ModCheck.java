@@ -3,7 +3,7 @@ package nokunami.floral_warfare.compat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.ModList;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class ModCheck {
     public static String jadensNetherExpID = "netherexp";
@@ -16,8 +16,8 @@ public class ModCheck {
     public static boolean sculkhorde = ModList.get().isLoaded(sculkhordeID);
     public static boolean alexscaves = ModList.get().isLoaded(alexscavesID);
 
-    public static ResourceLocation jadensNetherExpRL(String path) { return id(jadensNetherExpID, path); }
-    public static ResourceLocation sporeRL(String path) { return id(sporeFungalInfectionID, path); }
-    public static ResourceLocation sculkHordeRL(String path) { return id(sculkhordeID, path); }
-    public static ResourceLocation alexsCavesRL(String path) { return id(alexscavesID, path); }
+    public static ResourceLocation jadensNetherExpRL(String path) { return fwId(jadensNetherExpID, path); }
+    public static ResourceLocation sporeRL(String path) { return fwId(sporeFungalInfectionID, path); }
+    public static ResourceLocation sculkHordeRL(String path) { return fwId(sculkhordeID, path); }
+    public static ResourceLocation alexsCavesRL(String path) { return fwId(alexscavesID, path); }
 }

@@ -74,6 +74,7 @@ public class DoomCloudRingParticle extends TextureSheetParticle {
         float life = Math.max(0, lifetime - limit);
         float ageTime = Math.max(0, age - limit);
         alpha = 1 - (ageTime / life);
+        alpha = 1 - ((float) Math.max(0, age - limit) / Math.max(0, lifetime - limit));
     }
 
     @Override

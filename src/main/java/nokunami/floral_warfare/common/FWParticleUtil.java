@@ -3,6 +3,8 @@ package nokunami.floral_warfare.common;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -13,19 +15,34 @@ import net.minecraft.world.phys.Vec3;
 import java.util.function.Supplier;
 
 public class FWParticleUtil {
+    Level level;
+    ParticleOptions particleData;
+    Vec3 pos;
+    Vec3 speed = Vec3.ZERO;
+    boolean alwaysRender = false;
 
-    public static void particle(Level level, Supplier<ParticleOptions> particle, Vec3 positon, Vec3 speed) {
-        particle(level, particle.get(), positon, speed);
+    public static FWParticleUtil particleUtil(Level level, Supplier<ParticleOptions> data, Vec3 pos) { return new FWParticleUtil(level, data.get(), pos); }
+    public static FWParticleUtil particleUtil(Level level, ParticleOptions data, Vec3 pos) { return new FWParticleUtil(level, data, pos); }
+
+    public FWParticleUtil(Level level, ParticleOptions data, Vec3 position) {
+        this.level = level;
+        particleData = data;
+        pos = position;
     }
-    public static void particle(Level level, ParticleOptions particle, Vec3 positon, Vec3 speed) {
-        particle(level, particle, positon.x, positon.y, positon.z, speed.x, speed.y, speed.z);
-    }
-    public static void particle(Level level, Supplier<ParticleOptions> particle, double pX, double pY, double pZ, double sX, double sY, double sZ) {
-        particle(level, particle.get(), pX, pY, pZ, sX, sY, sZ);
-    }
-    public static void particle(Level level, ParticleOptions particle, double pX, double pY, double pZ, double sX, double sY, double sZ) {
-        level.addParticle(particle, pX, pY, pZ, sX, sY, sZ);
-    }
+
+    public FWParticleUtil alwaysRender() { alwaysRender = true; return this; }
+    public FWParticleUtil speed(Vec3 vec3) { speed = vec3; return this; }
+
+    public void addParticle() { addParticle(Vec3.ZERO); }
+    public void addParticle(Vec3 speed) { addParticle(speed.x, speed.y, speed.z); }
+    public void addParticle(double xo, double yo, double zo) { level.addParticle(particleData, alwaysRender, pos.x, pos.y, pos.z, xo, yo, zo); }
+
+    public void addAlwaysVisibleParticle() { addAlwaysVisibleParticle(Vec3.ZERO); }
+    public void addAlwaysVisibleParticle(Vec3 speed) { level.addAlwaysVisibleParticle(particleData, alwaysRender, pos.x, pos.y, pos.z, speed.x, speed.y, speed.z); }
+
+    public void sendParticle() { sendParticle(0, 0, 0); }
+    public void sendParticle(Vec3 offset) { sendParticle(offset.x, offset.y, offset.z); }
+    public void sendParticle(double xo, double yo, double zo) { if (level instanceof ServerLevel serverLevel) serverLevel.sendParticles(particleData, pos.x, pos.y, pos.z, 0, xo, yo, zo, 1); }
 
     public static void particleSpawner(Level level, Position pos, ParticleOptions particle, Entity entity, IntProvider intProvider) {
         particleSpawner(level, pos, particle, entity, intProvider, () -> getRandomSpeedRanges(level.random), 0.55, 1, 0.25, 1);

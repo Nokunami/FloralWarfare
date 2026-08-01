@@ -8,11 +8,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IPotPlant;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class LilyPad extends BasePlant implements IPotPlant {
     protected static final EntityDataAccessor<Boolean> IS_POTTED = SynchedEntityData.defineId(LilyPad.class, EntityDataSerializers.BOOLEAN);
@@ -73,7 +73,9 @@ public class LilyPad extends BasePlant implements IPotPlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.lilyPad, PacketCooldown.lilyPad);
+//                .packet(PlantSunCost.lilyPad, PacketCooldown.lilyPad)
+                .setWithConfig(plantPropertiesConfig().lilyPad)
+                ;
     }
 
     @Override public boolean canBePlantedOn() { return !hasPottedPlant() && super.canBePlantedOn(); }

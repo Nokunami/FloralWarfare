@@ -23,7 +23,7 @@ public class DoomShroomEyesLayer<T extends DoomShroom> extends RenderLayer<T, Do
 
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!entity.isInvisible() && !entity.blink && !entity.isPlantSleeping()) {
+        if (!entity.isInvisible() && !entity.isBlinking() && !entity.isPlantSleeping()) {
             VertexConsumer vertex = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.DOOM_SHROOM_EYES[entity.isBaby() ? 1 : 0]));
             getParentModel().renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         }

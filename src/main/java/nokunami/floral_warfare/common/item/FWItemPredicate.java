@@ -3,17 +3,18 @@ package nokunami.floral_warfare.common.item;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWItemPredicate {
-    public static ResourceLocation DEGRADATION = id("degradation");
-    public static ResourceLocation UPGRADE_PACKET = id("modified_packet");
-    public static ResourceLocation WATERING = id("watering");
-    public static ResourceLocation COMMAND = id("command");
+    public static ResourceLocation DEGRADATION = FloralWarfare.fwId("degradation");
+    public static ResourceLocation UPGRADE_PACKET = FloralWarfare.fwId("modified_packet");
+    public static ResourceLocation WATERING = FloralWarfare.fwId("watering");
+    public static ResourceLocation COMMAND = FloralWarfare.fwId("command");
 
     public static void init() {
         peaType(FWItems.PEA_SEED.get());
@@ -21,23 +22,27 @@ public class FWItemPredicate {
         itemDegradation(FWItems.ZombieItems.SAFETY_CONE);
         itemDegradation(FWItems.ZombieItems.STAINED_BUCKET);
 
-        itemDegradation(FWItems.ZombieItems.MONUMENTAL_CONE);
-        itemDegradation(FWItems.ZombieItems.SACRED_BUCKET);
-
-        itemDegradation(FWItems.ZombieItems.PIRATE_CONE);
-        itemDegradation(FWItems.ZombieItems.PIRATE_BUCKET);
-
-        itemDegradation(FWItems.ZombieItems.ROWDY_CONE);
-        itemDegradation(FWItems.ZombieItems.TOUGH_BUCKET);
+//        itemDegradation(FWItems.ZombieItems.MONUMENTAL_CONE);
+//        itemDegradation(FWItems.ZombieItems.SACRED_BUCKET);
+//
+//        itemDegradation(FWItems.ZombieItems.PIRATE_CONE);
+//        itemDegradation(FWItems.ZombieItems.PIRATE_BUCKET);
+//
+//        itemDegradation(FWItems.ZombieItems.ROWDY_CONE);
+//        itemDegradation(FWItems.ZombieItems.TOUGH_BUCKET);
 
         upgradePacket(FWItems.PlantSeedPackets.GATLING_PEA_SEED_PACKET);
         upgradePacket(FWItems.PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
-//        upgradePacket(FWItems.PlantSeedPackets.GLOOM_SHROOM_SEED_PACKET);
+        upgradePacket(FWItems.PlantSeedPackets.GLOOM_SHROOM_SEED_PACKET);
         upgradePacket(FWItems.PlantSeedPackets.CATTAIL_SEED_PACKET);
         upgradePacket(FWItems.PlantSeedPackets.WINTER_MELON_SEED_PACKET);
 //        upgradePacket(FWItems.PlantSeedPackets.GOLD_MAGNET_SEED_PACKET);
 //        upgradePacket(FWItems.PlantSeedPackets.SPIKEROCK_SEED_PACKET);
 //        upgradePacket(FWItems.PlantSeedPackets.COB_CANNON_SEED_PACKET);
+
+        upgradePacket(FWItems.PlantSeedPackets.FROST_PEA_SEED_PACKET);
+
+        upgradePacket(FWItems.PlantSeedPackets.COLD_SNAPDRAGON_SEED_PACKET);
 
         watering(FWItems.WATERING_CAN);
         watering(FWItems.GOLDEN_WATERING_CAN);
@@ -46,8 +51,8 @@ public class FWItemPredicate {
     }
 
     private static void peaType(Item item) {
-        ItemProperties.register(item, id("snow_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("SnowPea"));
-        ItemProperties.register(item, id("fire_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("FirePea"));
+        ItemProperties.register(item, FloralWarfare.fwId("snow_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("SnowPea"));
+        ItemProperties.register(item, FloralWarfare.fwId("fire_pea"), (itemStack, level, entity, i) -> itemStack.getOrCreateTag().getInt("FirePea"));
     }
 
     private static void itemDegradation(Supplier<Item> item) {

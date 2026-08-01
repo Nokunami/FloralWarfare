@@ -44,7 +44,8 @@ public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityMod
         double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
         if (!entity.isPotted()) {
-            if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0/* && entity.isTamed()*/) {
+//            if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0 && entity.isTamed()) {
+            if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && entity.showSwoonTick()) {
                 boolean flag = !entity.isDiscrete();
                 float f = entity.getNameTagOffsetY();
                 if (entity.hasCustomName() && shouldShowName(entity)) f += 0.3F;

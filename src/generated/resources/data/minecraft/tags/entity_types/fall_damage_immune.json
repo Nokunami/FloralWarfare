@@ -19,7 +19,9 @@
     "floral_warfare:split_pea",
     "floral_warfare:split_pea_head",
     "floral_warfare:gatling_pea",
+    "floral_warfare:twin_sunflower",
     "floral_warfare:cattail",
+    "floral_warfare:winter_melon",
     "floral_warfare:explode_o_nut",
     "floral_warfare:fire_pea",
     "floral_warfare:electro_pea",
@@ -27,6 +29,11 @@
     "floral_warfare:curendula",
     "floral_warfare:frost_pea",
     "floral_warfare:ampliflower",
-    "floral_warfare:solar_pea"
+    "floral_warfare:solar_pea",
+    "floral_warfare:snapdragon",
+    "floral_warfare:ghost_pepper",
+    "floral_warfare:shadow_pea",
+    "floral_warfare:lightning_reed",
+    "floral_warfare:cold_snapdragon"
   ]
 }

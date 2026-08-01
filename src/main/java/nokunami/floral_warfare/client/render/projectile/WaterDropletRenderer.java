@@ -7,25 +7,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.alchemy.PotionUtils;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.client.model.projectile.PeaOutlineProjectileModel;
-import nokunami.floral_warfare.client.model.projectile.PeaProjectileModel;
 import nokunami.floral_warfare.client.model.projectile.WaterDropletModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
-import nokunami.floral_warfare.client.render.FWTextureUtils;
-import nokunami.floral_warfare.client.render.entity.PlantProjectileRenderer;
 import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.core.object.Color;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class WaterDropletRenderer<T extends WaterDroplet> extends EntityRenderer<T> {
     public WaterDropletModel<T> model;
@@ -54,5 +49,5 @@ public class WaterDropletRenderer<T extends WaterDroplet> extends EntityRenderer
         }
     }
 
-    @Override public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return id("textures/entity/projectile/water_droplet.png"); }
+    @Override public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return FloralWarfare.fwId("textures/entity/projectile/water_droplet.png"); }
 }

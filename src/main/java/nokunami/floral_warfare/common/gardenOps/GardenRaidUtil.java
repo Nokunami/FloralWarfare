@@ -3,8 +3,6 @@ package nokunami.floral_warfare.common.gardenOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
-import nokunami.floral_warfare.common.tag.FWPoiTags;
 
 import javax.annotation.Nullable;
 

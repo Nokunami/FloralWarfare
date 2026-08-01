@@ -5,7 +5,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +26,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.item.SeedPacketItem;
 import nokunami.floral_warfare.common.registries.FWBlocks;
@@ -119,14 +118,14 @@ public abstract class AbstractPotBlock extends Block {
         ItemStack itemstack = player.getItemInHand(hand);
         PotInteraction potInteraction = interactions.get(itemstack.getItem());
         if (state.getValue(OCCUPIED)) {
-            player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Interaction.occupiedPot, "Pot is occupied"), true);
+            player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.occupiedPot, "Pot is occupied"), true);
             return InteractionResult.CONSUME;
         } else {
             ItemStack itemStack = player.getItemInHand(hand);
             if (itemStack.getItem() instanceof SeedPacketItem packetItem) {
                 if (level.isClientSide) return InteractionResult.CONSUME;
                 else if (state.getValue(OCCUPIED)) {
-                    player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Interaction.occupiedPot, "Pot is occupied"), true);
+                    player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.occupiedPot, "Pot is occupied"), true);
                 } else return packetItem.plantOnPot(interactions, level, player, itemStack, pos);
             }
             return potInteraction.interact(state, level, pos, player, hand, itemstack);

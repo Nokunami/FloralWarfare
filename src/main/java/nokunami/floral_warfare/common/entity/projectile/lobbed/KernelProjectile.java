@@ -5,16 +5,18 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.statusBuff.BuffStatusInstance;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 
 public class KernelProjectile extends AbstractLobbingProjectile {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.INT);
@@ -28,7 +30,7 @@ public class KernelProjectile extends AbstractLobbingProjectile {
         return projectile;
     }
 
-    public void lobProjectile(Entity shooter, float velocity, int type, double damage, double distanceToShooter) {
+    public void lobProjectile(Mob shooter, float velocity, int type, double damage, double distanceToShooter) {
         super.lobProjectile(shooter, velocity, damage, distanceToShooter);
         projectileSetup(type);
     }
@@ -79,20 +81,26 @@ public class KernelProjectile extends AbstractLobbingProjectile {
     @Override
     public void doPostHurtEffects(LivingEntity target) {
         if (getButterAmount() > 0) {
-            MobEffectInstance effect = target.getEffect(FWEffects.BUTTERED.get());
-            int i = 1;
-            int d = 100;
-            if (effect != null) {
-                i += effect.getAmplifier();
-                d += effect.getDuration();
-                target.removeEffectNoUpdate(FWEffects.BUTTERED.get());
-            } else {
-                --i;
-                --d;
-            }
+//            MobEffectInstance effect = target.getEffect(FWEffects.BUTTERED.get());
+//            int i = 1;
+//            int d = 100;
+//            if (effect != null) {
+//                i += effect.getAmplifier();
+//                d += effect.getDuration();
+//                target.removeEffectNoUpdate(FWEffects.BUTTERED.get());
+//            } else {
+//                --i;
+//                --d;
+//            }
+//
+//            MobEffectInstance effectinstance = new MobEffectInstance(FWEffects.BUTTERED.get(), d, i, true, false, true);
+//            target.addEffect(effectinstance);
 
-            MobEffectInstance effectinstance = new MobEffectInstance(FWEffects.BUTTERED.get(), d, i, true, false, true);
-            target.addEffect(effectinstance);
+//            if (!statusData(target).hasBuff(FWBuffStatuses.BUTTERED))
+//                buffUtil(target, FWBuffStatuses.BUTTERED).add(100, 1, true, false, true);
+//            else buffUtil(target, FWBuffStatuses.BUTTERED).increment();
+//            buffUtil(target, FWBuffStatuses.BUTTERED).stackBuff();
+            statusData(target).stackBuff(new BuffStatusInstance(FWBuffStatuses.BUTTERED, 100, 1, false, true));
         }
         super.doPostHurtEffects(target);
     }

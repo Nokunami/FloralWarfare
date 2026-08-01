@@ -1,11 +1,7 @@
 {
   "values": [
     {
-      "id": "floral_warfare:spore_fume",
-      "required": false
-    },
-    {
-      "id": "floral_warfare:electro_pea_projectile",
+      "id": "floral_warfare:electric_pea_projectile",
       "required": false
     }
   ]

@@ -1,18 +1,18 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
-import nokunami.floral_warfare.api.common.IPlantAction;
-
-public interface IRangedAttacker extends IPlantAction {
+import nokunami.floral_warfare.api.common.ai.IFWAction;
+@Deprecated
+public interface IRangedAttacker extends IFWAction {
 
     // ----- [STATUS]
 
-    int getAmmoAmount();
-    void setAmmoAmount(int amount);
+    @Deprecated default int getAmmoAmount() { return 0; }
+    @Deprecated default void setAmmoAmount(int amount) { }
 
-    int getDefaultAmmoAmount();
-    void setDefaultAmmoAmount(int amount);
+    @Deprecated default int getDefaultAmmoAmount() { return 0; }
+    @Deprecated default void setDefaultAmmoAmount(int amount) { }
 
-    default boolean resetAmmo() { return false; }
+    @Deprecated default boolean resetAmmo() { return false; }
 
-    default boolean randomDelay() { return false; }
+//    default boolean randomDelay() { return false; }
 }

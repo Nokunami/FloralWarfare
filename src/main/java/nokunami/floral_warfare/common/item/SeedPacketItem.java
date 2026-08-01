@@ -2,7 +2,6 @@ package nokunami.floral_warfare.common.item;
 
 import com.google.common.collect.Maps;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -29,13 +27,11 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
 import nokunami.floral_warfare.api.SunGetter;
-import nokunami.floral_warfare.api.common.IUpgradePlant;
+import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.block.PotInteraction;
 import nokunami.floral_warfare.common.entity.FWItemEntity;
-import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.inventory.tooltip.SeedPacketTooltip;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWGameRules;
@@ -48,8 +44,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
-import static nokunami.floral_warfare.common.entity.MobUtil.*;
+import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.*;
 
 public class SeedPacketItem extends Item {
     public static final List<SeedPacketItem> SEED_PACKET = new ArrayList<>();
@@ -125,7 +121,7 @@ public class SeedPacketItem extends Item {
 //    }
 
     @Override
-    public @NotNull Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
+    public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack stack) {
         return Optional.of(new SeedPacketTooltip(getType(stack.getOrCreateTag()), stack));
     }
 
@@ -182,10 +178,10 @@ public class SeedPacketItem extends Item {
                         return plantingFailed(player, 0);
                     if (!upgradePlant.extraUpgradeConditions(player, (AbstractPlant) target))
                         return upgradeFailedMsg(player, entity, 1);
-                    upgradePlant.extraConditions((AbstractPlant) target);
+                    upgradePlant.getDataFromUpgradePacket((AbstractPlant) target);
                     convertPlant(entity, target);
                     addCooldown(player, stack.getItem(), getSeedPacketCooldown(entity));
-                    if (!/*player.getAbilities().instabuild*/playerInstaBuild(player)) stack.shrink(1);
+                    if (!playerInstaBuild(player)) stack.shrink(1);
                     level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
                     playPlantingSound(entity);
                     return InteractionResult.CONSUME;
@@ -241,14 +237,14 @@ public class SeedPacketItem extends Item {
             if (pot) setPotBeforePlanting(entity, pos);
             level.addFreshEntity(entity);
             addCooldown(player, stack.getItem(), getSeedPacketCooldown(entity));
-            if (!/*player.getAbilities().instabuild*/playerInstaBuild(player)) stack.shrink(1);
+            if (!playerInstaBuild(player)) stack.shrink(1);
             playPlantingSound(entity);
             level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
         }
     }
 
     public void addCooldown(Player player, Item item, int cooldown) {
-        if (!(/*player.getAbilities().instabuild*/ playerInstaBuild(player) || FWGameRules.disableSeedPacketCooldown(player.level())))
+        if (!(playerInstaBuild(player) || FWGameRules.disableSeedPacketCooldown(player.level())))
             player.getCooldowns().addCooldown(item, (int) (cooldown * attributeUtil(player, FWAttributes.PACKET_COOLDOWN).doubleDefaultValue()));
     }
 
@@ -261,7 +257,7 @@ public class SeedPacketItem extends Item {
         return InteractionResult.FAIL;
     }
 
-    public boolean deductSun(Player player, int cost) { return SunGetter.getSunFrom(player, cost); }
+    public boolean deductSun(Player player, int cost) { return SunGetter.getSunFrom1(player, cost); }
 
     /// Credits: Crops 'n' Corpses SeedPacketItem
     public <F extends Entity> Consumer<F> getConsumer(ServerLevel level, ItemStack stack, Player player) {

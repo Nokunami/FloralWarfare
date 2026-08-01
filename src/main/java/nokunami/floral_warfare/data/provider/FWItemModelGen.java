@@ -11,13 +11,15 @@ import net.minecraftforge.client.model.generators.loaders.ItemLayerModelBuilder;
 import net.minecraftforge.client.model.generators.loaders.SeparateTransformsModelBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.item.FWItemPredicate;
 import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
+import static nokunami.floral_warfare.common.registries.FWItems.PlantSeedPackets.*;
 
 public class FWItemModelGen extends ItemModelProvider {
     public static final String genModel = "minecraft:generated";
@@ -45,6 +47,8 @@ public class FWItemModelGen extends ItemModelProvider {
 
         generatedItem(FWItems.SUN_POUCH);
 
+        itemWithCustomModel(FWItems.MALLET_ITEM, FloralWarfare.fwId("item/mallet_model"));
+
 //        generatedItem(FWItems.SEED_PACKET);
 
         generatedItem(FWItems.SPROUT);
@@ -57,26 +61,27 @@ public class FWItemModelGen extends ItemModelProvider {
 
         generatedItem(FWItems.SUN_BOMB);
         generatedItem(FWItems.ICY_SUN_BOMB);
+        generatedItem(FWItems.ZAPPY_SUN_BOMB);
 
 //        generatedItem(FWItems.PLANT_MEGAPHONE);
-        itemWithCustomModel(FWItems.PLANT_MEGAPHONE, id("item/plant_megaphone_model"));
+        itemWithCustomModel(FWItems.PLANT_MEGAPHONE, FloralWarfare.fwId("item/plant_megaphone_model"));
 //        plantMegaphone(FWItems.PLANT_MEGAPHONE);
 
 //        generatedItem(FWItems.SUNFLOWER_SEED_COOKIE);
         generatedItem(FWItems.PEA_SOUP);
 
-        itemWithCustomModel(FWItems.ZombieItems.BRAIN_FLAG, id("item/flag_model"));
+        itemWithCustomModel(FWItems.ZombieItems.BRAIN_FLAG, FloralWarfare.fwId("item/flag_model"));
         zombieArmor(FWItems.ZombieItems.SAFETY_CONE,
-                id("item/basic_cone_model").toString(),
+                FloralWarfare.fwId("item/basic_cone_model").toString(),
                 new zombieArmor()
-                        .degradation1(id("item/basic_cone_1_model").toString())
-                        .degradation2(id("item/basic_cone_2_model").toString())
+                        .degradation1(FloralWarfare.fwId("item/basic_cone_1_model").toString())
+                        .degradation2(FloralWarfare.fwId("item/basic_cone_2_model").toString())
         );
         zombieArmor(FWItems.ZombieItems.STAINED_BUCKET,
-                id("item/basic_bucket_model").toString(),
+                FloralWarfare.fwId("item/basic_bucket_model").toString(),
                 new zombieArmor()
-                        .degradation1(id("item/basic_bucket_model").toString())
-                        .degradation2(id("item/basic_bucket_model").toString())
+                        .degradation1(FloralWarfare.fwId("item/basic_bucket_model").toString())
+                        .degradation2(FloralWarfare.fwId("item/basic_bucket_model").toString())
         );
 
         generatedItem(FWItems.FERTILIZER);
@@ -87,78 +92,80 @@ public class FWItemModelGen extends ItemModelProvider {
     }
 
     void plantSeedPackets() {
-        seedPacket(FWItems.PlantSeedPackets.PEASHOOTER_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.SUNFLOWER_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.CHERRY_BOMB_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.WALL_NUT_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.POTATO_MINE_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.SNOW_PEA_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.CHOMPER_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.REPEATER_SEED_PACKET);
+        seedPacket(PEASHOOTER_SEED_PACKET);
+        seedPacket(SUNFLOWER_SEED_PACKET);
+        seedPacket(CHERRY_BOMB_SEED_PACKET);
+        seedPacket(WALL_NUT_SEED_PACKET);
+        seedPacket(POTATO_MINE_SEED_PACKET);
+        seedPacket(SNOW_PEA_SEED_PACKET);
+        seedPacket(CHOMPER_SEED_PACKET);
+        seedPacket(REPEATER_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.PUFF_SHROOM_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.SUN_SHROOM_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.FUME_SHROOM_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.GRAVE_BUSTER_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.HYPNO_SHROOM_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.SCAREDY_SHROOM_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.ICE_SHROOM_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.DOOM_SHROOM_SEED_PACKET);
+        seedPacket(PUFF_SHROOM_SEED_PACKET);
+        seedPacket(SUN_SHROOM_SEED_PACKET);
+        seedPacket(FUME_SHROOM_SEED_PACKET);
+//        seedPacket(GRAVE_BUSTER_SEED_PACKET);
+//        seedPacket(HYPNO_SHROOM_SEED_PACKET);
+        seedPacket(SCAREDY_SHROOM_SEED_PACKET);
+        seedPacket(ICE_SHROOM_SEED_PACKET);
+        seedPacket(DOOM_SHROOM_SEED_PACKET);
 
-//        seedPacket(FWItems.PlantSeedPackets.LILY_PAD_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.SQUASH_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.THREEPEATER_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.TANGLE_KELP_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.JALAPENO_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.SPIKEWEED_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.TORCHWOOD_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.TALL_NUT_SEED_PACKET);
+//        seedPacket(LILY_PAD_SEED_PACKET);
+//        seedPacket(SQUASH_SEED_PACKET);
+        seedPacket(THREEPEATER_SEED_PACKET);
+//        seedPacket(TANGLE_KELP_SEED_PACKET);
+//        seedPacket(JALAPENO_SEED_PACKET);
+//        seedPacket(SPIKEWEED_SEED_PACKET);
+//        seedPacket(TORCHWOOD_SEED_PACKET);
+        seedPacket(TALL_NUT_SEED_PACKET);
 
-//        seedPacket(FWItems.PlantSeedPackets.SEA_SHROOM_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.PLANTERN_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.CACTUS_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.BLOVER_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.SPLIT_PEA_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.STARFRUIT_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.PUMPKIN_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.MAGNET_SHROOM_SEED_PACKET);
+//        seedPacket(SEA_SHROOM_SEED_PACKET);
+        seedPacket(PLANTERN_SEED_PACKET);
+        seedPacket(CACTUS_SEED_PACKET);
+//        seedPacket(BLOVER_SEED_PACKET);
+        seedPacket(SPLIT_PEA_SEED_PACKET);
+//        seedPacket(STARFRUIT_SEED_PACKET);
+        seedPacket(PUMPKIN_SEED_PACKET);
+//        seedPacket(MAGNET_SHROOM_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.CABBAGE_PULT_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.FLOWER_POT_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.KERNEL_PULT_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.COFFEE_BEAN_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.GARLIC_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.UMBRELLA_SEED_PACKET);
-//        seedPacket(FWItems.PlantSeedPackets.MARIGOLD_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.MELON_PULT_SEED_PACKET);
+        seedPacket(CABBAGE_PULT_SEED_PACKET);
+//        seedPacket(FLOWER_POT_SEED_PACKET);
+        seedPacket(KERNEL_PULT_SEED_PACKET);
+//        seedPacket(COFFEE_BEAN_SEED_PACKET);
+//        seedPacket(GARLIC_SEED_PACKET);
+//        seedPacket(UMBRELLA_SEED_PACKET);
+        seedPacket(MARIGOLD_SEED_PACKET);
+        seedPacket(MELON_PULT_SEED_PACKET);
 
-        upgradePacket(FWItems.PlantSeedPackets.GATLING_PEA_SEED_PACKET);
-        upgradePacket(FWItems.PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
-//        upgradePacket(FWItems.PlantSeedPackets.GLOOM_SHROOM_SEED_PACKET);
-        upgradePacket(FWItems.PlantSeedPackets.CATTAIL_SEED_PACKET);
-        upgradePacket(FWItems.PlantSeedPackets.WINTER_MELON_SEED_PACKET);
-//        upgradePacket(FWItems.PlantSeedPackets.GOLD_MAGNET_SEED_PACKET);
-//        upgradePacket(FWItems.PlantSeedPackets.SPIKEROCK_SEED_PACKET);
-//        upgradePacket(FWItems.PlantSeedPackets.COB_CANNON_SEED_PACKET);
+        upgradePacket(GATLING_PEA_SEED_PACKET);
+        upgradePacket(TWIN_SUNFLOWER_SEED_PACKET);
+        upgradePacket(GLOOM_SHROOM_SEED_PACKET);
+        upgradePacket(CATTAIL_SEED_PACKET);
+        upgradePacket(WINTER_MELON_SEED_PACKET);
+//        upgradePacket(GOLD_MAGNET_SEED_PACKET);
+//        upgradePacket(SPIKEROCK_SEED_PACKET);
+//        upgradePacket(COB_CANNON_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.EXPLODE_O_NUT_SEED_PACKET);
+        seedPacket(EXPLODE_O_NUT_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.FIRE_PEA_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.ELECTRO_PEA_SEED_PACKET);
+        seedPacket(FIRE_PEA_SEED_PACKET);
+        seedPacket(ELECTRO_PEA_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.SCATTER_TAIL_SEED_PACKET);
+        seedPacket(SCATTER_TAIL_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.CURENDULA_SEED_PACKET);
+        seedPacket(CURENDULA_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.FROST_PEA_SEED_PACKET);
+        upgradePacket(FROST_PEA_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.AMPLIFLOWER_SEED_PACKET);
+        seedPacket(AMPLIFLOWER_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.SOLAR_PEA_SEED_PACKET);
+        seedPacket(SOLAR_PEA_SEED_PACKET);
 
-        seedPacket(FWItems.PlantSeedPackets.GHOST_PEPPER_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.SNAPDRAGON_SEED_PACKET);
-        seedPacket(FWItems.PlantSeedPackets.SHADOW_PEA_SEED_PACKET);
+        seedPacket(GHOST_PEPPER_SEED_PACKET);
+        seedPacket(SNAPDRAGON_SEED_PACKET);
+        seedPacket(SHADOW_PEA_SEED_PACKET);
+        seedPacket(LIGHTNING_REED_SEED_PACKET);
+        upgradePacket(COLD_SNAPDRAGON_SEED_PACKET);
 
         builtinModel(FWItems.TEST_FLOWER_HEAD_COSMETIC);
         builtinModel(FWItems.GIFT_RIBBON_COSMETIC);
@@ -182,7 +189,7 @@ public class FWItemModelGen extends ItemModelProvider {
     }
 
     public void plantMegaphone(Supplier<? extends Item> item) {
-        withExistingParent(name(item), id("plant_megaphone_model"))
+        withExistingParent(name(item), FloralWarfare.fwId("plant_megaphone_model"))
                 .texture("layer0", name(item))
         /*        .override().predicate(FWItemPredicate.COMMAND, 1)
                 .model(withExistingParent(name(item) + "use", id("plant_megaphone_use"))
@@ -196,22 +203,22 @@ public class FWItemModelGen extends ItemModelProvider {
 //                .parent(new ModelFile.UncheckedModelFile("builtin/entity"))
 //                .override();
         withExistingParent(name(item) + "_watering", genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(withExistingParent(name(item) + "_watering_base", id("watering_can_watering_model")))
+                .base(withExistingParent(name(item) + "_watering_base", FloralWarfare.fwId("watering_can_watering_model")))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(id(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
         ;
 
         withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(withExistingParent(name(item) + "_in_hand", id("watering_can_in_hand_model")))
+                .base(withExistingParent(name(item) + "_in_hand", FloralWarfare.fwId("watering_can_in_hand_model")))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(id(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
                 .end()
                 .override().predicate(FWItemPredicate.WATERING, 1)
-                .model(getExistingFile(id(name(item) + "_watering")))
+                .model(getExistingFile(FloralWarfare.fwId(name(item) + "_watering")))
         ;
     }
 
@@ -221,9 +228,9 @@ public class FWItemModelGen extends ItemModelProvider {
         withExistingParent(name(item), "item/handheld").customLoader(SeparateTransformsModelBuilder::begin)
                 .base(nested().parent(new ModelFile.UncheckedModelFile("builtin/entity")))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(id(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
         ;
     }
 
@@ -238,9 +245,9 @@ public class FWItemModelGen extends ItemModelProvider {
                 .base(nested().parent(withExistingParent(name(item) + "_handheld", customModel)
                         .texture("layer0", modLoc(name(item) + "_handheld"))))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(id(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(id(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
         ;
 //        customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
 //        withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
@@ -290,14 +297,14 @@ public class FWItemModelGen extends ItemModelProvider {
         return withExistingParent(name(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
                 .base(nested().parent(withExistingParent(name(item) + "_gui", genModel)
                         .texture("layer0", modLoc(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(name(item) + suffix1 + "_head")))).end();
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + suffix1 + "_head")))).end();
     }
 
     public void zombieArmorHead(Supplier<Item> item, String suffix1, String suffix2, String customModel) {
         withExistingParent(name(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
                 .base(nested().parent(withExistingParent(name(item) + "_gui", genModel)
                         .texture("layer0", modLoc(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(name(item) + "_head"))));
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_head"))));
     }
     public void zombieArmorGui(Supplier<Item> item, String suffix1, String suffix2, String customModel) {
         withExistingParent(name(item) + suffix1, customModel).texture("layer0", modLoc(name(item) + suffix1));
@@ -309,23 +316,23 @@ public class FWItemModelGen extends ItemModelProvider {
         withExistingParent(name(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
                 .base(nested().parent(withExistingParent(name(item) + "_gui", genModel)
                         .texture("layer0", modLoc(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(name(item) + "_head"))));
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_head"))));
     }
 
     public void peaItem(Supplier<Item> item) {
         generatedItem(item, "_gui");
         customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
         withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(getExistingFile(id(FWID, name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(FWID, name(item) + "_model"))));
+                .base(nested().parent(getExistingFile(fwId(FWID, name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(fwId(FWID, name(item) + "_model"))));
     }
 
     public void sunItem(Supplier<Item> item) {
         generatedItem(item, "_gui");
         customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
         withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(getExistingFile(id(FWID, name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(id(FWID, name(item) + "_model")))).end()
+                .base(nested().parent(getExistingFile(fwId(FWID, name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(fwId(FWID, name(item) + "_model")))).end()
                 .customLoader(ItemLayerModelBuilder::begin).emissive(15, 15, 0);
     }
 
@@ -349,8 +356,8 @@ public class FWItemModelGen extends ItemModelProvider {
         customModel(item, "_modified", genModel, name(item, "packet/plants"));
 
         customModel(item, "", genModel, name(justPath(item).replace("seed_packet", "upgrade_packet"), "packet/plants"))
-                .override().predicate(id("modified_packet"), 1)
-                .model(getExistingFile(id(name(item) + "_modified")));
+                .override().predicate(FloralWarfare.fwId("modified_packet"), 1)
+                .model(getExistingFile(FloralWarfare.fwId(name(item) + "_modified")));
     }
 
     public void gravePacket(Supplier<? extends Item> item) {

@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.PotatoMineAnimation;
+import nokunami.floral_warfare.client.animations.entity.PotatoMineAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
 import org.jetbrains.annotations.NotNull;
@@ -76,19 +76,20 @@ public class PotatoMineModel<T extends PotatoMine> extends FWHierarchicalModel<T
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
+		super.mathAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, invert);
 //        detectorRed.visible = entity.detectorTick > 0.5F;
+	}
 
-        animate(entity.idleAnim, PotatoMineAnimation.idle, ageInTicks);
-        if (entity.isPrimed()) animate(entity.actionAnim1, PotatoMineAnimation.primed, ageInTicks);
-        else applyStatic(PotatoMineAnimation.priming);
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		animate(entity.idleAnim, PotatoMineAnimation.idle, ageInTicks);
+		if (entity.isPrimed()) animate(entity.actionAnim1, PotatoMineAnimation.primed, ageInTicks);
+		else applyStatic(PotatoMineAnimation.priming);
 		animate(entity.spawnAnim, PotatoMineAnimation.spawnAlt, ageInTicks);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return bone; }
 
-	@Override
-	public List<ModelPart> blinkParts() {
-		return ImmutableList.of(headBlink);
-	}
+	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }
 }

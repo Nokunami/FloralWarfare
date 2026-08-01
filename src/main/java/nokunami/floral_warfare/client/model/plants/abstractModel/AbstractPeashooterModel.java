@@ -8,17 +8,18 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.AbstractPeashooterAnimation;
+import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import java.util.List;
 
 import static net.minecraft.client.model.geom.PartPose.ZERO;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.deformCube;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.deformCube;
+import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class AbstractPeashooterModel<T extends AbstractPeashooter> extends AbstractBaseLeafModel<T> implements HeadedModel {
@@ -87,12 +88,7 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
     }
 
     @Override
-    public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-//        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        defaultAnimations(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-    }
-
-    protected void defaultAnimations(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         boolean flag = entity.getFallFlyingTicks() > 4;
         float f = 1.5F;
         if (flag) {
@@ -101,15 +97,39 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
             f *= f * f;
         }
         if (entity.isPlantAlive()) {
-            head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
-            stem.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+            if (invert) {
+                head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
+                head.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+                stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+                stem.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+            } else {
+                head.yRot += (netHeadYaw * Mth.DEG_TO_RAD * 0.75F);
+                head.xRot += headPitch * (Mth.DEG_TO_RAD * 0.75F);
+                stem.yRot += (netHeadYaw * Mth.DEG_TO_RAD * 0.25F);
+                stem.xRot += headPitch * (Mth.DEG_TO_RAD * 0.25F);
+            }
+
+
+//            head.yRot = setValue(head.yRot, netHeadYaw * Mth.DEG_TO_RAD * 0.75F, invert);
+////            head.xRot = setValue(head.xRot, headPitch * Mth.DEG_TO_RAD * 0.75F, false);
+//            head.xRot += headPitch * (Mth.DEG_TO_RAD * 0.75F);
+//            stem.yRot = setValue(stem.yRot, netHeadYaw * Mth.DEG_TO_RAD * 0.25F, invert);
+////            stem.xRot = setValue(stem.xRot, headPitch * Mth.DEG_TO_RAD * 0.25F, false);
+//            stem.xRot += headPitch * (Mth.DEG_TO_RAD * 0.25F);
         }
         if (entity.walkAnimation.speed() > 0.01) {
-            stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-            head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+            if (invert) {
+                stem.offsetRotation(new Vector3f(-(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f), 0, 0));
+                head.offsetRotation(new Vector3f(-(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f), 0, 0));
+            } else {
+                stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+                head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+            }
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
         float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
         animate(entity.idleAnim, AbstractPeashooterAnimation.idle, ageInTicks, i);
@@ -122,8 +142,8 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
     }
 
     @Override
-    protected void walkAnim(T entity, FWModelProperties properties) {
-        super.walkAnim(entity, properties);
+    protected void walkAnim(T entity, FWModelProperties properties, boolean invert) {
+        super.walkAnim(entity, properties, invert);
 
         float leafSwing = properties.leafSwing();
         float leafSwingAmount = properties.leafSwingAmount();
@@ -131,7 +151,8 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
         float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
         float s2 = Mth.sin(leafSwing) * lfsm;
 
-        stem.zRot += s2 * -0.1F;
+//        stem.zRot += s2 * -0.1F;
+        stem.zRot = setValue(stem.zRot, s2 * -0.1F, invert);
     }
 
     @Override public @NotNull ModelPart getHead() { return head; }

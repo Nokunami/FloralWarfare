@@ -4,7 +4,6 @@ import net.minecraft.util.RandomSource;
 
 import java.util.NavigableMap;
 import java.util.TreeMap;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class WeightedRandomSelector<T> {
     private NavigableMap<Double, T> map = new TreeMap<>();

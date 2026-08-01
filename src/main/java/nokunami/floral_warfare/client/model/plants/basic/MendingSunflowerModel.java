@@ -10,11 +10,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.SunflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.SunflowerAnimation;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 import org.joml.Vector3f;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.*;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 

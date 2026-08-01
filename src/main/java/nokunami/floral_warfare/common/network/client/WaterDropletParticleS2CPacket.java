@@ -1,13 +1,5 @@
 package nokunami.floral_warfare.common.network.client;
 
-import net.minecraft.client.Camera;
-import net.minecraft.client.ParticleStatus;
-import net.minecraft.client.particle.Particle;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.network.FriendlyByteBuf;
-
-import javax.annotation.Nullable;
-
 public class WaterDropletParticleS2CPacket {
 //    int particle;
 //

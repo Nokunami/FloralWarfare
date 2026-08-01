@@ -22,7 +22,7 @@ public class TwinSunflowerFaceLayer<T extends TwinSunflower> extends RenderLayer
             boolean producingSun = (entity.getActTick() > entity.getDefaultDelay() - (entity.getStartAnimDelay() + 5) || entity.brightnessLayer > 0) && entity.isProducingSun();
             boolean producingSun1 = entity.getActTick() > entity.getDefaultDelay() - (entity.getStartAnimDelay() + 5) && entity.isProducingSun();
 
-            int blink = entity.isPlantAlive() && entity.blink && !producingSun ? 1 : 0;
+            int blink = entity.isPlantAlive() && entity.isBlinking() && !producingSun ? 1 : 0;
             int i = !entity.isPlantAlive() ? 11 : entity.isPlantSleeping() ? 9 : entity.getMood(IS_SAD) || entity.getMood(IS_DEPRESSED) ? (producingSun1 ? 8 : producingSun ? 7 : 3) : (producingSun1 ? 6 : producingSun ? 5 : 1);
 
 //            renderColoredCutoutModel(getParentModel(), FWTextureUtils.twinSunflower(i + blink), poseStack, buffer, packedLight, entity, 1, 1, 1);

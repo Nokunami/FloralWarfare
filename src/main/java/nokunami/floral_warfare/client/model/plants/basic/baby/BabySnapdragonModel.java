@@ -7,12 +7,14 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabySnapdragonAnimation;
-import nokunami.floral_warfare.client.animations.SnapdragonAnimation;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.BabySnapdragonAnimation;
+import nokunami.floral_warfare.client.animations.entity.SnapdragonAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.SnapdragonModel;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
 import org.jetbrains.annotations.NotNull;
+import org.joml.Vector3f;
 
 public class BabySnapdragonModel<T extends Snapdragon> extends SnapdragonModel<T> {
 
@@ -128,32 +130,16 @@ public class BabySnapdragonModel<T extends Snapdragon> extends SnapdragonModel<T
 		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		boolean flag = entity.getFallFlyingTicks() > 4;
-		if (entity.blink) browRidge.y += 1;
-		float f = 1.5F;
-		if (flag) {
-			f = (float)entity.getDeltaMovement().lengthSqr();
-			f /= 0.25F;
-			f *= f * f;
-		}
-		if (entity.isPlantAlive()) {
-			head.yRot += netHeadYaw * ((float)Math.PI / 180F) / 2;
-			head.xRot += headPitch * ((float)Math.PI / 180F);
-			neckBase.yRot += netHeadYaw * ((float)Math.PI / 180F) / 2;
-		}
-//		if (entity.walkAnimation.speed() > 0.01) {
-//			head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-//			neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
-//		}
+    @Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, SnapdragonAnimation.spawn, ageInTicks);
-		animate(entity.idleAnim, SnapdragonAnimation.idle, ageInTicks);
-//		animate(entity.leafAnim, SnapdragonAnimation.leafIdle, ageInTicks);
+		animate(entity.idleAnim, SnapdragonAnimation.idle, ageInTicks, i);
+//		animate(entity.leafAnim, SnapdragonAnimation.leafIdle, ageInTicks, i);
 		animate(entity.sitAnim, SnapdragonAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, SnapdragonAnimation.unsit, ageInTicks);
 		animate(entity.dyingAnim, BabySnapdragonAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabySnapdragonAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, SnapdragonAnimation.breath, ageInTicks);
+		animate(entity.actionAnim1, SnapdragonAnimation.breath, ageInTicks, i);
 	}
 }

@@ -1,86 +1,122 @@
 package nokunami.floral_warfare.common.entity;
 
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import nokunami.floral_warfare.api.*;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
 
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+
+import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
 
 public class ActionConfig {
-    private boolean actionState = false;
+    private boolean actState = false;
     private boolean repeatAnimation = true;
-    private int preActDelay = 20;
-    private int postActDelay = 20;
-    private int actionInterval = 20;
-    private Predicate<LivingEntity> canUseGoal = plant -> true;
-    private PreAction preAction = entity -> {};
-    private PostAction postAction = entity -> {};
+    private Predicate<Mob> resetRepeats = mob -> true;
+    private ToIntFunction<Mob> repeatAmount = mob -> 1;
+    private ActionIntervalSupplier<Mob> intervalSupplier = ifwAction -> new ActionInterval(40, 20, 20);
+    private ActionRangeSupplier<Mob> rangeSupplier = mob -> {
+        double value = attributeUtil(mob, Attributes.FOLLOW_RANGE).doubleValue();
+        double min = value, max = value;
+        if (mob instanceof IFWAction fw) {
+            min = fw.getFollowRange();
+            max = fw.getFollowRange();
+        }
+        return new ActionRange(min, max);
+    };
+
+    private Consumer<Mob> goalTick = mob -> {};
+    private Predicate<Mob> canUseGoal = plant -> true;
+    private Predicate<Mob> updatesEveryTick = mob -> mob instanceof IFWAction action && action.getActTick() <= action.getDefaultDelay();
 
     public ActionConfig() { }
 
-    public boolean actionState() { return actionState; }
+    public boolean actState() { return actState; }
     public boolean repeatAnim() { return repeatAnimation; }
-    public int preActionDelay() { return preActDelay; }
-    public int postActionDelay() { return postActDelay; }
-    public int actionInterval() { return actionInterval; }
-    public Predicate<LivingEntity> goalPredicate() { return canUseGoal; }
-    public boolean canUseGoal(LivingEntity entity) {
-        if (canUseGoal != null) return canUseGoal.test(entity);
-        return false;
-    }
-    public PreAction preAction() { return preAction; }
-    public PostAction postAction() { return postAction; }
+    public Predicate<Mob> resetRepeats() { return resetRepeats; }
+    public boolean resetRepeats(Mob entity) { return resetRepeats.test(entity); }
+    public int repeatAmount(Mob mob) { return repeatAmount.applyAsInt(mob); }
+
+    public ActionIntervalSupplier<Mob> intervalSupplier() { return intervalSupplier; }
+    public ActionInterval actionInterval(Mob mob) { return intervalSupplier().get(mob); }
+
+    public ActionRangeSupplier<Mob> rangeSupplier() { return rangeSupplier; }
+    public ActionRange range(Mob mob) { return rangeSupplier().get(mob); }
+
+    public Consumer<Mob> goalTick() { return goalTick; }
+    public void tickGoal(Mob entity) { goalTick.accept(entity); }
+    public Predicate<Mob> canUseGoal() { return canUseGoal; }
+    public boolean canUseGoal(Mob entity) { return canUseGoal.test(entity); }
+    public boolean shouldUpdateEveryTick(Mob mob) { return updatesEveryTick.test(mob); }
 
     /**
      * <p>Sets the Act Status whilest performing action, useful for animations and texture swaping.
      */
-    public ActionConfig actStatus(boolean config) {
-        actionState = config;
-        return this;
-    }
+    public ActionConfig actStatus(boolean config) { actState = config; return this; }
 
     /**
      * <p>Whether to repeat the attack animation or not, only applies to burst attacks.
      */
-    public ActionConfig repeat(boolean repeat) {
-        repeatAnimation = repeat;
+    public ActionConfig repeatAnimation(boolean repeat) { repeatAnimation = repeat; return this; }
+
+    public ActionConfig repeat(int times, boolean animation) { return repeat(times, mob -> true, animation); }
+    public ActionConfig repeat(int times, Predicate<Mob> resetPredicate, boolean animation) {
+        return repeat(mob -> times, resetPredicate, animation);
+    }
+    public ActionConfig repeat(ToIntFunction<Mob> times, Predicate<Mob> resetPredicate, boolean animation) {
+        repeatAmount = times; resetRepeats = resetPredicate; repeatAnimation = animation;
         return this;
     }
 
     /**
      * @param interval Sets the interval for action.
-     * @param preDelay Sets the ticks before animation.
-     * @param postDelay Sets the ticks before animation.
+     * @param preDelay Sets the ticks before to play animation before performing Action.
+     * @param postDelay Sets the ticks after performing action. (used for post effects like fire breath, etc.)
      */
     public ActionConfig action(int interval, int preDelay, int postDelay) {
-        actionInterval = interval;
-        preActDelay = preDelay;
-        postActDelay = postDelay;
-        return this;
+        return action(mob -> new ActionInterval(interval, preDelay, postDelay));
+    }
+    /**
+     * Applies a ActionInterval with a function.
+     */
+    public ActionConfig action(ActionIntervalSupplier<Mob> supplier) {
+        intervalSupplier = supplier; return this;
     }
 
     /**
-     * @param predicate Defines a custom predicate.
+     * @param actionRange Sets the range for action.
      */
-    public ActionConfig predicate(Predicate<LivingEntity> predicate) {
-        canUseGoal = predicate;
-        return this;
+    public ActionConfig range(double actionRange) {
+        return range(mob -> new ActionRange(actionRange, actionRange));
+    }
+    /**
+     * @param actionRange Sets the range for action, if target is within this range it will perform the action.
+     * @param maxRange Sets the max distance, if target is greater than this, it'll forget.
+     */
+    public ActionConfig range(double actionRange, double maxRange) {
+        return range(mob -> new ActionRange(actionRange, maxRange));
+    }
+    /**
+     * Applies a ActionRange with a function.
+     */
+    public ActionConfig range(ActionRangeSupplier<Mob> supplier) {
+        rangeSupplier = supplier; return this;
     }
 
     /**
-     * @param action Defines a action when the animation plays.
+     * @param predicate Defines a predicate to use action goal.
      */
-    public ActionConfig preAction(PreAction action) {
-        preAction = action;
-        return this;
-    }
+    public ActionConfig actionPredicate(Predicate<Mob> predicate) { canUseGoal = predicate; return this; }
 
     /**
-     * @param action Defines a action after.
+     * @param predicate Defines a predicate to check if goal should update on every tick.
      */
-    public ActionConfig postAction(PostAction action) {
-        postAction = action;
-        return this;
-    }
+    public ActionConfig shouldAlwaysTick(Predicate<Mob> predicate) { updatesEveryTick = predicate; return this; }
 
-    public interface PreAction { void action(LivingEntity entity); }
-    public interface PostAction { void action(LivingEntity entity); }
+    /**
+     * @param predicate Defines a predicate to consumer to tick when goal is active.
+     */
+    public ActionConfig onGoalTick(Consumer<Mob> predicate) { goalTick = predicate; return this; }
 }

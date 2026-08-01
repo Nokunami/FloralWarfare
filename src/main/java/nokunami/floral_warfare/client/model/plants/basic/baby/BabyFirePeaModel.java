@@ -18,7 +18,7 @@ import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.deformCube;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.deformCube;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class BabyFirePeaModel<T extends FirePea> extends FirePeaModel<T> {

@@ -6,8 +6,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import nokunami.floral_warfare.common.block.ZenBeaconBlock;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
 import nokunami.floral_warfare.common.registries.FWPoiTypes;
 import nokunami.floral_warfare.common.tag.FWPoiTags;

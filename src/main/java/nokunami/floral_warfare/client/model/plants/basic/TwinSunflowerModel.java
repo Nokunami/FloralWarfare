@@ -8,8 +8,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
-import nokunami.floral_warfare.client.animations.TwinSunflowerAnimation;
+import nokunami.floral_warfare.api.ActionState;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.TwinSunflowerAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -262,10 +263,7 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-		float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
-		float i = (float) (entity.getActionSpeed() * speed);
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		boolean flag = entity.getFallFlyingTicks() > 4;
 		float f = 1.5F;
 		if (flag) {
@@ -290,8 +288,14 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 			leftHead.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 			rightHead.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		super.keyFramedAnim(entity, ageInTicks);
+		float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
+		float i = (float) (entity.getActionSpeed() * speed);
 		animate(entity.spawnAnim, TwinSunflowerAnimation.spawn, ageInTicks, i);
-//		animate(entity.idleAnim, TwinSunflowerAnimation.idle, ageInTicks, i);
 		animate(entity.idleAnim, TwinSunflowerAnimation.idleLeft, ageInTicks, i * 0.8F);
 		animate(entity.idleAnim, TwinSunflowerAnimation.idleRight, ageInTicks, i * 0.8F);
 		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
@@ -299,7 +303,7 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 		if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, TwinSunflowerAnimation.produceSun, ageInTicks, i);
 		animate(entity.sleepStartAnim, TwinSunflowerAnimation.sleepStart, ageInTicks, i);
 		animate(entity.sleepStopAnim, TwinSunflowerAnimation.sleepStop, ageInTicks, i);
-        animate(entity.sleepIdleAnim, TwinSunflowerAnimation.sleepIdle, ageInTicks);
+		animate(entity.sleepIdleAnim, TwinSunflowerAnimation.sleepIdle, ageInTicks);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return sunflower; }
@@ -366,7 +370,7 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 	}
 
 	@Override
-	protected void walkAnim(T entity, FWModelProperties properties) {
+	protected void walkAnim(T entity, FWModelProperties properties, boolean invert) {
 		float leafSwing = properties.leafSwing();
 		float leafSwingAmount = properties.leafSwingAmount();
 		float fall = properties.fall();
@@ -409,5 +413,19 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 		boolean producingSun1 = entity.getActTick() <= entity.getPostAnimDelay() && entity.isProducingSun();
 		leftHeadAlt.visible = producingSun1;
 		rightHeadAlt.visible = producingSun1;
+
+		if (!entity.isPlantSleeping()) {
+//            super.blink(entity, partialTick);
+			blinkParts().forEach(p -> p.visible = entity.isBlinking() || !entity.isPlantAlive() || entity.getActionState().is(ActionState.PRE_ACTION) );
+//			headAlt.visible = entity.getActTick() <= entity.getPostAnimDelay() && entity.isAct() || entity.hasPlantPose(PlantPose.SPAWN);
+//            headAlt.visible = entity.isAct() || entity.hasPlantPose(PlantPose.SPAWN);
+			boolean alt = entity.getActionState().is(ActionState.POST_ACTION);
+			leftHeadAlt.visible = alt;
+			rightHeadAlt.visible = alt;
+		} else {
+			blinkParts().forEach(p -> p.visible = true);
+			leftHeadAlt.visible = false;
+			rightHeadAlt.visible = false;
+		}
 	}
 }

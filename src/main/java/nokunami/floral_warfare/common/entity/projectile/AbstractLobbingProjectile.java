@@ -3,9 +3,6 @@ package nokunami.floral_warfare.common.entity.projectile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -16,7 +13,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,9 +21,6 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class AbstractLobbingProjectile extends AbstractPlantProjectile {
-//    private static final EntityDataAccessor<Float> TARGET_POS_X = SynchedEntityData.defineId(AbstractLobbingProjectile.class, EntityDataSerializers.FLOAT);
-//    private static final EntityDataAccessor<Float> TARGET_POS_Y = SynchedEntityData.defineId(AbstractLobbingProjectile.class, EntityDataSerializers.FLOAT);
-//    private static final EntityDataAccessor<Float> TARGET_POS_Z = SynchedEntityData.defineId(AbstractLobbingProjectile.class, EntityDataSerializers.FLOAT);
     private boolean isSplash = false;
     private double splashDamage = 1;
     private double splashRadius = 1;
@@ -49,19 +43,8 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-//        entityData.define(TARGET_POS_X, 0F);
-//        entityData.define(TARGET_POS_Y, 0F);
-//        entityData.define(TARGET_POS_Z, 0F);
-    }
-
-    @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-//        tag.putFloat("TargetPosX", (float) getTargetPos().x());
-//        tag.putFloat("TargetPosY", (float) getTargetPos().y());
-//        tag.putFloat("TargetPosZ", (float) getTargetPos().z());
         tag.putBoolean("SplashProjectile", isSplash());
         tag.putDouble("SplashDamage", getSplashDamage());
         tag.putDouble("SplashRadius", getSplashRadius());
@@ -72,10 +55,6 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-//        float tX = tag.getFloat("TargetPosX");
-//        float tY = tag.getFloat("TargetPosY");
-//        float tZ = tag.getFloat("TargetPosZ");
-//        setTargetPos(new Vec3(tX, tY, tZ));
         shouldSplash(tag.getBoolean("SplashProjectile"));
         setSplashDamage(tag.getDouble("SplashDamage"));
         setSplashRadius(tag.getDouble("SplashRadius"));
@@ -411,6 +390,10 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
         return aim;
     }
 
+    public void lobProjectile(Mob shooter, float velocity, double damage, double distToShooter) {
+        lobProjectile(shooter, velocity, damage, distToShooter, shooter.getTarget());
+    }
+
     // lobProjectile — main entry point
     /**
      * Launches this projectile at the shooter's current mob target.
@@ -427,24 +410,24 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
      *   <li>Solve and fire the arc.</li>
      * </ol>
      */
-    public void lobProjectile(Entity shooter, float velocity, double damage, double distToShooter) {
+    public void lobProjectile(Entity shooter, float velocity, double damage, double distToShooter, LivingEntity enemy) {
         setSpawnPos(shooter.position());
         setBaseDamage(damage);
         if (!(shooter instanceof Mob mob) || mob.getTarget() == null) return;
 
-        LivingEntity enemy = mob.getTarget();
+//        LivingEntity enemy = mob.getTarget();
 
         // ── 1. Scale velocity (BasePlant-aware) ──────────────────────────
         float scaledVelocity = velocity;
-        double spawnOffsetScale = 0.0;
+        double spawnOffsetScale = 0;
 
         if (shooter instanceof BasePlant plant) {
             double followRange = plant.getFollowRange();
-            double rangeRatio = Mth.clamp(distToShooter / (followRange / 2.0), 0.1, 3.0);
-            scaledVelocity = (float) Mth.clamp(velocity * rangeRatio, 1.0, 10.0);
+            double rangeRatio = Mth.clamp(distToShooter / (followRange / 2), 0.1, 3);
+            scaledVelocity = (float) Mth.clamp(velocity * rangeRatio, 1, 10);
 
             if (plant.distanceToSqr(enemy) < Mth.square(2)) {
-                spawnOffsetScale = -1.0;
+                spawnOffsetScale = -1;
                 setBlockCollision(false);
             }
         }
@@ -472,7 +455,6 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
 
         // ── 5. Predict target position at impact ─────────────────────────
         Vec3 predictedTarget = predictTargetPosition(spawnPos, enemy, headroom, 200);
-//        setTargetPos(predictedTarget);
 
         // ── 6. Compute peak Y for the final aim point ─────────────────────
         double hDist = Math.sqrt(

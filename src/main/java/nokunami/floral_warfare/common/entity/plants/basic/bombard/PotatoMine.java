@@ -6,18 +6,18 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSitGoal;
+import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantRandomLookAroundGoal;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class PotatoMine extends AbstractExplodingPlant {
     public double detectorTickO;
@@ -85,7 +85,9 @@ public class PotatoMine extends AbstractExplodingPlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.potatoMine, PacketCooldown.potatoMine);
+//                .packet(PlantSunCost.potatoMine, PacketCooldown.potatoMine)
+                .setWithConfig(plantPropertiesConfig().potatoMine)
+                ;
     }
 
     @Override

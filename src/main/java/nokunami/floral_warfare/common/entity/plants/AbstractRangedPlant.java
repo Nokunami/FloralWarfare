@@ -1,24 +1,17 @@
 package nokunami.floral_warfare.common.entity.plants;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import org.jetbrains.annotations.NotNull;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 
-public abstract class AbstractRangedPlant extends BasePlant implements IRangedAttacker {
-    public static final EntityDataAccessor<Integer> SHOOTING_INTERVAL = SynchedEntityData.defineId(AbstractRangedPlant.class, EntityDataSerializers.INT);
-    public static final EntityDataAccessor<Integer> CHAMBER_AMOUNT = SynchedEntityData.defineId(AbstractRangedPlant.class, EntityDataSerializers.INT);
-    public int defaultChamberAmount = 1;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
 
-    public AbstractRangedPlant(EntityType<? extends AbstractRangedPlant> type, Level level) {
-        super(type, level);
-    }
+public abstract class AbstractRangedPlant extends BasePlant {
+
+    public AbstractRangedPlant(EntityType<? extends AbstractRangedPlant> type, Level level) { super(type, level); }
 
     @Override
     protected void registerGoals() {
@@ -26,67 +19,26 @@ public abstract class AbstractRangedPlant extends BasePlant implements IRangedAt
         attackingGoals();
     }
 
-    public void attackingGoals() { }
+    public void attackingGoals() { goalSelector.addGoal(0, new PlantActionGoal<>(this)); }
 
     @Override public void personalityGoals() { }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(SHOOTING_INTERVAL, 5);
-        this.entityData.define(CHAMBER_AMOUNT, 1);
+    public void movementGoals() {
+        super.movementGoals();
+        goalSelector.addGoal(1, new CombatMovementGoal<>(this, defaultPlant(8)));
     }
-
-    @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("ChamberAmount", getAmmoAmount());
-    }
-
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("ChamberAmount"))
-            setAmmoAmount(tag.getInt("ChamberAmount"));
-    }
-
-    @Override public int getAmmoAmount() { return this.entityData.get(CHAMBER_AMOUNT); }
-    @Override public void setAmmoAmount(int amount) { this.entityData.set(CHAMBER_AMOUNT, amount); }
-
-    @Override public int getDefaultAmmoAmount() { return defaultChamberAmount; }
-    @Override public void setDefaultAmmoAmount(int amount) { defaultChamberAmount = amount; }
-
-    public void setShootingInterval(int interval) { this.entityData.set(SHOOTING_INTERVAL, interval); }
 
     @Override
     public ActionConfig actConfig() {
-        return new ActionConfig()
-                .predicate(plant -> !isSleeping() && getTarget() != null && getTarget().isAlive() && isPlantAlive() && level().getDifficulty() != Difficulty.PEACEFUL)
+        return super.actConfig()
+                .onGoalTick(mob -> {
+                    if (getTarget() != null)
+                        getLookControl().setLookAt(getTarget());
+                })
+                .actionPredicate(DefaultActionPredicates.attackingPlant)
                 ;
     }
 
-//    @Override public void preAction() {
-//        super.preAction();
-////        setAct(actConfig().actionState());
-//    }
-
-    @Override public void performAction(double damage) {
-        broadcastSyncedActionsEvent();
-    }
-
-    @Override public void postActionTick() { }
-
-    @Override
-    public void resetAction() {
-        setAmmoAmount(getDefaultAmmoAmount());
-        setActTick(getDefaultDelay());
-    }
-
-    @Override
-    public void startAction() {
-        super.startAction();
-        if (!resetAmmo()) setAmmoAmount(getDefaultAmmoAmount());
-    }
-
-    @Override public void stopAction() { setActTick(getDefaultDelay()); }
+    @Override public void performAction(double damage) { broadcastSyncedActionsEvent(); }
 }

@@ -1,12 +1,7 @@
 package nokunami.floral_warfare.api.event.entity.living;
 
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.Cancelable;
-import net.minecraftforge.eventbus.api.Event;
 import nokunami.floral_warfare.FWHooks;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 

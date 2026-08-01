@@ -8,8 +8,8 @@ import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.animations.AmpliflowerAnimation;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.AmpliflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Ampliflower;
@@ -192,7 +192,7 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		if (entity.canPerformActions() || !(entity.getActTick() < entity.getStartAnimDelay())) {
 			float pitch = headPitch * ((float) Math.PI / 180F);
 			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
@@ -204,13 +204,15 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 				stem.xRot = -0.2182F + (float) (pitch - (pitch * 0.1));
 			}
 		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		super.keyFramedAnim(entity, ageInTicks);
 		float i = (float) (entity.getActionSpeed());
 		animate(entity.spawnAnim, AmpliflowerAnimation.spawn, ageInTicks, i);
 		animate(entity.idleAnim, AmpliflowerAnimation.idle, ageInTicks, i);
 		animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
-		super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-//		animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks, i);
-//		animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks, i);
 		animate(entity.dyingAnim, AmpliflowerAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, AmpliflowerAnimation.revive, ageInTicks);
 		animate(entity.actionAnim1, AmpliflowerAnimation.cheer, ageInTicks, i);
@@ -223,7 +225,6 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 	@Override
 	public void blink(T entity, float partialTick) {
 		super.blink(entity, partialTick);
-//		if (entity.cheerTick > 0)
 		headCheer.visible = entity.cheerTick > 0;
 	}
 }

@@ -2,6 +2,7 @@ package nokunami.floral_warfare.common.entity.plants;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -10,19 +11,18 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
-import nokunami.floral_warfare.common.registries.FWCustomRegistries;
+import nokunami.floral_warfare.common.registries.FWRegistries;
 import nokunami.floral_warfare.common.tag.FWDamageTags;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.common.registries.FWCustomRegistries.PLANT_FAMILY_KEY;
+import static nokunami.floral_warfare.common.registries.FWRegistries.Keys.PLANT_FAMILY;
 
 public class PlantFamily {
     private final ChatFormatting textColor;
@@ -37,6 +37,7 @@ public class PlantFamily {
     private PathFinding pathFinding;
     private ThunderHit thunderHit;
     private boolean shouldDefaultToThunderHit = true;
+    private BiomeTick biomeTick;
 
     public PlantFamily(ChatFormatting color, TagKey<EntityType<?>> tag, TagKey<DamageType> weak, TagKey<DamageType> resist, TagKey<DamageType> immune) {
         textColor = color;
@@ -59,6 +60,7 @@ public class PlantFamily {
             thunderHit.thunderHit(plant, level, lightningBolt);
     }
     public boolean shouldDefaultToThunderHit() { return shouldDefaultToThunderHit; }
+    public void biomeTick(AbstractPlant plant, Holder<Biome> biome) { if (biomeTick != null) biomeTick.tick(plant, biome); }
 
     public PlantFamily setPathfindingMalus(PathFinding finding) {
         pathFinding = finding;
@@ -75,6 +77,11 @@ public class PlantFamily {
         return this;
     }
 
+    public PlantFamily biomeTick(BiomeTick tick) {
+        biomeTick = tick;
+        return this;
+    }
+
     public boolean isWeakTo(DamageSource source) {
         return (!(source.is(FWDamageTags.PLANT_IMMUNE) || source.is(FWDamageTags.PLANT_RESIST)) && source.is(FWDamageTags.PLANT_WEAK))
                 || source.is(damageWeakToTag()) && !(source.is(damageResistanceTag()) || source.is(damageImmunityTag()));
@@ -86,13 +93,13 @@ public class PlantFamily {
 
     public static List<PlantFamily> getFamilyForTag(Entity entity) {
         List<PlantFamily> list = new ArrayList<>();
-        var entries = RegistryManager.ACTIVE.getRegistry(PLANT_FAMILY_KEY).getEntries().stream().filter(e -> e.getValue().is(entity));
+        var entries = RegistryManager.ACTIVE.getRegistry(PLANT_FAMILY).getEntries().stream().filter(e -> e.getValue().is(entity));
         entries.forEach(p -> list.add(p.getValue()));
         return list;
     }
 
     public String getDescriptionId() {
-        var makeDescriptionId = RegistryManager.ACTIVE.getRegistry(FWCustomRegistries.PLANT_FAMILY).getKey(this);
+        var makeDescriptionId = RegistryManager.ACTIVE.getRegistry(FWRegistries.PLANT_FAMILY).getKey(this);
         return descriptionId == null ? descriptionId = Util.makeDescriptionId("plant_family", makeDescriptionId) : descriptionId;
     }
 
@@ -143,10 +150,7 @@ public class PlantFamily {
         return list.stream().findAny().isPresent();
     }
 
-    public interface ThunderHit {
-        void thunderHit(AbstractPlant plant, ServerLevel level, LightningBolt lightningBolt);
-    }
-    public interface PathFinding {
-        void setPathfindingMalus(AbstractPlant plant);
-    }
+    public interface ThunderHit { void thunderHit(AbstractPlant plant, ServerLevel level, LightningBolt lightningBolt); }
+    public interface PathFinding { void setPathfindingMalus(AbstractPlant plant); }
+    public interface BiomeTick { void tick(AbstractPlant plant, Holder<Biome> biome); }
 }

@@ -1,9 +1,9 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
 import net.minecraft.world.entity.Entity;
-import nokunami.floral_warfare.api.common.IPlantAction;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
 
-public interface IChomper extends IPlantAction {
+public interface IChomper extends IFWAction {
 
     float getChewingTime();
     void setChewingTime(float chewTime);

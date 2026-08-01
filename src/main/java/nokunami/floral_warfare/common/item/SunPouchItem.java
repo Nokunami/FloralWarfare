@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -64,12 +64,12 @@ public class SunPouchItem extends Item {
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag advanced) {
         if (getSun(stack) > 0)
 //            tooltip.add(Component.translatableWithFallback("item.floral_warfare.sun_pouch.sun_count_desc", "Sun: %s", getSun(stack)).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD).append(Component.translatableWithFallback()));
-//            tooltip.add(Component.translatableWithFallback(FWIdentifiers.sunPouchCountDesc, "Sun: ").withStyle(ChatFormatting.GRAY)
-//                    .append(Component.translatableWithFallback(FWIdentifiers.sunPouchCountDesc_, "%s", getSun(stack), maxAmount).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD))
-//                    .append(Component.translatableWithFallback(FWIdentifiers.sunPouchCountDesc_1, "/%s", maxAmount).withStyle(ChatFormatting.GOLD)));
-            tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.sunPouchCount, "Sun: %s / %s", getSun(stack), maxAmount).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.sunPouchInsert, "[Left Click] to insert.").withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatableWithFallback(FWIdentifiers.ItemDescriptions.sunPouchTake, "[Right Click] to take out.").withStyle(ChatFormatting.BLUE));
+//            tooltip.add(Component.translatableWithFallback(FWIds.sunPouchCountDesc, "Sun: ").withStyle(ChatFormatting.GRAY)
+//                    .append(Component.translatableWithFallback(FWIds.sunPouchCountDesc_, "%s", getSun(stack), maxAmount).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD))
+//                    .append(Component.translatableWithFallback(FWIds.sunPouchCountDesc_1, "/%s", maxAmount).withStyle(ChatFormatting.GOLD)));
+            tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.sunPouchCount, "Sun: %s / %s", getSun(stack), maxAmount).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.sunPouchInsert, "[Left Click] to insert.").withStyle(ChatFormatting.BLUE));
+        tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.sunPouchTake, "[Right Click] to take out.").withStyle(ChatFormatting.BLUE));
     }
 
     public static void addSun(ItemStack stack, int amount) {

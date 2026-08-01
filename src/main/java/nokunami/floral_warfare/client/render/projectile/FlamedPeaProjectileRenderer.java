@@ -20,7 +20,7 @@ import nokunami.floral_warfare.client.render.entity.PlantProjectileRenderer;
 import nokunami.floral_warfare.common.entity.projectile.straight.FlamedPeaProjectile;
 import org.jetbrains.annotations.NotNull;
 
-public class FlamedPeaProjectileRenderer<T extends FlamedPeaProjectile> extends PlantProjectileRenderer<T> {
+public class FlamedPeaProjectileRenderer<T extends FlamedPeaProjectile> extends PlantProjectileRenderer<T, PeaProjectileModel<T>> {
     public PeaProjectileModel<T> model;
     public PeaOutlineProjectileModel<T> modelOutline;
 

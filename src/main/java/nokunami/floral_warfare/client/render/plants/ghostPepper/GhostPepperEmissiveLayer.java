@@ -9,11 +9,9 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.GhostPepperModel;
-import nokunami.floral_warfare.client.model.plants.basic.baby.BabyGhostPepperModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.GhostPepper;
@@ -34,7 +32,7 @@ public class GhostPepperEmissiveLayer<T extends GhostPepper> extends RenderLayer
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!entity.isInvisible()) {
-            VertexConsumer emissive = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.GHOST_PEPPER[(entity.isBaby() ? 5 : 1) + (entity.blink ? 1 : 0)]));
+            VertexConsumer emissive = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.GHOST_PEPPER[(entity.isBaby() ? 5 : 1) + (entity.isBlinking() ? 1 : 0)]));
             getParentModel().renderToBuffer(poseStack, emissive, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, 1);
 
 
@@ -51,8 +49,8 @@ public class GhostPepperEmissiveLayer<T extends GhostPepper> extends RenderLayer
     public void renderModel(GhostPepperModel<T> model, PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         VertexConsumer outline = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.GHOST_PEPPER[entity.isBaby() ? 7 : 3]));
 
-        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks), netHeadYaw, headPitch);
+//        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks, netHeadYaw, headPitch));
         model.renderToBuffer(poseStack, outline, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
     }
 }

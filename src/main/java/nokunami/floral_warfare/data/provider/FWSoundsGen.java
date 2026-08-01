@@ -5,12 +5,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.common.data.SoundDefinition;
 import net.minecraftforge.common.data.SoundDefinitionsProvider;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWSoundsGen extends SoundDefinitionsProvider {
 
@@ -36,7 +37,8 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
                 .with(plant("pea/pea_splat1"), plant("pea/pea_splat2"), plant("pea/pea_splat3")));
         add(FWSounds.PEA_SPLAT_FREEZE, definition().subtitle(getSub(FWSounds.PEA_SPLAT_FREEZE))
                 .with(plant("pea/pea_splat_freeze1"), plant("pea/pea_splat_freeze2"), plant("pea/pea_splat_freeze3")));
-        add(FWSounds.COLLECT_SUN, definition().subtitle(getSub(FWSounds.COLLECT_SUN)).with(plant("collect_sun")));
+        add(FWSounds.COLLECT_SUN_OLD, definition().subtitle(getSub(FWSounds.COLLECT_SUN_OLD)).with(plant("collect_sun")));
+        add(FWSounds.COLLECT_SUN, definition().subtitle(getSub(FWSounds.COLLECT_SUN)).with(generic("sun_collect")));
         add(FWSounds.THROW, definition().subtitle(getSub(FWSounds.THROW)).with(plant("throw1"), plant("throw2")));
         add(FWSounds.PRODUCE_SUN, definition().subtitle(getSub(FWSounds.PRODUCE_SUN)).with(plant("throw1")));
         add(FWSounds.LIMBS_POP, definition().subtitle(getSub(FWSounds.LIMBS_POP)).with(zombie("limb_pop")));
@@ -88,11 +90,11 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
 
         add(FWSounds.GATLING_PEA_SHOT, definition().subtitle(entitySub + ".gatling_pea_shot").with(plant("pea/gatling_pea_shot")));
         add(FWSounds.WATERING_CAN_USE, definition().subtitle(getSub(FWSounds.WATERING_CAN_USE))
-                .with(sound(id("minecraft", "liquid/swim1")),
-                        sound(id("minecraft", "liquid/swim2")),
-                        sound(id("minecraft", "liquid/swim3")),
-                        sound(id("minecraft", "liquid/swim4")),
-                        sound(id("minecraft", "liquid/swim5"))
+                .with(sound(fwId("minecraft", "liquid/swim1")),
+                        sound(fwId("minecraft", "liquid/swim2")),
+                        sound(fwId("minecraft", "liquid/swim3")),
+                        sound(fwId("minecraft", "liquid/swim4")),
+                        sound(fwId("minecraft", "liquid/swim5"))
                 ));
         add(FWSounds.WATER_DROPLET_SPLASH, definition().subtitle(getSub(FWSounds.WATER_DROPLET_SPLASH))
                 .with(modSound("water_droplet/water_droplet_splash1"),
@@ -104,10 +106,11 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
 
     public static String getSub(Supplier<SoundEvent> soundEvent) { return getSub(soundEvent.get()); }
     public static String getSub(SoundEvent soundEvent) { return "subtitles." + FWID + "." + soundEvent.getLocation().getPath(); }
+    public static SoundDefinition.Sound generic(String name) { return modSound("generic/" + name); }
     public static SoundDefinition.Sound plant(String name) { return modSound("entity/plants/" + name); }
     public static SoundDefinition.Sound zombie(String name) { return modSound("entity/zombies/" + name); }
     public static SoundDefinition.Sound event(String name) { return modSound("event/" + name); }
     public static SoundDefinition.Sound item(String name) { return modSound("item/" + name); }
 
-    public static SoundDefinition.Sound modSound(String name) { return sound(id(name)); }
+    public static SoundDefinition.Sound modSound(String name) { return sound(FloralWarfare.fwId(name)); }
 }

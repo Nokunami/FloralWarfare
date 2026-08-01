@@ -18,15 +18,9 @@ public class DamageAndDestroyBeacon<T extends AbstractBrainMuncher> extends Goal
 
     @Override public boolean canUse() { return zombie.isAlive() && zombie.getTarget() == null; }
 
-    @Override
-    public void stop() {
-        zombie.setActTick(zombie.getDefaultActTick());
-    }
+    @Override public void stop() { zombie.resetAction(); }
 
-    @Override
-    public boolean requiresUpdateEveryTick() {
-        return true;
-    }
+    @Override public boolean requiresUpdateEveryTick() { return true; }
 
     @Override
     public void tick() {

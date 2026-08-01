@@ -5,7 +5,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> FILA_MINT = FWEntityType("fila_mint_plants");
@@ -32,6 +32,7 @@ public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> CANT_PLANT_AROUND = FWEntityType("cant_plant_around");
     public static final TagKey<EntityType<?>> SOLID_ENTITY = FWEntityType("solid_entity");
     public static final TagKey<EntityType<?>> AQUATIC_PLANT = FWEntityType("aquatic_plant");
+    public static final TagKey<EntityType<?>> AQUATIC_TAMED_LAND_PLANT = FWEntityType("aquatic_tamed_land_plant");
     public static final TagKey<EntityType<?>> UNCHOMPABLE = FWEntityType("unchompable");
     public static final TagKey<EntityType<?>> IS_NOT_TAMABLE = FWEntityType("is_not_tamable");
     public static final TagKey<EntityType<?>> SLEEPS_DURING_DAY = FWEntityType("sleeps_during_day");
@@ -49,6 +50,8 @@ public class FWEntityTypeTags {
     public static final TagKey<EntityType<?>> PEA_SPROUT_POOL = FWEntityType("sprout_pool/pea_sprout_pool");
     public static final TagKey<EntityType<?>> SHROOM_SPROUT_POOL = FWEntityType("sprout_pool/shroom_sprout_pool");
 
+    public static final TagKey<EntityType<?>> MALLET_BLACKLIST = FWEntityType("mallet_blacklist");
+
     public static final TagKey<EntityType<?>> FRIENDLY_FIRE_PLAYER_PROTECTION = baseEntityTypeTag("friendlyfire", "player_protection");
 
     public static final TagKey<EntityType<?>> JNE_PHANTASM_HULL_PROTECTS_BLACKLIST = baseEntityTypeTag("netherexp", "phantasm_hull_protects_blacklist");
@@ -58,6 +61,6 @@ public class FWEntityTypeTags {
     public static TagKey<EntityType<?>> FWEntityType(String path) { return baseEntityTypeTag(FWID, path); }
 
     public static TagKey<EntityType<?>> baseEntityTypeTag(String id, String path) {
-        return TagKey.create(Registries.ENTITY_TYPE, id(id, path));
+        return TagKey.create(Registries.ENTITY_TYPE, fwId(id, path));
     }
 }

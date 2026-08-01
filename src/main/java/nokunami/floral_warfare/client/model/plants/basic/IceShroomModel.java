@@ -10,10 +10,9 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.IceShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.IceShroomAnimation;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -80,21 +79,26 @@ public class IceShroomModel<T extends IceShroom> extends AbstractShroomModel<T> 
 		return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    @Override
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.canPerformActions()) {
             stemBase.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
             stemBase.xRot += (headPitch * ((float)Math.PI / 180F) * 0.25F);
             cap.xRot += headPitch * ((float)Math.PI / 180F) * 0.15F;
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, IceShroomAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, IceShroomAnimation.idle, ageInTicks);
+        animate(entity.idleAnim, IceShroomAnimation.idle, ageInTicks, i);
         animate(entity.sitAnim, IceShroomAnimation.sit, ageInTicks);
         animate(entity.unSitAnim, IceShroomAnimation.unSit, ageInTicks);
         animate(entity.dyingAnim, IceShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, IceShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, IceShroomAnimation.explode, ageInTicks);
-//        animate(entity.actionAnim2, IceShroomAnimation.attack, ageInTicks);
+        animate(entity.actionAnim1, IceShroomAnimation.explode, ageInTicks, i);
+//        animate(entity.actionAnim2, IceShroomAnimation.attack, ageInTicks, i);
         animate(entity.sleepStartAnim, IceShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, IceShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, IceShroomAnimation.sleepIdle, ageInTicks);

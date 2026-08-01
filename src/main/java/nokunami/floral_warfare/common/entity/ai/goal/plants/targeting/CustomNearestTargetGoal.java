@@ -6,16 +6,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.api.common.IPlantAction;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantPose;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class CustomNearestTargetGoal<T extends LivingEntity, R extends BasePlant & IPlantAction> extends CustomTargetGoal {
+public class CustomNearestTargetGoal<T extends LivingEntity, R extends BasePlant & IFWAction> extends CustomTargetGoal {
     private final R plant;
     protected final Class<T> targetType;
     protected final int randomInterval;
@@ -41,7 +42,7 @@ public class CustomNearestTargetGoal<T extends LivingEntity, R extends BasePlant
         targetConditions = TargetingConditions
                 .forCombat()
                 .range(properties.getHorizontalRange())
-                .selector(properties.getPredicate());
+                .selector(properties.getSelectorPredicate());
         horizontalDistance = properties.getHorizontalRange();
         verticalDistance = properties.getVerticalRange();
         priority = properties.getPriority();
@@ -50,7 +51,13 @@ public class CustomNearestTargetGoal<T extends LivingEntity, R extends BasePlant
 
     @Override
     public boolean canUse() {
-        if (randomInterval > 0 && mob.getRandom().nextInt(randomInterval) != 0 || plant.isBaby() || !plant.canPerformActions()) return false;
+        if (randomInterval > 0
+                && mob.getRandom().nextInt(randomInterval) != 0
+                || plant.isBaby()
+                || !plant.canPerformActions()
+                || !plant.shouldAttackOnSight()
+                || plant.hasPlantPose(PlantPose.SPAWN))
+            return false;
         else {
             findTarget();
             return cachedTarget != null;

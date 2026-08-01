@@ -50,8 +50,8 @@ public class ShadowPeaFlameModel<T extends ShadowPea> extends ShadowPeaModel<T> 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void fire(PoseStack stack, EntityRenderDispatcher dispatcher) {
-		super.fire(stack, dispatcher);
-	}
+//	@Override
+//	public void fire(PoseStack stack, EntityRenderDispatcher dispatcher) {
+//		super.fire(stack, dispatcher);
+//	}
 }

@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import nokunami.floral_warfare.api.client.IArmorWearer;
 import nokunami.floral_warfare.api.client.ICustomHeadedModel;
-import nokunami.floral_warfare.client.animations.AbstractBaseZombieAnimation;
+import nokunami.floral_warfare.client.animations.entity.AbstractBaseZombieAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
@@ -81,7 +81,7 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		boolean flag = entity.getFallFlyingTicks() > 4;
 		float f = 1;
 		if (flag) {
@@ -104,11 +104,15 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 //		leftLeg.y += Mth.cos(limbSwing * 0.6662F ) * 1.4F * limbSwingAmount / f;
 //		rightLeg.xRot += Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * 1.4F * limbSwingAmount / f;
 //		rightLeg.y += Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * 1.4F * limbSwingAmount / f;
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
 		animate(entity.mouthAnim, AbstractBaseZombieAnimation.mouthAnim, ageInTicks, i);
 		animate(entity.actionAnim1, AbstractBaseZombieAnimation.biteAttack, ageInTicks, i);
-		animate(entity.dyingAnim, !entity.isLeftHanded() ? AbstractBaseZombieAnimation.genericDieLeft : AbstractBaseZombieAnimation.genericDieRight, ageInTicks, i);
-    }
+		animate(entity.dyingAnim, !entity.isLeftHanded() ? AbstractBaseZombieAnimation.genericDieLeft : AbstractBaseZombieAnimation.genericDieRight, ageInTicks);
+	}
 
 	@Override public @NotNull ModelPart getHead() { return head; }
 
@@ -154,8 +158,8 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 	}
 
 	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

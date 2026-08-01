@@ -27,7 +27,7 @@ public class SunOrbModel<T extends SunOrb> extends EntityModel<T> {
         return LayerDefinition.create(meshdefinition, 32, 32);
     }
 
-    public static LayerDefinition createEmissiveLayer() {
+    public static LayerDefinition createOutlineLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 

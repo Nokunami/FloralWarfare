@@ -1,0 +1,6 @@
+{
+  "parent": "floral_warfare:item/mallet_model",
+  "textures": {
+    "layer0": "floral_warfare:item/mallet_handheld"
+  }
+}

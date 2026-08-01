@@ -4,23 +4,21 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
-import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
-import nokunami.floral_warfare.common.item.PlantCosmeticType;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class Sunflower extends AbstractSunProducer {
 
@@ -33,13 +31,11 @@ public class Sunflower extends AbstractSunProducer {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return MobUtil.defaultPlantAttributes()
                 .add(Attributes.MAX_HEALTH, 10)
                 .add(Attributes.ATTACK_DAMAGE, 2)
-                .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(FWAttributes.SOLAR_BANK.get(), 16)
+                .add(FWAttributes.SOLAR_BANK.get(), 32)
                 .add(FWAttributes.ACCUMULATION_TIME.get())
                 ;
     }
@@ -50,27 +46,18 @@ public class Sunflower extends AbstractSunProducer {
         return super.mobInteract(player, hand);
     }
 
-//    @Override public ActionConfig actConfig() {
-//        return super.actConfig()
-//                .action(40, 20, 20)
-//                ;
-//    }
-
     @Override
     public PlantProperties plantProperties() {
-//        return new PlantProperties()
         return super.plantProperties()
-                .packet(PlantSunCost.sunflower, PacketCooldown.sunflower)
+                .setWithConfig(plantPropertiesConfig().sunflower)
                 .defaultSleepDelay(40)
                 ;
     }
 
     @Override
-    public AbstractPlant extraData(AbstractPlant type) {
-        if (type instanceof TwinSunflower twin) {
-//            twin.setSolarBank(getSolarBank());
+    public AbstractPlant extraData(AbstractPlant transformingInto) {
+        if (transformingInto instanceof TwinSunflower twin)
             SolarBank.instance(twin).copyFrom(getBank());
-        }
-        return super.extraData(type);
+        return super.extraData(transformingInto);
     }
 }

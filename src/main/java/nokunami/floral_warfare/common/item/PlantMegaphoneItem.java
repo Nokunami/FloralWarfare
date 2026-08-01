@@ -12,13 +12,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.levelPlaySound;
+import static nokunami.floral_warfare.api.util.MobUtil.levelPlaySound;
 
 public class PlantMegaphoneItem extends Item {
     public String sitStr = "Sit";

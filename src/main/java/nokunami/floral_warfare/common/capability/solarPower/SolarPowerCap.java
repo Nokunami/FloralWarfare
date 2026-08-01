@@ -12,14 +12,15 @@ import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
-import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.FloralWarfare;
+import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class SolarPowerCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
-    public static ResourceLocation ID = id("solar_power");
+    public static ResourceLocation ID = FloralWarfare.fwId("solar_power");
     public static Capability<SolarBank> CAP = CapabilityManager.get(new CapabilityToken<>() { });
     private SolarBank solarPower = null;
     private final LazyOptional<SolarBank> optional = LazyOptional.of(this::createSolarPower);

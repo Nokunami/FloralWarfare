@@ -39,8 +39,8 @@ public class PlanternEmissiveLayer<T extends Plantern> extends RenderLayer<T, Pl
             poseStack.mulPose(Axis.XP.rotationDegrees(180));
             poseStack.scale(-1, -1, -1);
             getParentModel().copyPropertiesTo(model);
-            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-            model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks));
+//            model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+            model.extraAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks), false);
             model.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             poseStack.popPose();

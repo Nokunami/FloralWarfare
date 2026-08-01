@@ -1,0 +1,14 @@
+{
+  "type": "floral_warfare:add_item",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:chests/village_desert_house"
+    },
+    {
+      "chance": 0.3,
+      "condition": "minecraft:random_chance"
+    }
+  ],
+  "item": "floral_warfare:watering_can"
+}

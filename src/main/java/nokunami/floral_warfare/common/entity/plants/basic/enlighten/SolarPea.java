@@ -1,27 +1,48 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.api.ActionInterval;
+import nokunami.floral_warfare.api.common.SunSpawner;
+import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.PlantAttributeValues;
-import nokunami.floral_warfare.common.entity.projectile.straight.SolarPeaProjectile;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.projectile.special.SolarPeaProjectile;
+import nokunami.floral_warfare.common.entity.projectile.straight.OldSolarPeaProjectile;
+import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWAttributes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
+import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.api.common.SunSpawner.spawnSun;
+import static nokunami.floral_warfare.api.util.MobUtil.*;
 
 public class SolarPea extends AbstractPeashooter implements ISolarPower {
-//    private static final EntityDataAccessor<Boolean> PRODUCE_SUN = SynchedEntityData.defineId(SolarPea.class, EntityDataSerializers.BOOLEAN);
-//    private static final EntityDataAccessor<Integer> SOLAR_BANK = SynchedEntityData.defineId(SolarPea.class, EntityDataSerializers.INT);
-//    private static final EntityDataAccessor<Integer> ACCUMULATE_TICK = SynchedEntityData.defineId(SolarPea.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LOBBING_MODE = SynchedEntityData.defineId(SolarPea.class, EntityDataSerializers.BOOLEAN);
+    private final TargetingConditions targetConditions = TargetingConditions
+            .forCombat()
+            .range(getFollowRange())
+            .selector(e -> e != getTarget() && (isSeenAsEnemy(this, e) || isAngryAt(e)));
 
     public SolarPea(EntityType<? extends SolarPea> type, Level level) { super(type, level); }
 
@@ -38,54 +59,99 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
                 ;
     }
 
-//    @Override
-//    protected void defineSynchedData() {
-//        super.defineSynchedData();
-//        entityData.define(PRODUCE_SUN, false);
-//        entityData.define(SOLAR_BANK, 0);
-//        entityData.define(ACCUMULATE_TICK, 0);
-//    }
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(LOBBING_MODE, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("LobbingMode", isLobbingMode());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setLobbingMode(tag.getBoolean("LobbingMode"));
+    }
+
+    public boolean isLobbingMode() { return entityData.get(LOBBING_MODE); }
+    public void setLobbingMode(boolean lob) { entityData.set(LOBBING_MODE, lob); }
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, PlantAttributeValues.normalHealth, PlantAttributeValues.normalTamedHealth);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 6, 7);
+        tamedHealthStat(this, PlantAttributeValues.normalTamedHealth);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 7);
     }
 
     @Override
     public PlantProperties plantProperties() {
         return super.plantProperties()
-                .packet(PlantSunCost.solarPea, PacketCooldown.solarPea);
+                .setWithConfig(plantPropertiesConfig().solarPea);
+    }
+
+    @Override public boolean secondaryInteract(Player player, ItemStack stack) {
+        return !(stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) && player.isSecondaryUseActive();
+    }
+    @Override public InteractionResult secondaryResult(Player player, ItemStack stack) {
+        setLobbingMode(!isLobbingMode());
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void animationTick() {
+        super.animationTick();
+        actionAnim2.animateWhen(!isLobbingMode() || !canPerformActions(), tickCount);
+        actionAnim3.animateWhen(isLobbingMode() && canPerformActions(), tickCount);
+    }
+
+    @Override
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .actStatus(true)
+                .action(mob -> {
+                    int i = isLobbingMode() ? 87 : 37;
+                    int post = isLobbingMode() ? 25 : 15;
+                    return new ActionInterval(i, 15, post);
+                })
+                ;
     }
 
     @Override
     public void performAction(double damage) {
-        SolarPeaProjectile pea = SolarPeaProjectile.instance(this, level());
-        pea.setKnockback(0);
-        pea.shootPea(this, getPeaType(), 0.75F, damage);
-        level().addFreshEntity(pea);
+        double distance1 = getTarget() != null ? distanceTo(getTarget()) : 10;
+        SolarPeaProjectile.defaultPea(this, level(), damage, isLobbingMode(), distance1);
+        if (isLobbingMode()) {
+            var list = level().getNearbyEntities(LivingEntity.class, targetConditions, this, getBoundingBox().inflate(getFollowRange(), 4, getFollowRange()));
+            for (int i = 0; i < list.size(); i++)
+                if (i < 2) {
+                    var t = list.get(i);
+                    SolarPeaProjectile.defaultPea(this, level(), damage, isLobbingMode(), distance1, t);
+                }
+        }
     }
 
-//    @Override public int getMaxSolarBank() { return 8; }
-
-//    @Override public int getSolarBank() { return entityData.get(SOLAR_BANK); }
-//    @Override public void setSolarBank(int solarBank) { entityData.set(SOLAR_BANK, solarBank); }
-
-//    @Override public int getAccumulateTick() { return entityData.get(ACCUMULATE_TICK); }
-//    @Override public void setAccumulateTick(int accumulateTick) { entityData.set(ACCUMULATE_TICK, accumulateTick); }
+    @Override
+    public boolean killedEntity(@NotNull ServerLevel level, @NotNull LivingEntity entity) {
+        spawnSun(this, entity.position(), isLobbingMode() ? 1 : 2).deductSolarBank(false).spawnSun();
+        return super.killedEntity(level, entity);
+    }
 
     @Override public SolarBank getBank() { return SolarBank.instance(this); }
 
     @Override
-    public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) {
-        super.saveToPacketTag(stack, isTamed, isBaby);
-        var tag = stack.getOrCreateTag();
+    public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
+        super.saveToPacketTag(stack, tag, isTamed, isBaby);
         SolarBank.saveToPacket(this, tag, isTamed, isBaby);
+        if (isLobbingMode()) tag.putBoolean("LobbingMode", true);
     }
 
     @Override
     public void loadFromPacketTag(CompoundTag tag) {
         super.loadFromPacketTag(tag);
         SolarBank.loadFromPacket(this, tag);
+        setLobbingMode(tag.contains("LobbingMode"));
     }
 }

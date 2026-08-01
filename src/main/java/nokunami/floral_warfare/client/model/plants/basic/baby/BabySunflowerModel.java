@@ -11,9 +11,9 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.BabySunflowerAnimation;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
-import nokunami.floral_warfare.client.animations.SunflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabySunflowerAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.SunflowerAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -21,6 +21,9 @@ import nokunami.floral_warfare.client.model.plants.basic.SunflowerModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
+
+import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
+import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 
 public class BabySunflowerModel<T extends Sunflower> extends SunflowerModel<T> {
 
@@ -55,8 +58,7 @@ public class BabySunflowerModel<T extends Sunflower> extends SunflowerModel<T> {
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		root().getAllParts().forEach(ModelPart::resetPose);
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		boolean flag = entity.getFallFlyingTicks() > 4;
 		float f = 1.5F;
 		if (flag) {
@@ -64,14 +66,13 @@ public class BabySunflowerModel<T extends Sunflower> extends SunflowerModel<T> {
 			f /= 0.25F;
 			f *= f * f;
 		}
-		float speed = 1.25F;
 
 		if (entity.canPerformActions() || !(entity.getActTick() < entity.getStartAnimDelay())) {
-			float pitch = headPitch * ((float) Math.PI / 180F);
-			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+			float pitch = headPitch * Mth.DEG_TO_RAD;
+			head.yRot = netHeadYaw * Mth.DEG_TO_RAD * 0.75F;
 			if (headPitch < 0)
 				head.xRot = (float) (pitch - (pitch * 0.1));
-			stem.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+			stem.yRot = netHeadYaw * Mth.DEG_TO_RAD * 0.25F;
 			if (headPitch > 0)
 				stem.xRot = (float) (pitch - (pitch * 0.1));
 		}
@@ -79,13 +80,20 @@ public class BabySunflowerModel<T extends Sunflower> extends SunflowerModel<T> {
 			stem.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 			head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 		}
-		animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks, speed);
-		animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);
-		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, speed);
-		animate(entity.dyingAnim, BabySunflowerAnimation.deadOrDown, ageInTicks, speed);
-		animate(entity.reviveAnim, BabySunflowerAnimation.revive, ageInTicks, speed);
-		animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, speed);
-		animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, speed);
-		animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks, speed);
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+//		float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
+		float speed = 1.25F;
+		float i = (float) (entity.getActionSpeed() * speed);
+		animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, i);
+		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
+		animate(entity.dyingAnim, BabySunflowerAnimation.deadOrDown, ageInTicks);
+		animate(entity.reviveAnim, BabySunflowerAnimation.revive, ageInTicks);
+		animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks);
+		animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks);
+		animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
 	}
 }

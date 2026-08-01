@@ -3,6 +3,7 @@ package nokunami.floral_warfare.client.render;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.common.plantTypes.IHaveDegradationStages;
 import nokunami.floral_warfare.common.entity.EmotionUtils;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
@@ -10,15 +11,20 @@ import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
+import nokunami.floral_warfare.common.entity.plants.basic.fila.LightningReed;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
+import nokunami.floral_warfare.common.entity.plants.basic.winter.ColdSnapdragon;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWTextureUtils {
-    public static ResourceLocation entity(String path) { return id("textures/entity/" + path); }
+    public static ResourceLocation entity(String path) { return FloralWarfare.fwId("textures/entity/" + path); }
     public static ResourceLocation projectile(String path) { return entity("projectile/" + path); }
     public static ResourceLocation plant(String path) { return entity("plants/" + path); }
     public static ResourceLocation zombie(String path) { return entity("zombies/" + path); }
+
+    public static ResourceLocation buffStatus(String path) { return fwId("textures/buff_status/" + path); }
+    public static ResourceLocation buffStatusModel(String path) { return buffStatus("model/" + path); }
 
     public static String getDefaultType(Entity entity) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
@@ -45,14 +51,14 @@ public class FWTextureUtils {
         return genericPlant(getDefaultType(plant), plant);
     }
     public static <T extends BasePlant> ResourceLocation genericPlant(String path, T plant) {
-        int i = !plant.canPerformActions() || plant.blink || plant.isPlantSleeping() || !plant.isPlantAlive() ? 1 : 0;
+        int i = !plant.canPerformActions() || plant.isBlinking() || plant.isPlantSleeping() || !plant.isPlantAlive() ? 1 : 0;
         String s = path + (plant.isBaby() ? "_baby" : "");
         return plant(path + "/" + s + (i > 0 ? "_blink.png" : ".png"));
     }
 
     public static ResourceLocation[] SUN_ORB = {
-            id("textures/entity/sun_orb_core.png"),
-            id("textures/entity/sun_orb_emissive.png")
+            FloralWarfare.fwId("textures/entity/sun_orb_core.png"),
+            FloralWarfare.fwId("textures/entity/sun_orb_emissive.png")
     };
     public static ResourceLocation PEA_PROJECTILE = projectile("pea_projectile.png");
     public static ResourceLocation SNOW_PEA_PROJECTILE = projectile("snow_pea_projectile.png");
@@ -74,7 +80,11 @@ public class FWTextureUtils {
             projectile("winter_melon_projectile.png"),
             projectile("melon_projectile.png")
     };
-    public static ResourceLocation ELECTRO_PEA_PROJECTILE = projectile("electro_pea_projectile.png");
+    public static ResourceLocation ELECTRIC_PEA_PROJECTILE = projectile("electric_pea_projectile.png");
+    public static ResourceLocation[] SOLAR_PEA_PROJECTILE = {
+            projectile("solar_pea_core_projectile.png"),
+            projectile("solar_pea_outline_projectile.png")
+    };
     public static ResourceLocation STINGER_PROJECTILE = projectile("stinger_projectile.png");
     public static ResourceLocation PUMPKIN_BOMB = projectile("pumpkat_projectile.png");
     public static ResourceLocation PUMPKIN_BOMB_FRAG = projectile("pumpkat_seed_projectile.png");
@@ -297,11 +307,11 @@ public class FWTextureUtils {
     public static ResourceLocation SPIKEROCK = plant("spikerock/spikerock.png");
     public static ResourceLocation COB_CANNON = plant("cob_cannon/cob_cannon.png");
 
-    public static ResourceLocation[] EXPLODE_O_NUT = {
-            plant("explode_o_nut/explode_o_nut_shell.png"),
-            plant("explode_o_nut/explode_o_nut_shell_damaged.png"),
-            plant("explode_o_nut/explode_o_nut_shell_heavily_damaged.png")
-    };
+//    public static ResourceLocation[] EXPLODE_O_NUT = {
+//            plant("explode_o_nut/explode_o_nut_shell.png"),
+//            plant("explode_o_nut/explode_o_nut_shell_damaged.png"),
+//            plant("explode_o_nut/explode_o_nut_shell_heavily_damaged.png")
+//    };
 
     public static ResourceLocation firePeaFire(FirePea plant, int i) {
         var path = getDefaultType(plant);
@@ -374,8 +384,8 @@ public class FWTextureUtils {
     };
 
     public static ResourceLocation[] SCATTER_TAIL = {
-            id("textures/entity/special/scatter_tail/scatter_tail.png"),
-            id("textures/entity/special/scatter_tail/scatter_tail_eyes_closed.png"),
+            FloralWarfare.fwId("textures/entity/special/scatter_tail/scatter_tail.png"),
+            FloralWarfare.fwId("textures/entity/special/scatter_tail/scatter_tail_eyes_closed.png"),
     };
 
     public static ResourceLocation[] AMPLIFLOWER = {
@@ -431,6 +441,15 @@ public class FWTextureUtils {
         return plant("shadow_pea/" + s + "_flame_" + i + ".png");
     }
 
+    public static <T extends LightningReed> ResourceLocation lightningReed(T plant, int type) {
+        var path = getDefaultType(plant);
+        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
+    }
+
+    public static <T extends ColdSnapdragon> ResourceLocation coldSnapdragon(T plant, int type) {
+        var path = getDefaultType(plant);
+        return plant(path + "/" + path /*+ (plant.isBaby() ? "_baby" : "")*/ + (type == 1 ? "_glow.png" : type == 2 ? "_emissive.png" : ".png"));
+    }
 
 
     public static ResourceLocation BROWNCOAT = zombie("browncoat/browncoat.png");

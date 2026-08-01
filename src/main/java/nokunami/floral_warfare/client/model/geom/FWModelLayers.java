@@ -7,7 +7,10 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.SunOrbModel;
 import nokunami.floral_warfare.client.model.blocks.ZenBeaconModel;
+import nokunami.floral_warfare.client.model.buffStatus.FrozenIciclesModel;
+import nokunami.floral_warfare.client.model.items.MalletModel;
 import nokunami.floral_warfare.client.model.items.WateringCanModel;
+import nokunami.floral_warfare.client.model.misc.ButteredModel;
 import nokunami.floral_warfare.client.model.plants.basic.*;
 import nokunami.floral_warfare.client.model.plants.basic.baby.*;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.FlowerHeadGiftRibbonCosmetic;
@@ -18,16 +21,23 @@ import nokunami.floral_warfare.client.model.zombies.AbstractBaseImpModel;
 import nokunami.floral_warfare.client.model.zombies.BrowncoatZombieModel;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 @OnlyIn(Dist.CLIENT)
 public class FWModelLayers {
     // ITEMS
+    public static final ModelLayerLocation FROZEN_ICICLES = createLocation("frozen_icicles");
+
+    // ITEMS
     public static final ModelLayerLocation WATERING_CAN = createLocation("watering_can");
     public static final ModelLayerLocation WATERING_CAN_WATER = createLocation("watering_can_water");
+    public static final ModelLayerLocation MALLET = createLocation("mallet");
 
     // BLOCKS
     public static final ModelLayerLocation ZEN_BEACON = createLocation("zen_beacon");
+
+    // MISC
+    public static final ModelLayerLocation BUTTERED = createLocation("buttered");
 
     // PROJECTILE
     public static final ModelLayerLocation SUN_ORB = createLocation("sun_orb");
@@ -37,6 +47,7 @@ public class FWModelLayers {
     public static final ModelLayerLocation PEA_PROJECTILE = createLocation("pea_projectile");
     public static final ModelLayerLocation PEA_PROJECTILE_OUTLINE = createLocation("pea_projectile_outline");
     public static final ModelLayerLocation ELECTRO_PEA_PROJECTILE = createLocation("electro_pea_projectile");
+    public static final ModelLayerLocation SOLAR_PEA_PROJECTILE = createLocation("solar_pea_projectile");
     public static final ModelLayerLocation STINGER_PROJECTILE = createLocation("stinger_projectile");
     public static final ModelLayerLocation PUMPKAT_PROJECTILE = createLocation("pumpkat_projectile");
     public static final ModelLayerLocation PUMPKAT_SEED_PROJECTILE = createLocation("pumpkat_seed_projectile");
@@ -82,6 +93,7 @@ public class FWModelLayers {
     public static final ModelLayerLocation LILY_PAD = createLocation("lily_pad");
     public static final ModelLayerLocation SQUASH = createLocation("squash");
     public static final ModelLayerLocation THREEPEATER = createLocation("threepeater");
+    public static final ModelLayerLocation THREEPEATER_BABY = createLocation("threepeater_baby");
     public static final ModelLayerLocation TANGLE_KELP = createLocation("tangle_kelp");
     public static final ModelLayerLocation JALAPENO = createLocation("jalapeno");
     public static final ModelLayerLocation SPIKEWEED = createLocation("spikeweed");
@@ -95,8 +107,12 @@ public class FWModelLayers {
     public static final ModelLayerLocation CACTUS_SPIKE = createLocation("cactus_spikes");
     public static final ModelLayerLocation BLOVER = createLocation("blover");
     public static final ModelLayerLocation SPLIT_PEA = createLocation("split_pea");
+    public static final ModelLayerLocation SPLIT_PEA_BABY = createLocation("split_pea_baby");
     public static final ModelLayerLocation STARFRUIT = createLocation("starfruit");
     public static final ModelLayerLocation PUMPKIN = createLocation("pumpkin");
+    public static final ModelLayerLocation PUMPKIN_OUTLINE = createLocation("pumpkin_outline");
+//    public static final ModelLayerLocation PUMPKIN_JACKENSTEIN = createLocation("pumpkin_jackenstein");
+//    public static final ModelLayerLocation PUMPKIN_JACKENSTEIN_OUTLINE = createLocation("pumpkin_jackenstein_outline");
     public static final ModelLayerLocation MAGNET_SHROOM = createLocation("magnet_shroom");
 
     public static final ModelLayerLocation CABBAGE_PULT = createLocation("cabbage_pult");
@@ -108,6 +124,7 @@ public class FWModelLayers {
     public static final ModelLayerLocation GARLIC = createLocation("garlic");
     public static final ModelLayerLocation UMBRELLA_LEAF = createLocation("umbrella_leaf");
     public static final ModelLayerLocation MARIGOLD = createLocation("marigold");
+    public static final ModelLayerLocation MARIGOLD_BABY = createLocation("marigold_baby");
     public static final ModelLayerLocation MELON_PULT = createLocation("melon_pult");
     public static final ModelLayerLocation MELON_PULT_BABY = createLocation("melon_pult_baby");
 
@@ -122,16 +139,7 @@ public class FWModelLayers {
 
     public static final ModelLayerLocation EXPLODE_O_NUT = createLocation("explode_o_nut");
 
-
-    public static final ModelLayerLocation FIRE_PEA = createLocation("fire_pea");
-    public static final ModelLayerLocation FIRE_PEA_INVERT = createLocation("fire_pea_invert");
-    public static final ModelLayerLocation FIRE_PEA_BABY = createLocation("fire_pea_baby");
-    public static final ModelLayerLocation FIRE_PEA_BABY_INVERT = createLocation("fire_pea_baby_invert");
-    public static final ModelLayerLocation ELECTRO_PEA = createLocation("electro_pea");
-    public static final ModelLayerLocation ELECTRO_PEA_OUTLINE = createLocation("electro_pea_outline");
-    public static final ModelLayerLocation ELECTRO_PEA_BABY = createLocation("electro_pea_baby");
-    public static final ModelLayerLocation ELECTRO_PEA_BABY_OUTLINE = createLocation("electro_pea_baby_outline");
-
+    //SPECIAL
     public static final ModelLayerLocation CURENDULA = createLocation("curendula");
     public static final ModelLayerLocation CURENDULA_BABY = createLocation("curendula_baby");
 
@@ -139,13 +147,26 @@ public class FWModelLayers {
 
     public static final ModelLayerLocation SCATTER_TAIL = createLocation("scatter_tail");
 
+    //DLC
     public static final ModelLayerLocation AMPLIFLOWER = createLocation("ampliflower");
     public static final ModelLayerLocation AMPLIFLOWER_BABY = createLocation("ampliflower_baby");
 
     public static final ModelLayerLocation SOLAR_PEA = createLocation("solar_pea");
 
+    //PVZ 2
+    public static final ModelLayerLocation FIRE_PEA = createLocation("fire_pea");
+    public static final ModelLayerLocation FIRE_PEA_INVERT = createLocation("fire_pea_invert");
+    public static final ModelLayerLocation FIRE_PEA_BABY = createLocation("fire_pea_baby");
+    public static final ModelLayerLocation FIRE_PEA_BABY_INVERT = createLocation("fire_pea_baby_invert");
+
+    public static final ModelLayerLocation ELECTRO_PEA = createLocation("electro_pea");
+    public static final ModelLayerLocation ELECTRO_PEA_OUTLINE = createLocation("electro_pea_outline");
+    public static final ModelLayerLocation ELECTRO_PEA_BABY = createLocation("electro_pea_baby");
+    public static final ModelLayerLocation ELECTRO_PEA_BABY_OUTLINE = createLocation("electro_pea_baby_outline");
+
     public static final ModelLayerLocation LIGHTNING_REED = createLocation("lightning_reed");
-    public static final ModelLayerLocation LIGHTNING_REED_OUTLINE = createLocation("lightning_reed_outline");
+    public static final ModelLayerLocation LIGHTNING_REED_BABY = createLocation("lightning_reed_baby");
+//    public static final ModelLayerLocation LIGHTNING_REED_OUTLINE = createLocation("lightning_reed_outline");
 
     public static final ModelLayerLocation GHOST_PEPPER = createLocation("ghost_pepper");
     public static final ModelLayerLocation GHOST_PEPPER_BABY = createLocation("ghost_pepper_baby");
@@ -154,19 +175,28 @@ public class FWModelLayers {
     public static final ModelLayerLocation SNAPDRAGON_BABY = createLocation("snapdragon_baby");
 
     public static final ModelLayerLocation SHADOW_PEA = createLocation("shadow_pea");
-    public static final ModelLayerLocation SHADOW_PEA_FLAME = createLocation("shadow_pea_flame");
+//    public static final ModelLayerLocation SHADOW_PEA_FLAME = createLocation("shadow_pea_flame");
     public static final ModelLayerLocation SHADOW_PEA_BABY = createLocation("shadow_pea_baby");
+
+    public static final ModelLayerLocation COLD_SNAPDRAGON = createLocation("cold_snapdragon");
 
     // COSMETICS
     public static final ModelLayerLocation GIFT_RIBBON_COSMETIC = createLocation("gift_ribbon_cosmetic");
     public static final ModelLayerLocation SHADES_COSMETIC = createLocation("shades_cosmetic");
 
+    public static void buffStatusLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(FROZEN_ICICLES, FrozenIciclesModel::createLayer);
+    }
     public static void itemLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(WATERING_CAN, WateringCanModel::createLayer);
         event.registerLayerDefinition(WATERING_CAN_WATER, WateringCanModel::createWaterLayer);
+        event.registerLayerDefinition(MALLET, MalletModel::createLayer);
     }
     public static void blockLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ZEN_BEACON, ZenBeaconModel::createBodyLayer);
+    }
+    public static void miscLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(BUTTERED, ButteredModel::createBodyLayer);
     }
     public static void plantLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SUN_ORB, SunOrbModel::createBodyLayer);
@@ -176,12 +206,8 @@ public class FWModelLayers {
         event.registerLayerDefinition(MELON_PROJECTILE, MelonProjectileModel::createBodyLayer);
         event.registerLayerDefinition(PEA_PROJECTILE, PeaProjectileModel::createBodyLayer);
         event.registerLayerDefinition(PEA_PROJECTILE_OUTLINE, PeaOutlineProjectileModel::createOutlineLayer);
-//        event.registerLayerDefinition(SNOW_PEA_PROJECTILE, SnowPeaProjectileModel::createBodyLayer);
-//        event.registerLayerDefinition(ICE_PEA_PROJECTILE, IcePeaProjectileModel::createBodyLayer);
-//        event.registerLayerDefinition(CHARRED_PEA_PROJECTILE, FlamedPeaProjectileModel::createBodyLayer);
-//        event.registerLayerDefinition(CHARRED_PEA_PROJECTILE_OUTLINE, FlamedPeaProjectileModel::createOutline);
-//        event.registerLayerDefinition(FIRE_PEA_PROJECTILE, CharredPeaProjectileModel::createBodyLayer);
-        event.registerLayerDefinition(ELECTRO_PEA_PROJECTILE, ElectroPeaProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(ELECTRO_PEA_PROJECTILE, ElectricPeaProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(SOLAR_PEA_PROJECTILE, SolarPeaProjectileModel::createBodyLayer);
         event.registerLayerDefinition(STINGER_PROJECTILE, StingerProjectileModel::createBodyLayer);
         event.registerLayerDefinition(PUMPKAT_PROJECTILE, ScatterPumpkinProjectileModel::createBodyLayer);
         event.registerLayerDefinition(PUMPKAT_SEED_PROJECTILE, ScatterPumpkinSeedProjectileModel::createBodyLayer);
@@ -229,6 +255,7 @@ public class FWModelLayers {
         event.registerLayerDefinition(LILY_PAD, LilyPadModel::createBodyLayer);
 //        event.registerLayerDefinition(SQUASH, SquashModel::createBodyLayer);
         event.registerLayerDefinition(THREEPEATER, ThreepeaterModel::createBodyLayer);
+        event.registerLayerDefinition(THREEPEATER_BABY, BabyThreepeaterModel::createBodyLayer);
 //        event.registerLayerDefinition(TANGLE_KELP, TangleKelpModel::createBodyLayer);
 //        event.registerLayerDefinition(JALAPENO, JalapenoModel::createBodyLayer);
 //        event.registerLayerDefinition(SPIKEWEED, SpikeweedModel::createBodyLayer);
@@ -241,8 +268,12 @@ public class FWModelLayers {
         event.registerLayerDefinition(CACTUS, CactusModel::createBodyLayer);
 //        event.registerLayerDefinition(BLOVER, BloverModel::createBodyLayer);
         event.registerLayerDefinition(SPLIT_PEA, SplitPeaModel::createBodyLayer);
+        event.registerLayerDefinition(SPLIT_PEA_BABY, BabySplitPeaModel::createBodyLayer);
 //        event.registerLayerDefinition(STARFRUIT, StarfruitModel::createBodyLayer);
         event.registerLayerDefinition(PUMPKIN, PumpkinModel::createBodyLayer);
+        event.registerLayerDefinition(PUMPKIN_OUTLINE, PumpkinModel::createOutlineLayer);
+//        event.registerLayerDefinition(PUMPKIN_JACKENSTEIN, PumpkinOutlineModel::createBodyLayer);
+//        event.registerLayerDefinition(PUMPKIN_JACKENSTEIN_OUTLINE, PumpkinOutlineModel::createOutlineLayer);
 //        event.registerLayerDefinition(MAGNET_SHROOM, MagnetShroomModel::createBodyLayer);
 
         event.registerLayerDefinition(CABBAGE_PULT, CabbagePultModel::createBodyLayer);
@@ -253,13 +284,14 @@ public class FWModelLayers {
 //        event.registerLayerDefinition(COFFEE_BEAN, CoffeeBeanModel::createBodyLayer);
 //        event.registerLayerDefinition(GARLIC, GarlicModel::createBodyLayer);
 //        event.registerLayerDefinition(UMBRELLA_LEAF, UmbrellaLeafModel::createBodyLayer);
-//        event.registerLayerDefinition(MARIGOLD, MarigoldModel::createBodyLayer);
+        event.registerLayerDefinition(MARIGOLD, MarigoldModel::createBodyLayer);
+        event.registerLayerDefinition(MARIGOLD_BABY, BabyMarigoldModel::createBodyLayer);
         event.registerLayerDefinition(MELON_PULT, MelonPultModel::createBodyLayer);
         event.registerLayerDefinition(MELON_PULT_BABY, BabyMelonPultModel::createBodyLayer);
 
         event.registerLayerDefinition(GATLING_PEA, GatlingPeaModel::createBodyLayer);
         event.registerLayerDefinition(TWIN_SUNFLOWER, TwinSunflowerModel::createBodyLayer);
-//        event.registerLayerDefinition(GLOOM_SHROOM, GLoomShroomModel::createBodyLayer);
+        event.registerLayerDefinition(GLOOM_SHROOM, GloomShroomModel::createBodyLayer);
         event.registerLayerDefinition(CATTAIL, CattailModel::createBodyLayer);
         event.registerLayerDefinition(WINTER_MELON, WinterMelonModel::createBodyLayer);
 //        event.registerLayerDefinition(GOLD_MAGNET, GoldMagnetModel::createBodyLayer);
@@ -290,7 +322,8 @@ public class FWModelLayers {
         event.registerLayerDefinition(SOLAR_PEA, SolarPeaModel::createBodyLayer);
 
         event.registerLayerDefinition(LIGHTNING_REED, LightningReedModel::createBodyLayer);
-        event.registerLayerDefinition(LIGHTNING_REED_OUTLINE, LightningReedModel::createOutlineLayer);
+        event.registerLayerDefinition(LIGHTNING_REED_BABY, BabyLightningReedModel::createBodyLayer);
+//        event.registerLayerDefinition(LIGHTNING_REED_OUTLINE, LightningReedModel::createOutlineLayer);
 
         event.registerLayerDefinition(GHOST_PEPPER, GhostPepperModel::createBodyLayer);
         event.registerLayerDefinition(GHOST_PEPPER_BABY, BabyGhostPepperModel::createBodyLayer);
@@ -299,8 +332,10 @@ public class FWModelLayers {
         event.registerLayerDefinition(SNAPDRAGON_BABY, BabySnapdragonModel::createBodyLayer);
 
         event.registerLayerDefinition(SHADOW_PEA, ShadowPeaModel::createBodyLayer);
-        event.registerLayerDefinition(SHADOW_PEA_FLAME, ShadowPeaFlameModel::createBodyLayer);
+//        event.registerLayerDefinition(SHADOW_PEA_FLAME, ShadowPeaFlameModel::createBodyLayer);
 //        event.registerLayerDefinition(SHADOW_PEA_BABY, BabyShadowPeaModel::createBodyLayer);
+
+        event.registerLayerDefinition(COLD_SNAPDRAGON, ColdSnapdragonModel::createBodyLayer);
     }
 
     public static final ModelLayerLocation BROWNCOAT = createLocation("browncoat");
@@ -311,5 +346,5 @@ public class FWModelLayers {
         event.registerLayerDefinition(IMP, AbstractBaseImpModel::createBodyLayer);
     }
 
-    private static ModelLayerLocation createLocation(String model) { return new ModelLayerLocation(id(FWID, model), "main"); }
+    private static ModelLayerLocation createLocation(String model) { return new ModelLayerLocation(fwId(FWID, model), "main"); }
 }

@@ -1,12 +1,11 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
 import net.minecraft.world.entity.LivingEntity;
-import nokunami.floral_warfare.api.common.IPlantAction;
-import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
 
 import java.util.List;
 
-public interface ISupportPlant extends ISolarPower, IPlantAction {
+public interface ISupportPlant extends ISolarPower, IFWAction {
 
     boolean isAbleToSupport();
 

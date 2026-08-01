@@ -7,8 +7,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
+import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
@@ -17,9 +16,11 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+
 public class PuffShroom extends AbstractRangedShroom {
-    private int minSpeed;
-    private int maxSpeed;
+//    private int minSpeed;
+//    private int maxSpeed;
 
     public PuffShroom(EntityType<? extends AbstractRangedShroom> type, Level level) { super(type, level); }
 
@@ -45,18 +46,20 @@ public class PuffShroom extends AbstractRangedShroom {
         return dimensions.height * 0.45F;
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        minSpeed = getPuffBoost(20, 0.4F);
-        maxSpeed = getPuffBoost(32, 0.4F);
-    }
+//    @Override
+//    public void tick() {
+//        super.tick();
+//        minSpeed = getPuffBoost(20, 0.4F);
+//        maxSpeed = getPuffBoost(32, 0.4F);
+//    }
 
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .action(maxSpeed, 2, 8)
-//                .actionDelay(maxSpeed, minSpeed, maxSpeed)
+                .action(mob -> {
+                    int interval = getPuffBoost(32, 0.4F);
+                    return new ActionInterval(interval, 2, 8);
+                })
                 ;
     }
 
@@ -68,6 +71,7 @@ public class PuffShroom extends AbstractRangedShroom {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.puffShroom, PacketCooldown.puffShroom);
+                .setWithConfig(plantPropertiesConfig().puffShroom)
+                ;
     }
 }

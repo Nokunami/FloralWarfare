@@ -6,11 +6,10 @@ import net.minecraftforge.registries.RegistryObject;
 import nokunami.floral_warfare.common.entity.Personality;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.common.registries.FWCustomRegistries.PERSONALITY_RL;
 
 public class FWPersonalities {
 
-    public static final DeferredRegister<Personality> PERSONALITY = DeferredRegister.create(PERSONALITY_RL, FWID);
+    public static final DeferredRegister<Personality> PERSONALITY = DeferredRegister.create(FWRegistries.PERSONALITY, FWID);
 
     public static final RegistryObject<Personality> DEFAULT = register("default", new Personality.Traits());
     public static final RegistryObject<Personality> MOOD = register("mood", new Personality.Traits());

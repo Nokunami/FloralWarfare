@@ -9,12 +9,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.SproutAnimation;
+import nokunami.floral_warfare.client.animations.entity.SproutAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.*;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.*;
 
 public class SproutModel<T extends AbstractSprout> extends FWHierarchicalModel<T> {
 	private final ModelPart bone;
@@ -68,18 +68,10 @@ public class SproutModel<T extends AbstractSprout> extends FWHierarchicalModel<T
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		setBone(bone);
-		setPart(dirt).pos(0.5, 0, 0);
-		setZero(stem);
-		setZero(petals);
-		setPart(petal1).posRot(0, -6, 0, 0.3927, 0, 0);
-		setPart(petal2).posRot(0, -6, 0, -2.7489F, -1.0472, 3.1416);
-		setPart(petal3).posRot(0, -6, 0, -2.7489F, 1.0472, 3.1416);
-
-        animate(entity.idleAnim, SproutAnimation.idle, ageInTicks, 0.25F);
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		animate(entity.idleAnim, SproutAnimation.idle, ageInTicks, 0.25F);
 		if (entity.getGrowthStage() == 0) applyStatic(SproutAnimation.growthStage0);
-        animate(entity.actionAnim2, SproutAnimation.growthStage1, ageInTicks);
-        animate(entity.actionAnim3, SproutAnimation.grow, ageInTicks);
+		animate(entity.actionAnim2, SproutAnimation.growthStage1, ageInTicks);
+		animate(entity.actionAnim3, SproutAnimation.grow, ageInTicks);
 	}
 }

@@ -11,10 +11,9 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.DoomShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.DoomShroomAnimation;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -43,8 +42,8 @@ public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T
         return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    @Override
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.canPerformActions()) {
             boolean lookingDown = headPitch > 0;
             bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
@@ -57,19 +56,21 @@ public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T
             cap.y -= head;
 //            cap.y -= Mth.clamp(headPitch * ((float) Math.PI / 180F) * 2F, -2, 0);
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, DoomShroomAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, DoomShroomAnimation.idle, ageInTicks);
+        animate(entity.idleAnim, DoomShroomAnimation.idle, ageInTicks, i);
         animate(entity.dyingAnim, DoomShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, DoomShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, DoomShroomAnimation.explode, ageInTicks);
-        animate(entity.actionAnim2, DoomShroomAnimation.attack, ageInTicks);
+        animate(entity.actionAnim1, DoomShroomAnimation.explode, ageInTicks, i);
+        animate(entity.actionAnim2, DoomShroomAnimation.attack, ageInTicks, i);
         animate(entity.sleepStartAnim, DoomShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, DoomShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, DoomShroomAnimation.sleepIdle, ageInTicks);
-	}
-
-    @Override
-    public List<ModelPart> blinkParts() {
-        return ImmutableList.of(capBlink);
     }
+
+    @Override public List<ModelPart> blinkParts() { return ImmutableList.of(capBlink); }
 }

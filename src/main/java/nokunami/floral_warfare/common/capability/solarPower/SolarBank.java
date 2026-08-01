@@ -4,10 +4,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import nokunami.floral_warfare.api.common.ISolarPower;
+import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
 
 public class SolarBank {
     private final Entity entity;
@@ -23,7 +23,7 @@ public class SolarBank {
 
     public int getSolarBank() { return solarBank; }
     public void setSolarBank(int i) { solarBank = i; }
-    public void addSolarBank(int i) { setSolarBank(Mth.clamp(getSolarBank() + i, 0, Integer.MAX_VALUE)); }
+    public void addSolarBank(int i) { setSolarBank(Mth.clamp(getSolarBank() + i, 0, getMaxSolarBank())); }
 
 //    public int getMaxSolarBank() { return (int) getAttributeValue(solarBankEntity, FWAttributes.SOLAR_BANK); }
     public int getMaxSolarBank() { return attributeUtil(entity, FWAttributes.SOLAR_BANK).intBaseValue(); }

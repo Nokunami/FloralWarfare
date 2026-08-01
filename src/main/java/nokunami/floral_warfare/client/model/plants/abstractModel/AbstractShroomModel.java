@@ -1,7 +1,5 @@
 package nokunami.floral_warfare.client.model.plants.abstractModel;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -34,22 +32,11 @@ public abstract class AbstractShroomModel<T extends BasePlant> extends FWHierarc
         return meshdefinition;
     }
 
-    @Override
-    public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-    }
-
-    @Override
-    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        bone.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-    }
-
-//    @Override public @NotNull ModelPart root() { return bone; }
-
     @Override public @NotNull ModelPart getHead() { return stemBase; }
 
     @Override
-    public void extraAnim(T entity, FWModelProperties properties) {
-        super.extraAnim(entity, properties);
+    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+        super.extraAnim(entity, properties, invert);
         float partialTick = properties.partialTick();
         float ageInTicks = properties.ageInTicks();
         float limbSwing = properties.limbSwing();

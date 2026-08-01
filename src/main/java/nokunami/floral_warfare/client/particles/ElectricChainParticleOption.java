@@ -21,6 +21,7 @@ public class ElectricChainParticleOption implements ParticleOptions {
             Codec.DOUBLE.fieldOf("endZ").forGetter(d -> d.end.z),
             Codec.FLOAT.fieldOf("initialWidth").forGetter(d -> d.initialWidth),
             Codec.FLOAT.fieldOf("width").forGetter(d -> d.width),
+            Codec.INT.fieldOf("randomOffset").forGetter(d -> d.randomOffset),
             Codec.INT.fieldOf("speed").forGetter(d -> d.speed),
             Codec.INT.fieldOf("life").forGetter(d -> d.life),
             Codec.FLOAT.fieldOf("fade").forGetter(d -> d.fade)
@@ -28,11 +29,11 @@ public class ElectricChainParticleOption implements ParticleOptions {
     public static final Deserializer<ElectricChainParticleOption> DESERIALIZER = new Deserializer<>() {
         public ElectricChainParticleOption fromCommand(ParticleType<ElectricChainParticleOption> particleType, StringReader reader) throws CommandSyntaxException {
             reader.expect(' ');
-            float r = reader.readFloat();
+            double r = reader.readDouble();
             reader.expect(' ');
-            float g = reader.readFloat();
+            double g = reader.readDouble();
             reader.expect(' ');
-            float b = reader.readFloat();
+            double b = reader.readDouble();
             reader.expect(' ');
             double endX = reader.readDouble();
             reader.expect(' ');
@@ -44,20 +45,22 @@ public class ElectricChainParticleOption implements ParticleOptions {
             reader.expect(' ');
             float w = reader.readFloat();
             reader.expect(' ');
+            int randomOffset = reader.readInt();
+            reader.expect(' ');
             int speed = reader.readInt();
             reader.expect(' ');
             int life = reader.readInt();
             reader.expect(' ');
             float fade = reader.readFloat();
-            return new ElectricChainParticleOption(r, g, b, endX, endY, endZ, iW, w, speed, life, fade);
+            return new ElectricChainParticleOption(r, g, b, endX, endY, endZ, iW, w, randomOffset, speed, life, fade);
         }
 
         public ElectricChainParticleOption fromNetwork(@NotNull ParticleType<ElectricChainParticleOption> pParticleType, FriendlyByteBuf buf) {
             return new ElectricChainParticleOption(
-                    buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                    buf.readDouble(), buf.readDouble(), buf.readDouble(),
                     buf.readDouble(), buf.readDouble(), buf.readDouble(),
                     buf.readFloat(), buf.readFloat(),
-                    buf.readInt(), buf.readInt(), buf.readFloat());
+                    buf.readInt(), buf.readInt(), buf.readInt(), buf.readFloat());
         }
     };
     private final float red;
@@ -66,47 +69,36 @@ public class ElectricChainParticleOption implements ParticleOptions {
     private final Vec3 end;
     private final float initialWidth;
     private final float width;
+    private final int randomOffset;
     private final int speed;
     private final int life;
     private final float fade;
 
     public ElectricChainParticleOption(Vec3 endPos) {
-        red = 1;
-        green = 1;
-        blue = 1;
-        end = endPos;
-        initialWidth = 1;
-        width = 1;
-        speed = 1;
-        life = 20;
-        fade = 20;
+        this(0.43F, 1, 0.88F, endPos.x, endPos.y, endPos.z, 1, 1, 1, 1, 20, 0.9);
     }
 
-    public ElectricChainParticleOption(Vec3 endPos, int lifeTime) {
-        red = 1;
-        green = 1;
-        blue = 1;
-        end = endPos;
-        initialWidth = 1;
-        width = 1;
-        speed = 1;
-        life = lifeTime;
-        fade = 20;
+    public ElectricChainParticleOption(Vec3 color, Vec3 endPos, int offset, int speed, int lifeTime) {
+        this(color.x, color.y, color.z, endPos.x, endPos.y, endPos.z, 1, 1, offset, speed, lifeTime, 0.9);
+    }
+    public ElectricChainParticleOption(Vec3 endPos, int offset, int speed, int lifeTime) {
+        this(0.43F, 1, 0.88F, endPos.x, endPos.y, endPos.z, 1, 1, offset, speed, lifeTime, 0.9);
     }
 
-    public ElectricChainParticleOption(float redC, float blueC, float greenC,
+    public ElectricChainParticleOption(double redC, double blueC, double greenC,
                                        double endX, double endY, double endZ,
                                        float startingWidth, float endingWidth,
-                                       int particleSpeed, int lifetime, float fadeDuration) {
-        red = redC;
-        green = blueC;
-        blue = greenC;
+                                       int offset, int particleSpeed, int lifetime, double timeTofade) {
+        red = (float) redC;
+        green = (float) blueC;
+        blue = (float) greenC;
         end = new Vec3(endX, endY, endZ);
         initialWidth = startingWidth;
         width = endingWidth;
+        randomOffset = offset;
         speed = particleSpeed;
         life = lifetime;
-        fade = fadeDuration;
+        fade = (float) timeTofade;
     }
 
     @Override public @NotNull ParticleType<?> getType() { return FWParticles.ELECTRIC_CHAIN.get(); }
@@ -121,6 +113,7 @@ public class ElectricChainParticleOption implements ParticleOptions {
         buf.writeDouble(end.z);
         buf.writeFloat(initialWidth);
         buf.writeFloat(width);
+        buf.writeInt(randomOffset);
         buf.writeInt(speed);
         buf.writeInt(life);
         buf.writeFloat(fade);
@@ -147,6 +140,7 @@ public class ElectricChainParticleOption implements ParticleOptions {
     public float getInitialWidth() { return initialWidth; }
     public float getWidth() { return width; }
 
+    public int getRandomOffset() { return randomOffset; }
     public int getSpeed() { return speed; }
     public int getLife() { return life; }
     public float getFade() { return fade; }

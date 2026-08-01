@@ -5,7 +5,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWFluidTags {
     public static final TagKey<Fluid> FLUID_PLANT_TELEPORT_BLACKLIST = FWFluid("plant_fluid_teleport_blacklist");
@@ -13,6 +13,6 @@ public class FWFluidTags {
     public static TagKey<Fluid> FWFluid(String path) { return baseFluidTag(FWID, path); }
 
     public static TagKey<Fluid> baseFluidTag(String id, String path) {
-        return TagKey.create(Registries.FLUID, id(id, path));
+        return TagKey.create(Registries.FLUID, fwId(id, path));
     }
 }

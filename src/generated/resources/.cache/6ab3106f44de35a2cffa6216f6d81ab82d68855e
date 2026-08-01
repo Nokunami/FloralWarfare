@@ -1,15 +1,15 @@
-// 1.20.1	2026-01-02T13:29:32.1078822	Tags for minecraft:damage_type mod id floral_warfare
+// 1.20.1	2026-07-17T02:22:05.2212565	Tags for minecraft:damage_type mod id floral_warfare
 2d4bd88c789ad7e653352296790373ffcc6b0bb6 data/floral_warfare/tags/damage_type/damage/immune/pepper_mint_immune.json
 6e05b15b73ecb28f6e308da314e17bc210f5e955 data/floral_warfare/tags/damage_type/damage/immune/winter_mint_immune.json
 473f8ea7754a99905cc1bf63aa2d4131fb13ccf0 data/floral_warfare/tags/damage_type/damage/resist/bombard_mint_resist.json
 b22eb9bfcf0c83d097a61767c7678cc09b830d63 data/floral_warfare/tags/damage_type/damage/resist/enchant_mint_resist.json
-2df558cd55e442ce5856e8002ce8e1e261de69f9 data/floral_warfare/tags/damage_type/damage/weak/general_weak.json
-cd9ea5a7f830575b54a20139a4acb49613dfae65 data/minecraft/tags/damage_type/bypasses_armor.json
-a53042ba49160e15f046c0fd7911577b06d13c40 data/minecraft/tags/damage_type/bypasses_cooldown.json
-cd9ea5a7f830575b54a20139a4acb49613dfae65 data/minecraft/tags/damage_type/bypasses_enchantments.json
-cd9ea5a7f830575b54a20139a4acb49613dfae65 data/minecraft/tags/damage_type/bypasses_resistance.json
-a1f7b970f1be17df4058218541dd962dc71d4a9b data/minecraft/tags/damage_type/bypasses_shield.json
+819dd20f3db6b0fb2f3a0c991241c84393328d1d data/floral_warfare/tags/damage_type/damage/weak/general_weak.json
+e06e2c694236c7529993304310bd6284b76f484f data/minecraft/tags/damage_type/bypasses_armor.json
+f2cdd963ddc56e3ae823e8751626892c33f79360 data/minecraft/tags/damage_type/bypasses_cooldown.json
+291c725049efaee3951fc5da2071cd80649efc38 data/minecraft/tags/damage_type/bypasses_enchantments.json
+2509444d43db17a85deed145395d0b44eb8bc86a data/minecraft/tags/damage_type/bypasses_resistance.json
+6165307d5d1b5c3c76a850f58f0bc9f54d78f302 data/minecraft/tags/damage_type/bypasses_shield.json
 8d0c688a5ece0c3cf62de819d7f01de9c01cab72 data/minecraft/tags/damage_type/is_explosion.json
 d0fa5f4a2d2908d3c79c24d37f00d5e48c840890 data/minecraft/tags/damage_type/is_fire.json
 f9c36643a3551761d34d81be105baea65b4fb9e1 data/minecraft/tags/damage_type/is_freezing.json
-a53042ba49160e15f046c0fd7911577b06d13c40 data/minecraft/tags/damage_type/no_impact.json
+f2cdd963ddc56e3ae823e8751626892c33f79360 data/minecraft/tags/damage_type/no_impact.json

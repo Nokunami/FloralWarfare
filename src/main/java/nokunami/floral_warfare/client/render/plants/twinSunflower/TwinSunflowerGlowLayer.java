@@ -7,15 +7,16 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.client.model.plants.basic.TwinSunflowerModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.TwinSunflower;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class TwinSunflowerGlowLayer<T extends TwinSunflower> extends RenderLayer<T, TwinSunflowerModel<T>> {
-    public static ResourceLocation GLOW = id("textures/entity/plants/twin_sunflower/twin_sunflower_glow.png");
+    public static ResourceLocation GLOW = FloralWarfare.fwId("textures/entity/plants/twin_sunflower/twin_sunflower_glow.png");
 
     public TwinSunflowerGlowLayer(RenderLayerParent<T, TwinSunflowerModel<T>> renderer) {
         super(renderer);

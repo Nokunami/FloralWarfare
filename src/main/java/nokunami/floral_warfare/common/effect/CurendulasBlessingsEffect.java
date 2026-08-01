@@ -7,6 +7,8 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import nokunami.floral_warfare.api.util.EffectUtil;
+import nokunami.floral_warfare.common.tag.FWEffectTags;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Iterator;
@@ -37,7 +39,7 @@ public class CurendulasBlessingsEffect extends MobEffect {
             Iterator<MobEffectInstance> itr = entity.getActiveEffectsMap().values().iterator();
             while (itr.hasNext()) {
                 MobEffectInstance effect = itr.next();
-                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL) {
+                if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL || EffectUtil.is(effect, FWEffectTags.CURENDULA_ALWAYS_CURE)) {
                     entity.effectsDirty = true;
                     if (!entity.level().isClientSide) {
                         effect.getEffect().removeAttributeModifiers(entity, entity.getAttributes(), effect.getAmplifier());

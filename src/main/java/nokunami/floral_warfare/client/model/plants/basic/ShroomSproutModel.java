@@ -12,12 +12,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.ShroomSproutAnimation;
+import nokunami.floral_warfare.client.animations.entity.ShroomSproutAnimation;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setBone;
-import static nokunami.floral_warfare.client.model.ModelPartUtils.setPart;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.setBone;
+import static nokunami.floral_warfare.api.util.ModelPartUtils.setPart;
 
 public class ShroomSproutModel<T extends AbstractSprout> extends HierarchicalModel<T> {
 	private final ModelPart bone;

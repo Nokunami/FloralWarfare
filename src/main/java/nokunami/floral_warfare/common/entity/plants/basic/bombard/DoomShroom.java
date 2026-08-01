@@ -7,18 +7,16 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
+import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
 
 public class DoomShroom extends AbstractExplodingPlant {
@@ -43,7 +41,7 @@ public class DoomShroom extends AbstractExplodingPlant {
         goalSelector.addGoal(0, new ExplodeActionGoal<>(this, info(10, getFollowRange())));
     }
 
-    @Override    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.75F; }
+    @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.75F; }
 
     @Override
     public void syncedActions(int id) {
@@ -56,7 +54,9 @@ public class DoomShroom extends AbstractExplodingPlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.doomShroom, PacketCooldown.doomShroom);
+//                .packet(PlantSunCost.doomShroom, PacketCooldown.doomShroom)
+                .setWithConfig(plantPropertiesConfig().doomShroom)
+                ;
     }
 
     @Override
@@ -77,7 +77,7 @@ public class DoomShroom extends AbstractExplodingPlant {
     }
 
 //    @Override
-//    public ActionConfig actConfig() {
+//    public ActionProperties actConfig() {
 //        return super.actConfig()
 //                .action(30, 0, 20)
 //                ;

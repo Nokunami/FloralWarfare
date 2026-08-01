@@ -32,7 +32,7 @@ import nokunami.floral_warfare.compat.ModCheck;
 import java.util.ArrayList;
 import java.util.List;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 import static nokunami.floral_warfare.compat.ModCheck.sporeFungalInfection;
 
 public class FWSporeCompat {
@@ -202,7 +202,7 @@ public class FWSporeCompat {
             AABB aabb = AABB.ofSize(new Vec3(blockPos.getX(), blockPos.getY(), blockPos.getZ()), rangeX, rangeY, rangeZ);
             for (BlockPos blockpos : BlockPos.betweenClosed(Mth.floor(aabb.minX), Mth.floor(aabb.minY), Mth.floor(aabb.minZ), Mth.floor(aabb.maxX), Mth.floor(aabb.maxY), Mth.floor(aabb.maxZ))) {
                 BlockState state = level.getBlockState(blockpos);
-                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), id("spore", "removable_foliage"))) && Math.random() < properties.foliage()) {
+                if (state.is(TagKey.create(ForgeRegistries.BLOCKS.getRegistryKey(), fwId("spore", "removable_foliage"))) && Math.random() < properties.foliage()) {
                     level.removeBlock(blockpos, false);
                 }
 

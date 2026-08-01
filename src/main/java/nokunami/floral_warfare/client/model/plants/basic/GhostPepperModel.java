@@ -14,6 +14,8 @@ import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.GhostPepper;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
+
 public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel<T> {
 	private final ModelPart bone;
 	private final ModelPart stemBase;
@@ -92,25 +94,14 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-//		setupInvertedAnim(false, entity, netHeadYaw, headPitch);
-		tail.yRot += -netHeadYaw * Mth.DEG_TO_RAD;
-		tailSeg.yRot += -netHeadYaw * Mth.DEG_TO_RAD;
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
+		tail.yRot = setValue(tail.yRot, netHeadYaw * Mth.DEG_TO_RAD, invert);
+		tailSeg.yRot = setValue(tailSeg.yRot, netHeadYaw * Mth.DEG_TO_RAD, invert);
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack pPoseStack, VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
-		super.renderToBuffer(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
-	}
-
-	public void setupInvertedAnim(T entity, FWModelProperties properties, float netHeadYaw, float headPitch) {
-		tail.yRot += netHeadYaw * Mth.DEG_TO_RAD;
-		tailSeg.yRot += netHeadYaw * Mth.DEG_TO_RAD;
-	}
-
-	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();
@@ -150,28 +141,5 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 
 		tail.xRot += c1 * 0.25F;
 		tailSeg.xRot += c1 * 0.125F;
-	}
-
-	public void outlineOnly(boolean b) {
-//		bone.visible = !b;
-		stemBase.visible = !b;
-		head.visible = !b;
-		headOutline.visible = b;
-		stemBaseLeave.visible = !b;
-		stem.visible = !b;
-		stemLeaves.visible = !b;
-		stemLeaf1.visible = !b;
-		stemLeaf2.visible = !b;
-		stemLeaf3.visible = !b;
-		stemLeaf4.visible = !b;
-		cloth.visible = !b;
-		tail.visible = !b;
-		tailOutline.visible = b;
-		tailSeg.visible = !b;
-		tailSegOutline.visible = b;
-	}
-
-	public void setAlpha(double alpha) {
-
 	}
 }

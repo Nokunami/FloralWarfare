@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.FirePeaModel;
@@ -54,8 +53,8 @@ public class FirePeaLayer<T extends FirePea> extends RenderLayer<T, FirePeaModel
         poseStack.scale(-1, -1, -1);
 
         getParentModel().copyPropertiesTo(model);
-        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks), netHeadYaw, headPitch);
+//        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
+        model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks, netHeadYaw, headPitch));
         model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
         poseStack.popPose();
     }

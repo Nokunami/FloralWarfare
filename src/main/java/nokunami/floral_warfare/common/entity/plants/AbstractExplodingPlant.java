@@ -23,12 +23,12 @@ import net.minecraft.world.item.enchantment.ProtectionEnchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.IHaveCooldown;
 import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
@@ -149,7 +149,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
             }
             setActTick(getDefaultDelay());
         } else {
-            player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Entity.bombardMintCooldown, "%s is on cooldown.", getName()), true);
+            player.displayClientMessage(Component.translatableWithFallback(FWIds.Entity.bombardMintCooldown, "%s is on cooldown.", getName()), true);
             playSound(FWSounds.BUZZER.get());
         }
         return InteractionResult.SUCCESS;
@@ -199,7 +199,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         return new ActionConfig()
 //                .action(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
                 .action(40, 20, 20)
-                .predicate(plant -> getTarget() != null && getTarget().isAlive() && isPlantAlive() && level().getDifficulty() != Difficulty.PEACEFUL)
+                .actionPredicate(plant -> getTarget() != null && getTarget().isAlive() && isPlantAlive() && level().getDifficulty() != Difficulty.PEACEFUL)
                 ;
     }
 

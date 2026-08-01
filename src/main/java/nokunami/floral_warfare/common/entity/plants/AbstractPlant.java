@@ -60,12 +60,17 @@ import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.fluids.FluidType;
 import nokunami.floral_warfare.FWHooks;
-import nokunami.floral_warfare.FWIdentifiers;
+import nokunami.floral_warfare.FWIds;
+import nokunami.floral_warfare.api.ActionState;
 import nokunami.floral_warfare.api.common.*;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
+import nokunami.floral_warfare.api.common.plantTypes.ISleepingPlant;
+import nokunami.floral_warfare.api.event.entity.living.PlantGainExpEvent;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.block.PotInteraction;
+import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.control.PlantBodyRotation;
@@ -79,21 +84,20 @@ import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
-import nokunami.floral_warfare.common.tag.FWBiomeTags;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
-import nokunami.floral_warfare.api.event.entity.living.PlantGainExpEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.Consumer;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.common.entity.MobUtil.playerInstaBuild;
-import static nokunami.floral_warfare.common.entity.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.plants.PlantAttributeValues.normalHealth;
+import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.plants.PlantAttributeValues.normalTamedHealth;
 
-public abstract class AbstractPlant extends PathfinderMob implements IGardenGrown, Packetable, ISleepingPlant, IAlmanacHoverInfo, ISeedPacketInfo {
+public abstract class AbstractPlant extends PathfinderMob implements IGardenGrown, Packetable, ISleepingPlant, IFWAction, IAlmanacHoverInfo, ISeedPacketInfo {
     private static final EntityDataAccessor<Boolean> IS_PLANT_ALIVE = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> TAMED = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.BOOLEAN);
@@ -115,6 +119,14 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     private static final EntityDataAccessor<Integer> ANIM_DELAY = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> EXP = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Boolean> ACT = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> ACT_TICK = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> REPEATS = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<ActionState> ACTION_STATE = SynchedEntityData.defineId(AbstractPlant.class, FWEntityDataSerializers.ACTION_STATE);
+
+    private static final EntityDataAccessor<Float> BRIGHTNESS = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> BRIGHTNESS_OLD = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.FLOAT);
+
     public final WalkAnimationState customWalkAnim = new WalkAnimationState();
     public final WalkAnimationState bodyRotation = new WalkAnimationState();
     public float
@@ -124,8 +136,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             ageIdleTick,
             landTick, landTickO, landTickTime;
 
-    public boolean blink = false, landed = false, sendDeathMsg = false;
+    protected boolean blink = false, landed = false, sendDeathMsg = false;
     public int blinkIntervalO, blinkInterval = 50, takeSunDelay;
+    public Consumer<AbstractPlant> syncAction = plant -> {};
     public AnimationState
             spawnAnim = new AnimationState(),
             idleAnim = new AnimationState(),
@@ -152,6 +165,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         super(type, level);
         reassessTameGoals();
         moveControl = createMoveControl();
+        lookControl = createLookControl();
         getPlantFamily().forEach(family -> {
             if (family.pathFinding() != null)
                 family.pathFinding().setPathfindingMalus(this);
@@ -194,6 +208,12 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         entityData.define(POT_POS, Optional.empty());
         entityData.define(ANIM_DELAY, 0);
         entityData.define(EXP, 0);
+        entityData.define(ACT, false);
+        entityData.define(ACT_TICK, 20F);
+        entityData.define(REPEATS, 1);
+        entityData.define(ACTION_STATE, ActionState.NONE);
+        entityData.define(BRIGHTNESS, 0F);
+        entityData.define(BRIGHTNESS_OLD, 0F);
     }
 
     @Override
@@ -220,6 +240,10 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             tag.putInt("PottedZ", pos.getZ());
         });
         tag.putInt("AnimDelay", getAnimDelay());
+        tag.putInt("ExpPoints", getExp());
+        saveFWAction(tag);
+        tag.putFloat("Brightness", getBrightness());
+        tag.putFloat("BrightnessO", getBrightnessO());
     }
 
     @Override
@@ -246,6 +270,10 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             if (!firstTick) setPosToPot(blockpos);
         }
         setAnimDelay(tag.getInt("AnimDelay"));
+        setExp(tag.getInt("ExpPoints"));
+        loadFWAction(tag);
+        setBrightness(tag.getFloat("Brightness"));
+        setBrightnessO(tag.getFloat("BrightnessO"));
     }
 
     @Override
@@ -261,6 +289,12 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     @Override public boolean isTamed() { return entityData.get(TAMED); }
     @Override public void setTame(boolean tame) { entityData.set(TAMED, tame); }
+
+    @Override public boolean isInPortal() { return isInsidePortal; }
+    @Override public void setInPortal(boolean set) { isInsidePortal = set; }
+
+    @Override public int getPortalTime() { return portalTime; }
+    @Override public void setPortalTime(int time) { portalTime = time; }
 
     public boolean isOrderedToSit() { return entityData.get(SITTING); }
     public void setOrderedToSit(boolean shouldSit) { entityData.set(SITTING, shouldSit); }
@@ -292,7 +326,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     @Override public @Nullable UUID getGardenerUUID() { return entityData.get(GARDENER).orElse(null); }
     public void setGardenerUUID(@Nullable UUID uuid) { entityData.set(GARDENER, Optional.ofNullable(uuid)); }
 
-    @Override public void saveToPacketTag(ItemStack stack, boolean isTamed, boolean isBaby) { Packetable.saveDefaultDataToPacketTag(this, stack); }
+    @Override public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) { Packetable.saveDefaultDataToPacketTag(this, stack, tag); }
     @Override public void loadFromPacketTag(CompoundTag tag) { Packetable.loadDefaultDataFromBucketTag(this, tag); }
 
     public void setAnimEvent(int anim) { entityData.set(ANIM_EVENT, anim); }
@@ -329,13 +363,29 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     public int getExp() { return entityData.get(EXP); }
 
     public void gainExp(int exp) {
-//        if (getExp() < getMaxLevel())
-//            setExp(Mth.clamp(getExp() + exp, 0, getMaxLevel()));
         PlantGainExpEvent event = FWHooks.onPlantExpGain(this, exp);
         if (!event.isCanceled()) {
             setExp(Mth.clamp(getExp() + event.getIncomingExp(), 0, getMaxLevel()));
         }
     }
+
+    @Override public boolean isAct() { return entityData.get(ACT); }
+    @Override public void setAct(boolean override) { entityData.set(ACT, override); }
+
+    @Override public void setActTick(float tick) { entityData.set(ACT_TICK, tick); }
+    @Override public float getActTick() { return entityData.get(ACT_TICK); }
+
+    @Override public void setRepeats(int amount) { entityData.set(REPEATS, amount); }
+    @Override public int getRepeats() { return entityData.get(REPEATS); }
+
+    @Override public ActionState getActionState() { return entityData.get(ACTION_STATE); }
+    @Override public void setActionState(ActionState state) { entityData.set(ACTION_STATE, state); }
+
+    public void setBrightness(float brightness) { entityData.set(BRIGHTNESS, brightness); }
+    public float getBrightness() { return entityData.get(BRIGHTNESS); }
+
+    public void setBrightnessO(float brightness) { entityData.set(BRIGHTNESS_OLD, brightness); }
+    public float getBrightnessO() { return entityData.get(BRIGHTNESS_OLD); }
 
     public <T extends AbstractPlant> T convertPlant(EntityType<?> type, boolean transferInv) {
         if (isRemoved()) return null;
@@ -401,6 +451,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     // ----- [ ENTITY LOGIC ]
 
+    @Override public int getHeadRotSpeed() { return 10; }
+
     @Override
     public void thunderHit(@NotNull ServerLevel level, @NotNull LightningBolt lightningBolt) {
         if (!PlantFamily.shouldDefaultThunderHit(this)) super.thunderHit(level, lightningBolt);
@@ -413,7 +465,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     @Override protected @NotNull BodyRotationControl createBodyControl() { return new PlantBodyRotation(this); }
     protected @NotNull MoveControl createMoveControl() { return new PlantMoveControl(this); }
-    @Override public @NotNull LookControl getLookControl() { return super.getLookControl(); }
+    protected LookControl createLookControl() { return new LookControl(this); }
 
     public boolean canBeLeashed(@NotNull Player player) { return !isLeashed(); }
 
@@ -440,7 +492,18 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         ISleepingPlant.super.onSleepStop();
     }
 
-    public void syncedActions(int id) { }
+    public void syncedActions(int id) {
+        syncAction.accept(this);
+        if (id == 64) {
+            blink(!isPlantAlive(), 0);
+        }
+    }
+    public void setSyncedAction(Consumer<AbstractPlant> predicate) { syncAction = predicate; }
+    public void broadcastSyncedAction(Consumer<AbstractPlant> predicate) {
+        syncAction = predicate;
+        predicate.accept(this);
+        level().broadcastEntityEvent(this, (byte) 5);
+    }
 
     public void broadcastSyncedActionsEvent() { broadcastSyncedActionsEvent(0); }
     public void broadcastSyncedActionsEvent(int id) {
@@ -450,8 +513,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     public void broadcastAnimEvent(int type) { broadcastAnimEvent(type, true); }
     public void broadcastAnimEvent(int type, boolean stopOtherAnim) {
-        setAnimOverride(stopOtherAnim);
         setAnimEvent(type);
+        setAnimOverride(stopOtherAnim);
         level().broadcastEntityEvent(this, (byte) 4);
     }
 
@@ -466,56 +529,50 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     @Override
     public void tick() {
         super.tick();
-        tickPoseStates();
-        floatTick();
+        if (!level().isClientSide()) {
+            tickPoseStates();
+            floatTick();
+            brightnessTick();
 
-        if (level().isClientSide()) {
-            blinkTick();
-        }
-        if (!isPlantAlive()) {
-            blink = true;
-        }
-    }
+            if (tickCount % 10 == 0) {
+                if (getHealth() > 0 && !isSpectator()) {
+                    AABB aabb = getBoundingBox().inflate(0.5, 0.25, 0.5);
+                    if (isPassenger() && !Objects.requireNonNull(getVehicle()).isRemoved()) {
+                        aabb = getBoundingBox().minmax(getVehicle().getBoundingBox()).inflate(0.5, 0, 0.5);
+                    }
+                    ;
 
-    /**
-     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to
-     * react to sunlight and start to burn.
-     * Only ticks on server side.
-     */
-    @Override
-    public void aiStep() {
-        super.aiStep();
+                    List<AbstractSunOrb> list = level().getEntitiesOfClass(AbstractSunOrb.class, aabb);
+                    List<AbstractSunOrb> list1 = Lists.newArrayList();
 
-        if (getHealth() > 0 && !isSpectator()) {
-            AABB aabb;
-            if (isPassenger() && !Objects.requireNonNull(getVehicle()).isRemoved()) {
-                aabb = getBoundingBox().minmax(getVehicle().getBoundingBox()).inflate(0.5, 0, 0.5);
-            } else aabb = getBoundingBox().inflate(0.5, 0.25, 0.5);
+                    for (AbstractSunOrb entity : list) {
+                        if (entity.shouldGravitateTowardsPlants()) {
+                            list1.add(entity);
+                        } else if (!entity.isRemoved()) touch(entity);
+                    }
 
-            List<AbstractSunOrb> list = level().getEntitiesOfClass(AbstractSunOrb.class, aabb);
-            List<AbstractSunOrb> list1 = Lists.newArrayList();
-
-            for (AbstractSunOrb entity : list) {
-                if (entity.shouldGravitateTowardsPlants()) {
-                    list1.add(entity);
-                } else if (!entity.isRemoved()) touch(entity);
+                    if (!list1.isEmpty()) touch(Util.getRandom(list1, random));
+                }
             }
 
-            if (!list1.isEmpty()) touch(Util.getRandom(list1, random));
+            if (takeSunDelay > 0) --takeSunDelay;
+
+            swoonTick();
+            ageTick();
+            if (tickCount % 10 == 0) {
+                biomeTick(level().getBiome(blockPosition()));
+            }
+//            landTick();
+            pottedTick();
         }
 
-        if (takeSunDelay > 0) --takeSunDelay;
-
-        swoonTick();
-        ageTick();
-        idleTick();
-        tickBiome(level().getBiome(blockPosition()));
-        fallTick();
-        landTick();
         if (level().isClientSide()) {
+            fallTick();
+            blinkTick();
             animationTick();
         }
-        pottedTick();
+
+//        idleTick();
     }
 
     public void swoonTick() {
@@ -544,7 +601,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         var sprout = getPickedResult(null);
         if (sprout != null) {
             var tag = sprout.getOrCreateTag();
-            saveToPacketTag(sprout, isTamed(), isPlantBaby());
+            saveToPacketTag(sprout, tag, isTamed(), isPlantBaby());
             tag.putFloat("Health", 1);
             tag.putInt("PlantAge", 6000);
             tag.putBoolean("IsBaby", true);
@@ -552,6 +609,10 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             tag.putBoolean("IsPlantAlive", true);
             spawnAtLocation(sprout);
         }
+    }
+
+    public boolean showSwoonTick() {
+        return !isPlantAlive() && getSwoonTime() > 0 && isTamed();
     }
 
     protected void touch(AbstractSunOrb orb) { orb.plantTouch(this); }
@@ -564,9 +625,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             }
             else {
                 if (isPassenger()) stopRiding();
-                if (isPlantAlive()) AbstractPotBlock.setOccupied(this, level(), true);
-                if (getPotPos().isPresent()) setPosToPot(getPotPos().get());
-                setDeltaMovement(Vec3.ZERO);
+                if (isPlantAlive() && !AbstractPotBlock.isOccupied(this, level())) AbstractPotBlock.setOccupied(this, level(), true);
+                if (getPotPos().isPresent() && !blockPosition().equals(getPotPos().get())) setPosToPot(getPotPos().get());
+//                setDeltaMovement(Vec3.ZERO);
                 hasImpulse = true;
             }
         } else {
@@ -575,7 +636,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
                     sit(false);
                     setPotPos(blockPosition());
                     if (getPotPos().isPresent()) setPosToPot(getPotPos().get());
-                    setDeltaMovement(Vec3.ZERO);
+//                    setDeltaMovement(Vec3.ZERO);
                 }
             }
         }
@@ -600,7 +661,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         if (getAge() == getAgeLimit(0) && (getGrowthStage() == 0 || getGrowthStage() == 1 || getGrowthStage() == 2)) {
             if (tickCount % 30 == 0) {
                 double d0 = random.nextGaussian() * 0.02, d1 = random.nextGaussian() * 0.02, d2 = random.nextGaussian() * 0.02;
-                level().addParticle(getGrowthNotificationParticle(), getRandomX(0.25), getRandomY(), getRandomZ(0.25), d0, d1, d2);
+//                level().addParticle(getGrowthNotificationParticle(), getRandomX(0.25), getRandomY(), getRandomZ(0.25), d0, d1, d2);
+                particleUtil(level(), getGrowthNotificationParticle(), new Vec3(getRandomX(0.25), getRandomY(), getRandomZ(0.25)))
+                        .sendParticle(d0, d1, d2);
             }
         }
     }
@@ -626,7 +689,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             case 1 -> stack.is(Items.BONE_MEAL);
             case 2 -> stack.is(FWItems.FERTILIZER.get());
 //            default -> stack.is(FWItems.WATERING_CAN.get());
-            default -> stack.is(Items.AIR);
+            default -> stack.is(Items.BARRIER);
         } && getAge() == getAgeLimit(0);
     }
     public void growthInteraction(ItemStack stack) {
@@ -636,13 +699,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 5));
     }
 
-    public void tickBiome(Holder<Biome> biome) {
-        if (getType().is(FWEntityTypeTags.WINTER_MINT) && biome.is(FWBiomeTags.COLD_BIOMES)) {
-            if (!level().isClientSide && isAlive() && tickCount % 30 == 0) heal(1);
-            setTicksFrozen(Math.min(getTicksRequiredToFreeze(), getTicksFrozen() + 3));
-        }
-        if (getType().is(FWEntityTypeTags.PEPPER_MINT) && biome.is(FWBiomeTags.HOT_BIOMES)) {
-            if (!level().isClientSide && isAlive() && tickCount % 30 == 0) heal(1);
+    public void biomeTick(Holder<Biome> biome) {
+        if (!level().isClientSide) {
+            getPlantFamily().forEach(family -> family.biomeTick(this, biome));
         }
     }
 
@@ -651,7 +710,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         PlantPose defaultPose = isPlantSleeping() ? PlantPose.SLEEP : isOrderedToSit() ? PlantPose.SIT : PlantPose.STAND;
 
         if (hasPlantPose(PlantPose.SPAWN)) {
-            if (tickCount <= 1) if (level().isClientSide()) plantedParticle();
+            if (tickCount <= 1) broadcastPlantingParticles();
             if (tickCount >= spawnAnimDuration()) setPlantPose(defaultPose);
         }
         if (hasPlantPose(PlantPose.UN_SIT)) {
@@ -719,11 +778,11 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     protected void reassessTameGoals() { }
 
-    public void tamedAttributes(boolean tamed) { tamedHealthStat(this, normalHealth, normalTamedHealth); }
+    public void tamedAttributes(boolean tamed) { tamedHealthStat(this, normalTamedHealth); }
 
     @Override protected @NotNull MovementEmission getMovementEmission() { return MovementEmission.NONE; }
 
-//    @Override public @NotNull Vec3 getDeltaMovement() { return isRooted() || !isAbleToMove() ? Vec3.ZERO : super.getDeltaMovement(); }
+    @Override public @NotNull Vec3 getDeltaMovement() { return /*isRooted() || !isAbleToMove() || */isPotted() ? Vec3.ZERO : super.getDeltaMovement(); }
 //    @Override public void setDeltaMovement(@NotNull Vec3 vec3) { if (!isRooted() || !isAbleToMove()) super.setDeltaMovement(vec3); }
 //    @Override public void setDeltaMovement(@NotNull Vec3 vec3) {
 //        double y = vec3.y;
@@ -772,16 +831,15 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         if (isTamed() && isPlantAlive() || isPotted()) super.setHealth(1);
         if (isPlantAlive() && (isTamed() || isPotted()))
             setSwoonTime(isPotted() ? 4800 : 2400);
-        setPlantAlive((!isTamed() || !isPlantAlive()) && !isPotted());
+        setPlantAlive(false);
         dead = (!isTamed() || !isPlantAlive()) && !isPotted();
-        blink = true;
 
         if (isTamed()) {
             setRooted(false);
             setOrderedToSit(false);
             if (!level().isClientSide() && showDeathMsg)
                 if (getOwner() instanceof ServerPlayer)
-                    getOwner().sendSystemMessage(Component.translatableWithFallback(FWIdentifiers.Entity.plantSwooned, "%s has Fallen (%s)", getDisplayName(), deathMessage));
+                    getOwner().sendSystemMessage(Component.translatableWithFallback(FWIds.Entity.plantSwooned, "%s has Fallen (%s)", getDisplayName(), deathMessage));
         }
 
 //        if (getSwoonTime() <= 0) {
@@ -801,6 +859,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         heal(healAmount);
         setSwoonTime(2400);
         setPlantPose(PlantPose.REVIVED, 40);
+        broadcastSyncedActionsEvent(64);
     }
 
     /**
@@ -847,6 +906,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         ItemStack itemStack = player.getItemInHand(hand);
         InteractionResult mobInteract = super.mobInteract(player, hand);
         InteractionResult itemInteract = itemStack.interactLivingEntity(player, this, hand);
+        if (level().isClientSide())
+            return InteractionResult.CONSUME;
 
         if (processHealing(player, itemStack)) {
             healResult(player, itemStack);
@@ -854,20 +915,22 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         }
         if (itemStack.is(FWItems.RADIANT_SUN.get()) && !isTamed() && isTamable()) {
             tame(player);
-            if (!/*player.getAbilities().instabuild*/playerInstaBuild(player)) itemStack.shrink(1);
+            if (!playerInstaBuild(player)) itemStack.shrink(1);
             return InteractionResult.SUCCESS;
         }
-        if ((itemStack.is(ItemTags.SHOVELS) || itemStack.is(FWItems.GARDENING_SHOVEL.get())) && cenBeShoveled(player)) {
-            playSound(getShoveledSound(), 0.5F, 1);
-            broadcastPlantingParticles();
-            if (isPotted()) AbstractPotBlock.setOccupied(this, level(), false);
-            return shoveled(player);
+        if ((itemStack.is(ItemTags.SHOVELS) || itemStack.is(FWItems.GARDENING_SHOVEL.get()))) {
+            if (canBeShoveled(player)) {
+                playSound(getShoveledSound(), 0.5F, 1);
+                broadcastPlantingParticles();
+                if (isPotted()) AbstractPotBlock.setOccupied(this, level(), false);
+                return shoveled(player);
+            } else return shovelError(player, itemStack);
         }
         if (itemStack.is(FWItems.SUN.get()) && getSpeedUpSecondsWhenFeeding(getAge()) > 0) {
             ageUp(getSpeedUpSecondsWhenFeeding(getAge()));
             int i = (Math.max(1, getAge()) / Math.max(1, getAgeLimit(0)));
             playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.25F, i - 2);
-            if (!/*player.getAbilities().instabuild*/playerInstaBuild(player)) itemStack.shrink(1);
+            if (!playerInstaBuild(player)) itemStack.shrink(1);
             return InteractionResult.sidedSuccess(level().isClientSide());
         }
         if (getFoodForStage(itemStack)) {
@@ -879,7 +942,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         if (isOwnedBy(player) && isTamed()) {
             if ((itemStack.is(ItemTags.SWORDS) || itemStack.is(ItemTags.AXES)) && player.isSecondaryUseActive()) {
                 return switchAttackState(player);
-            } else if (itemStack.getItem() instanceof PlantCosmeticItem cosmeticItem && cosmeticItem.getType() == getType() && getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            } else if (itemStack.getItem() instanceof PlantCosmeticItem cosmeticItem && cosmeticItem.getTypes() == getType() && getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 equipItemIfPossible(itemStack);
                 return InteractionResult.SUCCESS;
             } else if (itemStack.is(Tags.Items.SHEARS) && !getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
@@ -932,7 +995,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     public InteractionResult sit(Player player, boolean state, boolean sendSystemMsg) {
         if (isTamed() && !isPotted()) {
             if (!isPlantSleeping()) {
-                String sit = state ? FWIdentifiers.Entity.plantSit : FWIdentifiers.Entity.plantUnSit;
+                String sit = state ? FWIds.Entity.plantSit : FWIds.Entity.plantUnSit;
                 String fallback = state ? "Following" : "Waiting";
                 if (sendSystemMsg && player != null)
                     player.displayClientMessage(Component.translatableWithFallback(sit, fallback), true);
@@ -942,23 +1005,36 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
                 setRooted(state);
             } else {
                 if (player != null)
-                    player.displayClientMessage(Component.translatableWithFallback(FWIdentifiers.Entity.plantSleepInteract, "%s is asleep.", getName()), true);
+                    player.displayClientMessage(Component.translatableWithFallback(FWIds.Entity.plantSleepInteract, "%s is asleep.", getName()), true);
             }
             setTarget(null);
         }
         return InteractionResult.SUCCESS;
     }
 
-    public boolean cenBeShoveled(Player player) {
-        return isTamed() ? isOwnedBy(player) : getTeam() != null ? player.isAlliedTo(getTeam()) : player instanceof ServerPlayer && getTarget() == null;
-    }
-
     public InteractionResult shoveled(Player player) {
         ItemStack itemStack = getPickedResult(null);
-        saveToPacketTag(itemStack, isTamed(), isPlantBaby());
-        if (!/*player.getAbilities().instabuild*/playerInstaBuild(player) || isTamed()) spawnAtLocation(itemStack);
+        saveToPacketTag(itemStack, itemStack.getOrCreateTag(), isTamed(), isPlantBaby());
+        if (!playerInstaBuild(player) || isTamed()) spawnAtLocation(itemStack);
         discard();
         return InteractionResult.SUCCESS;
+    }
+
+    public boolean canBeShoveled(Player player) {
+        return player instanceof ServerPlayer
+                && (playerInstaBuild(player)
+                || (isTamed() ? isOwnedBy(player) :
+                getTeam() != null && player.isAlliedTo(getTeam()) || getTeam() == null && getTarget() != player)
+        ) && isPlantAlive();
+    }
+
+    public InteractionResult shovelError(Player player, ItemStack stack) {
+        if (!isPlantAlive()) {
+            player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.shoveledDeadPlant, "Plant needs to be revived first!"), true);
+        } else if (!isOwnedBy(player))
+            player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.shoveledNotOwnedPlant, "You do not own this plant!"), true);
+        playSound(FWSounds.BUZZER.get());
+        return InteractionResult.FAIL;
     }
 
     @Override
@@ -996,7 +1072,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     public boolean processHealing(Player player, ItemStack stack) {
         boolean isHurt = getHealth() < getMaxHealth();
-        boolean sunPouch = stack.getItem() instanceof SunPouchItem && (SunPouchItem.hasSun(stack) || /*player.getAbilities().instabuild*/playerInstaBuild(player));
+        boolean sunPouch = stack.getItem() instanceof SunPouchItem && (SunPouchItem.hasSun(stack) || playerInstaBuild(player));
         boolean sun = stack.is(FWItems.SUN.get()) || sunPouch;
         if (!isPlantAlive()) {
             if (isTamed()) return sun || stack.is(FWItems.RADIANT_SUN.get());
@@ -1005,9 +1081,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         return isHurt && (sun || stack.is(FWItems.FERTILIZER.get()));
     }
     public void healResult(Player player, ItemStack stack) {
-        boolean shouldDeplete = !/*player.getAbilities().instabuild*/playerInstaBuild(player);
+        boolean shouldDeplete = !playerInstaBuild(player);
         boolean pouch = stack.getItem() instanceof SunPouchItem;
-        boolean sunPouch = pouch && (SunPouchItem.hasSun(stack) || /*player.getAbilities().instabuild*/playerInstaBuild(player));
+        boolean sunPouch = pouch && (SunPouchItem.hasSun(stack) || playerInstaBuild(player));
         boolean sun = stack.is(FWItems.SUN.get()) || sunPouch;
         boolean radiantSun = stack.is(FWItems.RADIANT_SUN.get());
 
@@ -1026,6 +1102,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
                 }
             }
         }
+//        playSound(FWSounds.COLLECT_SUN_OLD.get());
         playSound(FWSounds.COLLECT_SUN.get());
     }
 
@@ -1085,6 +1162,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         return Mth.lerp(partialTick, blinkIntervalO, blinkInterval);
     }
 
+    public boolean isBlinking() { return blink; }
+
     public void idleTick() {
         ageIdleTick++;
         idleTickO = idleTick;
@@ -1094,8 +1173,6 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     public void fallTick() {
         float yDelta = (float) getDeltaMovement().y;
-//        float fall = onGround() ? (fallAnim > 0 ? -0.05F : 0) : yDelta > 0 && yDelta < 0.1 || yDelta < -0 && yDelta > -0.05 ? 0 : yDelta;
-//        float fall = yDelta > 0.1F || yDelta < -0.1F ? yDelta : 0;
         float fall = isInFluidType() ? (yDelta > 0.1F || yDelta < -0.1F ? yDelta : 0) : !onGround() ? (yDelta > 0.1F || yDelta < -0.1F ? yDelta : 0) : 0;
         fallAnimO = fallAnim;
 
@@ -1115,7 +1192,23 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     public float getIdleAgeTick(float partialTick) { return ageIdleTick + partialTick; }
 
-    public float brightness(float partialTick) { return Mth.lerp(partialTick, brightnessLayerO, brightnessLayer); }
+//    public float brightness(float partialTick) { return Mth.lerp(partialTick, brightnessLayerO, brightnessLayer); }
+//    public float getBrightnessLayer() { return brightnessLayer; }
+//    public void updateBrightness(float update) {
+//        brightnessLayerO = brightnessLayer;
+//        brightnessLayer = update;
+//    }
+    public float brightness(float partialTick) { return Mth.lerp(partialTick, getBrightnessO(), getBrightness()); }
+//    public void updateBrightness(float update) {
+//        brightnessLayerO = brightnessLayer;
+//        brightnessLayer = update;
+//    }
+
+    public void brightnessTick() {
+//        brightnessLayerO = brightnessLayer;
+        setBrightnessO(getBrightness());
+    }
+
     public float fall(float partialTick) { return Mth.lerp(partialTick, fallAnimO, fallAnim); }
     public float getIdleTick(float partialTick) { return Mth.lerp(partialTick, idleTickO, idleTick); }
 
@@ -1170,9 +1263,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     @Override
     public void recreateFromPacket(@NotNull ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
-        int i = packet.getData();
-        if (i == 1) spawnAnim.start(tickCount);
-        else if (i == 2) transformed.start(tickCount);
+        if (packet.getData() == 1) spawnAnim.start(tickCount);
+        else if (packet.getData() == 2) transformed.start(tickCount);
     }
 
     @Override
@@ -1184,23 +1276,28 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         boolean shift = player.isSecondaryUseActive();
         boolean hasAbsorption = getAbsorptionAmount() > 0;
 
-        var normalHealth = Component.literal(Math.round(getHealth()) + "/" + Math.round(getMaxHealth()));
-        var detailedHealth = Component.literal(getHealth() + "/" + getMaxHealth());
-        var normal = AlmanacText.component(
-                hasAbsorption ? normalHealth
-                        .append(CommonComponents.SPACE)
-                        .append(Component.literal("(" + Math.round(getAbsorptionAmount()) + ")").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD))
-                        : normalHealth
-        );
-        var detailed = AlmanacText.component(
-                hasAbsorption ? detailedHealth
-                        .append(CommonComponents.SPACE)
-                        .append(Component.literal("(" + getAbsorptionAmount() + ")").withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD))
-                        : detailedHealth
-        );
+        var normalHealth = Component.translatableWithFallback(FWIds.AlmanacTooltip.health, "%s/%s", Math.round(getHealth()), Math.round(getMaxHealth()));
+        var detailedHealth = Component.translatableWithFallback(FWIds.AlmanacTooltip.healthDev, "%s/%s", getHealth(), getMaxHealth());
+        var absorption = Component.translatableWithFallback(FWIds.AlmanacTooltip.absorption, "(%s)", shift ? getAbsorptionAmount() : Math.round(getAbsorptionAmount()))
+                .withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD);
+        var normalHp = AlmanacText.component(hasAbsorption ? normalHealth.append(CommonComponents.SPACE).append(absorption) : normalHealth);
+        var detailedHp = AlmanacText.component(hasAbsorption ? detailedHealth.append(CommonComponents.SPACE).append(absorption) : detailedHealth);
 
-        almanacTexts.add(shift ? detailed : normal);
+        almanacTexts.add(shift ? detailedHp : normalHp);
         getPlantFamily().forEach(p -> p.addAlmanacText(almanacTexts));
+        if (this instanceof IPersonality p) p.addToAlmanacTooltip(almanacTexts, shift);
+
+        var levelString = FWIds.AlmanacTooltip.experience;
+        if (getExp() >= getMaxLevel()) levelString = FWIds.AlmanacTooltip.maxLevel;
+
+        if (getMaxLevel() > 0 && getExp() > 0) almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(levelString, "Exp: %s", getExp())));
+        if (getActTick() != getDefaultDelay())
+            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
+
+        if (getTarget() != null)
+            almanacTexts.add(AlmanacText
+                    .component(Component.translatableWithFallback(
+                            FWIds.AlmanacTooltip.plantTarget, "Target: %s", getTarget().getName())).setAdminOnly(true));
     }
 
     @Override
@@ -1243,4 +1340,25 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
                 textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.personality", "Personality: %s", Personality.getPersonality(tag.getString("Personality"))).withStyle(ChatFormatting.GRAY));
         }
     }
+
+    // -------------------------------- [ PLANT ACTION ] -------------------------------- //
+
+    @Override public ActionConfig actConfig() { return new ActionConfig(); }
+
+//    @Override public boolean canUseActionGoal(Entity target) { return false; }
+
+    @Override public void preAction() { broadcastAnimEvent(1, false); }
+
+    @Override public void performAction(double damage) { }
+
+    @Override public void postActionTick() { }
+
+    @Override public void resetAction() { }
+
+//    @Override
+//    public void startAction() {
+//        double baseValue = getActionSpeed();
+//        float randomValue = Mth.randomBetweenInclusive(random, getStartAnimDelay(), getDefaultDelay());
+//        setActTick(Mth.clamp(randomValue, getStartAnimDelay(), getDefaultDelay()));
+//    }
 }

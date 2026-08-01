@@ -52,8 +52,15 @@ public class MoonFlower extends AbstractSunProducer implements IConcealMint {
     }
 
     @Override
-    public void aiStep() {
+    public void tick() {
         super.tick();
-        this.checkConcealMints(this);
+        if (!level().isClientSide()) {
+            checkConcealMints(this);
+        }
     }
+
+//    @Override
+//    public void aiStep() {
+//        super.tick();
+//    }
 }

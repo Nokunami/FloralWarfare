@@ -7,7 +7,8 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.animations.CattailAnimation;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.CattailAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
@@ -109,22 +110,26 @@ public class CattailModel<T extends Cattail> extends AbstractBaseLeafModel<T> {
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		if (entity.isPlantAlive()) {
-			neckBase.yRot += netHeadYaw * ((float)Math.PI / 180F);
-			neckBase.xRot += headPitch * ((float)Math.PI / 180F) * 0.5F;
+			neckBase.yRot += netHeadYaw * Mth.DEG_TO_RAD;
+			neckBase.xRot += headPitch * Mth.DEG_TO_RAD * 0.5F;
 		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
-        animate(entity.spawnAnim, CattailAnimation.spawn, ageInTicks, i);
-        animate(entity.idleAnim, CattailAnimation.idle, ageInTicks, i);
-        animate(entity.idleAnim, CattailAnimation.idleTail, ageInTicks, i);
+		animate(entity.spawnAnim, CattailAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, CattailAnimation.idle, ageInTicks, i);
+		animate(entity.idleAnim, CattailAnimation.idleTail, ageInTicks, i);
 		animate(entity.leafAnim, CattailAnimation.leafIdle, ageInTicks, i);
-		animate(entity.sitAnim, CattailAnimation.sit, ageInTicks, i);
-		animate(entity.unSitAnim, CattailAnimation.unSit, ageInTicks, i);
-		animate(entity.dyingAnim, CattailAnimation.deadOrDown, ageInTicks, i);
-		animate(entity.reviveAnim, CattailAnimation.revive, ageInTicks, i);
-		animate(entity.pottedAnim, CattailAnimation.potted, ageInTicks, i);
-        animate(entity.actionAnim1, CattailAnimation.shoot, ageInTicks, i);
+		animate(entity.sitAnim, CattailAnimation.sit, ageInTicks);
+		animate(entity.unSitAnim, CattailAnimation.unSit, ageInTicks);
+		animate(entity.dyingAnim, CattailAnimation.deadOrDown, ageInTicks);
+		animate(entity.reviveAnim, CattailAnimation.revive, ageInTicks);
+		animate(entity.pottedAnim, CattailAnimation.potted, ageInTicks);
+		animate(entity.actionAnim1, CattailAnimation.shoot, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return neckBase; }

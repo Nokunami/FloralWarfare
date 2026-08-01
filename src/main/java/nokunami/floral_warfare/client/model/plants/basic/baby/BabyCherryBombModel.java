@@ -10,11 +10,12 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabyCherryBombAnimation;
-import nokunami.floral_warfare.client.animations.CherryBombAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabyCherryBombAnimation;
+import nokunami.floral_warfare.client.animations.entity.CherryBombAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.CherryBombModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.CherryBomb;
+import org.jetbrains.annotations.NotNull;
 
 public class BabyCherryBombModel<T extends CherryBomb> extends CherryBombModel<T> {
 	
@@ -47,9 +48,9 @@ public class BabyCherryBombModel<T extends CherryBomb> extends CherryBombModel<T
 	}
 
 	@Override
-	public void setupAnim(CherryBomb entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
-		animate(entity.spawnAnim, BabyCherryBombAnimation.spawn, ageInTicks, i);
+		animate(entity.spawnAnim, BabyCherryBombAnimation.spawn, ageInTicks);
 		animate(entity.idleAnim, CherryBombAnimation.idle, ageInTicks, i);
 		animate(entity.actionAnim1, CherryBombAnimation.explode, ageInTicks, i);
 	}

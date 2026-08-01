@@ -14,7 +14,7 @@ import nokunami.floral_warfare.common.network.server.GatherAlmanacToolTipC2SPack
 import java.util.Optional;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWNet {
     public static SimpleChannel INSTANCE;
@@ -23,7 +23,7 @@ public class FWNet {
     static int netId() { return id++; }
 
     public static void setup() {
-        INSTANCE = NetworkRegistry.newSimpleChannel(id(FWID, "channel"), () -> "1.0", s -> true, s -> true);
+        INSTANCE = NetworkRegistry.newSimpleChannel(fwId(FWID, "channel"), () -> "1.0", s -> true, s -> true);
 
         INSTANCE.registerMessage(netId(), ParticleS2CPacket.class, ParticleS2CPacket::toBytes, ParticleS2CPacket::new, ParticleS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         INSTANCE.registerMessage(netId(), RaidBarUpdateS2CPacket.class, RaidBarUpdateS2CPacket::toBytes, RaidBarUpdateS2CPacket::new, RaidBarUpdateS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
@@ -32,6 +32,8 @@ public class FWNet {
         INSTANCE.registerMessage(netId(), GatherAlmanacToolTipC2SPacket.class, GatherAlmanacToolTipC2SPacket::toBytes, GatherAlmanacToolTipC2SPacket::new, GatherAlmanacToolTipC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         INSTANCE.registerMessage(netId(), GatherAlmanacToolTipS2CPacket.class, GatherAlmanacToolTipS2CPacket::toBytes, GatherAlmanacToolTipS2CPacket::new, GatherAlmanacToolTipS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
 //        INSTANCE.registerMessage(netId(), GatherBlockEntityAlmanacToolTipC2SPacket.class, GatherBlockEntityAlmanacToolTipC2SPacket::toBytes, GatherBlockEntityAlmanacToolTipC2SPacket::new, GatherBlockEntityAlmanacToolTipC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        INSTANCE.registerMessage(netId(), BuffStatusSyncS2CPacket.class, BuffStatusSyncS2CPacket::toBytes, BuffStatusSyncS2CPacket::new, BuffStatusSyncS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        INSTANCE.registerMessage(netId(), OpenAlmanacS2CPacket.class, OpenAlmanacS2CPacket::toBytes, OpenAlmanacS2CPacket::new, OpenAlmanacS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static <MSG> void sendTo(Player player, MSG msg) {

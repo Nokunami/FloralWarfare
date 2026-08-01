@@ -36,11 +36,6 @@ public class Cactus extends AbstractRangedPlant {
                 ;
     }
 
-    @Override public void attackingGoals() {
-//        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
-        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
-    }
-
     @Override
     public void performAction(double damage) {
         StingerProjectile stinger = StingerProjectile.instance(this, level());

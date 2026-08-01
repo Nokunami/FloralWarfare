@@ -7,12 +7,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabyScaredyShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.BabyScaredyShroomAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.client.model.plants.basic.ScaredyShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyScaredyShroomModel<T extends ScaredyShroom> extends ScaredyShroomModel<T> {
 
@@ -47,16 +46,22 @@ public class BabyScaredyShroomModel<T extends ScaredyShroom> extends ScaredyShro
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		if (entity.canPerformActions()) {
 			bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.1F;
 			bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
 			cap.xRot += -0.2182F + headPitch * ((float)Math.PI / 180F) * 0.15F;
 		}
-		animate(entity.idleAnim, BabyScaredyShroomAnimation.idle, ageInTicks);
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
+		animate(entity.spawnAnim, BabyScaredyShroomAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, BabyScaredyShroomAnimation.idle, ageInTicks, i);
 		animate(entity.dyingAnim, BabyScaredyShroomAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyScaredyShroomAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, BabyScaredyShroomAnimation.shoot, ageInTicks);
+		animate(entity.actionAnim1, BabyScaredyShroomAnimation.shoot, ageInTicks, i);
 		animate(entity.hidingAnim, BabyScaredyShroomAnimation.hideStart, ageInTicks);
 		animate(entity.unhideAnim, BabyScaredyShroomAnimation.hideStop, ageInTicks);
 		animate(entity.sleepStartAnim, BabyScaredyShroomAnimation.sleepStart, ageInTicks);

@@ -9,7 +9,6 @@ import nokunami.floral_warfare.client.model.plants.basic.baby.BabyWallNutModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
 import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
-import nokunami.floral_warfare.client.render.entity.PlantRenderer;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
 import org.jetbrains.annotations.NotNull;
 

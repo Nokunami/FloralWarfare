@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.MathFunc;
 import nokunami.floral_warfare.client.model.blocks.ZenBeaconModel;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
@@ -16,7 +17,7 @@ import nokunami.floral_warfare.common.block.ZenBeaconBlock;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class ZenBeaconRenderer<T extends ZenBeaconBlockEntity> implements BlockEntityRenderer<T> {
     private BlockEntityRendererProvider.Context context;
@@ -30,7 +31,7 @@ public class ZenBeaconRenderer<T extends ZenBeaconBlockEntity> implements BlockE
     @Override
     public void render(@NotNull T blockEntity, float partialTick, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, int packedOverlay) {
         poseStack.pushPose();
-        VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(id("textures/block/zen_beacon.png")));
+        VertexConsumer vertexconsumer = buffer.getBuffer(model.renderType(FloralWarfare.fwId("textures/block/zen_beacon.png")));
         poseStack.mulPose(Axis.XP.rotationDegrees(90));
         poseStack.mulPose(Axis.YP.rotationDegrees(90));
         poseStack.mulPose(Axis.ZP.rotationDegrees(90));

@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.CabbagePultAnimation;
+import nokunami.floral_warfare.client.animations.entity.CabbagePultAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -80,38 +80,43 @@ public class CabbagePultModel<T extends CabbagePult> extends AbstractBaseLeafMod
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        boolean flag = entity.getFallFlyingTicks() > 4;
-        float f = 1.5F;
-        if (flag) {
-            f = (float)entity.getDeltaMovement().lengthSqr();
-            f /= 0.25F;
-            f *= f * f;
-        }
-        if (entity.isPlantAlive()) {
-            head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-            head.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-        }
-        animate(entity.spawnAnim, CabbagePultAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, CabbagePultAnimation.idle, ageInTicks);
-		animate(entity.idleAnim, CabbagePultAnimation.armLeafIdle, ageInTicks);
-		animate(entity.leafAnim, CabbagePultAnimation.leafIdle, ageInTicks);
-		animate(entity.sitAnim, CabbagePultAnimation.sit, ageInTicks);
-		animate(entity.unSitAnim, CabbagePultAnimation.unSit, ageInTicks);
-		animate(entity.dyingAnim, CabbagePultAnimation.deadOrDown, ageInTicks);
-		animate(entity.reviveAnim, CabbagePultAnimation.revive, ageInTicks);
-		animate(entity.pottedAnim, CabbagePultAnimation.potted, ageInTicks);
-		animate(entity.actionAnim1, CabbagePultAnimation.pult, ageInTicks);
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
+		boolean flag = entity.getFallFlyingTicks() > 4;
+		float f = 1.5F;
+		if (flag) {
+			f = (float)entity.getDeltaMovement().lengthSqr();
+			f /= 0.25F;
+			f *= f * f;
+		}
+		if (entity.isPlantAlive()) {
+			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+			head.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+		}
 //        if (entity.walkAnimation.speed() > 0.01) {
 //            head.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
 //        }
 	}
 
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
+		animate(entity.spawnAnim, CabbagePultAnimation.spawn, ageInTicks);
+		animate(entity.idleAnim, CabbagePultAnimation.idle, ageInTicks, i);
+		animate(entity.idleAnim, CabbagePultAnimation.armLeafIdle, ageInTicks, i);
+		animate(entity.leafAnim, CabbagePultAnimation.leafIdle, ageInTicks, i);
+		animate(entity.sitAnim, CabbagePultAnimation.sit, ageInTicks);
+		animate(entity.unSitAnim, CabbagePultAnimation.unSit, ageInTicks);
+		animate(entity.dyingAnim, CabbagePultAnimation.deadOrDown, ageInTicks);
+		animate(entity.reviveAnim, CabbagePultAnimation.revive, ageInTicks);
+		animate(entity.pottedAnim, CabbagePultAnimation.potted, ageInTicks);
+		animate(entity.actionAnim1, CabbagePultAnimation.pult, ageInTicks, i);
+	}
+
 	@Override public @NotNull ModelPart getHead() { return headBase; }
 
 	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

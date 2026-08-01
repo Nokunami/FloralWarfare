@@ -17,10 +17,10 @@ public abstract class AgeablePlantRenderer<T extends AbstractPlant, M extends En
     protected M defaultModel;
     protected EntityRendererProvider.Context rendererContext;
 
-    public AgeablePlantRenderer(EntityRendererProvider.Context context, M model1, float shadowRadius) {
-        super(context, model1, shadowRadius);
+    public AgeablePlantRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
+        super(context, model, shadowRadius);
         rendererContext = context;
-        defaultModel = model1;
+        defaultModel = model;
     }
 
     @Override

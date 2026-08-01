@@ -1,0 +1,436 @@
+# Don't change this! Version used to track needed updates.
+version = 0
+
+[peashooter]
+sunCost = 16
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[sunflower]
+sunCost = 6
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[cherryBomb]
+sunCost = 36
+packetCooldown = 1000
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[wallNut]
+sunCost = 12
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[potatoMine]
+sunCost = 4
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[snowPea]
+sunCost = 20
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[chomper]
+sunCost = 20
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[repeater]
+sunCost = 30
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[puffShroom]
+sunCost = 0
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[sunShroom]
+sunCost = 3
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[fumeShroom]
+sunCost = 14
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[graveBuster]
+sunCost = 8
+packetCooldown = 600
+maxLevel = 100
+canMove = false
+canSprint = false
+
+[hypnoShroom]
+sunCost = 16
+packetCooldown = 600
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[scaredyShroom]
+sunCost = 10
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[iceShroom]
+sunCost = 24
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[doomShroom]
+sunCost = 50
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[lilyPad]
+sunCost = 3
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[squash]
+sunCost = 6
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[threepeater]
+sunCost = 50
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[tangleKelp]
+sunCost = 3
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[jalapeno]
+sunCost = 28
+packetCooldown = 1000
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[spikeweed]
+sunCost = 12
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[torchwood]
+sunCost = 20
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[tallNut]
+sunCost = 24
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[seaShroom]
+sunCost = 0
+packetCooldown = 600
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[plantern]
+sunCost = 4
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[cactus]
+sunCost = 18
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[blover]
+sunCost = 12
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[splitPea]
+sunCost = 20
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[starfruit]
+sunCost = 36
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[pumpkin]
+sunCost = 16
+packetCooldown = 600
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[magnetShroom]
+sunCost = 16
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[cabbagePult]
+sunCost = 18
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[flowerPot]
+sunCost = 2
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[kernelPult]
+sunCost = 18
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[coffeeBean]
+sunCost = 3
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[garlic]
+sunCost = 2
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[umbrellaLeaf]
+sunCost = 4
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[marigold]
+sunCost = 2
+packetCooldown = 600
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[melonPult]
+sunCost = 48
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[gatlingPea]
+sunCost = 58
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[twinSunflower]
+sunCost = 18
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[gloomShroom]
+sunCost = 30
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[cattail]
+sunCost = 26
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[winterMelon]
+sunCost = 28
+packetCooldown = 30
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[goldMagnet]
+sunCost = 6
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[spikerock]
+sunCost = 20
+packetCooldown = 1000
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[cobCannon]
+sunCost = 80
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[explodeONut]
+sunCost = 15
+packetCooldown = 1000
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[firePea]
+sunCost = 34
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[electroPea]
+sunCost = 36
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[ghostPepper]
+sunCost = 20
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = false
+
+[snapdragon]
+sunCost = 30
+packetCooldown = 150
+maxLevel = 100
+canMove = true
+canSprint = true
+
+[shadowPea]
+sunCost = 20
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[scatterTail]
+sunCost = 38
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[frostPea]
+sunCost = 37
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[curendula]
+sunCost = 26
+packetCooldown = 600
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[ampliflower]
+sunCost = 32
+packetCooldown = 600
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[solarPea]
+sunCost = 30
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[darkFlower]
+sunCost = 34
+packetCooldown = 150
+maxLevel = 0
+canMove = true
+canSprint = true
+
+[lightningReed]
+sunCost = 10
+packetCooldown = 150
+maxLevel = 0
+canMove = false
+canSprint = false
+
+[coldSnapdragon]
+sunCost = 30
+packetCooldown = 1000
+maxLevel = 0
+canMove = true
+canSprint = true

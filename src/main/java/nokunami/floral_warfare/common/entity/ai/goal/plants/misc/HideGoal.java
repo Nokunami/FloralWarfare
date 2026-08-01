@@ -5,8 +5,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.common.IHidablePlant;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
 

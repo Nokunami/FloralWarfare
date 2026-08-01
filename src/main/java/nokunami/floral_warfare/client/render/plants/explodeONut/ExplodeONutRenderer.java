@@ -13,11 +13,12 @@ public class ExplodeONutRenderer<T extends ExplodeONut> extends PlantRenderer<T,
 
     public ExplodeONutRenderer(EntityRendererProvider.Context context) {
         super(context, new WallNutModel<>(context.bakeLayer(FWModelLayers.WALL_NUT)), 0.5F);
-        addLayer(new ExplodeONutEyesLayer<>(this));
+        addLayer(new ExplodeONutEmissiveLayer<>(this));
     }
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        return FWTextureUtils.EXPLODE_O_NUT[entity.getCrackiness().ordinal()];
+//        return FWTextureUtils.EXPLODE_O_NUT[entity.getCrackiness().ordinal()];
+        return FWTextureUtils.wallNut(entity, entity.getCrackiness().ordinal());
     }
 }

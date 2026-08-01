@@ -5,7 +5,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.api.common.IPlantAction;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.List;
@@ -21,8 +20,8 @@ public class TargetSwitchingGoal extends Goal {
 
     @Override public boolean canUse() {
 //        if (plant.canPerformActions() && plant.isAggressive() && plant.getTarget() != null) {
-////            setTarget(plant instanceof IPlantAction action ? action.actConfig().getTarget() :  plant.getTarget());
-//            target = plant instanceof IPlantAction action ? action.actConfig().getTarget() :  plant.getTarget();
+////            setTarget(plant instanceof IFWAction action ? action.actConfig().getTarget() :  plant.getTarget());
+//            target = plant instanceof IFWAction action ? action.actConfig().getTarget() :  plant.getTarget();
 //            return target != null && target.distanceTo(plant) < plant.getFollowRange() * 0.75;
 //        }
         return false;
@@ -49,7 +48,7 @@ public class TargetSwitchingGoal extends Goal {
                 double distanceToEnemy = enemy.distanceTo(plant);
                 double distanceToCurrent = target.distanceTo(plant);
                 if (distanceToEnemy < distanceToCurrent) {
-//                    if (plant instanceof IPlantAction action) action.actConfig().target(enemy);
+//                    if (plant instanceof IFWAction action) action.actConfig().target(enemy);
 //                    plant.setTarget(enemy);
 //                    target = enemy;
                     setTarget(enemy);
@@ -61,7 +60,7 @@ public class TargetSwitchingGoal extends Goal {
     }
 
     public void setTarget(LivingEntity entity) {
-//        if (plant instanceof IPlantAction action) {
+//        if (plant instanceof IFWAction action) {
 //            action.actConfig().target(entity);
 //        } else {
 //            plant.setTarget(entity);

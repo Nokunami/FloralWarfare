@@ -5,7 +5,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWDamageTags {
     public static final TagKey<DamageType> PLANT_WEAK = FWDamageType("damage/weak/general_weak");
@@ -60,6 +60,6 @@ public class FWDamageTags {
     public static TagKey<DamageType> FWDamageType(String path) { return baseDamageTypeTag(FWID, path); }
 
     public static TagKey<DamageType> baseDamageTypeTag(String id, String path) {
-        return TagKey.create(Registries.DAMAGE_TYPE, id(id, path));
+        return TagKey.create(Registries.DAMAGE_TYPE, fwId(id, path));
     }
 }

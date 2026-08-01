@@ -7,7 +7,7 @@ import nokunami.floral_warfare.client.model.plants.basic.DoomShroomModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyDoomShroomModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
 import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
-import nokunami.floral_warfare.client.render.entity.CooldownIndicatorLayer;
+import nokunami.floral_warfare.client.render.entity.layers.CooldownIndicatorLayer;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
 
 public class DoomShroomRenderer<T extends DoomShroom> extends AgeablePlantRenderer<T, DoomShroomModel<T>> {

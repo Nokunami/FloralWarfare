@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.world.entity.HumanoidArm;
 import nokunami.floral_warfare.api.client.IArmorWearer;
 import nokunami.floral_warfare.api.client.ICustomHeadedModel;
-import nokunami.floral_warfare.client.animations.AbstractBaseZombieAnimation;
+import nokunami.floral_warfare.client.animations.entity.AbstractBaseZombieAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.zombies.AbstractImp;
@@ -63,10 +63,13 @@ public class AbstractBaseImpModel<T extends AbstractImp> extends FWHierarchicalM
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		head.xRot += headPitch * ((float)Math.PI / 180F);
 		head.yRot += netHeadYaw * ((float)Math.PI / 180F);
+	}
 
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.mouthAnim, AbstractBaseZombieAnimation.mouthAnim, ageInTicks);
 	}
 
@@ -85,8 +88,8 @@ public class AbstractBaseImpModel<T extends AbstractImp> extends FWHierarchicalM
 	protected ModelPart getArm(HumanoidArm arm) { return arm == HumanoidArm.LEFT ? leftArm : rightArm; }
 
 	@Override
-	public void extraAnim(T entity, FWModelProperties properties) {
-		super.extraAnim(entity, properties);
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
 		float partialTick = properties.partialTick();
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();

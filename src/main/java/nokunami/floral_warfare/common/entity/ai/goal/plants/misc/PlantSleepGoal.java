@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.misc;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.api.common.ISleepingPlant;
+import nokunami.floral_warfare.api.common.plantTypes.ISleepingPlant;
 
 public class PlantSleepGoal<T extends LivingEntity & ISleepingPlant> extends Goal {
     private final T mob;

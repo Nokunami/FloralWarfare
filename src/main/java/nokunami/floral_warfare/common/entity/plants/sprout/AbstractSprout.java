@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
@@ -20,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public abstract class AbstractSprout extends AbstractPlant {
     private static final EntityDataAccessor<String> PLANT_TYPE_ID = SynchedEntityData.defineId(AbstractSprout.class, EntityDataSerializers.STRING);
@@ -146,16 +146,24 @@ public abstract class AbstractSprout extends AbstractPlant {
     }
 
     public void convertGrowth() {
-        /*if (getEmbeddedPlant() != null) {
-            convertPlant(getEmbeddedPlant(), true);
-        } else */if (getRandomPlant() != null) {
-            convertPlant(getRandomPlant().get(Mth.clamp(random.nextIntBetweenInclusive(0, getRandomPlant().size() - 1), 0, getRandomPlant().size() - 1)), true);
-        } else {
-            discard();
-        }
+//        /*if (getEmbeddedPlant() != null) {
+//            convertPlant(getEmbeddedPlant(), true);
+//        } else */if (getRandomPlant() != null) {
+//            convertPlant(getRandomPlant().get(Mth.clamp(random.nextIntBetweenInclusive(0, getRandomPlant().size() - 1), 0, getRandomPlant().size() - 1)), true);
+//        } else {
+//            discard();
+//        }
+
+
+        getRandomPlant().ifPresentOrElse(plant -> convertPlant(plant, true), this::failed);
     }
 
-    abstract List<EntityType<?>> getRandomPlant();
+    private void failed() {
+        AbstractPotBlock.setOccupied(this, level(), false);
+        discard();
+    }
+
+    abstract Optional<EntityType<?>> getRandomPlant();
 
     public void animationTick() {
         idleAnim.animateWhen(true, tickCount);

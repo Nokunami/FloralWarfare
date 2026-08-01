@@ -8,6 +8,8 @@ import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.thinkingstudio.ryoamiclights.api.DynamicLightHandlers;
 
+import static nokunami.floral_warfare.FWConfig.client;
+
 public class RyoamicLightsPlugin {
 
     private static final String RYOAMIC = "ryoamiclights";
@@ -22,7 +24,7 @@ public class RyoamicLightsPlugin {
 
     /** Here we register our dynamic light handlers. */
     public static void registerHandlers() {
-        int maxBrightness = FWConfig.client.dynamicLightsConfig.sunProducingBrightness.get();
+        int maxBrightness = client().dynamicLightsConfig.sunProducingBrightness.get();
 
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Misc.SUN_ORB.get(), sun -> 6);
         DynamicLightHandlers.registerDynamicLightHandler(FWEntityTypes.Projectiles.SOLAR_PEA_PROJECTILE.get(), p -> 6);
@@ -44,7 +46,7 @@ public class RyoamicLightsPlugin {
     }
 
     private static int getLight(BasePlant plant, int maxValue) {
-        return switch (FWConfig.client.dynamicLightsConfig.sunLightQuality) {
+        return switch (client().dynamicLightsConfig.sunLightQuality) {
             case OFF -> 0;
             case SIMPLE -> maxValue;
             case FANCY -> (int) (plant.brightnessLayer * maxValue);

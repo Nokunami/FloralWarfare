@@ -3,6 +3,7 @@ package nokunami.floral_warfare.data.provider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.common.Tags;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,6 +55,19 @@ public class FWRecipeGen extends RecipeProvider {
                 .requires(Items.STRING, 1)
                 .requires(Items.LEATHER, 1)
                 .unlockedBy("sun_pouch", has(FWItems.SUN.get()))
+                .save(recipe);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, FWItems.FERTILIZER.get())
+                .requires(FWItems.SUN.get(), 1)
+                .requires(Items.BONE_BLOCK, 1)
+                .requires(Items.PAPER, 1)
+                .unlockedBy("bone", has(FWItems.SUN.get()))
+                .save(recipe);
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, FWItems.ALMANAC.get())
+                .requires(FWItems.SUN.get(), 1)
+                .requires(Items.BOOK, 1)
+                .unlockedBy("book", has(Items.BOOK))
                 .save(recipe);
     }
 }

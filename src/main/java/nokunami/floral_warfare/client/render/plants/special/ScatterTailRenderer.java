@@ -20,7 +20,7 @@ public class ScatterTailRenderer<T extends ScatterTail> extends PlantRenderer<T,
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
+        int i = !entity.canPerformActions() || entity.isBlinking() ? 1 : 0;
         return FWTextureUtils.SCATTER_TAIL[i];
     }
 }

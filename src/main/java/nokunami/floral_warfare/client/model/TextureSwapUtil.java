@@ -1,10 +1,11 @@
 package nokunami.floral_warfare.client.model;
 
 import net.minecraft.resources.ResourceLocation;
+import nokunami.floral_warfare.FloralWarfare;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.FloralWarfare.id;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class TextureSwapUtil {
 
@@ -18,7 +19,7 @@ public class TextureSwapUtil {
 
     public ResourceLocation textureValue(String type, String loc, int value, boolean blink) {
         String baseLoc = "textures/entity/" + type + "/" + loc;
-        return id(baseLoc);
+        return FloralWarfare.fwId(baseLoc);
     }
 
     public static ResourceLocation textureValue(List<ResourceLocation> loc, int value, boolean blink) {

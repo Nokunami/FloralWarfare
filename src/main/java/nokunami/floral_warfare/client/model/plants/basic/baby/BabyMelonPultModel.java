@@ -10,11 +10,13 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.client.animations.BabyMelonPultAnimation;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.BabyMelonPultAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.MelonPultModel;
 import nokunami.floral_warfare.common.entity.plants.basic.arma.MelonPult;
+import org.jetbrains.annotations.NotNull;
 
 public class BabyMelonPultModel<T extends MelonPult> extends MelonPultModel<T> {
 
@@ -61,19 +63,16 @@ public class BabyMelonPultModel<T extends MelonPult> extends MelonPultModel<T> {
 	}
 
 	@Override
-	public void setupAnim(MelonPult entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-		if (entity.isPlantAlive()) {
-			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-			head.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
-		}
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, BabyMelonPultAnimation.spawn, ageInTicks);
-		animate(entity.idleAnim, BabyMelonPultAnimation.idle, ageInTicks);
-		animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks);
+		animate(entity.idleAnim, BabyMelonPultAnimation.idle, ageInTicks, i);
+		animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
 		animate(entity.sitAnim, BabyMelonPultAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, BabyMelonPultAnimation.unSit, ageInTicks);
 		animate(entity.dyingAnim, BabyMelonPultAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyMelonPultAnimation.revive, ageInTicks);
 		animate(entity.pottedAnim, BabyMelonPultAnimation.potted, ageInTicks);
-		animate(entity.actionAnim1, BabyMelonPultAnimation.pult, ageInTicks);
+		animate(entity.actionAnim1, BabyMelonPultAnimation.pult, ageInTicks, i);
 	}
 }

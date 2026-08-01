@@ -1,12 +1,8 @@
 package nokunami.floral_warfare.common.registries;
 
-import com.google.common.collect.ImmutableList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.BowlFoodItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.*;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -14,12 +10,10 @@ import net.minecraftforge.registries.RegistryObject;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.item.*;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 
 public class FWItems {
     public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
@@ -44,6 +38,7 @@ public class FWItems {
     public static final RegistryObject<Item> WATERING_CAN = ITEM.register("watering_can", () -> new WateringCanItem(16));
     public static final RegistryObject<Item> GOLDEN_WATERING_CAN = ITEM.register("golden_watering_can", () -> new WateringCanItem(32));
     public static final RegistryObject<Item> SUN_POUCH = ITEM.register("sun_pouch", SunPouchItem::new);
+    public static final RegistryObject<Item> MALLET_ITEM = ITEM.register("mallet", () -> new MalletItem(Tiers.WOOD, 6, 40, -3.1F, new Item.Properties()));
 
     public static final RegistryObject<Item> GARDEN_POT = ITEM.register("garden_pot",
             () -> new BlockItem(FWBlocks.GARDEN_POT.get(), new Item.Properties()));
@@ -60,8 +55,9 @@ public class FWItems {
 
 //    public static final RegistryObject<Item> SPROUTENTIAL = ITEM.register("sproutential", () -> new Item(new Item.TargetGoalConfig().fireResistant()));
 
-    public static final RegistryObject<Item> SUN_BOMB = ITEM.register("sun_bomb", () -> new SunBombItem(0));
-    public static final RegistryObject<Item> ICY_SUN_BOMB = ITEM.register("icy_sun_bomb", () -> new SunBombItem(1));
+    public static final RegistryObject<Item> SUN_BOMB = ITEM.register("sun_bomb", () -> new SunBombItem(FWEntityTypes.Projectiles.SUN_BOMB));
+    public static final RegistryObject<Item> ICY_SUN_BOMB = ITEM.register("icy_sun_bomb", () -> new SunBombItem(FWEntityTypes.Projectiles.ICY_SUN_BOMB));
+    public static final RegistryObject<Item> ZAPPY_SUN_BOMB = ITEM.register("zappy_sun_bomb", () -> new SunBombItem(FWEntityTypes.Projectiles.ZAPPY_SUN_BOMB));
 
     public static final RegistryObject<Item> PLANT_MEGAPHONE = ITEM.register("plant_megaphone", () -> new PlantMegaphoneItem(new Item.Properties()));
 
@@ -76,100 +72,87 @@ public class FWItems {
 
     public static final RegistryObject<Item> FERTILIZER = ITEM.register("fertilizer", () -> new Item(new Item.Properties()));
 
-    public static final RegistryObject<Item> ALMANAC = ITEM.register("almanac", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> ALMANAC = ITEM.register("almanac", AlmanacItem::new);
 
     public static class PlantSeedPackets {
         public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
-//        public static List<RegistryObject<Item>> getDayPlants() { return ImmutableList.of(PEASHOOTER_SEED_PACKET, SUNFLOWER_SEED_PACKET, CHERRY_BOMB_SEED_PACKET, WALL_NUT_SEED_PACKET, POTATO_MINE_SEED_PACKET, SNOW_PEA_SEED_PACKET, CHOMPER_SEED_PACKET, REPEATER_SEED_PACKET, GATLING_PEA_SEED_PACKET); }
-//        public static List<RegistryObject<Item>> getNightPlants() { return ImmutableList.of(PEASHOOTER_SEED_PACKET, SUNFLOWER_SEED_PACKET, CHERRY_BOMB_SEED_PACKET, WALL_NUT_SEED_PACKET, POTATO_MINE_SEED_PACKET, SNOW_PEA_SEED_PACKET, CHOMPER_SEED_PACKET, REPEATER_SEED_PACKET, GATLING_PEA_SEED_PACKET); }
-//        public static List<RegistryObject<Item>> getDayPlants() { return ImmutableList.of(PEASHOOTER_SEED_PACKET, SUNFLOWER_SEED_PACKET, CHERRY_BOMB_SEED_PACKET, WALL_NUT_SEED_PACKET, POTATO_MINE_SEED_PACKET, SNOW_PEA_SEED_PACKET, CHOMPER_SEED_PACKET, REPEATER_SEED_PACKET, GATLING_PEA_SEED_PACKET); }
-//        public static List<RegistryObject<Item>> getDayPlants() { return ImmutableList.of(PEASHOOTER_SEED_PACKET, SUNFLOWER_SEED_PACKET, CHERRY_BOMB_SEED_PACKET, WALL_NUT_SEED_PACKET, POTATO_MINE_SEED_PACKET, SNOW_PEA_SEED_PACKET, CHOMPER_SEED_PACKET, REPEATER_SEED_PACKET, GATLING_PEA_SEED_PACKET); }
-//        public static List<RegistryObject<Item>> getDayPlants() { return ImmutableList.of(PEASHOOTER_SEED_PACKET, SUNFLOWER_SEED_PACKET, CHERRY_BOMB_SEED_PACKET, WALL_NUT_SEED_PACKET, POTATO_MINE_SEED_PACKET, SNOW_PEA_SEED_PACKET, CHOMPER_SEED_PACKET, REPEATER_SEED_PACKET, GATLING_PEA_SEED_PACKET); }
 
+        public static final RegistryObject<Item> PEASHOOTER_SEED_PACKET = packet("peashooter", FWEntityTypes.Plants.PEASHOOTER);
+        public static final RegistryObject<Item> SUNFLOWER_SEED_PACKET = packet("sunflower", FWEntityTypes.Plants.SUNFLOWER);
+        public static final RegistryObject<Item> CHERRY_BOMB_SEED_PACKET = packet("cherry_bomb", FWEntityTypes.Plants.CHERRY_BOMB);
+        public static final RegistryObject<Item> WALL_NUT_SEED_PACKET = packet("wall_nut", FWEntityTypes.Plants.WALL_NUT);
+        public static final RegistryObject<Item> POTATO_MINE_SEED_PACKET = packet("potato_mine", FWEntityTypes.Plants.POTATO_MINE);
+        public static final RegistryObject<Item> SNOW_PEA_SEED_PACKET = packet("snow_pea", FWEntityTypes.Plants.SNOW_PEA);
+        public static final RegistryObject<Item> CHOMPER_SEED_PACKET = packet("chomper", FWEntityTypes.Plants.CHOMPER);
+        public static final RegistryObject<Item> REPEATER_SEED_PACKET = packet("repeater", FWEntityTypes.Plants.REPEATER);
 
-        public static final RegistryObject<Item> PEASHOOTER_SEED_PACKET = packet("peashooter_seed_packet", FWEntityTypes.Plants.PEASHOOTER);
-        public static final RegistryObject<Item> SUNFLOWER_SEED_PACKET = packet("sunflower_seed_packet", FWEntityTypes.Plants.SUNFLOWER);
-        public static final RegistryObject<Item> CHERRY_BOMB_SEED_PACKET = packet("cherry_bomb_seed_packet", FWEntityTypes.Plants.CHERRY_BOMB);
-        public static final RegistryObject<Item> WALL_NUT_SEED_PACKET = packet("wall_nut_seed_packet", FWEntityTypes.Plants.WALL_NUT);
-        public static final RegistryObject<Item> POTATO_MINE_SEED_PACKET = packet("potato_mine_seed_packet", FWEntityTypes.Plants.POTATO_MINE);
-        public static final RegistryObject<Item> SNOW_PEA_SEED_PACKET = packet("snow_pea_seed_packet", FWEntityTypes.Plants.SNOW_PEA);
-        public static final RegistryObject<Item> CHOMPER_SEED_PACKET = packet("chomper_seed_packet", FWEntityTypes.Plants.CHOMPER);
-        public static final RegistryObject<Item> REPEATER_SEED_PACKET = packet("repeater_seed_packet", FWEntityTypes.Plants.REPEATER);
+        public static final RegistryObject<Item> PUFF_SHROOM_SEED_PACKET = packet("puff_shroom", FWEntityTypes.Plants.PUFF_SHROOM);
+        public static final RegistryObject<Item> SUN_SHROOM_SEED_PACKET = packet("sun_shroom", FWEntityTypes.Plants.SUN_SHROOM);
+        public static final RegistryObject<Item> FUME_SHROOM_SEED_PACKET = packet("fume_shroom", FWEntityTypes.Plants.FUME_SHROOM);
+//        public static final RegistryObject<Item> GRAVE_BUSTER_SEED_PACKET = registerPacket("grave_shroom", FWEntityTypes.GRAVE_BUTSTER);
+//        public static final RegistryObject<Item> HYPNO_SHROOM_SEED_PACKET = registerPacket("hypno_shroom", FWEntityTypes.HYPNO_SHROOM);
+        public static final RegistryObject<Item> SCAREDY_SHROOM_SEED_PACKET = packet("scaredy_shroom", FWEntityTypes.Plants.SCAREDY_SHROOM);
+        public static final RegistryObject<Item> ICE_SHROOM_SEED_PACKET = packet("ice_shroom", FWEntityTypes.Plants.ICE_SHROOM);
+        public static final RegistryObject<Item> DOOM_SHROOM_SEED_PACKET = packet("doom_shroom", FWEntityTypes.Plants.DOOM_SHROOM);
 
-        public static final RegistryObject<Item> PUFF_SHROOM_SEED_PACKET = packet("puff_shroom_seed_packet", FWEntityTypes.Plants.PUFF_SHROOM);
-        public static final RegistryObject<Item> SUN_SHROOM_SEED_PACKET = packet("sun_shroom_seed_packet", FWEntityTypes.Plants.SUN_SHROOM);
-        public static final RegistryObject<Item> FUME_SHROOM_SEED_PACKET = packet("fume_shroom_seed_packet", FWEntityTypes.Plants.FUME_SHROOM);
-//        public static final RegistryObject<Item> GRAVE_BUSTER_SEED_PACKET = registerPacket("grave_shroom_seed_packet", FWEntityTypes.GRAVE_BUTSTER);
-//        public static final RegistryObject<Item> HYPNO_SHROOM_SEED_PACKET = registerPacket("hypno_shroom_seed_packet", FWEntityTypes.HYPNO_SHROOM);
-        public static final RegistryObject<Item> SCAREDY_SHROOM_SEED_PACKET = packet("scaredy_shroom_seed_packet", FWEntityTypes.Plants.SCAREDY_SHROOM);
-        public static final RegistryObject<Item> ICE_SHROOM_SEED_PACKET = packet("ice_shroom_seed_packet", FWEntityTypes.Plants.ICE_SHROOM);
-        public static final RegistryObject<Item> DOOM_SHROOM_SEED_PACKET = packet("doom_shroom_seed_packet", FWEntityTypes.Plants.DOOM_SHROOM);
+        public static final RegistryObject<Item> LILY_PAD_SEED_PACKET = packet("lily_pad", FWEntityTypes.Plants.LILY_PAD);
+//        public static final RegistryObject<Item> SQUASH_SEED_PACKET = registerPacket("squash", FWEntityTypes.SQUASH, PlantSunCost.squash);
+        public static final RegistryObject<Item> THREEPEATER_SEED_PACKET = packet("threepeater", FWEntityTypes.Plants.THREEPEATER);
+//        public static final RegistryObject<Item> TANGLE_KELP_SEED_PACKET = registerPacket("tangle_kelp", FWEntityTypes.TANGLE_KELP);
+//        public static final RegistryObject<Item> JALAPENO_SEED_PACKET = registerPacket("jalapeno", FWEntityTypes.JALAPENO);
+//        public static final RegistryObject<Item> SPIKEWEED_SEED_PACKET = registerPacket("spikdeweed", FWEntityTypes.SPIKEWEED);
+//        public static final RegistryObject<Item> TORCHWOOD_SEED_PACKET = registerPacket("torchwood", FWEntityTypes.TORCHWOOD);
+        public static final RegistryObject<Item> TALL_NUT_SEED_PACKET = packet("tall_nut", FWEntityTypes.Plants.TALL_NUT);
 
-        public static final RegistryObject<Item> LILY_PAD_SEED_PACKET = packet("lily_pad_seed_packet", FWEntityTypes.Plants.LILY_PAD);
-//        public static final RegistryObject<Item> SQUASH_SEED_PACKET = registerPacket("squash_seed_packet", FWEntityTypes.SQUASH, PlantSunCost.squash);
-        public static final RegistryObject<Item> THREEPEATER_SEED_PACKET = packet("threepeater_seed_packet", FWEntityTypes.Plants.THREEPEATER);
-//        public static final RegistryObject<Item> TANGLE_KELP_SEED_PACKET = registerPacket("tangle_kelp_seed_packet", FWEntityTypes.TANGLE_KELP);
-//        public static final RegistryObject<Item> JALAPENO_SEED_PACKET = registerPacket("jalapeno_seed_packet", FWEntityTypes.JALAPENO);
-//        public static final RegistryObject<Item> SPIKEWEED_SEED_PACKET = registerPacket("spikdeweed_seed_packet", FWEntityTypes.SPIKEWEED);
-//        public static final RegistryObject<Item> TORCHWOOD_SEED_PACKET = registerPacket("torchwood_seed_packet", FWEntityTypes.TORCHWOOD);
-        public static final RegistryObject<Item> TALL_NUT_SEED_PACKET = packet("tall_nut_seed_packet", FWEntityTypes.Plants.TALL_NUT);
+//        public static final RegistryObject<Item> SEA_SHROOM_SEED_PACKET = registerPacket("sea_shroom", FWEntityTypes.SEA_SHROOM);
+        public static final RegistryObject<Item> PLANTERN_SEED_PACKET = packet("plantern", FWEntityTypes.Plants.PLANTERN);
+        public static final RegistryObject<Item> CACTUS_SEED_PACKET = packet("cactus", FWEntityTypes.Plants.CACTUS);
+//        public static final RegistryObject<Item> BLOVER_SEED_PACKET = registerPacket("blover", FWEntityTypes.BLOVER);
+        public static final RegistryObject<Item> SPLIT_PEA_SEED_PACKET = packet("split_pea", FWEntityTypes.Plants.SPLIT_PEA);
+//        public static final RegistryObject<Item> STARFRUIT_SEED_PACKET = registerPacket("starfruit", FWEntityTypes.STARFRUIT);
+        public static final RegistryObject<Item> PUMPKIN_SEED_PACKET = packet("pumpkin", FWEntityTypes.Plants.PUMPKIN);
+        //        public static final RegistryObject<Item> MAGNET_SHROOM_SEED_PACKET = registerPacket("magnet_shroom", FWEntityTypes.MAGNET_SHROOM, PlantSunCost.magnetShroom);
 
-//        public static final RegistryObject<Item> SEA_SHROOM_SEED_PACKET = registerPacket("sea_shroom_seed_packet", FWEntityTypes.SEA_SHROOM);
-        public static final RegistryObject<Item> PLANTERN_SEED_PACKET = packet("plantern_seed_packet", FWEntityTypes.Plants.PLANTERN);
-        public static final RegistryObject<Item> CACTUS_SEED_PACKET = packet("cactus_seed_packet", FWEntityTypes.Plants.CACTUS);
-//        public static final RegistryObject<Item> BLOVER_SEED_PACKET = registerPacket("blover_seed_packet", FWEntityTypes.BLOVER);
-        public static final RegistryObject<Item> SPLIT_PEA_SEED_PACKET = packet("split_pea_seed_packet", FWEntityTypes.Plants.SPLIT_PEA);
-//        public static final RegistryObject<Item> STARFRUIT_SEED_PACKET = registerPacket("starfruit_seed_packet", FWEntityTypes.STARFRUIT);
-        public static final RegistryObject<Item> PUMPKIN_SEED_PACKET = packet("pumpkin_seed_packet", FWEntityTypes.Plants.PUMPKIN);
-        //        public static final RegistryObject<Item> MAGNET_SHROOM_SEED_PACKET = registerPacket("magnet_shroom_seed_packet", FWEntityTypes.MAGNET_SHROOM, PlantSunCost.magnetShroom);
+        public static final RegistryObject<Item> CABBAGE_PULT_SEED_PACKET = packet("cabbage_pult", CABBAGE_PULT);
+        //        public static final RegistryObject<Item> FLOWER_POT_SEED_PACKET = registerPacket("flower_pot", FWEntityTypes.FLOWER_POT);
+        public static final RegistryObject<Item> KERNEL_PULT_SEED_PACKET = packet("kernel_pult", KERNEL_PULT);
+//        public static final RegistryObject<Item> COFFEE_BEAN_SEED_PACKET = registerPacket("coffee_bean", FWEntityType.COFFEE_BEAN, fastCooldown);
+//        public static final RegistryObject<Item> GARLIC_SEED_PACKET = registerPacket("garlic", FWEntityType.GARLIC, fastCooldown);
+//        public static final RegistryObject<Item> UMBRELLA_LEAF_SEED_PACKET = registerPacket("umbrella", FWEntityType.UMBRELLA_LEAF, fastCooldown);
+        public static final RegistryObject<Item> MARIGOLD_SEED_PACKET = packet("marigold", MARIGOLD);
+        public static final RegistryObject<Item> MELON_PULT_SEED_PACKET = packet("melon_pult", MELON_PULT);
 
-        public static final RegistryObject<Item> CABBAGE_PULT_SEED_PACKET = packet("cabbage_pult_seed_packet", FWEntityTypes.Plants.CABBAGE_PULT);
-        //        public static final RegistryObject<Item> FLOWER_POT_SEED_PACKET = registerPacket("flower_pot_seed_packet", FWEntityTypes.FLOWER_POT);
-        public static final RegistryObject<Item> KERNEL_PULT_SEED_PACKET = packet("kernel_pult_seed_packet", FWEntityTypes.Plants.KERNEL_PULT);
-//        public static final RegistryObject<Item> COFFEE_BEAN_SEED_PACKET = registerPacket("coffee_bean_seed_packet", FWEntityType.COFFEE_BEAN, fastCooldown);
-//        public static final RegistryObject<Item> GARLIC_SEED_PACKET = registerPacket("garlic_seed_packet", FWEntityType.GARLIC, fastCooldown);
-//        public static final RegistryObject<Item> UMBRELLA_LEAF_SEED_PACKET = registerPacket("umbrella_seed_packet", FWEntityType.UMBRELLA_LEAF, fastCooldown);
-//        public static final RegistryObject<Item> MARIGOLD_SEED_PACKET = registerPacket("marigold_seed_packet", FWEntityType.MARIGOLD, slowCooldown);
-        public static final RegistryObject<Item> MELON_PULT_SEED_PACKET = packet("melon_pult_seed_packet", FWEntityTypes.Plants.MELON_PULT);
+        public static final RegistryObject<Item> GATLING_PEA_SEED_PACKET = packet("gatling_pea", GATLING_PEA);
+        public static final RegistryObject<Item> TWIN_SUNFLOWER_SEED_PACKET = packet("twin_sunflower", TWIN_SUNFLOWER);
+        public static final RegistryObject<Item> GLOOM_SHROOM_SEED_PACKET = packet("gloom_shroom", GLOOM_SHROOM);
+        public static final RegistryObject<Item> CATTAIL_SEED_PACKET = packet("cattail", CATTAIL);
+        public static final RegistryObject<Item> WINTER_MELON_SEED_PACKET = packet("winter_melon", WINTER_MELON);
+//        public static final RegistryObject<Item> GOLD_MAGNET_SEED_PACKET = packet("gold_magnet", FWEntityType.GOLD_MAGNET, verySlowCooldown);
+//        public static final RegistryObject<Item> SPIKEROCK_SEED_PACKET = packet("spikerock", FWEntityType.SPIKEROCK, verySlowCooldown);
+//        public static final RegistryObject<Item> COB_CANNON_SEED_PACKET = packet("cob_cannon", FWEntityType.COB_CANNON, verySlowCooldown);
 
-//        public static final RegistryObject<Item> GATLING_PEA_SEED_PACKET = packet("gatling_pea_seed_packet", FWEntityTypes.GATLING_PEA);
-//        public static final RegistryObject<Item> TWIN_SUNFLOWER_SEED_PACKET = packet("twin_sunflower_seed_packet", FWEntityTypes.TWIN_SUNFLOWER);
-////        public static final RegistryObject<Item> GLOOM_SHROOM_SEED_PACKET = registerPacket("gloom_shroom_seed_packet", FWEntityType.GLOOM_SHROOM, verySlowCooldown);
-//        public static final RegistryObject<Item> CATTAIL_SEED_PACKET = packet("cattail_seed_packet", FWEntityTypes.CATTAIL);
-//        public static final RegistryObject<Item> WINTER_MELON_SEED_PACKET = packet("winter_melon_seed_packet", FWEntityTypes.WINTER_MELON);
-////        public static final RegistryObject<Item> GOLD_MAGNET_SEED_PACKET = registerPacket("gold_magnet_seed_packet", FWEntityType.GOLD_MAGNET, verySlowCooldown);
-////        public static final RegistryObject<Item> SPIKEROCK_SEED_PACKET = registerPacket("spikerock_seed_packet", FWEntityType.SPIKEROCK, verySlowCooldown);
-////        public static final RegistryObject<Item> COB_CANNON_SEED_PACKET = registerPacket("cob_cannon_seed_packet", FWEntityType.COB_CANNON, verySlowCooldown);
+        public static final RegistryObject<Item> EXPLODE_O_NUT_SEED_PACKET = packet("explode_o_nut", FWEntityTypes.Plants.EXPLODE_O_NUT);
 
-        public static final RegistryObject<Item> GATLING_PEA_SEED_PACKET = packet("gatling_pea_seed_packet", FWEntityTypes.Plants.GATLING_PEA);
-        public static final RegistryObject<Item> TWIN_SUNFLOWER_SEED_PACKET = packet("twin_sunflower_seed_packet", FWEntityTypes.Plants.TWIN_SUNFLOWER);
-        //        public static final RegistryObject<Item> GLOOM_SHROOM_SEED_PACKET = packet("gloom_shroom_seed_packet", FWEntityType.GLOOM_SHROOM, verySlowCooldown);
-        public static final RegistryObject<Item> CATTAIL_SEED_PACKET = packet("cattail_seed_packet", FWEntityTypes.Plants.CATTAIL);
-        public static final RegistryObject<Item> WINTER_MELON_SEED_PACKET = packet("winter_melon_seed_packet", FWEntityTypes.Plants.WINTER_MELON);
-//        public static final RegistryObject<Item> GOLD_MAGNET_SEED_PACKET = packet("gold_magnet_seed_packet", FWEntityType.GOLD_MAGNET, verySlowCooldown);
-//        public static final RegistryObject<Item> SPIKEROCK_SEED_PACKET = packet("spikerock_seed_packet", FWEntityType.SPIKEROCK, verySlowCooldown);
-//        public static final RegistryObject<Item> COB_CANNON_SEED_PACKET = packet("cob_cannon_seed_packet", FWEntityType.COB_CANNON, verySlowCooldown);
-
-        public static final RegistryObject<Item> EXPLODE_O_NUT_SEED_PACKET = packet("explode_o_nut_seed_packet", FWEntityTypes.Plants.EXPLODE_O_NUT);
-
-        public static final RegistryObject<Item> FIRE_PEA_SEED_PACKET = packet("fire_pea_seed_packet", FWEntityTypes.Plants.FIRE_PEA);
-        public static final RegistryObject<Item> ELECTRO_PEA_SEED_PACKET = packet("electro_pea_seed_packet", FWEntityTypes.Plants.ELECTRO_PEA);
-        public static final RegistryObject<Item> SCATTER_TAIL_SEED_PACKET = packet("scatter_tail_seed_packet", FWEntityTypes.Plants.SCATTER_TAIL);
-        public static final RegistryObject<Item> CURENDULA_SEED_PACKET = packet("curendula_seed_packet", FWEntityTypes.Plants.CURENDULA);
-        public static final RegistryObject<Item> FROST_PEA_SEED_PACKET = packet("frost_pea_seed_packet", FWEntityTypes.Plants.FROST_PEA);
-        public static final RegistryObject<Item> GHOST_PEPPER_SEED_PACKET = packet("ghost_pepper_seed_packet", FWEntityTypes.Plants.GHOST_PEPPER);
-        public static final RegistryObject<Item> SNAPDRAGON_SEED_PACKET = packet("snapdragon_seed_packet", FWEntityTypes.Plants.SNAPDRAGON);
-        public static final RegistryObject<Item> SHADOW_PEA_SEED_PACKET = packet("shadow_pea_seed_packet", FWEntityTypes.Plants.SHADOW_PEA);
+        public static final RegistryObject<Item> FIRE_PEA_SEED_PACKET = packet("fire_pea", FWEntityTypes.Plants.FIRE_PEA);
+        public static final RegistryObject<Item> ELECTRO_PEA_SEED_PACKET = packet("electro_pea", FWEntityTypes.Plants.ELECTRO_PEA);
+        public static final RegistryObject<Item> SCATTER_TAIL_SEED_PACKET = packet("scatter_tail", FWEntityTypes.Plants.SCATTER_TAIL);
+        public static final RegistryObject<Item> CURENDULA_SEED_PACKET = packet("curendula", FWEntityTypes.Plants.CURENDULA);
+        public static final RegistryObject<Item> FROST_PEA_SEED_PACKET = packet("frost_pea", FWEntityTypes.Plants.FROST_PEA);
+        public static final RegistryObject<Item> GHOST_PEPPER_SEED_PACKET = packet("ghost_pepper", FWEntityTypes.Plants.GHOST_PEPPER);
+        public static final RegistryObject<Item> SNAPDRAGON_SEED_PACKET = packet("snapdragon", FWEntityTypes.Plants.SNAPDRAGON);
+        public static final RegistryObject<Item> SHADOW_PEA_SEED_PACKET = packet("shadow_pea", FWEntityTypes.Plants.SHADOW_PEA);
+        public static final RegistryObject<Item> LIGHTNING_REED_SEED_PACKET = packet("lightning_reed", FWEntityTypes.Plants.LIGHTNING_REED);
+        public static final RegistryObject<Item> COLD_SNAPDRAGON_SEED_PACKET = packet("cold_snapdragon", FWEntityTypes.Plants.COLD_SNAPDRAGON);
         // DLC
-        public static final RegistryObject<Item> AMPLIFLOWER_SEED_PACKET = packet("ampliflower_seed_packet", FWEntityTypes.Plants.AMPLIFLOWER);
+        public static final RegistryObject<Item> AMPLIFLOWER_SEED_PACKET = packet("ampliflower", FWEntityTypes.Plants.AMPLIFLOWER);
 
-        public static final RegistryObject<Item> SOLAR_PEA_SEED_PACKET = packet("solar_pea_seed_packet", FWEntityTypes.Plants.SOLAR_PEA);
+        public static final RegistryObject<Item> SOLAR_PEA_SEED_PACKET = packet("solar_pea", FWEntityTypes.Plants.SOLAR_PEA);
 
         public static RegistryObject<Item> packet(String id, Supplier<? extends EntityType<? extends BasePlant>> plantType) {
             return packet(id, plantType, new Item.Properties());
         }
         public static RegistryObject<Item> packet(String id, Supplier<? extends EntityType<? extends BasePlant>> plantType, Item.Properties properties) {
-            return ITEM.register(id, () -> new SeedPacketItem(plantType, properties));
+            return ITEM.register(id + "_seed_packet", () -> new SeedPacketItem(plantType, properties));
         }
     }
 
@@ -185,14 +168,14 @@ public class FWItems {
         public static final RegistryObject<Item> STAINED_BUCKET = bucket("bucket_basic");
         //    24, 48, 73
 
-        public static final RegistryObject<Item> MONUMENTAL_CONE = cone("cone_ancient_egypt");
-        public static final RegistryObject<Item> SACRED_BUCKET = bucket("bucket_ancient_egypt");
-
-        public static final RegistryObject<Item> PIRATE_CONE = cone("cone_pirate_seas");
-        public static final RegistryObject<Item> PIRATE_BUCKET = bucket("bucket_pirate_seas");
-
-        public static final RegistryObject<Item> ROWDY_CONE = cone("cone_wild_west");
-        public static final RegistryObject<Item> TOUGH_BUCKET = bucket("bucket_wild_west");
+//        public static final RegistryObject<Item> MONUMENTAL_CONE = cone("cone_ancient_egypt");
+//        public static final RegistryObject<Item> SACRED_BUCKET = bucket("bucket_ancient_egypt");
+//
+//        public static final RegistryObject<Item> PIRATE_CONE = cone("cone_pirate_seas");
+//        public static final RegistryObject<Item> PIRATE_BUCKET = bucket("bucket_pirate_seas");
+//
+//        public static final RegistryObject<Item> ROWDY_CONE = cone("cone_wild_west");
+//        public static final RegistryObject<Item> TOUGH_BUCKET = bucket("bucket_wild_west");
 
 
         private static RegistryObject<Item> cone(String id) { return cone(id, new Item.Properties()); }

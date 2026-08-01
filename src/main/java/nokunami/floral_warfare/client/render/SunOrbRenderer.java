@@ -9,10 +9,13 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.client.model.SunOrbModel;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import org.jetbrains.annotations.NotNull;
+
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> {
     private final SunOrbModel<?> model;
@@ -44,7 +47,11 @@ public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> 
         } else {
             poseStack.mulPose(Axis.YP.rotationDegrees(((float) entity.tickCount + partialTick) * 3));
         }
-        VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.SUN_ORB[invert ? 1 : 0]));
+        int i = entity.getCount();
+        var size = i >= 8 ? "large" : i >= 4 ? "big" : i == 2 ? "base" : "small";
+        var path = FloralWarfare.fwId("textures/entity/misc/sun_orb/sun_orb_" + (invert ? "emissive" : "core") + "_" + size + ".png");
+//        VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.SUN_ORB[invert ? 1 : 0]));
+        VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(path));
         model.renderToBuffer(poseStack, vertexconsumer, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         poseStack.popPose();
     }

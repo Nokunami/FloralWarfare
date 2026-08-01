@@ -1,94 +1,109 @@
 package nokunami.floral_warfare.common.entity.plants.basic.appease;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.ai.control.PlantBodyRotation;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import static net.minecraft.util.Mth.clamp;
+import static net.minecraft.util.Mth.degreesDifference;
+import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
+
 public class ThreepeaterHead extends AbstractPeaHead {
-    protected static final EntityDataAccessor<Integer> HEAD_COUNT = SynchedEntityData.defineId(ThreepeaterHead.class, EntityDataSerializers.INT);
 
-    public ThreepeaterHead(EntityType<? extends BasePlant> type, Threepeater parent, int side) {
-        super(type, parent);
-        this.setParent(parent);
-        this.setHeadCount(side);
+    public static ThreepeaterHead instance(Level level, Threepeater parent, int headCount) {
+        var head = new ThreepeaterHead(FWEntityTypes.Plants.THREEPEATER_HEAD.get(), level);
+        head.setParent(parent);
+        head.setHeadId(headCount);
+        return head;
     }
 
-    public ThreepeaterHead(EntityType<? extends BasePlant> type, Level level) {
-        super(type, level);
+    public ThreepeaterHead(EntityType<? extends AbstractPeaHead> type, Level level) { super(type, level); }
+
+    @Override protected LookControl createLookControl() { return new ThreepeaterHeadLookControl(this); }
+
+//    @Override protected @NotNull BodyRotationControl createBodyControl() { return new ThreepeaterHeadBodyRotation(this); }
+
+    @Override
+    public void targetingGoals() {
+        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
+        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
+        targetSelector.addGoal(3, new DefendGardenerGoal(this));
+        targetSelector.addGoal(4, (new HurtByTargetGoal(this, AbstractPlant.class) {
+            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
+        }).setAlertOthers(AbstractPlant.class));
+        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+                .setSelectorPredicate(e -> {
+                    var parent = getParent();
+                    boolean shouldTarget = true;
+                    if (parent instanceof Mob mob && parent instanceof IMultiHeadedEntity heads) {
+                        boolean isParentTarget = mob.getTarget() == e;
+                        for (PlantPartEntity head : heads.getAllHeads()) {
+                            if (head != this)
+                                shouldTarget = head.getTarget() != e || !isParentTarget;
+                        }
+                    }
+                    return (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
+                })));
+        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (getParent() != null && getParent() instanceof Threepeater pea) {
+            if (!level().isClientSide()) {
+                Vec3 left = new Vec3(0.05, 0.45, -0.4).yRot((float) (-Math.toRadians(pea.yBodyRot) - Math.PI / 2));
+                Vec3 right = new Vec3(0.05, 0.45, 0.4).yRot((float) (-Math.toRadians(pea.yBodyRot) - Math.PI / 2));
+                if (getHeadId() == 1) {
+                    offsetPos(right.x, right.y, right.z);
+                } else {
+                    offsetPos(left.x, left.y, left.z);
+                }
+            }
+            yBodyRot = pea.yBodyRot;
+//            setXRot(pea.xRotO);
+        }
+    }
+
+    @Override
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .actionPredicate(DefaultActionPredicates.attackingPlant)
+                ;
     }
 
 //    @Override
-//    public @NotNull LookControl getLookControl() {
-//        return new ThreepeaterHeadLookControl(this);
+//    public void preAction() {
+//        broadcastAnimEvent(1, false);
+//        broadcastSyncedActionsEvent();
 //    }
 
     @Override
-    protected @NotNull BodyRotationControl createBodyControl() {
-        return new ThreepeaterHeadBodyControl(this);
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(HEAD_COUNT, 0);
-    }
-
-    @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("HeadCount", this.getHeadCount());
-    }
-
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("HeadCount"))
-            this.setHeadCount(tag.getInt("HeadCount"));
-    }
-
-    public int getHeadCount() {
-        return this.entityData.get(HEAD_COUNT);
-    }
-
-    public void setHeadCount(int count) {
-        this.entityData.set(HEAD_COUNT, count);
-    }
-
-//    @Override
-//    public void tick() {
-//        super.tick();
-//        if (this.getParent() != null && this.getParent() instanceof Threepeater pea) {
-//            if (this.getHeadCount() == 1)
-//                pea.rightHead = this;
-//            else pea.leftHead = this;
-//            this.yBodyRot = pea.yBodyRot;
-//            this.setXRot(pea.xRotO);
-//        }
-//    }
-
-//    @Override
-//    public void setTarget(@Nullable LivingEntity target) {
-//        if (this.getParent() != null && this.getParent() instanceof Threepeater pea) {
-//            if (this.getHeadCount() == 1) pea.setThirdTarget(target);
-//            else pea.setSecondTarget(target);
-//        }
-//        super.setTarget(target);
-//    }
-
-    @Override
-    public int getMaxHeadYRot() {
-        return 10;
+    protected @NotNull Component getTypeName() {
+        return Component.translatable("entity.floral_warfare.threepeater_" + (getHeadId() > 0 ? "right" : "left"));
     }
 
     @Override
@@ -98,23 +113,111 @@ public class ThreepeaterHead extends AbstractPeaHead {
 
     public static class ThreepeaterHeadLookControl extends LookControl {
 
-        public ThreepeaterHeadLookControl(Mob pMob) {
-            super(pMob);
-        }
+        public ThreepeaterHeadLookControl(Mob pMob) { super(pMob); }
 
         @Override
         public void tick() {
+            if (resetXRotOnTick()) {
+                mob.setXRot(0);
+            }
+
+            if (lookAtCooldown > 0) {
+                --lookAtCooldown;
+                getYRotD().ifPresent(yRot -> mob.yHeadRot = rotateTowards(mob.yHeadRot, yRot, yMaxRotSpeed));
+                getXRotD().ifPresent(xRot -> mob.setXRot(rotateTowards(mob.getXRot(), xRot, xMaxRotAngle)));
+            } else {
+                if (mob instanceof ThreepeaterHead head && head.getParent() instanceof LivingEntity parent)
+                    mob.yHeadRot = rotateTowards(mob.yHeadRot, parent.yBodyRot, 10);
+            }
+
+            clampHeadRotationToBody();
+        }
+
+        protected void clampHeadRotationToBody() {
+            if (mob instanceof ThreepeaterHead head && head.getParent() instanceof LivingEntity parent) {
+                boolean isLeft = head.getHeadId() == 0;
+                float v = mob.getMaxHeadYRot();
+                float pos = isLeft ? v : Math.min(v, 15);
+                float neg = isLeft ? Math.min(v, 15) : v;
+
+//                mob.yHeadRot = rotateIfNecessary(mob.yHeadRot, parent.yBodyRot, 75, -15);
+//                mob.yHeadRot = rotateIfNecessary(mob.yHeadRot, parent.yBodyRot, 15, -75);
+                mob.yHeadRot = rotateIfNecessary(mob.yHeadRot, parent.yBodyRot, pos, -neg);
+            }
+        }
+        public static float rotateIfNecessary(float pRotationToAdjust, float pActualRotation, float positiveMaxDif, float negativeMaxDif) {
+            float f = degreesDifference(pRotationToAdjust, pActualRotation);
+            float f1 = clamp(f, negativeMaxDif, positiveMaxDif);
+            return pActualRotation - f1;
         }
     }
 
-    public static class ThreepeaterHeadBodyControl extends BodyRotationControl {
+    public static class ThreepeaterHeadBodyRotation extends PlantBodyRotation {
 
-        public ThreepeaterHeadBodyControl(Mob pMob) {
-            super(pMob);
+        public ThreepeaterHeadBodyRotation(AbstractPlant mob) {
+            super(mob);
         }
+
+        public Entity getParent() { return ((PlantPartEntity) plant).getParent(); }
 
         @Override
         public void clientTick() {
+            if (plant instanceof PlantPartEntity) {
+                var parent = getParent();
+                if (parent instanceof LivingEntity entity) {
+                    if (hasMoved()) {
+                        plant.yBodyRot = entity.getYRot();
+                        rotateHeadIfNecessary();
+                        prevRenderYawHead = plant.yHeadRot;
+                        rotationTickCounter = 0;
+                    } else {
+                        if (noMobPassengers()) {
+                            if (Math.abs(plant.yHeadRot - prevRenderYawHead) > 15.0F) {
+                                rotationTickCounter = 0;
+                                prevRenderYawHead = plant.yHeadRot;
+                                rotateBodyIfNecessary();
+                            } else {
+                                float limit = MAX_ROTATE;
+                                ++rotationTickCounter;
+                                int speed = 10;
+                                if (rotationTickCounter > speed) {
+                                    limit = Math.max(1 - (rotationTickCounter - speed) / (float) speed, 0) * MAX_ROTATE;
+                                }
+                                plant.yBodyRot = approach(plant.yHeadRot, entity.yBodyRot, limit);// https://gist.github.com/TheGreyGhost/b5ea2acd1c651a2d6350#file-gistfile1-txt-L60
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        protected void rotateBodyIfNecessary() {
+            if (plant instanceof PlantPartEntity) {
+                var parent = getParent();
+                if (parent instanceof LivingEntity entity) {
+//                    plant.yBodyRot = Mth.rotateIfNecessary(entity.yBodyRot, plant.yHeadRot, (float) plant.getMaxHeadYRot());
+//                    plant.yBodyRot = rotateIfNecessary(entity.yBodyRot, plant.yHeadRot, -75, -75);
+                    plant.yBodyRot = entity.yBodyRot;
+                }
+            }
+        }
+
+        protected void rotateHeadIfNecessary() {
+            if (plant instanceof PlantPartEntity part) {
+                var parent = getParent();
+                if (parent instanceof LivingEntity entity) {
+//                    plant.yHeadRot = Mth.rotateIfNecessary(plant.yHeadRot, entity.yBodyRot, (float) plant.getMaxHeadYRot());
+                    float maxP = part.getHeadId() > 0 ? -70 : 10;
+                    float maxN = part.getHeadId() > 0 ? 10 : 70;
+                    plant.yHeadRot = rotateIfNecessary(plant.yHeadRot, entity.yBodyRot, 0, 0);
+                }
+            }
+        }
+
+        public float rotateIfNecessary(float rotationToAdjust, float pActualRotation, float positiveMaxDif, float negativeMaxDif) {
+            float f = degreesDifference(rotationToAdjust, pActualRotation);
+            float f1 = clamp(f, negativeMaxDif, positiveMaxDif);
+            return pActualRotation - f1;
         }
     }
 }

@@ -3,16 +3,14 @@ package nokunami.floral_warfare.common.entity.plants.basic.bombard;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.client.ParticleEffects;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.CameraShake;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
+import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
 
 public class CherryBomb extends AbstractExplodingPlant {
@@ -36,7 +34,9 @@ public class CherryBomb extends AbstractExplodingPlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.cherryBomb, PacketCooldown.cherryBomb);
+//                .packet(PlantSunCost.cherryBomb, PacketCooldown.cherryBomb)
+                .setWithConfig(plantPropertiesConfig().cherryBomb)
+                ;
     }
 
     @Override public void fuseSound() { playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, 1); }

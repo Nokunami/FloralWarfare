@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.common.registries.FWCustomRegistries.GARDEN_RAID_ENTRY_KEY;
+import static nokunami.floral_warfare.common.registries.FWRegistries.Keys.GARDEN_RAID_ENTRY;
 
 public class RaidGroup {
     private final List<RaidGroup> list = new ArrayList<>();
@@ -61,13 +61,13 @@ public class RaidGroup {
 
     public String getOrCreateDescriptionId() {
         if (id == null) {
-            id = Util.makeDescriptionId("raid_group", RegistryManager.ACTIVE.getRegistry(GARDEN_RAID_ENTRY_KEY).getKey(this));
+            id = Util.makeDescriptionId("raid_group", RegistryManager.ACTIVE.getRegistry(GARDEN_RAID_ENTRY).getKey(this));
         }
         return id;
     }
 
     public static RaidGroup getGroupById(String string) {
-        var i = RegistryManager.ACTIVE.getRegistry(GARDEN_RAID_ENTRY_KEY).getEntries();
+        var i = RegistryManager.ACTIVE.getRegistry(GARDEN_RAID_ENTRY).getEntries();
         var e = i.stream().filter(p -> Objects.equals(p.getValue().getOrCreateDescriptionId(), string)).findAny();
         if (e.isPresent()) return e.get().getValue();
         return FALLBACK;

@@ -34,6 +34,7 @@ public class FWDamageTypesGen {
         context.register(FWDamageTypes.PLANT_PIERCE, new DamageType(FWID + ".plant_pierce", 0.1F));
         context.register(FWDamageTypes.PLANT_MAGIC, new DamageType(FWID + ".plant_magic", 0.1F));
         context.register(FWDamageTypes.PLANT_FUME, new DamageType(FWID + ".plant_fume", 0.1F));
+        context.register(FWDamageTypes.PLANT_ELECTRIC, new DamageType(FWID + ".plant_electric", 0.1F));
 //        context.register(FWDamageTypes.PLANT_AILMENT, new DamageType(FWID + ".plant_ailment", 0.1F));
     }
 }

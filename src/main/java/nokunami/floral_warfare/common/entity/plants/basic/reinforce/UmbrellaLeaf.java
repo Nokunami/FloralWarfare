@@ -5,12 +5,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.List;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 
 public class UmbrellaLeaf extends BasePlant {
 
@@ -19,7 +19,9 @@ public class UmbrellaLeaf extends BasePlant {
     @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-                .packet(PlantSunCost.umbrella, PacketCooldown.umbrella);
+//                .packet(PlantSunCost.umbrella, PacketCooldown.umbrella)
+                .setWithConfig(plantPropertiesConfig().umbrellaLeaf)
+                ;
     }
 
     @Override

@@ -7,7 +7,8 @@ import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.animations.PlanternAnimation;
+import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.PlanternAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Plantern;
 import org.jetbrains.annotations.NotNull;
@@ -119,15 +120,19 @@ public class PlanternModel<T extends Plantern> extends FWHierarchicalModel<T> im
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.isPlantAlive()) {
-            head.yRot = netHeadYaw * ((float)Math.PI / 180F);
-            head.xRot = headPitch * ((float)Math.PI / 180F);
+            head.yRot = netHeadYaw * Mth.DEG_TO_RAD;
+            head.xRot = headPitch * Mth.DEG_TO_RAD;
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
         animate(entity.idleAnim, PlanternAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, PlanternAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, PlanternAnimation.revive, ageInTicks);
-	}
+    }
 
     @Override public @NotNull ModelPart getHead() { return frame; }
 }

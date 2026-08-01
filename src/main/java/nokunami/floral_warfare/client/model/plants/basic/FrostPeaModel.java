@@ -6,7 +6,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.client.animations.SnowPeaAnimation;
+import nokunami.floral_warfare.client.animations.entity.SnowPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.FrostPea;
@@ -57,8 +57,14 @@ public class FrostPeaModel<T extends FrostPea> extends AbstractPeashooterModel<T
 	}
 
 	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		super.keyFramedAnim(entity, ageInTicks);
 		animate(entity.spawnAnim, SnowPeaAnimation.spawnUnique, ageInTicks);
+	}
+
+	@Override
+	public void blink(T entity, float partialTick) {
+		super.blink(entity, partialTick);
+		eyeBrows.y += entity.isBlinking() ? 1 : 0;
 	}
 }

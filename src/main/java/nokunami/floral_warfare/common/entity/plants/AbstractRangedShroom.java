@@ -15,32 +15,22 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantCombatMovementGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
 import nokunami.floral_warfare.common.entity.projectile.straight.PuffSporeProjectile;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.common.entity.projectile.straight.PuffSporeProjectile.defaultSpore;
+
 public abstract class AbstractRangedShroom extends AbstractRangedPlant {
     private static final EntityDataAccessor<Integer> SPORE_TYPE = SynchedEntityData.defineId(AbstractRangedShroom.class, EntityDataSerializers.INT);
 
-    public AbstractRangedShroom(EntityType<? extends AbstractRangedShroom> type, Level level) {
-        super(type, level);
-    }
+    public AbstractRangedShroom(EntityType<? extends AbstractRangedShroom> type, Level level) { super(type, level); }
 
-    @Override
-    public void attackingGoals() {
-//        goalSelector.addGoal(0, new PlantAttackGoal<>(this));
-        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
-        goalSelector.addGoal(1, new PlantCombatMovementGoal(this, 8));
-    }
-
-    @Override
-    public int getMaxHeadXRot() {
-        return 20;
-    }
+    @Override public int getMaxHeadXRot() { return 20; }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -88,11 +78,12 @@ public abstract class AbstractRangedShroom extends AbstractRangedPlant {
 
     @Override
     public void performAction(double damage) {
-        PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level(), false);
-        spore.setKnockback(0);
-        spore.setPierceLevel((byte) 0);
-        spore.shootSpore(this, 1F, getSporeType(), damage, -0.25);
-        level().addFreshEntity(spore);
+//        PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level(), false);
+//        spore.setKnockback(0);
+//        spore.setPierceLevel((byte) 0);
+//        spore.shootSpore(this, 1F, getSporeType(), damage, -0.25);
+//        level().addFreshEntity(spore);
+        defaultSpore(this, level(), damage, true, -0.25);
     }
 
     @Override

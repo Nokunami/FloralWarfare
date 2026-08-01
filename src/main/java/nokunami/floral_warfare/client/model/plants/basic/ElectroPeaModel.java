@@ -4,9 +4,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.AbstractPeashooterAnimation;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
-import nokunami.floral_warfare.client.animations.ElectroPeaAnimation;
+import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.ElectroPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
@@ -16,6 +16,7 @@ import org.joml.Vector3f;
 
 import java.util.function.Supplier;
 
+import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class ElectroPeaModel<T extends ElectroPea> extends AbstractPeashooterModel<T> {
@@ -73,72 +74,81 @@ public class ElectroPeaModel<T extends ElectroPea> extends AbstractPeashooterMod
 	}
 
     @Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.isPlantAlive()) {
-            head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
-            stem.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+//            head.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+//            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
+//            stem.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+//            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+            head.yRot = setValue(head.yRot, netHeadYaw * Mth.DEG_TO_RAD * 0.75F, invert);
+            head.xRot += headPitch * Mth.DEG_TO_RAD * 0.75F;
+            stem.yRot = setValue(stem.yRot, netHeadYaw * Mth.DEG_TO_RAD * 0.25F, invert);
+            stem.xRot += headPitch * Mth.DEG_TO_RAD * 0.25F;
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, ElectroPeaAnimation.idle, ageInTicks);
-        animate(entity.idleAnim, ElectroPeaAnimation.idleElectro, ageInTicks);
+        animate(entity.idleAnim, ElectroPeaAnimation.idle, ageInTicks, i);
+        animate(entity.idleAnim, ElectroPeaAnimation.idleElectro, ageInTicks, i);
         animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
         animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
         animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, ElectroPeaAnimation.shoot, ageInTicks);
-	}
+        animate(entity.actionAnim1, ElectroPeaAnimation.shoot, ageInTicks, i);
+    }
 
     public void setupInvertedAnim(@NotNull T entity, FWModelProperties properties, float netHeadYaw, float headPitch) {
         root().getAllParts().forEach(ModelPart::resetPose);
         float ageInTicks = properties.ageInTicks();
         float leafSwing = properties.leafSwing();
         float leafSwingAmount = properties.leafSwingAmount();
-        float bodyRot = properties.bodyRotation();
-        float bodyRotAmount = properties.bodyRotationAmount();
-        float fall = properties.fall();
+//        float bodyRot = properties.bodyRotation();
+//        float bodyRotAmount = properties.bodyRotationAmount();
+//        float fall = properties.fall();
 
         //------[ ELECTRO PEA SETUP ANIM ]
 
-        if (entity.isPlantAlive()) {
-            head.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
-            stem.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
-            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
-        }
-        animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, ElectroPeaAnimation.idle, ageInTicks);
-        animate(entity.idleAnim, ElectroPeaAnimation.idleElectro, ageInTicks);
-        animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
-        animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
-        animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
-        animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, ElectroPeaAnimation.shoot, ageInTicks);
+//        if (entity.isPlantAlive()) {
+//            head.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
+//            head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
+//            stem.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+//            stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
+//        }
+//        animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
+//        animate(entity.idleAnim, ElectroPeaAnimation.idle, ageInTicks);
+//        animate(entity.idleAnim, ElectroPeaAnimation.idleElectro, ageInTicks);
+//        animate(entity.sitAnim, BaseLeafAnimation.plantSit, ageInTicks);
+//        animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
+//        animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
+//        animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
+//        animate(entity.actionAnim1, ElectroPeaAnimation.shoot, ageInTicks);
 
         //------[ ABSTRACT BASE LEAF WALK ANIM ]
 
-        float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
+//        float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
 
-        float s1 = Mth.cos(leafSwing) * lfsm;
+//        float s1 = Mth.cos(leafSwing) * lfsm;
 //        float s11 = Math.min(0, s1);
-        float s1p = Mth.cos(leafSwing + Mth.PI) * lfsm;
+//        float s1p = Mth.cos(leafSwing + Mth.PI) * lfsm;
 //        float s11p = Math.min(0, s1p);
 
-        float s2 = Mth.sin(leafSwing) * lfsm;
+//        float s2 = Mth.sin(leafSwing) * lfsm;
 //        float s21 = Math.min(0, s2);
-        float s2p = Mth.sin(leafSwing + Mth.PI) * lfsm;
+//        float s2p = Mth.sin(leafSwing + Mth.PI) * lfsm;
 //        float s21p = Math.min(0, s2p);
 
-        stemBase.y += -lfsm * 2;
-        stemBase.zRot -= s2 * 0.15F;
-        leaf1.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
-        leaf2.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
-        leaf3.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
-        leaf4.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
+//        stemBase.y += -lfsm * 2;
+//        stemBase.zRot -= s2 * 0.15F;
+//        leaf1.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
+//        leaf2.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
+//        leaf3.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
+//        leaf4.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
 
         //------[ ABSTRACT PEASHOOTER WALK ANIM ]
 
-        stem.zRot -= s2 * -0.1F;
+//        stem.zRot -= s2 * -0.1F;
     }
 }

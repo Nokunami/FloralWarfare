@@ -15,14 +15,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
-import nokunami.floral_warfare.common.registries.*;
+import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWEntityTypes;
+import nokunami.floral_warfare.common.registries.FWParticles;
+import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
-
-import static nokunami.floral_warfare.common.entity.MobUtil.EffectUtil.effectUtil;
 
 public class PeaProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> PEA_TYPE = SynchedEntityData.defineId(PeaProjectile.class, EntityDataSerializers.INT);
@@ -36,11 +36,11 @@ public class PeaProjectile extends AbstractPlantProjectile {
         return projectile;
     }
 
-    public static void defaultPea(AbstractPeashooter plant, Level level, double damage) {
-        defaultPea(plant, level, damage, plant.getPeaType());
+    public static void defaultPea(AbstractPlant plant, Level level, double damage) {
+        defaultPea(plant, level, damage, plant instanceof AbstractPeashooter pea ? pea.getPeaType() : 0);
     }
 
-    public static void defaultPea(AbstractPeashooter plant, Level level, double damage, int type) {
+    public static void defaultPea(AbstractPlant plant, Level level, double damage, int type) {
         PeaProjectile pea = PeaProjectile.instance(plant, level);
         pea.shootPea(plant, type, 1, damage);
         pea.addProjectileToLevel();
@@ -61,7 +61,7 @@ public class PeaProjectile extends AbstractPlantProjectile {
     public int getPeaType() { return entityData.get(PEA_TYPE); }
     public void setPeaType(int type) { entityData.set(PEA_TYPE, type); }
 
-    public void shootPea(BasePlant pShooter, int type, float velocity, double damage) {
+    public void shootPea(AbstractPlant pShooter, int type, float velocity, double damage) {
         setType(type, damage, pShooter);
         shootStraightProjectile(pShooter, velocity, -0.2);
     }
@@ -81,22 +81,22 @@ public class PeaProjectile extends AbstractPlantProjectile {
             bonus = Mth.clamp(entity.getTicksFrozen() / entity.getTicksRequiredToFreeze(), 0, 3);
             setDamageSource(FWDamageTypes.WINTER);
             setImpactSound(FWSounds.PEA_SPLAT_FREEZE);
+//            convertProjectile(FWEntityTypes.Projectiles.FROZEN_PEA.get());
         } else if (getPeaType() >= 1) {
             bonus = type;
             setDamageSource(FWDamageTypes.PEPPER);
             setImpactSound(FWSounds.FIRE_PEA_IGNITE);
+//            convertProjectile(FWEntityTypes.Projectiles.FLAMED_PEA.get());
         } else {
             setImpactSound(FWSounds.PEA_SPLAT);
         }
         setBonusDamage(bonus);
-        setBaseDamage(damage/* + bonus*/);
+        setBaseDamage(damage);
     }
 
     @Override
     public void tick() {
         super.tick();
-
-        if (isNoPhysics() && distanceToSqr(getBackupOwner()) > Mth.square(4)) setBlockCollision(false);
 
         Vec3 vec3 = getDeltaMovement();
         ParticleOptions trail = ParticleTypes.SNOWFLAKE;
@@ -115,13 +115,17 @@ public class PeaProjectile extends AbstractPlantProjectile {
     }
 
     protected void convertPea() {
-        if (isOnFire()) {
+        if (isOnFire() || getPeaType() > 0) {
             setType(getPeaType() + 1, getBaseDamage(), getBackupOwner());
             convertProjectile(FWEntityTypes.Projectiles.FLAMED_PEA.get());
         }
 
         BlockState state = level().getBlockState(blockPosition());
-        if ((isInWaterOrRain() || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) || state.is(Blocks.POWDER_SNOW)) {
+        if ((isInWaterOrRain() || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) && getPeaType() > 0) {
+            setType(-1, getBaseDamage(), getBackupOwner());
+        }
+
+        if (state.is(Blocks.POWDER_SNOW) || getPeaType() < 0) {
             setType(-1, getBaseDamage(), getBackupOwner());
             convertProjectile(FWEntityTypes.Projectiles.FROZEN_PEA.get());
         }

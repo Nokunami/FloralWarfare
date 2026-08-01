@@ -13,11 +13,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ClipContext;
@@ -25,12 +27,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.event.ForgeEventFactory;
-import nokunami.floral_warfare.common.entity.MobUtil;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.statusBuff.BuffStatusInstance;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,6 +42,8 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+
+import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 
 public class AbstractPlantProjectile extends Projectile {
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
@@ -61,8 +67,6 @@ public class AbstractPlantProjectile extends Projectile {
     public final IntOpenHashSet ignoredEntities = new IntOpenHashSet();
     private boolean entityCollision = true;
     private boolean blockCollision = true;
-    public boolean despawnWhenDistant = true;
-    public double despawnDist = 32;
     public boolean inGround;
     public BlockState lastState;
     public int inGroundTime;
@@ -102,7 +106,7 @@ public class AbstractPlantProjectile extends Projectile {
                 speed += Math.min(plant.distanceTo(plant.getTarget()) / 4, 1);
 
             if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(tooClose)) {
-                scale = -1;
+                scale = 0;
                 speed = 0.9F;
                 setBlockCollision(false);
             }
@@ -262,6 +266,8 @@ public class AbstractPlantProjectile extends Projectile {
     public void tick() {
         Vec3 vec3 = getDeltaMovement();
 
+        if (isNoPhysics() && distanceToSqr(getBackupOwner()) > Mth.square(4)) setBlockCollision(false);
+
         Vec3 vec32 = position();
         Vec3 vec33 = vec32.add(vec3);
         HitResult result = level().clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
@@ -418,7 +424,15 @@ public class AbstractPlantProjectile extends Projectile {
     }
 
     protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
-        return ProjectileUtil.getEntityHitResult(level(), this, startVec.add(0.1, 0.1, 0.1), endVec, getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.5), this::canHitEntity);
+        return ProjectileUtil.getEntityHitResult(
+                level(),
+                this,
+//                startVec.add(0.1, 0.1, 0.1),
+//                startVec.add(0.5, 0.5, 0.5),
+                startVec,
+                endVec,
+                getBoundingBox().inflate(0.75).expandTowards(getDeltaMovement()).inflate(0.75),
+                this::canHitEntity);
     }
 
     @Override
@@ -451,7 +465,7 @@ public class AbstractPlantProjectile extends Projectile {
         if (source.is(FWDamageTypes.WINTER)) {
 //            if (!target.hasEffect(FWEffects.CHILLED_EFFECT.get())) target.playSound(FWSounds.FROZEN.get());
             target.setTicksFrozen(Math.max(target.getTicksFrozen() + 140, 0));
-            target.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 1, false, false));
+            statusData(target).addBuff(new BuffStatusInstance(FWBuffStatuses.CHILLED.get(), 200, 1, false, false));
             FWSporeCompat.basicFreeze(target.blockPosition(), level(), 0.075F, 1.25);
         }
     }
@@ -460,7 +474,9 @@ public class AbstractPlantProjectile extends Projectile {
         var owner = getOwner();
         if (owner != null) {
 //            return owner.distanceTo(this) > ((owner.getBbWidth() * 1.75) + (getBbWidth() * 1.5));
-            return !owner.getBoundingBox().intersects(getBoundingBox().inflate(0.25));
+//            return !owner.getBoundingBox().intersects(getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.25));
+//            return tickCount < 1 ? owner.distanceToSqr(this) > /*12.25*/6.125 : tickCount > 1;
+            return !owner.getBoundingBox().inflate(0.75).intersects(getBoundingBox().inflate(0.5).expandTowards(getDeltaMovement()));
         } else return true;
     }
 

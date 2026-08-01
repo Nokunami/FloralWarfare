@@ -9,14 +9,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.plants.AbstractPeashooter;
-import nokunami.floral_warfare.common.entity.projectile.straight.ElectroPeaProjectile;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.projectile.straight.ElectricPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
+
+import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
 
 public class ElectroPea extends AbstractPeashooter {
 
@@ -35,19 +36,21 @@ public class ElectroPea extends AbstractPeashooter {
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, 20, 30);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 2, 3);
+        tamedHealthStat(this, 30);
+        tamedStat(this, Attributes.ATTACK_DAMAGE, 3);
     }
 
     @Override
     public PlantProperties plantProperties() {
         return super.plantProperties()
-                .packet(PlantSunCost.electroPea, PacketCooldown.electroPea);
+//                .packet(PlantSunCost.electroPea, PacketCooldown.electroPea)
+                .setWithConfig(plantPropertiesConfig().electroPea)
+                ;
     }
 
     @Override
     public boolean secondaryInteract(Player player, ItemStack stack) {
-        return stack.is(Items.LIGHTNING_ROD) && super.secondaryInteract(player, stack);
+        return (isOwnedBy(player) || isGrownBy(player)) && player.isSecondaryUseActive() && stack.is(Items.LIGHTNING_ROD);
     }
 
     @Override
@@ -70,7 +73,7 @@ public class ElectroPea extends AbstractPeashooter {
 
     @Override
     public void performAction(double damage) {
-        ElectroPeaProjectile pea = ElectroPeaProjectile.instance(this, level());
+        ElectricPeaProjectile pea = ElectricPeaProjectile.instance(this, level());
         pea.setKnockback(0);
         pea.setPierceLevel((byte) 0);
         pea.shootPea(this, 0, 0.3F, damage);

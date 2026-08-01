@@ -9,20 +9,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.MobUtil;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.HealerType;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal1;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.NearestSupportGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
@@ -32,8 +28,7 @@ import nokunami.floral_warfare.common.registries.FWEffects;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.common.entity.MobUtil.isSeenAsEnemy;
-import static nokunami.floral_warfare.common.entity.MobUtil.isTargetingFriendly;
+import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
 
 public class Ampliflower extends AbstractSupportPlant {
     public int cheerTick;
@@ -80,7 +75,7 @@ public class Ampliflower extends AbstractSupportPlant {
 //        targetSelector.addGoal(2, new NearestSupportGoal<>(this, Player.class, true, e -> !e.isSpectator()));
         targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
                 .setTargetType(LivingEntity.class)
-                .setPredicate(entity -> getSupportState() && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get()) && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemy(this, entity))))
+                .setSelectorPredicate(entity -> getSupportState() && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get()) && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemy(this, entity))))
                 .setInvalidatePredicate(entity -> entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || isSeenAsEnemy(this, entity))
                 .setHorizontalRange(8)
         ));
@@ -95,23 +90,31 @@ public class Ampliflower extends AbstractSupportPlant {
         super.syncedActions(id);
     }
 
-
-
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (cheerTick > 0) --cheerTick;
+//    @Override
+//    public void aiStep() {
+//        super.aiStep();
+//        if (cheerTick > 0) --cheerTick;
 //        if (isAct() && cheerTick == 0) cheerTick = 140;
 //        cheerList = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(8), e -> !(e instanceof Enemy));
 //        supportList = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(8), e -> !(e instanceof Enemy) || e instanceof BasePlant || e instanceof Player);
 
 //        supportList = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(8), e -> !(e instanceof Enemy));
+//    }
+
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) {
+            if (cheerTick > 0) --cheerTick;
+            if (isAct() && cheerTick == 0) cheerTick = 140;
+        }
     }
 
     @Override
     public void tamedAttributes(boolean tamed) {
-        MobUtil.tamedHealthStat(this, 15, 20);
-        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 2, 3);
+        MobUtil.tamedHealthStat(this, 20);
+        MobUtil.tamedStat(this, Attributes.ATTACK_DAMAGE, 3);
     }
 
     @Override

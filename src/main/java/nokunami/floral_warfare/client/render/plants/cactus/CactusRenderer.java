@@ -18,7 +18,7 @@ public class CactusRenderer<T extends Cactus> extends PlantRenderer<T, CactusMod
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-        int i = !entity.canPerformActions() || entity.blink ? 1 : 0;
+        int i = !entity.canPerformActions() || entity.isBlinking() ? 1 : 0;
         return FWTextureUtils.CACTUS[i];
     }
 }

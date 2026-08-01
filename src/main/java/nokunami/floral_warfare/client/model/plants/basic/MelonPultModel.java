@@ -11,8 +11,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.BaseLeafAnimation;
-import nokunami.floral_warfare.client.animations.MelonPultAnimation;
+import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
+import nokunami.floral_warfare.client.animations.entity.MelonPultAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -95,11 +95,15 @@ public class MelonPultModel<T extends MelonPult> extends AbstractBaseLeafModel<T
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
 		if (entity.isPlantAlive()) {
-			head.yRot = netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-			head.xRot = headPitch * ((float)Math.PI / 180F) * 0.25F;
+			head.yRot = netHeadYaw * Mth.DEG_TO_RAD * 0.75F;
+			head.xRot = headPitch * Mth.DEG_TO_RAD * 0.25F;
 		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.spawnAnim, MelonPultAnimation.spawn, ageInTicks);
 		animate(entity.idleAnim, MelonPultAnimation.idle, ageInTicks);
 		animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks);
@@ -116,7 +120,7 @@ public class MelonPultModel<T extends MelonPult> extends AbstractBaseLeafModel<T
 	@Override public @Nullable List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }
 
 	@Override
-	protected void walkAnim(T entity, FWModelProperties properties) {
+	protected void walkAnim(T entity, FWModelProperties properties, boolean invert) {
 		float leafSwing = properties.leafSwing();
 		float leafSwingAmount = properties.leafSwingAmount();
 		float bodyRot = properties.bodyRotation();

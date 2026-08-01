@@ -7,10 +7,9 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.client.animations.ScaredyShroomAnimation;
+import nokunami.floral_warfare.client.animations.entity.ScaredyShroomAnimation;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -64,23 +63,28 @@ public class ScaredyShroomModel<T extends ScaredyShroom> extends AbstractShroomM
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
-	@Override
-	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    @Override
+    public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
         if (entity.canPerformActions()) {
             bone.yRot += netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
             bone.xRot += headPitch * ((float)Math.PI / 180F) * 0.5F;
         }
+    }
+
+    @Override
+    public void keyFramedAnim(T entity, float ageInTicks) {
+        float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, ScaredyShroomAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, ScaredyShroomAnimation.idle, ageInTicks);
+        animate(entity.idleAnim, ScaredyShroomAnimation.idle, ageInTicks, i);
         animate(entity.dyingAnim, ScaredyShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, ScaredyShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, ScaredyShroomAnimation.shoot, ageInTicks);
+        animate(entity.actionAnim1, ScaredyShroomAnimation.shoot, ageInTicks, i);
         animate(entity.hidingAnim, ScaredyShroomAnimation.hideStart, ageInTicks);
         animate(entity.unhideAnim, ScaredyShroomAnimation.hideStop, ageInTicks);
         animate(entity.sleepStartAnim, ScaredyShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, ScaredyShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, ScaredyShroomAnimation.sleepIdle, ageInTicks);
-	}
+    }
 
     @Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }
 }
