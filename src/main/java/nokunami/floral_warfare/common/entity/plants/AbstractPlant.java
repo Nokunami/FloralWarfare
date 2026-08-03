@@ -725,6 +725,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         if (hasPlantPose(PlantPose.REVIVED)) {
             if (getAnimDelay() <= 0) setPlantPose(defaultPose);
         }
+        if (hasPlantPose(PlantPose.UNHIDE)) {
+            if (getAnimDelay() <= 0) setPlantPose(defaultPose);
+        }
         if (hasPlantPose(PlantPose.TRANSFORMED)) {
             if (getAnimDelay() <= 0) setPlantPose(defaultPose);
         }

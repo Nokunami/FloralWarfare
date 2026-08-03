@@ -52,9 +52,12 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
     protected static final EntityDataAccessor<Boolean> LEFT_HEAD_SUMMONED = SynchedEntityData.defineId(Threepeater.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Boolean> RIGHT_HEAD_SUMMONED = SynchedEntityData.defineId(Threepeater.class, EntityDataSerializers.BOOLEAN);
 
-    public PlantPartEntity[] heads = new ThreepeaterHead[] {null, null};
+    public PlantPartEntity[] heads;
 
-    public Threepeater(EntityType<? extends AbstractPeashooter> type, Level level) { super(type, level); }
+    public Threepeater(EntityType<? extends AbstractPeashooter> type, Level level) {
+        super(type, level);
+        heads = new ThreepeaterHead[] {null, null};
+    }
 
     @Override protected LookControl createLookControl() { return new ThreepeaterLookControl(this); }
 
@@ -162,19 +165,21 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 
     @Override
     protected void customServerAiStep() {
-        if (!getLeftHeadSummoned()) {
-            ThreepeaterHead head0 = ThreepeaterHead.instance(level(), this, 0);
-            head0.loadFromTagList(getTempData());
-            setHeads(0, head0);
-            setLeftHeadSummoned(true);
-            level().addFreshEntity(head0);
-        }
-        if (!getRightHeadSummoned()) {
-            ThreepeaterHead head1 = ThreepeaterHead.instance(level(), this, 1);
-            head1.loadFromTagList(getTempData());
-            setHeads(1, head1);
-            setRightHeadSummoned(true);
-            level().addFreshEntity(head1);
+        if (!level().isClientSide()) {
+            if (!getLeftHeadSummoned()) {
+                ThreepeaterHead head0 = ThreepeaterHead.instance(level(), this, 0);
+                head0.loadFromTagList(getTempData());
+                setHeads(0, head0);
+                setLeftHeadSummoned(true);
+                level().addFreshEntity(head0);
+            }
+            if (!getRightHeadSummoned()) {
+                ThreepeaterHead head1 = ThreepeaterHead.instance(level(), this, 1);
+                head1.loadFromTagList(getTempData());
+                setHeads(1, head1);
+                setRightHeadSummoned(true);
+                level().addFreshEntity(head1);
+            }
         }
     }
 
@@ -268,11 +273,6 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
         super.displayInfo(player, almanacTexts);
         for (PlantPartEntity head : getAllHeads()) {
             if (head != null) {
-//                var s = head.getHeadId() == 0 ? "Left" : "Right";
-//                if (head.getTarget() != null)
-//                    almanacTexts.add(AlmanacText
-//                            .component(Component.translatableWithFallback(
-//                                    FWIds.AlmanacTooltip.multiHeadTarget + head.getHeadId(), "%s Target: %s", s, head.getTarget().getName())).setAdminOnly(true));
                 head.displayInfo(player, almanacTexts);
             }
         }

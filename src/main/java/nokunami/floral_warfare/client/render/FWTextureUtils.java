@@ -428,13 +428,15 @@ public class FWTextureUtils {
             plant("snapdragon/snapdragon_baby_blink.png")
     };
     public static ResourceLocation shadowPea(int i, boolean baby, boolean empowered) {
-        String s = "shadow_pea" + (baby ? "_baby" : "") + (empowered ? "_empowered" : "");
-        return switch (i) {
-            case 1 -> plant("shadow_pea/" + s + "_blink.png");
-            case 2 -> plant("shadow_pea/" + s + "_shadow.png");
-            case 3 -> plant("shadow_pea/" + s + "_hiding.png");
-            default -> plant("shadow_pea/" + s + ".png");
-        };
+//        String s = "shadow_pea" + (baby ? "_baby" : "") + (empowered ? "_empowered" : "");
+//        return switch (i) {
+//            case 1 -> plant("shadow_pea/" + s + "_blink.png");
+//            case 2 -> plant("shadow_pea/" + s + "_shadow.png");
+//            case 3 -> plant("shadow_pea/" + s + "_hiding.png");
+//            default -> plant("shadow_pea/" + s + ".png");
+//        };
+        String s = "shadow_pea" + (empowered ? "_empowered" : "_shadow");
+        return plant("shadow_pea/" + s + ".png");
     }
     public static ResourceLocation shadowPeaFire(int i, boolean empowered) {
         String s = "shadow_pea" + (empowered ? "_empowered" : "");

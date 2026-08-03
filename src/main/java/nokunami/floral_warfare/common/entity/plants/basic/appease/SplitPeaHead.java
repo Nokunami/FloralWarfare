@@ -31,6 +31,7 @@ public class SplitPeaHead extends AbstractPeaHead {
 
     public static SplitPeaHead instance(Level level, SplitPea parent) {
         var head = new SplitPeaHead(FWEntityTypes.Plants.SPLIT_PEA_HEAD.get(), level);
+        head.setPos(parent.position());
         head.setParent(parent);
         return head;
     }

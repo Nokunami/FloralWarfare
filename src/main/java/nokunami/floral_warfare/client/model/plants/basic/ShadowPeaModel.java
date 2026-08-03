@@ -3,22 +3,20 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 // Paste this class into your mod and generate all required imports
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.api.MathFunc;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.ShadowPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
+import static nokunami.floral_warfare.api.MathFunc.Easing.*;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel<T> {
@@ -64,7 +62,43 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 		animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
 		animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks, i);
-		animate(entity.actionAnim1, ShadowPeaAnimation.showShadow, ageInTicks);
-		animate(entity.actionAnim1, ShadowPeaAnimation.hideShadow, ageInTicks);
+//		animate(entity.actionAnim2, ShadowPeaAnimation.showShadow, ageInTicks);
+//		animate(entity.actionAnim3, ShadowPeaAnimation.hideShadow, ageInTicks);
+//		animate(entity.actionAnim4, ShadowPeaAnimation.jumpIntoShadow, ageInTicks);
+//		animate(entity.actionAnim5, ShadowPeaAnimation.hopOutOfShadow, ageInTicks);
+		animate(entity.hidingAnim, ShadowPeaAnimation.hide, ageInTicks);
+		animate(entity.unhideAnim, ShadowPeaAnimation.unhide, ageInTicks);
+	}
+
+	@Override
+	public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+		super.extraAnim(entity, properties, invert);
+		float fall = entity.shadowFall(properties.partialTick());
+		boolean onGround = entity.onGround();
+		boolean shadowVisibility = entity.isShadowVisible();
+
+		float stemY = shadowVisibility && onGround ? easeInOutExpo.apply(fall) : easeInExpo.apply(fall);
+		float shadowScale = (shadowVisibility && onGround ? easeInOutExpo.apply(fall) : easeInExpo.apply(fall)) - 1;
+		float leafScale = shadowVisibility && onGround ? easeInOutExpo.apply(fall) : easeInExpo.apply(fall);
+//		float leafScale = 0;
+		float leafRot = (float) (easeInOutExpo.apply(fall) * Math.toRadians(-15));
+//        float fallX = (float) (fall * Math.toRadians(30));
+
+//		if (entity.isShadowVisible()) {
+//		}
+		stemBase.y += stemY / 2;
+		shadow.xScale += shadowScale;
+		shadow.zScale += shadowScale;
+		var leafList = ImmutableList.of(leaf1, leaf2, leaf3, leaf4);
+		leafList.forEach(part -> {
+			part.xScale -= leafScale;
+			part.yScale -= leafScale;
+			part.zScale -= leafScale;
+			part.xRot += leafRot;
+		});
+	}
+
+	public void rotateShadow(float rotationYaw) {
+		shadow.yRot = -rotationYaw * Mth.DEG_TO_RAD;
 	}
 }

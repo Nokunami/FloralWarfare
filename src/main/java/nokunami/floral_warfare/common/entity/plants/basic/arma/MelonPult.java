@@ -43,7 +43,7 @@ public class MelonPult extends AbstractLobbingPlant {
         melon.shouldSplash(true);
         melon.setSplashDamage(damage / 4);
         melon.shouldDespawnWhenDistant(true, getFollowRange() * 2);
-        melon.lobProjectile(this, 2, 0, damage, distance);
+        melon.lobProjectile(this, 0.25F, 0, damage, distance);
         level().addFreshEntity(melon);
     }
 

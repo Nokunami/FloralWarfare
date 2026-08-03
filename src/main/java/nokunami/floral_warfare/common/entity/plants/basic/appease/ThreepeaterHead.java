@@ -35,6 +35,7 @@ public class ThreepeaterHead extends AbstractPeaHead {
 
     public static ThreepeaterHead instance(Level level, Threepeater parent, int headCount) {
         var head = new ThreepeaterHead(FWEntityTypes.Plants.THREEPEATER_HEAD.get(), level);
+        head.setPos(parent.position());
         head.setParent(parent);
         head.setHeadId(headCount);
         return head;

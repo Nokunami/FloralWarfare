@@ -11,18 +11,20 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.api.MathFunc;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
-import nokunami.floral_warfare.client.model.plants.basic.FirePeaModel;
 import nokunami.floral_warfare.client.model.plants.basic.ShadowPeaFlameModel;
 import nokunami.floral_warfare.client.model.plants.basic.ShadowPeaModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
-import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
 import org.jetbrains.annotations.NotNull;
 
 import static net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
+import static nokunami.floral_warfare.api.MathFunc.Easing.easeInExpo;
+import static nokunami.floral_warfare.api.MathFunc.Easing.easeInOutExpo;
+import static nokunami.floral_warfare.client.render.FWTextureUtils.plant;
 
 public class ShadowPeaLayer<T extends ShadowPea> extends RenderLayer<T, ShadowPeaModel<T>> {
     protected final EntityRenderDispatcher entityRenderDispatcher;
@@ -41,18 +43,17 @@ public class ShadowPeaLayer<T extends ShadowPea> extends RenderLayer<T, ShadowPe
         poseStack.pushPose();
         if (!entity.isInvisible()) {
             int tick = (entity.tickCount) / 2 % 8;
-//            poseStack.pushPose();
-//            poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
-//            VertexConsumer shadowVC = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.shadowPeaFire(tick, entity.getConcealMint().isEmpowered())));
-//            getParentModel().renderToBuffer(poseStack, shadowVC, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, 1);
-//            poseStack.popPose();
+            boolean onGround = entity.onGround();
+            boolean shadowVisibility = entity.isShadowVisible();
+            float shadowFall = entity.shadowFall(partialTick);
 
-//            VertexConsumer shadowVC = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.shadowPeaFire(tick, entity.getConcealMint().isEmpowered())));
-            VertexConsumer shadowVC = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.shadowPeaFire(tick, false)));
-            getParentModel().renderToBuffer(poseStack, shadowVC, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+//            float alpha = MathFunc.Easing.easeInOutExpo.apply(entity.shadowFall(partialTick));
+            float alpha = shadowVisibility && onGround ? easeInOutExpo.apply(shadowFall) : easeInExpo.apply(shadowFall);
+            float bodyRot = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+            getParentModel().rotateShadow(bodyRot);
 
-            float alpha = entity.brightness(partialTick);
-//            FirePeaModel<T> model = entity.isBaby() ? babyModel : adultModel;
+            VertexConsumer shadowFlameVC = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.shadowPeaFire(tick, false)));
+            getParentModel().renderToBuffer(poseStack, shadowFlameVC, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
 
             poseStack.pushPose();
             poseStack.mulPose(Axis.XP.rotationDegrees(180));
@@ -60,14 +61,18 @@ public class ShadowPeaLayer<T extends ShadowPea> extends RenderLayer<T, ShadowPe
 
             getParentModel().copyPropertiesTo(model);
             model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks, netHeadYaw, headPitch));
-            model.renderToBuffer(poseStack, shadowVC, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
+            model.renderToBuffer(poseStack, shadowFlameVC, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
             poseStack.popPose();
 
-
-            if (PlantHiding.instance(entity).isHiding()) {
-                VertexConsumer vertexconsumer = buffer.getBuffer(FWRenderType.noShading(FWTextureUtils.shadowPea(tick, entity.isBaby(), entity.getConcealMint().isEmpowered())));
-                getParentModel().renderToBuffer(poseStack, vertexconsumer, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, 1);
-            }
+            VertexConsumer shadow = buffer.getBuffer(FWRenderType.noShading(plant("shadow_pea/shadow_pea_shadow.png")));
+            getParentModel().renderToBuffer(poseStack, shadow, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, 1);
+            VertexConsumer shadowLayer = buffer.getBuffer(FWRenderType.noShading(plant("shadow_pea/shadow_pea_shadow_layer.png")));
+            getParentModel().renderToBuffer(poseStack, shadowLayer, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, alpha);
+//            if (entity.hasPlantPose(PlantPose.HIDING)) {
+//            }
+            float hideAlpha = MathFunc.Easing.easeInOutExpo.apply(Mth.lerp(partialTick, entity.getHideTickO(), entity.getHideTick()));
+            VertexConsumer hideInShadow = buffer.getBuffer(FWRenderType.noShading(plant("shadow_pea/shadow_pea_hiding.png")));
+            getParentModel().renderToBuffer(poseStack, hideInShadow, FULL_BRIGHT, LivingEntityRenderer.getOverlayCoords(entity, 0), 1, 1, 1, hideAlpha);
         }
         poseStack.popPose();
     }

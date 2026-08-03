@@ -53,7 +53,6 @@ public class FirePeaLayer<T extends FirePea> extends RenderLayer<T, FirePeaModel
         poseStack.scale(-1, -1, -1);
 
         getParentModel().copyPropertiesTo(model);
-//        model.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
         model.setupInvertedAnim(entity, new FWModelProperties(entity, partialTick, ageInTicks, netHeadYaw, headPitch));
         model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);
         poseStack.popPose();

@@ -34,7 +34,7 @@ public class HideGoal<T extends BasePlant & IHidablePlant> extends Goal {
 
     @Override public void stop() {
         plant.getHidingCap().shouldHide(false);
-        plant.setPlantPose(PlantPose.UNHIDE);
+        plant.setPlantPose(PlantPose.UNHIDE, plant.plantProperties().hideAnimDuration());
     }
 
     @Override
