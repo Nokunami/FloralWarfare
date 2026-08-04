@@ -89,11 +89,15 @@ public class SolarBank {
         var solarBank = instance(entity);
         if (solarBank.hasSun()) tag.putInt("SolarBank", solarBank.getSolarBank());
         if (isTamed) tag.putInt("AccumulateTick", solarBank.getAccumulateTick());
+        var bank = attributeUtil(entity, FWAttributes.SOLAR_BANK);
+        if (bank.doubleDefaultValue() != bank.doubleValue())
+            tag.putInt("SolarBankTotal", bank.intValue());
     }
     public static void loadFromPacket(Entity entity, CompoundTag tag) {
         var solarBank = instance(entity);
         if (tag.contains("SolarBank")) solarBank.setSolarBank(tag.getInt("SolarBank"));
         if (tag.contains("AccumulateTick")) solarBank.setAccumulateTick(tag.getInt("AccumulateTick"));
+        if (tag.contains("SolarBankTotal")) attributeUtil(entity, FWAttributes.SOLAR_BANK).modify(tag.getInt("SolarBankTotal"));
     }
 
     public static void setSolarBank(LivingEntity entity, int i) { instance(entity).setSolarBank(i); }

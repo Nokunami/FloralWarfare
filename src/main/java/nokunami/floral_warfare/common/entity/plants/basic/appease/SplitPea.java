@@ -1,7 +1,6 @@
 package nokunami.floral_warfare.common.entity.plants.basic.appease;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -20,13 +19,9 @@ import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.portal.PortalInfo;
-import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.ITeleporter;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
@@ -36,7 +31,6 @@ import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHur
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.FollowOwnerVehicleGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
@@ -88,12 +82,6 @@ public class SplitPea extends AbstractPeashooter implements IMultiHeadedEntity {
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(1, (new HurtByTargetGoal(this) {
-            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
-        }).setAlertOthers());
-        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-        targetSelector.addGoal(3, new DefendGardenerGoal(this));
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
                 .setSelectorPredicate(e -> {
                     for (PlantPartEntity head : getAllHeads()) {
@@ -184,57 +172,57 @@ public class SplitPea extends AbstractPeashooter implements IMultiHeadedEntity {
     public PlantProperties plantProperties() {
         return super.plantProperties()
                 .setWithConfig(plantPropertiesConfig().splitPea)
-//                .packet(PlantSunCost.splitPea, PacketCooldown.splitPea)
                 ;
     }
 
     @Nullable
-    public Entity changeDimension(ServerLevel destination, @NotNull ITeleporter teleporter) {
-        if (!ForgeHooks.onTravelToDimension(this, destination.dimension())) return null;
-        if (level() instanceof ServerLevel && !isRemoved()) {
-            level().getProfiler().push("changeDimension");
-            unRide();
-            level().getProfiler().push("reposition");
-            for (PlantPartEntity head : getAllHeads()) {
-                if (head != null && head.getPortalEntrancePosPublic() != null) {
-                    portalEntrancePos = head.getPortalEntrancePosPublic();
-                    break;
-                }
-            }
-            PortalInfo portalinfo = teleporter.getPortalInfo(this, destination, this::findDimensionEntryPoint);
-            if (portalinfo == null) {
-                return null;
-            } else {
-                Entity transportedEntity = teleporter.placeEntity(this, (ServerLevel) level(), destination, getYRot(), spawnPortal -> { //Forge: Start vanilla logic
-                    level().getProfiler().popPush("reloading");
-                    Entity parent = getType().create(destination);
-                    Entity[] parts = new Entity[] {null, null};
-                    for (PlantPartEntity head : getAllHeads()) {
-                        if (head != null)
-                            parts[head.getHeadId()] = head.getType().create(destination);
-                    }
-
-                    if (parent != null) {
-                        parent.restoreFrom(this);
-                        parent.moveTo(portalinfo.pos.x, portalinfo.pos.y, portalinfo.pos.z, portalinfo.yRot, parent.getXRot());
-                        parent.setDeltaMovement(portalinfo.speed);
-                        destination.addDuringTeleport(parent);
-                        if (spawnPortal && destination.dimension() == Level.END) ServerLevel.makeObsidianPlatform(destination);
-                        restoreDuringTP(parts, portalinfo, destination);
-                    }
-                    return parent;
-                }); //Forge: End vanilla logic
-
-                removeAfterChangingDimensions();
-                level().getProfiler().pop();
-                ((ServerLevel) level()).resetEmptyTime();
-                destination.resetEmptyTime();
-                level().getProfiler().pop();
-                return transportedEntity;
-            }
-        } else {
-            return null;
-        }
+    public Entity changeDimension(@NotNull ServerLevel destination, @NotNull ITeleporter teleporter) {
+//        if (!ForgeHooks.onTravelToDimension(this, destination.dimension())) return null;
+//        if (level() instanceof ServerLevel && !isRemoved()) {
+//            level().getProfiler().push("changeDimension");
+//            unRide();
+//            level().getProfiler().push("reposition");
+//            for (PlantPartEntity head : getAllHeads()) {
+//                if (head != null && head.getPortalEntrancePosPublic() != null) {
+//                    portalEntrancePos = head.getPortalEntrancePosPublic();
+//                    break;
+//                }
+//            }
+//            PortalInfo portalinfo = teleporter.getPortalInfo(this, destination, this::findDimensionEntryPoint);
+//            if (portalinfo == null) {
+//                return null;
+//            } else {
+//                Entity transportedEntity = teleporter.placeEntity(this, (ServerLevel) level(), destination, getYRot(), spawnPortal -> { //Forge: Start vanilla logic
+//                    level().getProfiler().popPush("reloading");
+//                    Entity parent = getType().create(destination);
+//                    Entity[] parts = new Entity[] {null, null};
+//                    for (PlantPartEntity head : getAllHeads()) {
+//                        if (head != null)
+//                            parts[head.getHeadId()] = head.getType().create(destination);
+//                    }
+//
+//                    if (parent != null) {
+//                        parent.restoreFrom(this);
+//                        parent.moveTo(portalinfo.pos.x, portalinfo.pos.y, portalinfo.pos.z, portalinfo.yRot, parent.getXRot());
+//                        parent.setDeltaMovement(portalinfo.speed);
+//                        destination.addDuringTeleport(parent);
+//                        if (spawnPortal && destination.dimension() == Level.END) ServerLevel.makeObsidianPlatform(destination);
+//                        restoreDuringTP(parts, portalinfo, destination);
+//                    }
+//                    return parent;
+//                }); //Forge: End vanilla logic
+//
+//                removeAfterChangingDimensions();
+//                level().getProfiler().pop();
+//                ((ServerLevel) level()).resetEmptyTime();
+//                destination.resetEmptyTime();
+//                level().getProfiler().pop();
+//                return transportedEntity;
+//            }
+//        } else {
+//            return null;
+//        }
+        return changeDimensionsMultiHeadEntity(this, level(), destination, teleporter);
     }
 
     @Override

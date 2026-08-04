@@ -44,7 +44,7 @@ public class BabyFumeShroomModel<T extends FumeShroom> extends FumeShroomModel<T
     @Override
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
-		animate(entity.idleAnim, BabyFumeShroomAnimation.spawn, ageInTicks);
+		animate(entity.spawnAnim, BabyFumeShroomAnimation.spawn, ageInTicks);
 		animate(entity.idleAnim, FumeShroomAnimation.idle, ageInTicks, i);
 		animate(entity.dyingAnim, BabyFumeShroomAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyFumeShroomAnimation.revive, ageInTicks);

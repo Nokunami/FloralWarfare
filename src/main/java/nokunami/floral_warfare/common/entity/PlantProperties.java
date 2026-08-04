@@ -1,6 +1,13 @@
 package nokunami.floral_warfare.common.entity;
 
+import nokunami.floral_warfare.api.common.IHidablePlant;
 import nokunami.floral_warfare.common.config.PlantPropertiesConfig;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantPose;
+
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class PlantProperties {
     private int sunCost = 0;
@@ -14,6 +21,13 @@ public class PlantProperties {
     private int spawnAnimDuration = 20;
     private int sitAnimDuration = 15;
     private int hideAnimDuration = 20;
+    private Function<AbstractPlant, PlantPose> defaultPose = plant -> plant.isPlantSleeping() ? PlantPose.SLEEP : plant.isOrderedToSit() ? PlantPose.SIT : PlantPose.STAND;
+    private BiPredicate<AbstractPlant, PlantPose> canSwitchToPose = (plant, pose) -> {
+        if (plant instanceof IHidablePlant hide && hide.getHidingCap().isHiding())
+            return !pose.isSit();
+        return true;
+    };
+//    private PlantPose defaultPose = PlantPose.STAND;
 
     public int sunCost() { return sunCost; }
     public int packetCooldown() { return packetCooldown; }
@@ -26,6 +40,8 @@ public class PlantProperties {
     public int spawnAnimDuration() { return spawnAnimDuration; }
     public int sitAnimDuration() { return sitAnimDuration; }
     public int hideAnimDuration() { return hideAnimDuration; }
+    public PlantPose getDefaultPose(AbstractPlant plant) { return defaultPose.apply(plant); }
+    public boolean canSwitchPose(AbstractPlant plant, PlantPose pose) { return canSwitchToPose.test(plant, pose); }
 
     public PlantProperties setWithConfig(PlantPropertiesConfig section) {
         sunCost = section.sunCost();
@@ -42,8 +58,7 @@ public class PlantProperties {
         return this;
     }
     public PlantProperties maxLevel(int level) {
-        maxLevel = level;
-        return this;
+        maxLevel = level; return this;
     }
     public PlantProperties canMove(boolean b) { return canMove(b, b); }
     public PlantProperties canMove(boolean move, boolean sprint) {
@@ -65,5 +80,11 @@ public class PlantProperties {
     }
     public PlantProperties hideAnimDuration(int duration) {
         hideAnimDuration = duration; return this;
+    }
+    public PlantProperties defaultPose(Function<AbstractPlant, PlantPose> function) {
+        defaultPose = function; return this;
+    }
+    public PlantProperties canSwitchPose(BiPredicate<AbstractPlant, PlantPose> predicate) {
+        canSwitchToPose = predicate; return this;
     }
 }

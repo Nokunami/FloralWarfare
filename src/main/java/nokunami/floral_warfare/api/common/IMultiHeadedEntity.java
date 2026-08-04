@@ -5,25 +5,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.PortalInfo;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.util.ITeleporter;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
+import org.jetbrains.annotations.NotNull;
 
 public interface IMultiHeadedEntity {
     CompoundTag tempData = new CompoundTag();
-
-//    float getHeadXRot(int head);
-
-//    float getHeadYRot(int head);
-
-//    int getAltTarget(int head);
-
-//    void setAltTarget(int pTargetOffset, int pNewId);
-
-//    LivingEntity getAltTarget(int head);
-
-//    void setAltTarget(int head, LivingEntity target);
-
-//    List<LivingEntity> getAltTargets();
 
     PlantPartEntity[] getAllHeads();
     default PlantPartEntity getHeads(int head) { return getAllHeads()[head]; }
@@ -63,6 +53,54 @@ public interface IMultiHeadedEntity {
     default void dieHeads(DamageSource source) {
         for (PlantPartEntity part : getAllHeads()) if (part != null) part.die(source);
     }
+    
+    default <T extends Entity & IGardenGrown> Entity changeDimensionsMultiHeadEntity(T parent, Level level, ServerLevel destination, ITeleporter teleporter) {
+        if (!ForgeHooks.onTravelToDimension(parent, destination.dimension())) return null;
+        if (level instanceof ServerLevel && !parent.isRemoved()) {
+            level.getProfiler().push("changeDimension");
+            parent.unRide();
+            level.getProfiler().push("reposition");
+            for (PlantPartEntity head : getAllHeads()) {
+                if (head != null && head.getPortalEntrancePos() != null) {
+                    parent.setPortalEntrancePos(head.getPortalEntrancePos());
+                    break;
+                }
+            }
+            PortalInfo portalinfo = teleporter.getPortalInfo(parent, destination, parent::findDimEntryPoint);
+            if (portalinfo == null) {
+                return null;
+            } else {
+                Entity transportedEntity = teleporter.placeEntity(parent, (ServerLevel) level, destination, parent.getYRot(), spawnPortal -> { //Forge: Start vanilla logic
+                    level.getProfiler().popPush("reloading");
+                    Entity entity = parent.getType().create(destination);
+                    Entity[] parts = new Entity[] {null, null};
+                    for (PlantPartEntity head : getAllHeads()) {
+                        if (head != null)
+                            parts[head.getHeadId()] = head.getType().create(destination);
+                    }
+
+                    if (entity != null) {
+                        entity.restoreFrom(parent);
+                        entity.moveTo(portalinfo.pos.x, portalinfo.pos.y, portalinfo.pos.z, portalinfo.yRot, entity.getXRot());
+                        entity.setDeltaMovement(portalinfo.speed);
+                        destination.addDuringTeleport(entity);
+                        if (spawnPortal && destination.dimension() == Level.END) ServerLevel.makeObsidianPlatform(destination);
+                        restoreDuringTP(parts, portalinfo, destination);
+                    }
+                    return entity;
+                }); //Forge: End vanilla logic
+
+                parent.removeAfterChangingDims();
+                level.getProfiler().pop();
+                ((ServerLevel) level).resetEmptyTime();
+                destination.resetEmptyTime();
+                level.getProfiler().pop();
+                return transportedEntity;
+            }
+        } else {
+            return null;
+        }
+    }
 
     default void restoreDuringTP(Entity[] parts, PortalInfo portalInfo, ServerLevel destination) {
         for (int i = 0; i < parts.length; i++) {
@@ -77,7 +115,7 @@ public interface IMultiHeadedEntity {
 
     default void removeAfterChangingDimHeads() {
         for (PlantPartEntity part : getAllHeads())
-            if (part != null) part.removeAfterChangingDimensionsPublic();
+            if (part != null) part.removeAfterChangingDims();
     }
 
     default void handlePartEntityPortal() {

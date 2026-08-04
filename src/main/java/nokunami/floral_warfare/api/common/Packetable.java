@@ -69,10 +69,8 @@ public interface Packetable {
             tag.putString("GardenerName", plant.getGardener() != null ? plant.getGardener().getName().getString() : "Unknown");
             tag.putUUID("Gardener", plant.getGardenerUUID());
         }
-        if (isBaby) {
-            tag.putInt("PlantAge", plant.getAge());
-            tag.putBoolean("IsBaby", plant.isPlantBaby());
-        }
+        if (isBaby) tag.putBoolean("IsBaby", plant.isPlantBaby());
+        if (isTamed && plant.getAge() != 0) tag.putInt("PlantAge", plant.getAge());
         if (plant.isAgeLocked()) tag.putBoolean("AgeLock", plant.isAgeLocked());
         if (!plant.isPlantAlive()) {
             tag.putInt("SwoonTime", plant.getSwoonTime());

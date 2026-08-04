@@ -28,6 +28,8 @@ public enum PlantPose implements IExtensibleEnum {
 
     public String getId() { return id; }
 
+    public boolean isSit() { return this == SIT || this == UN_SIT; }
+
     public static PlantPose getAsString(String poseId) {
         return Arrays.stream(values()).filter(e -> Objects.equals(e.id, poseId)).findAny().orElse(STAND);
     }

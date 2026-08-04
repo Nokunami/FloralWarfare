@@ -261,18 +261,21 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
         goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
         targetingGoals();
+        hurtingGoals();
         movementGoals();
         personalityGoals();
     }
 
-    public void targetingGoals() {
+    public void hurtingGoals() {
         targetSelector.addGoal(1, (new HurtByTargetGoal(this) {
             @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
         }).setAlertOthers());
         targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
         targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
         targetSelector.addGoal(3, new DefendGardenerGoal(this));
-//        targetSelector.addGoal(4, new CustomHurtByGoal(this, AbstractPlant.class).setAlertOthers());
+    }
+
+    public void targetingGoals() {
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }

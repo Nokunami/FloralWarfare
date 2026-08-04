@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.targeting;
 
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
@@ -8,6 +9,7 @@ import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 
 import java.util.function.Predicate;
 
@@ -39,6 +41,19 @@ public class TargetGoalConfig<T extends LivingEntity> {
                 .setHorizontalRange(plant.getFollowRange())
                 .setSelectorPredicate(e -> isSeenAsEnemy(plant, e) || plant.isAngryAt(e))
                 .setInvalidatePredicate(entity -> !plant.canAttack(entity))
+                ;
+    }
+    public static <M extends PlantPartEntity> TargetGoalConfig<M> defaultAttackPlantPart(M plant) {
+        return new TargetGoalConfig<M>()
+                .setHorizontalRange(plant.getFollowRange())
+                .setSelectorPredicate(e -> {
+                    if (plant.getParent() instanceof Mob mob && mob.getTarget() == e) return false;
+                    return isSeenAsEnemy(plant, e) || plant.isAngryAt(e);
+                })
+                .setInvalidatePredicate(e -> {
+                    if (plant.getParent() instanceof Mob mob && mob.getTarget() == e) return true;
+                    return !plant.canAttack(e);
+                })
                 ;
     }
     public static <T extends BasePlant & ISunProducer> TargetGoalConfig<LivingEntity> defaultSunPlant(T plant) {
@@ -113,6 +128,10 @@ public class TargetGoalConfig<T extends LivingEntity> {
         return this;
     }
 
+    /**
+     * @param targetPredicate predicate for invalidation.
+     * @return if true then target will be invalidated.
+     */
     public TargetGoalConfig<T> setInvalidatePredicate(Predicate<LivingEntity> targetPredicate) {
         validateTargetPredicate = targetPredicate;
         return this;

@@ -217,7 +217,7 @@
   },
   "entity.produce_sun": {
     "sounds": [
-      "floral_warfare:entity/plants/throw1"
+      "floral_warfare:entity/plants/produce_sun"
     ],
     "subtitle": "subtitles.floral_warfare.entity.produce_sun"
   },

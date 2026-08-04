@@ -26,6 +26,8 @@ import org.jetbrains.annotations.Nullable;
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
 import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlantPart;
 
 public class SplitPeaHead extends AbstractPeaHead {
 
@@ -43,17 +45,16 @@ public class SplitPeaHead extends AbstractPeaHead {
     @Override protected @NotNull BodyRotationControl createBodyControl() { return new SplitPeaHeadBodyControl(this); }
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-        targetSelector.addGoal(3, new DefendGardenerGoal(this));
-        targetSelector.addGoal(4, (new HurtByTargetGoal(this, AbstractPlant.class) {
-            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
-        }).setAlertOthers(AbstractPlant.class));
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
-                .setSelectorPredicate(e -> {
-                    if (getParent() instanceof Mob mob && mob.getTarget() == e) return false;
-                    return isSeenAsEnemy(this, e) || isAngryAt(e);
-                })));
+//        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
+//                .setSelectorPredicate(e -> {
+//                    if (getParent() instanceof Mob mob && mob.getTarget() == e) return false;
+//                    return isSeenAsEnemy(this, e) || isAngryAt(e);
+//                })
+//                .setInvalidatePredicate(e -> {
+//                    if (getParent() instanceof Mob mob && mob.getTarget() == e) return false;
+//                    return defaultAttackPlant(this).getValidateTargetPredicate().test(this);
+//                })));
+        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlantPart(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -62,13 +63,15 @@ public class SplitPeaHead extends AbstractPeaHead {
         super.tick();
         if (getParent() != null && getParent() instanceof SplitPea pea) {
             if (!level().isClientSide()) {
-//                Vec3 offset = new Vec3(-0.3, 0.6, 0).yRot((float) (-Math.toRadians(pea.yBodyRot) - Math.PI / 2));
-                Vec3 offset = new Vec3(-0.3, pea.getEyeHeight(), 0).yRot((float) (-Math.toRadians(pea.yBodyRot) - Math.PI / 2));
+//                double x = -0.3;
+//                double y = pea.getEyeHeight();
+//                double z = 0;
+                double x = pea.getBbWidth() * 0.4;
+                double y = pea.getBbHeight() * 0.75;
+                double z = pea.getBbWidth() * 0;
+                Vec3 offset = new Vec3(-x, y, z).yRot((float) (-Math.toRadians(pea.yBodyRot) - Math.PI / 2));
                 offsetPos(offset.x, offset.y, offset.z);
             }
-//            pea.split = this;
-//            setYBodyRot(-pea.yBodyRot);
-//            if (getTarget() != null) pea.setYHeadRot(-yBodyRot);
         }
     }
 
@@ -79,12 +82,6 @@ public class SplitPeaHead extends AbstractPeaHead {
         return super.actConfig()
                 .repeat(2, true);
     }
-
-//    @Override
-//    public void setTarget(@Nullable LivingEntity target) {
-//        if (getParent() != null && getParent() instanceof SplitPea pea && pea.getTarget() != target)
-//            super.setTarget(target);
-//    }
 
     public static class SplitPeaHeadLookControl extends LookControl {
 

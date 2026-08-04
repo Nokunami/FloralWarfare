@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+
 public abstract class AbstractSprout extends AbstractPlant {
     private static final EntityDataAccessor<String> PLANT_TYPE_ID = SynchedEntityData.defineId(AbstractSprout.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> POT_TICK = SynchedEntityData.defineId(AbstractSprout.class, EntityDataSerializers.INT);
@@ -122,19 +124,15 @@ public abstract class AbstractSprout extends AbstractPlant {
         super.ageTick();
     }
 
-    @Override
-    protected void growUp() {
-        if (getAge() == getAgeLimit(0) && (getGrowthStage() == 0 || getGrowthStage() == 1 || getGrowthStage() == 2)) {
-            if (tickCount % 30 == 0) {
-                double d0 = random.nextGaussian() * 0.02, d1 = random.nextGaussian() * 0.02, d2 = random.nextGaussian() * 0.02;
-                level().addParticle(getGrowthNotificationParticle(), getRandomX(0.25), getRandomY(), getRandomZ(0.25), d0, d1, d2);
-            }
-        }
-//        if (getAge() >= getAgeLimit(-1) - 1 && (getGrowthStage() == 1 || getGrowthStage() == 2 || getGrowthStage() == 3)) {
-//            playSound(FWSounds.GROWTH.get());
-//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 5));
+//    @Override
+//    protected void growthParticle() {
+//        if (getAge() == getAgeLimit(0) && (getGrowthStage() == 0 || getGrowthStage() == 1 || getGrowthStage() == 2)) {
+//            if (tickCount % 30 == 0) {
+//                double d0 = random.nextGaussian() * 0.02, d1 = random.nextGaussian() * 0.02, d2 = random.nextGaussian() * 0.02;
+//                level().addParticle(getGrowthNotificationParticle(), getRandomX(0.25), getRandomY(), getRandomZ(0.25), d0, d1, d2);
+//            }
 //        }
-    }
+//    }
 
     @Override
     public int getAgeLimit(int offset) {

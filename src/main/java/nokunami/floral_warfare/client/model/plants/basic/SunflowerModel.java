@@ -110,11 +110,10 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
         animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
         animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, SunflowerAnimation.revive, ageInTicks);
-        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks);
+        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, i);
         animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);
-
     }
 
     @Override public @NotNull ModelPart getHead() { return head; }

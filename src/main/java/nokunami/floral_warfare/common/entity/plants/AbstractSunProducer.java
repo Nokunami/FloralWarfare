@@ -255,7 +255,7 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
 //        idleTick = Mth.clamp(idleTick + (f1 * 0.1F), 0, 1);
 //    }
 
-    @Override public void playAttackSound() { playSound(FWSounds.PRODUCE_SUN.get(), isAct() ? 1 : 0.15F, 1); }
+    @Override public void playAttackSound() { playSound(FWSounds.PRODUCE_SUN.get(), isAct() ? 1 : 0.15F, (float) getActionSpeed()); }
 
     //    @Override public boolean playIdleAnim() { return !(brightnessLayer > 0) && super.playIdleAnim(); }
     @Override public boolean playIdleAnim() { return !(getBrightness() > 0) && super.playIdleAnim(); }

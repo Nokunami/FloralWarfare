@@ -15,14 +15,8 @@ public class SeaShroom extends PuffShroom {
     public SeaShroom(EntityType<? extends AbstractRangedShroom> type, Level level) { super(type, level); }
 
     @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.45F;
-    }
-
-    @Override
     public PlantProperties plantProperties() {
         return new PlantProperties()
-//                .packet(PlantSunCost.seaShroom, PacketCooldown.seaShroom)
                 .setWithConfig(plantPropertiesConfig().seaShroom)
                 ;
     }

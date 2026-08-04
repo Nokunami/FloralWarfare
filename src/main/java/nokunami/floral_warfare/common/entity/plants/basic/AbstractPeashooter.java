@@ -94,6 +94,7 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
         SoundEvent shoot = FWSounds.THROW.get();
         if (getPeaType() >= 1) shoot = FWSounds.SHOOT_FIRE_PEA.get();
         if (getPeaType() <= -1) shoot = FWSounds.SHOOT_SNOW_PEA.get();
-        playSound(shoot, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1);
+//        playSound(shoot, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1);
+        playSound(shoot, 2.0F, (float) ((random.nextFloat() - random.nextFloat()) * 0.2F + getActionSpeed()));
     }
 }

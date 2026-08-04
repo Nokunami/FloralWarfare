@@ -37,18 +37,12 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     private static final EntityDataAccessor<Float> HIDE_TICK = SynchedEntityData.defineId(ShadowPea.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> HIDE_TICK_OLD = SynchedEntityData.defineId(ShadowPea.class, EntityDataSerializers.FLOAT);
 
-    float shadowFallO, shadowFall;
+    float shadowFallO, shadowFall, shadowFallC, shadowFallS;
 
     public ShadowPea(EntityType<? extends ShadowPea> type, Level level) { super(type, level); }
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(1, (new HurtByTargetGoal(this) {
-            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
-        }).setAlertOthers());
-        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-        targetSelector.addGoal(3, new DefendGardenerGoal(this));
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
                 .setInvalidatePredicate(entity -> !hasPlantPose(PlantPose.HIDING))));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
@@ -123,9 +117,10 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
         actionAnim5.animateWhen(!shadow, tickCount);
 
         boolean hasShadow = isShadowVisible() || hasPlantPose(PlantPose.SPAWN) || hasPlantPose(PlantPose.HIDING);
-        float i1 = onGround() && hasShadow ? 1 : -1;
+        float i1 = onGround() && hasShadow && fallAnim <= 0 ? 1 : -1;
+
         shadowFallO = shadowFall;
-        shadowFall = Mth.clamp(shadowFall + (i1 / 10), 0, 1);
+        shadowFall = Mth.clamp(shadowFall + (i1 / 20), 0, 1);
     }
 
     @Override

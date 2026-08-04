@@ -17,6 +17,7 @@ import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.PlantProperties;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
+import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
@@ -114,7 +115,19 @@ public class SunShroom extends AbstractSunProducer {
             refreshDimensions();
             playSound(FWSounds.GROWTH.get());
         }
+        if (getGrowthStage() == -1 && canPerformActions()) {
+            if (getAge() <= 0) setAge(getAge() + (getAge() < 0 ? 1 : -1));
+        }
         super.ageTick();
+    }
+
+    @Override
+    public void growUp() {
+        if (getAge() <= 0 && getGrowthStage() == 3) {
+            setGrowthStage(-1);
+            setAge(-2400);
+            setPlantBaby(false);
+        }
     }
 
     @Override
@@ -124,6 +137,11 @@ public class SunShroom extends AbstractSunProducer {
             setGrowthStage(-1);
             setAge(-2400);
         }
+    }
+
+    @Override
+    public int getAgeLimit(int offset) {
+        return super.getAgeLimit(offset);
     }
 
     //    @Override public boolean playIdleAnim() { return (getGrowthTick() <= 0 || getGrowthTick() >= 35) && super.playIdleAnim(); }
@@ -139,9 +157,9 @@ public class SunShroom extends AbstractSunProducer {
         actionAnim3.animateWhen(isGrown, tickCount);
     }
 
-    @Override
-    public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
-        super.saveToPacketTag(stack, tag, isTamed, isBaby);
+//    @Override
+//    public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
+//        super.saveToPacketTag(stack, tag, isTamed, isBaby);
 //        CompoundTag tag = stack.getOrCreateTag();
 //        if (!isGrown()) {
 //            tag.putInt("GrowthTick", getAge());
@@ -149,17 +167,17 @@ public class SunShroom extends AbstractSunProducer {
 //            tag.putInt("GrowthTick", 36);
 //            tag.putBoolean("Grown", isGrown());
 //        }
-    }
+//    }
 
-    @Override
-    public void loadFromPacketTag(CompoundTag tag) {
-        super.loadFromPacketTag(tag);
+//    @Override
+//    public void loadFromPacketTag(CompoundTag tag) {
+//        super.loadFromPacketTag(tag);
 //        if (tag.contains("GrowthTick")) setAge(tag.getInt("GrowthTick"));
 //        if (tag.contains("Grown")) {
 //            setGrowth(tag.getBoolean("Grown"));
 //            attributeUtil(this, FWAttributes.SOLAR_BANK).modify(32);
 //        }
-    }
+//    }
 
     @Override
     public PlantProperties plantProperties() {

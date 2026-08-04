@@ -25,6 +25,7 @@ import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.capability.infiNutProtection.InfiNutProtection;
 import nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData;
 import nokunami.floral_warfare.common.capability.temperatureStatus.TemperatureStatus;
 import nokunami.floral_warfare.common.command.BuffStatusCommand;
@@ -166,6 +167,10 @@ public class ForgeEvents {
         public static void plantProjectileHurtEvent(LivingHurtEvent event) {
             LivingEntity target = event.getEntity();
             DamageSource source = event.getSource();
+            var infiNutProt = InfiNutProtection.instance(target);
+
+            if (infiNutProt.getProtectorUUID() != null)
+                infiNutProt.divertDamageToProtector(event);
 
             if (source.getDirectEntity() instanceof AbstractPlantProjectile plantProjectile) {
                 plantProjectile.doPostHurtEffects(target);

@@ -25,13 +25,13 @@ public class MoonFlower extends AbstractSunProducer implements IConcealMint {
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-//        tag.putBoolean("ConcealMintPowered", this.isEmpowered());
+//        tag.putBoolean("InfiNutProtection", this.isEmpowered());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-//        this.setEmpowered(tag.contains("ConcealMintPowered"));
+//        this.setEmpowered(tag.contains("InfiNutProtection"));
     }
 
     @Override

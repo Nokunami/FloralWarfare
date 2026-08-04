@@ -39,10 +39,6 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-        targetSelector.addGoal(3, new DefendGardenerGoal(this));
-        targetSelector.addGoal(4, new HurtByTargetGoal(this).setAlertOthers());
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
                 .setPriority(TargetPriority.CLOSEST_ANY)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));

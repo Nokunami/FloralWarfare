@@ -14,8 +14,8 @@ public class ConcealMintPowered {
 
     public void loadFrom(ConcealMintPowered source) { empowered = source.empowered; }
 
-    public void save(CompoundTag tag) { tag.putBoolean("ConcealMintPowered", isEmpowered()); }
-    public void load(CompoundTag tag) { setEmpowered(tag.getBoolean("ConcealMintPowered")); }
+    public void save(CompoundTag tag) { tag.putBoolean("InfiNutProtection", isEmpowered()); }
+    public void load(CompoundTag tag) { setEmpowered(tag.getBoolean("InfiNutProtection")); }
 
     @Nullable
     public static ConcealMintPowered instance(Entity entity) {

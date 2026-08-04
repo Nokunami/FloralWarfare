@@ -50,6 +50,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -296,6 +297,15 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     @Override public int getPortalTime() { return portalTime; }
     @Override public void setPortalTime(int time) { portalTime = time; }
 
+    @Override public BlockPos getPortalEntrancePos() { return portalEntrancePos; }
+    @Override public void setPortalEntrancePos(BlockPos pos) { portalEntrancePos = pos; }
+
+    @Override public PortalInfo findDimEntryPoint(ServerLevel serverLevel) { return findDimensionEntryPoint(serverLevel); }
+    @Override public void removeAfterChangingDims() {
+        if (this instanceof IMultiHeadedEntity multi) multi.removeAfterChangingDimHeads();
+        removeAfterChangingDimensions();
+    }
+
     public boolean isOrderedToSit() { return entityData.get(SITTING); }
     public void setOrderedToSit(boolean shouldSit) { entityData.set(SITTING, shouldSit); }
 
@@ -344,8 +354,10 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     public PlantPose getPlantPose() { return entityData.get(PLANT_POSE); }
     public void setPlantPose(PlantPose pose) { entityData.set(PLANT_POSE, pose); }
     public void setPlantPose(PlantPose pose, int animDelay) {
-        setAnimDelay(animDelay);
-        setPlantPose(pose);
+        if (plantProperties().canSwitchPose(this, pose)) {
+            setAnimDelay(animDelay);
+            setPlantPose(pose);
+        }
     }
     public void setPlantPose(String pose) { setPlantPose(PlantPose.getAsString(pose)); }
     public boolean hasPlantPose(PlantPose pose) { return getPlantPose().equals(pose); }
@@ -645,25 +657,27 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     public void ageTick() {
         if (getAge() > getAgeLimit(0) || getGrowthStage() == 3) {
             if (!isAgeLocked()) {
-                if (!hasPlantPose(PlantPose.SPAWN) && isPlantAlive() && !isPlantSleeping()) {
+                if (canPerformActions()) {
                     if (getAge() != 0) setAge(getAge() + (getAge() < 0 ? 1 : -1));
                 }
-                if (getAge() <= 0 && getGrowthStage() == 3) {
-                    setGrowthStage(0);
-                    setPlantBaby(false);
-                }
+                growUp();
             }
         }
-        growUp();
+        growthParticle();
     }
 
-    protected void growUp() {
+    public void growUp() {
+        if (getAge() <= 0 && getGrowthStage() == 3) {
+            setGrowthStage(0);
+            setPlantBaby(false);
+        }
+    }
+
+    protected void growthParticle() {
         if (getAge() == getAgeLimit(0) && (getGrowthStage() == 0 || getGrowthStage() == 1 || getGrowthStage() == 2)) {
             if (tickCount % 30 == 0) {
                 double d0 = random.nextGaussian() * 0.02, d1 = random.nextGaussian() * 0.02, d2 = random.nextGaussian() * 0.02;
-//                level().addParticle(getGrowthNotificationParticle(), getRandomX(0.25), getRandomY(), getRandomZ(0.25), d0, d1, d2);
-                particleUtil(level(), getGrowthNotificationParticle(), new Vec3(getRandomX(0.25), getRandomY(), getRandomZ(0.25)))
-                        .sendParticle(d0, d1, d2);
+                particleUtil(level(), getGrowthNotificationParticle(), new Vec3(getRandomX(0.25), getRandomY(), getRandomZ(0.25))).sendParticle(d0, d1, d2);
             }
         }
     }
@@ -707,7 +721,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
 
     public void tickPoseStates() {
         if (getAnimDelay() > 0) setAnimDelay(getAnimDelay() - 1);
-        PlantPose defaultPose = isPlantSleeping() ? PlantPose.SLEEP : isOrderedToSit() ? PlantPose.SIT : PlantPose.STAND;
+//        PlantPose defaultPose = isPlantSleeping() ? PlantPose.SLEEP : isOrderedToSit() ? PlantPose.SIT : PlantPose.STAND;
+        PlantPose defaultPose = plantProperties().getDefaultPose(this);
 
         if (hasPlantPose(PlantPose.SPAWN)) {
             if (tickCount <= 1) broadcastPlantingParticles();
@@ -1215,7 +1230,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     public float fall(float partialTick) { return Mth.lerp(partialTick, fallAnimO, fallAnim); }
     public float getIdleTick(float partialTick) { return Mth.lerp(partialTick, idleTickO, idleTick); }
 
-    public void playAttackSound() { playSound(FWSounds.THROW.get()); }
+    public void playAttackSound() { playSound(FWSounds.THROW.get(), 1, (float) getActionSpeed()); }
 
     public AnimationState actionAnim(int i) {
         return switch (i) {
@@ -1268,6 +1283,12 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         super.recreateFromPacket(packet);
         if (packet.getData() == 1) spawnAnim.start(tickCount);
         else if (packet.getData() == 2) transformed.start(tickCount);
+    }
+
+    @Override
+    public boolean hasCustomOutlineRendering(Player player) {
+//        return super.hasCustomOutlineRendering(player);
+        return !isPlantAlive() && (isOwnedBy(player) || isGrownBy(player));
     }
 
     @Override

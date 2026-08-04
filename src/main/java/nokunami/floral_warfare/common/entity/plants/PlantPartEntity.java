@@ -67,12 +67,6 @@ public class PlantPartEntity extends BasePlant {
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-        targetSelector.addGoal(3, new DefendGardenerGoal(this));
-        targetSelector.addGoal(4, (new HurtByTargetGoal(this, AbstractPlant.class) {
-            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
-        }).setAlertOthers(AbstractPlant.class));
         targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
@@ -186,7 +180,6 @@ public class PlantPartEntity extends BasePlant {
     @Override public boolean canChangeDimensions() { return false; }
     @Override protected void handleNetherPortal() {
         if (getParent() != null && getParent() instanceof IGardenGrown grown) {
-            var parent = getParent();
             if (level() instanceof ServerLevel level) {
                 int i = getPortalWaitTime();
                 if (grown.isInPortal() || isInPortal()) {
@@ -239,8 +232,8 @@ public class PlantPartEntity extends BasePlant {
         return parent instanceof IFWAction i ? i.getFollowRange() : super.getFollowRange();
     }
 
-    public void removeAfterChangingDimensionsPublic() { super.removeAfterChangingDimensions(); }
-    public BlockPos getPortalEntrancePosPublic() { return portalEntrancePos; }
+//    public void removeAfterChangingDimensionsPublic() { super.removeAfterChangingDimensions(); }
+//    public BlockPos getPortalEntrancePosPublic() { return portalEntrancePos; }
 
     @Override public void tickPoseStates() { }
     @Override public void biomeTick(Holder<Biome> biome) { }

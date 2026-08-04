@@ -1,16 +1,23 @@
 package nokunami.floral_warfare.api.common;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.players.OldUsersConverter;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.level.portal.PortalInfo;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
 import java.util.UUID;
 
 public interface IGardenGrown extends OwnableEntity {
+
+    private Mob self() { return (Mob) this; }
 
     void setOwnerUUID(UUID uuid);
 
@@ -35,6 +42,19 @@ public interface IGardenGrown extends OwnableEntity {
 
     int getPortalTime();
     void setPortalTime(int time);
+
+    BlockPos getPortalEntrancePos();
+    void setPortalEntrancePos(BlockPos pos);
+
+    /**
+     * public method of {@link Entity#findDimensionEntryPoint(ServerLevel)}
+     */
+    PortalInfo findDimEntryPoint(ServerLevel serverLevel);
+
+    /**
+     * public method of {@link Entity#removeAfterChangingDimensions()}
+     */
+    void removeAfterChangingDims();
 
     default void addGardenGrownData(CompoundTag tag) {
         if (getOwnerUUID() != null) tag.putUUID("Owner", getOwnerUUID());

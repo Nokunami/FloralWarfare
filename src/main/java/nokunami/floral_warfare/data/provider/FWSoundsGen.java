@@ -40,7 +40,7 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
         add(FWSounds.COLLECT_SUN_OLD, definition().subtitle(getSub(FWSounds.COLLECT_SUN_OLD)).with(plant("collect_sun")));
         add(FWSounds.COLLECT_SUN, definition().subtitle(getSub(FWSounds.COLLECT_SUN)).with(generic("sun_collect")));
         add(FWSounds.THROW, definition().subtitle(getSub(FWSounds.THROW)).with(plant("throw1"), plant("throw2")));
-        add(FWSounds.PRODUCE_SUN, definition().subtitle(getSub(FWSounds.PRODUCE_SUN)).with(plant("throw1")));
+        add(FWSounds.PRODUCE_SUN, definition().subtitle(getSub(FWSounds.PRODUCE_SUN))/*.with(plant("throw1")*/.with(plant("produce_sun")));
         add(FWSounds.LIMBS_POP, definition().subtitle(getSub(FWSounds.LIMBS_POP)).with(zombie("limb_pop")));
 
         add(FWSounds.RAID_SIREN, definition().subtitle(getSub(FWSounds.RAID_SIREN)).with(event("garden_raid/siren")));
