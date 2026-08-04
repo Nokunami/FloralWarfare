@@ -1,5 +1,7 @@
 {
+  "schema": "1",
   "id": "floral_warfare",
+  "modid": "floral_warfare",
   "platforms": {
     "curseforge": "floral-warfare",
     "modrinth": "floral-warfare"
