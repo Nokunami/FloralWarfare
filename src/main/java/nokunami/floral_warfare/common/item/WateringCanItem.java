@@ -21,6 +21,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
 import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.util.MobUtil;
@@ -34,7 +36,7 @@ import java.util.function.Consumer;
 
 import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 
-public class WateringCanItem extends Item {
+public class WateringCanItem extends Item implements IFluidHandlerItem {
     public final int waterLimit;
     static String WATER_LEVEL = "WaterLevel";
     static String LINGERING = "Lingering";
@@ -191,6 +193,46 @@ public class WateringCanItem extends Item {
         if (getWaterLevel(stack) > 0) {
             tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.wateringCanLevel, "Water Level: %s / %s", getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
         }
+    }
+
+    @Override
+    public @NotNull ItemStack getContainer() {
+        return null;
+    }
+
+    @Override
+    public int getTanks() {
+        return 0;
+    }
+
+    @Override
+    public @NotNull FluidStack getFluidInTank(int tank) {
+        return null;
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+        return 0;
+    }
+
+    @Override
+    public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
+        return false;
+    }
+
+    @Override
+    public int fill(FluidStack resource, FluidAction action) {
+        return 0;
+    }
+
+    @Override
+    public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+        return null;
+    }
+
+    @Override
+    public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
+        return null;
     }
 }
 

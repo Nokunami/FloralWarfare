@@ -5,40 +5,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.stats.Stats;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiRecord;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
-import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.gardenOps.GardenRaid;
-import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
-import nokunami.floral_warfare.common.gardenOps.GardenRaidStatus;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
-import nokunami.floral_warfare.common.item.BrainFlagItem;
-import nokunami.floral_warfare.common.registries.FWCriteriaTriggers;
-import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWGameRules;
-import nokunami.floral_warfare.common.registries.FWGardenRaiders;
-import nokunami.floral_warfare.common.tag.FWPoiTags;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.common.gardenOps.GardenRaid.VALID_RAID_RADIUS_SQR;
-import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
 
 public class FWRaidData extends SavedData {
     private static final String RAID_TAG_NAME = "FWRaids";

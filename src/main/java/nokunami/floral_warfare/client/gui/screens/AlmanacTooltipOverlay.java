@@ -32,8 +32,6 @@ import org.joml.Vector2ic;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class AlmanacTooltipOverlay implements IGuiOverlay {
     private final ResourceLocation ALMANAC_BACKGROUND = FloralWarfare.fwId("textures/gui/almanac_info_overlay.png");
     public static List<AlmanacText> almanacTextList = Lists.newArrayList();

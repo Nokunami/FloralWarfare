@@ -14,7 +14,6 @@ import nokunami.floral_warfare.client.animations.entity.BabyPotatoMineAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.PotatoMineModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyPotatoMineModel<T extends PotatoMine> extends PotatoMineModel<T> {
 

@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.AbstractRaiderInstance;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
 import nokunami.floral_warfare.common.item.BrainFlagItem;

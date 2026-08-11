@@ -5,8 +5,6 @@ import nokunami.floral_warfare.FloralWarfare;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class TextureSwapUtil {
 
     public ResourceLocation plant(String loc, int value, boolean blink) {

@@ -3,15 +3,15 @@ package nokunami.floral_warfare.common.entity.plants.basic.bombard;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.client.ParticleEffects;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class CherryBomb extends AbstractExplodingPlant {
 
@@ -20,7 +20,6 @@ public class CherryBomb extends AbstractExplodingPlant {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-//        goalSelector.addGoal(0, new ExplodingAttackGoal<>(this, 20, 5));
         goalSelector.addGoal(0, new ExplodeActionGoal<>(this, info(5, getFollowRange())));
     }
 
@@ -32,10 +31,9 @@ public class CherryBomb extends AbstractExplodingPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-//                .packet(PlantSunCost.cherryBomb, PacketCooldown.cherryBomb)
-                .setWithConfig(plantPropertiesConfig().cherryBomb)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().cherryBomb)
                 ;
     }
 

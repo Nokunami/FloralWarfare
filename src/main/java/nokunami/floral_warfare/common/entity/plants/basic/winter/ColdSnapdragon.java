@@ -13,18 +13,19 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
-import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
+import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.getTargetsInCone;
 import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ColdSnapdragon extends Snapdragon implements IUpgradePlant {
 
@@ -43,14 +44,14 @@ public class ColdSnapdragon extends Snapdragon implements IUpgradePlant {
 
     @Override
     public void performAction(double damage) {
-        for(Entity hitTarget : getTargets()) {
+        for(Entity hitTarget : getTargetsInCone(this, 8, 180))
             if (hitTarget instanceof LivingEntity living) {
                 MobUtil.customHurt(living, FWDamageTypes.WINTER, this, (float) damage);
                 living.setTicksFrozen(Math.max(living.getTicksFrozen() + 140, 0));
-                effectUtil(living, FWEffects.CHILLED_EFFECT).add(200, 1, false, false);
+//                effectUtil(living, FWEffects.CHILLED_EFFECT).add(200, 1, false, false);
+                buffUtil(living, FWBuffStatuses.CHILLED).add(200, 1, false, false);
                 FWSporeCompat.basicFreeze(living.blockPosition(), level(), 0.075F, 1.25);
             }
-        }
     }
 
     @Override
@@ -60,9 +61,9 @@ public class ColdSnapdragon extends Snapdragon implements IUpgradePlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().coldSnapdragon)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().coldSnapdragon)
                 ;
     }
 

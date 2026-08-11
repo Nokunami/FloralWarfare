@@ -3,7 +3,6 @@ package nokunami.floral_warfare;
 import net.minecraft.resources.ResourceLocation;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWIds {
 

@@ -84,8 +84,8 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
     @Override public void setDegradationStage(int degradationStage) { entityData.set(DEGRADATION_STAGE, degradationStage); }
 
 //    @Override
-//    public PlantProperties plantProperties() {
-//        return new PlantProperties().canMove(false);
+//    public PlantInfo plantProperties() {
+//        return new PlantInfo().canMove(false);
 //    }
 
     @Override

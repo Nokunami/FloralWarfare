@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.plants.evolvedPlants;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 
 public class WarfareSunflower extends EvolvedPlant {
 
@@ -11,7 +11,7 @@ public class WarfareSunflower extends EvolvedPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties();
+    public PlantInfo plantProperties() {
+        return new PlantInfo();
     }
 }

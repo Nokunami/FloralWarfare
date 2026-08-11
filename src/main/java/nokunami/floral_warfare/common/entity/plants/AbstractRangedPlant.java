@@ -3,6 +3,7 @@ package nokunami.floral_warfare.common.entity.plants;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
@@ -32,10 +33,7 @@ public abstract class AbstractRangedPlant extends BasePlant {
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .onGoalTick(mob -> {
-                    if (getTarget() != null)
-                        getLookControl().setLookAt(getTarget());
-                })
+                .onGoalTick(LookAction::target)
                 .actionPredicate(DefaultActionPredicates.attackingPlant)
                 ;
     }

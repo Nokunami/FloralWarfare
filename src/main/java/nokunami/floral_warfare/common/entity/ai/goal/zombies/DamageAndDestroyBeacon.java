@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 import java.util.EnumSet;
 
@@ -37,7 +37,7 @@ public class DamageAndDestroyBeacon<T extends AbstractBrainMuncher> extends Goal
                     if (zombie.getActTick() <= 0) {
                         zombie.broadcastAnimEvent(1, false);
                         zombie.setActTick(zombie.getDefaultActTick());
-                        zen.hurtBeacon((float) zombie.getAttackDamage());
+                        zen.hurtBlock(zombie.damageSources().mobAttack(zombie), (float) zombie.getAttackDamage());
                     }
                 }
             }

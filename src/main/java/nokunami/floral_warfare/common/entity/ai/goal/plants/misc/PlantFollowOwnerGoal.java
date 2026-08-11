@@ -93,30 +93,34 @@ public class PlantFollowOwnerGoal extends Goal {
             timeToRecalcPath = adjustedTickDelay(5);
             if (plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE)) {
                 teleportToOwner();
-            } else {
-//                if (plant.plantProperties().isAbleToSprint() && plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2))
-//                    plant.setSprinting(true);
-                if (plant.plantProperties().isAbleToSprint()) {
-                    boolean dist = plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2);
-                    plant.setSprinting(dist || owner.isSprinting());
-//                    sprintJumping(plant, true);
-//                    if (!owner.onGround() && dist) plant.getJumpControl().jump();
-                } else {
-                    sprintJumping(plant, false);
-                }
-                if (owner.getVehicle() != null) {
-                    navigation.moveTo(owner.getVehicle(), speedModifier);
-                    if (plant.distanceToSqr(owner.getVehicle()) < Mth.square(4)) plant.startRiding(owner.getVehicle());
-                } else {
-                    plant.stopRiding();
-                    navigation.moveTo(owner, speedModifier);
-                }
-                navigation.moveTo(owner, speedModifier);
-            }
+            }/* else {
+            }*/
+            moveToOwner();
         }
     }
 
-    private void teleportToOwner() {
+    protected void moveToOwner() {
+//        if (plant.plantProperties().isAbleToSprint() && plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2))
+//            plant.setSprinting(true);
+        if (plant.plantProperties().isAbleToSprint()) {
+            boolean dist = plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2);
+            plant.setSprinting(dist || owner.isSprinting());
+//            sprintJumping(plant, true);
+//            if (!owner.onGround() && dist) plant.getJumpControl().jump();
+        } else {
+            sprintJumping(plant, false);
+        }
+        if (owner.getVehicle() != null) {
+            navigation.moveTo(owner.getVehicle(), speedModifier);
+            if (plant.distanceToSqr(owner.getVehicle()) < Mth.square(4)) plant.startRiding(owner.getVehicle());
+        } else {
+            plant.stopRiding();
+            navigation.moveTo(owner, speedModifier);
+        }
+        navigation.moveTo(owner, speedModifier);
+    }
+
+    protected void teleportToOwner() {
         BlockPos blockpos = owner.blockPosition();
 
         for(int i = 0; i < 10; ++i) {

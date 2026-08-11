@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 import java.util.EnumSet;
 import java.util.List;

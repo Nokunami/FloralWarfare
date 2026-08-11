@@ -6,6 +6,7 @@ import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
+import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class AccumulateSolarBankGoal<T extends AbstractPlant & ISolarPower> extends Goal {
@@ -22,7 +23,7 @@ public class AccumulateSolarBankGoal<T extends AbstractPlant & ISolarPower> exte
             if (plant.getBank().getAccumulateTick() == 0) {
                 plant.getBank().addSolarBank(1);
 //                plant.broadcastSyncedActionsEvent(10);
-                plant.broadcastSyncedAction(abstractPlant -> particleUtil(abstractPlant.level(), FWParticles.ACCUMULATE_SUN.get(), abstractPlant.position()).addParticle());
+                particleUtil(level, FWParticles.ACCUMULATE_SUN.get(), positionWithEyeOffset(plant)).sendParticle();
             }
             plant.getBank().tickAccumulation(adjustedTickDelay(1));
         }

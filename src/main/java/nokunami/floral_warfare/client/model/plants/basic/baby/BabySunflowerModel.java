@@ -19,11 +19,7 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
 import nokunami.floral_warfare.client.model.plants.basic.SunflowerModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
-
-import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
-import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
 
 public class BabySunflowerModel<T extends Sunflower> extends SunflowerModel<T> {
 

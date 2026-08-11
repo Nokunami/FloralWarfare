@@ -2,7 +2,6 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.attack;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import nokunami.floral_warfare.api.common.plantTypes.IRangedAttacker;
 import nokunami.floral_warfare.common.entity.ai.goal.AbstractActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
@@ -59,7 +58,12 @@ public class RangeAttackActionGoal<T extends AbstractPlant> extends AbstractActi
 //        }
 //    }
 
-    @Override public boolean shouldTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
+//    @Override public boolean shouldTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
+//    @Override public boolean shouldTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
+//    @Override public boolean shouldTickAction() { return super.shouldTickAction(); }
+
+    @Override public boolean defaultTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
+
 //    @Override public boolean timeToResetCycle() { return super.timeToResetCycle() && entity.getAmmoAmount() <= 0; }
 //    @Override public boolean timeToResetCycle() { return plant.getAmmoAmount() <= 0 ? super.timeToResetCycle() : ; }
 

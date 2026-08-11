@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -29,7 +30,7 @@ import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.block.PotInteraction;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
@@ -39,7 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 
 public class MobUtil {
 
@@ -138,6 +139,18 @@ public class MobUtil {
                 || mob.getTarget() instanceof AbstractPlant
                 || mob.getTarget() instanceof Player
                 || mob.getTarget() == attacker;
+    }
+
+    /**
+     * @param entity to be checked.
+     * @return true if entity is not null and is alive.
+     */
+    public static boolean isEntityValid(Entity entity) {
+        return entity != null && entity.isAlive();
+    }
+
+    public static boolean isLevelPeaceful(Level level) {
+        return level != null && level.getDifficulty() == Difficulty.PEACEFUL;
     }
 
     public static boolean validHealTarget(Entity target) {
@@ -306,9 +319,9 @@ public class MobUtil {
     }
 
     public static void loadPacketData(Entity entity, CompoundTag tag) {
-        if (entity instanceof AbstractPlant plant && tag.contains("ModifiedPacket")) {
-            plant.loadFromPacketTag(tag);
-        }
+//        if (entity instanceof AbstractPlant plant && tag.contains("ModifiedPacket")) {
+//            plant.loadFromPacketTag(tag);
+//        }
     }
 
     public static void setPotBeforePlanting(Entity entity, BlockPos pos) {
@@ -375,45 +388,6 @@ public class MobUtil {
 
     public static void tamedStat(AbstractPlant plant, Attribute attribute, double tamedValue) {
         if (plant.isTamed()) attributeUtil(plant, attribute).modify(tamedValue);
-    }
-
-    public static class AttributeUtil {
-        Entity entity;
-        Attribute attribute;
-
-        public static AttributeUtil attributeUtil(Entity entity, Supplier<Attribute> attribute) {
-            return new AttributeUtil(entity, attribute.get());
-        }
-        public static AttributeUtil attributeUtil(Entity entity, Attribute attribute) {
-            return new AttributeUtil(entity, attribute);
-        }
-
-        public AttributeUtil(Entity entity, Attribute attribute) {
-            this.entity = entity;
-            this.attribute = attribute;
-        }
-
-        LivingEntity getEntity() { return (LivingEntity) entity; }
-
-        public int intDefaultValue() { return (int) doubleValueWithFallback(attribute.getDefaultValue()); }
-        public int intValueWithFallback(int fallback) { return (int) doubleValueWithFallback(fallback); }
-        public int intValue() { return (int) doubleValue(); }
-        public int intBaseValue() { return (int) doubleBaseValue(); }
-
-        public double doubleDefaultValue() { return doubleValueWithFallback(attribute.getDefaultValue()); }
-        public double doubleValueWithFallback(double fallback) {
-            var attr = getEntity().getAttribute(attribute);
-            if (attr != null) return attr.getValue();
-            return fallback;
-        }
-
-        public double doubleValue() { return getEntity().getAttributeValue(attribute); }
-        public double doubleBaseValue() { return getEntity().getAttributeBaseValue(attribute); }
-
-        public void modify(double value) {
-            var attr = getEntity().getAttribute(attribute);
-            if (attr != null) attr.setBaseValue(value);
-        }
     }
 
     public static boolean percentHP(LivingEntity plant, float percent) {

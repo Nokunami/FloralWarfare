@@ -12,7 +12,6 @@ import nokunami.floral_warfare.client.animations.entity.ColdSnapdragonAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.ColdSnapdragon;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import java.util.List;

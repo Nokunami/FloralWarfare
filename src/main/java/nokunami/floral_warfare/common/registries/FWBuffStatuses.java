@@ -21,6 +21,7 @@ public class FWBuffStatuses {
     public static final RegistryObject<BuffStatus> CHILLED = STATUS_EFFECT.register("chilled", ChilledBuffStatus::new);
     public static final RegistryObject<BuffStatus> FROZEN = STATUS_EFFECT.register("frozen", FrozenBuffStatus::new);
     public static final RegistryObject<BuffStatus> HYPNOTIZED = STATUS_EFFECT.register("hypnotized", HypnotizedBuffStatus::new);
+    public static final RegistryObject<BuffStatus> SPOOKED = STATUS_EFFECT.register("spooked", SpookedBuffStatus::new);
 
     public static void register(IEventBus eventBus) { STATUS_EFFECT.register(eventBus); }
 }

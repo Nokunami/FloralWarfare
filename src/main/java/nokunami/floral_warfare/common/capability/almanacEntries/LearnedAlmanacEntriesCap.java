@@ -17,8 +17,6 @@ import nokunami.floral_warfare.FloralWarfare;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class LearnedAlmanacEntriesCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("learned_almanac_entries");
     public static Capability<LearnedAlmanacEntries> CAP = CapabilityManager.get(new CapabilityToken<>() { });

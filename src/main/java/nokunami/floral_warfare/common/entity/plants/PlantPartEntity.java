@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.entity.plants;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.CommonComponents;
@@ -16,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -29,20 +27,19 @@ import nokunami.floral_warfare.api.common.IGardenGrown;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.control.PlantPartBodyRotation;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSleepGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
 
 /// Referenced from Dungeon Now Loading's FairkeeperBossPartEntity.java
 public class PlantPartEntity extends BasePlant {
@@ -67,7 +64,8 @@ public class PlantPartEntity extends BasePlant {
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -118,7 +116,7 @@ public class PlantPartEntity extends BasePlant {
     public int getHeadId() { return entityData.get(HEAD_ID); }
     public void setHeadId(int count) { entityData.set(HEAD_ID, count); }
 
-    @Override public PlantProperties plantProperties() { return new PlantProperties()
+    @Override public PlantInfo plantProperties() { return new PlantInfo()
             .canMove(false); }
 
     @Override

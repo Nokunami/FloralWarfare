@@ -6,10 +6,7 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.block.ZenBeaconBlock;
 import nokunami.floral_warfare.common.inventory.menu.ZenBeaconMenu;
-
-import java.awt.*;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 

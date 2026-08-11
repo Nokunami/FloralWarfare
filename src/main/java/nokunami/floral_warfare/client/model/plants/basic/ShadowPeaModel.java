@@ -8,7 +8,6 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
-import nokunami.floral_warfare.api.MathFunc;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.ShadowPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
@@ -16,7 +15,8 @@ import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
 
-import static nokunami.floral_warfare.api.MathFunc.Easing.*;
+import static nokunami.floral_warfare.api.MathFunc.Easing.easeInExpo;
+import static nokunami.floral_warfare.api.MathFunc.Easing.easeInOutExpo;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel<T> {
@@ -80,12 +80,8 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 		float stemY = shadowVisibility && onGround ? easeInOutExpo.apply(fall) : easeInExpo.apply(fall);
 		float shadowScale = (shadowVisibility && onGround ? easeInOutExpo.apply(fall) : easeInExpo.apply(fall)) - 1;
 		float leafScale = shadowVisibility && onGround ? easeInOutExpo.apply(fall) : easeInExpo.apply(fall);
-//		float leafScale = 0;
 		float leafRot = (float) (easeInOutExpo.apply(fall) * Math.toRadians(-15));
-//        float fallX = (float) (fall * Math.toRadians(30));
 
-//		if (entity.isShadowVisible()) {
-//		}
 		stemBase.y += stemY / 2;
 		shadow.xScale += shadowScale;
 		shadow.zScale += shadowScale;

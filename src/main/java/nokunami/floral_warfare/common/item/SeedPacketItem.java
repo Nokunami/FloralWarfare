@@ -44,7 +44,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
 
 public class SeedPacketItem extends Item {
@@ -55,11 +55,10 @@ public class SeedPacketItem extends Item {
 
     public SeedPacketItem(Supplier<? extends EntityType<? extends AbstractPlant>> plantType, Properties properties) {
         super(properties);
-        this.defaultType = plantType;
+        defaultType = plantType;
 
-        if (plantType != null) {
+        if (plantType != null)
             SEED_PACKET.add(this);
-        }
     }
 
     public static SeedPacketItem fromEntityType(@Nullable EntityType<?> type) {
@@ -245,7 +244,7 @@ public class SeedPacketItem extends Item {
 
     public void addCooldown(Player player, Item item, int cooldown) {
         if (!(playerInstaBuild(player) || FWGameRules.disableSeedPacketCooldown(player.level())))
-            player.getCooldowns().addCooldown(item, (int) (cooldown * attributeUtil(player, FWAttributes.PACKET_COOLDOWN).doubleDefaultValue()));
+            player.getCooldowns().addCooldown(item, (int) (cooldown * attributeUtil(player, FWAttributes.PACKET_COOLDOWN).value()));
     }
 
     public InteractionResult plantingFailed(Player player, int type) {
@@ -266,6 +265,10 @@ public class SeedPacketItem extends Item {
             mob.setYRot(y);
             mob.setYHeadRot(y);
             mob.setYBodyRot(y);
+            var tag = stack.getOrCreateTag();
+            if (mob instanceof AbstractPlant plant && tag.contains("ModifiedPacket")) {
+                plant.loadFromPacketTag(tag);
+            }
         });
     }
 }

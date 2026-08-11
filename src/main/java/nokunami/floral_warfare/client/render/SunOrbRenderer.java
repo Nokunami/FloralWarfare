@@ -15,8 +15,6 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class SunOrbRenderer<T extends AbstractSunOrb> extends EntityRenderer<T> {
     private final SunOrbModel<?> model;
 

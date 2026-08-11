@@ -6,7 +6,7 @@ package nokunami.floral_warfare.client.model.zombies;// Made with Blockbench 5.0
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrowncoat;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrowncoat;
 
 public class BrowncoatZombieModel<T extends AbstractBrowncoat> extends AbstractBaseZombieModel<T> {
 	protected final ModelPart tie;

@@ -11,7 +11,6 @@ import nokunami.floral_warfare.client.animations.entity.CactusAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cactus;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 public class CactusModel<T extends Cactus> extends FWHierarchicalModel<T> {

@@ -4,7 +4,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -12,23 +11,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Sunflower extends AbstractSunProducer {
 
     public Sunflower(EntityType<? extends AbstractSunProducer> type, Level level) { super(type, level); }
 
-    @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        if (isBaby()) return EntityDimensions.scalable(0.6F, 0.8F);
-        return super.getDimensions(pose);
-    }
+//    @Override
+//    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        if (isBaby()) return EntityDimensions.scalable(0.6F, 0.8F);
+//        return super.getDimensions(pose);
+//    }
 
     public static AttributeSupplier.Builder createAttributes() {
         return MobUtil.defaultPlantAttributes()
@@ -47,10 +46,11 @@ public class Sunflower extends AbstractSunProducer {
     }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
-                .setWithConfig(plantPropertiesConfig().sunflower)
+                .setWithConfig(plantInfoConfig().sunflower)
                 .defaultSleepDelay(40)
+                .babyBb(EntityDimensions.scalable(0.6F, 0.8F))
                 ;
     }
 

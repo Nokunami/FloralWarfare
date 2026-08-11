@@ -12,7 +12,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.PumpkinAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Pumpkin;
-import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.util.ModelPartUtils.deformCube;
 

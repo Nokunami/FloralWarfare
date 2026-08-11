@@ -56,10 +56,14 @@ public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extend
         super.preAction();
     }
 
-    @Override public boolean shouldTickAction() {
-        return (
-                (target != null && target.distanceTo(entity) < minRange) || isAnimStarted || isActionPerformed
-        ) && entity.getCooldown() <= 0;
+//    @Override public boolean shouldTickAction() {
+//        return (
+//                (target != null && target.distanceTo(entity) < minRange) || isAnimStarted || isActionPerformed
+//        ) && entity.getCooldown() <= 0;
+//    }
+    @Override
+    public boolean defaultTickAction() {
+        return ((target != null && target.distanceTo(entity) < minRange) || isAnimStarted || isActionPerformed) && entity.getCooldown() <= 0;
     }
     @Override public boolean timeToStartAnim() { return target != null && target.distanceTo(entity) < minRange && super.timeToStartAnim(); }
 

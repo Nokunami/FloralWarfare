@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -37,8 +37,8 @@ public class Jalapeno extends AbstractExplodingPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
                 .packet(PlantSunCost.jalapeno, PacketCooldown.jalapeno);
     }
 

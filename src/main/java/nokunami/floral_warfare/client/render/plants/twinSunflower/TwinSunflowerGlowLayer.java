@@ -13,8 +13,6 @@ import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.TwinSunflower;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class TwinSunflowerGlowLayer<T extends TwinSunflower> extends RenderLayer<T, TwinSunflowerModel<T>> {
     public static ResourceLocation GLOW = FloralWarfare.fwId("textures/entity/plants/twin_sunflower/twin_sunflower_glow.png");
 

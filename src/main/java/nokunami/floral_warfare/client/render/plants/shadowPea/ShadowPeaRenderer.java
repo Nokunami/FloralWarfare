@@ -3,7 +3,7 @@ package nokunami.floral_warfare.client.render.plants.shadowPea;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.ShadowPeaModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
@@ -26,7 +26,7 @@ public class ShadowPeaRenderer<T extends ShadowPea> extends AgeablePlantRenderer
 //    }
 
     @Override
-    public IAgeableModelProvider<T, ShadowPeaModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
+    public IFWModelProvider<T, ShadowPeaModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
         return null;
     }
 }

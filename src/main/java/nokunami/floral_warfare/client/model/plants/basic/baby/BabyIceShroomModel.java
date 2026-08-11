@@ -16,7 +16,6 @@ import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractShroomModel;
 import nokunami.floral_warfare.client.model.plants.basic.IceShroomModel;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyIceShroomModel<T extends IceShroom> extends IceShroomModel<T> {
 

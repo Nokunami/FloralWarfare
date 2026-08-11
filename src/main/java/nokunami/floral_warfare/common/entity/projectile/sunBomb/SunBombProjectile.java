@@ -6,8 +6,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
+
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class SunBombProjectile extends AbstractSunBombProjectile {
 
@@ -28,7 +29,8 @@ public class SunBombProjectile extends AbstractSunBombProjectile {
     public void handleEntityEvent(byte pId) {
         if (pId == 3) {
             for(int i = 0; i < 8; ++i) {
-                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(5, 5), 0.55, 1);
+//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(5, 5), 0.55, 1);
+                particleUtil(level(), ParticleTypes.FLAME, position()).spread(false, this, UniformInt.of(5, 5), 0.55, 1);
             }
         }
 

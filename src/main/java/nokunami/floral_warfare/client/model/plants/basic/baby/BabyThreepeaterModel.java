@@ -7,14 +7,12 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.BabyThreepeaterAnimation;
 import nokunami.floral_warfare.client.animations.entity.ThreepeaterAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.ThreepeaterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.Threepeater;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyThreepeaterModel<T extends Threepeater> extends ThreepeaterModel<T> {
 

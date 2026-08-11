@@ -2,13 +2,13 @@ package nokunami.floral_warfare.client.render.plants;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.FumeShroomModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyFumeShroomModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import org.jetbrains.annotations.NotNull;
 
@@ -27,8 +27,8 @@ public class FumeShroomRenderer<T extends FumeShroom> extends AgeablePlantRender
     }
 
     @Override
-    public IAgeableModelProvider<T, FumeShroomModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
+    public IFWModelProvider<T, FumeShroomModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
 //        return new BabyFumeShroomRenderer<>(rendererContext);
-        return new BabyPlantModelProvider<>(new BabyFumeShroomModel<>(context));
+        return new BabyModelProvider<>(new BabyFumeShroomModel<>(context));
     }
 }

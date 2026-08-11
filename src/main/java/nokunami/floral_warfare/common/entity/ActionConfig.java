@@ -2,14 +2,19 @@ package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import nokunami.floral_warfare.api.*;
+import nokunami.floral_warfare.api.ActionInterval;
+import nokunami.floral_warfare.api.ActionIntervalSupplier;
+import nokunami.floral_warfare.api.ActionRange;
+import nokunami.floral_warfare.api.ActionRangeSupplier;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
+import nokunami.floral_warfare.common.entity.ai.goal.AbstractActionGoal;
 
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 
 public class ActionConfig {
     private boolean actState = false;
@@ -18,7 +23,7 @@ public class ActionConfig {
     private ToIntFunction<Mob> repeatAmount = mob -> 1;
     private ActionIntervalSupplier<Mob> intervalSupplier = ifwAction -> new ActionInterval(40, 20, 20);
     private ActionRangeSupplier<Mob> rangeSupplier = mob -> {
-        double value = attributeUtil(mob, Attributes.FOLLOW_RANGE).doubleValue();
+        double value = attributeUtil(mob, Attributes.FOLLOW_RANGE).value();
         double min = value, max = value;
         if (mob instanceof IFWAction fw) {
             min = fw.getFollowRange();
@@ -27,9 +32,10 @@ public class ActionConfig {
         return new ActionRange(min, max);
     };
 
-    private Consumer<Mob> goalTick = mob -> {};
-    private Predicate<Mob> canUseGoal = plant -> true;
-    private Predicate<Mob> updatesEveryTick = mob -> mob instanceof IFWAction action && action.getActTick() <= action.getDefaultDelay();
+    private Consumer<Mob> goalTick;
+    private BiPredicate<Mob, AbstractActionGoal<?>> canUseGoal = (mob, goal) -> true;
+    private BiPredicate<Mob, AbstractActionGoal<?>> updatesEveryTick = (mob, goal) -> mob instanceof IFWAction action && action.getActTick() <= action.getDefaultDelay();
+    private BiPredicate<Mob, AbstractActionGoal<?>> decrementTickAct = (mob, goal) -> goal.defaultTickAction();
 
     public ActionConfig() { }
 
@@ -47,9 +53,10 @@ public class ActionConfig {
 
     public Consumer<Mob> goalTick() { return goalTick; }
     public void tickGoal(Mob entity) { goalTick.accept(entity); }
-    public Predicate<Mob> canUseGoal() { return canUseGoal; }
-    public boolean canUseGoal(Mob entity) { return canUseGoal.test(entity); }
-    public boolean shouldUpdateEveryTick(Mob mob) { return updatesEveryTick.test(mob); }
+    public BiPredicate<Mob, AbstractActionGoal<?>> canUseGoal() { return canUseGoal; }
+    public boolean canUseGoal(Mob entity, AbstractActionGoal<?> goal) { return canUseGoal.test(entity, goal); }
+    public boolean shouldUpdateEveryTick(Mob mob, AbstractActionGoal<?> goal) { return updatesEveryTick.test(mob, goal); }
+    public boolean decrementTickAct(Mob mob, AbstractActionGoal<?> goal) { return decrementTickAct.test(mob, goal); }
 
     /**
      * <p>Sets the Act Status whilest performing action, useful for animations and texture swaping.
@@ -88,9 +95,7 @@ public class ActionConfig {
     /**
      * @param actionRange Sets the range for action.
      */
-    public ActionConfig range(double actionRange) {
-        return range(mob -> new ActionRange(actionRange, actionRange));
-    }
+    public ActionConfig range(double actionRange) { return range(mob -> new ActionRange(actionRange, actionRange)); }
     /**
      * @param actionRange Sets the range for action, if target is within this range it will perform the action.
      * @param maxRange Sets the max distance, if target is greater than this, it'll forget.
@@ -108,15 +113,20 @@ public class ActionConfig {
     /**
      * @param predicate Defines a predicate to use action goal.
      */
-    public ActionConfig actionPredicate(Predicate<Mob> predicate) { canUseGoal = predicate; return this; }
+    public ActionConfig actionPredicate(BiPredicate<Mob, AbstractActionGoal<?>> predicate) { canUseGoal = predicate; return this; }
 
     /**
      * @param predicate Defines a predicate to check if goal should update on every tick.
      */
-    public ActionConfig shouldAlwaysTick(Predicate<Mob> predicate) { updatesEveryTick = predicate; return this; }
+    public ActionConfig shouldAlwaysTick(BiPredicate<Mob, AbstractActionGoal<?>> predicate) { updatesEveryTick = predicate; return this; }
 
     /**
      * @param predicate Defines a predicate to consumer to tick when goal is active.
      */
     public ActionConfig onGoalTick(Consumer<Mob> predicate) { goalTick = predicate; return this; }
+
+    /**
+     * @param biPredicate Defines a predicate to test whether it should decrement ticks.
+     */
+    public ActionConfig shouldDecrementTick(BiPredicate<Mob, AbstractActionGoal<?>> biPredicate) { decrementTickAct = biPredicate; return this; }
 }

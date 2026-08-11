@@ -239,6 +239,12 @@
     ],
     "subtitle": "subtitle.entity.floral_warfare.snow_pea"
   },
+  "entity.speed_up_age": {
+    "sounds": [
+      "floral_warfare:generic/sun_collect"
+    ],
+    "subtitle": "subtitles.floral_warfare.entity.speed_up_age"
+  },
   "entity.spudow": {
     "sounds": [
       "floral_warfare:entity/plants/spudow"

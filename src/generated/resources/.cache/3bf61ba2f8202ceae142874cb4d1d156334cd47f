@@ -1,4 +1,4 @@
-// 1.20.1	2026-07-31T22:07:44.9413276	Item Models: floral_warfare
+// 1.20.1	2026-08-07T21:24:55.5201514	Item Models: floral_warfare
 d9b4af2e1a37d58c16ee74cd7316b4c91177a16d assets/floral_warfare/models/item/almanac.json
 490e60bbfda89e3fb0b444697d745c27dffd4525 assets/floral_warfare/models/item/ampliflower_seed_packet.json
 aa635151acb8606d8e8c5364815fbba2608b117d assets/floral_warfare/models/item/blazing_pea_seed.json
@@ -60,6 +60,7 @@ d397e36bcf84b573c38986982b7dff34cc4f1daf assets/floral_warfare/models/item/golde
 5f2093f5a14423356913e2c5de103f1258712c60 assets/floral_warfare/models/item/golden_watering_can_in_hand.json
 549afd6bcedd31d5c4cf4d4a6f9400823618599c assets/floral_warfare/models/item/golden_watering_can_watering.json
 ca454e18781ffe319cc9acfccc7d7d5d15f5bdab assets/floral_warfare/models/item/golden_watering_can_watering_base.json
+96bc23fb32b30599ae384358d2bdb5ff5a4587d9 assets/floral_warfare/models/item/gold_coin.json
 da1c8d2da35af2ada540ada6e0dcd4733144026e assets/floral_warfare/models/item/ice_shroom_seed_packet.json
 a2a9a5fbd2c1c2f2829a0d64f583506b43b3ebd8 assets/floral_warfare/models/item/icy_sun_bomb.json
 34700b0f27369ef566bdea9eeb84c6ea560cc882 assets/floral_warfare/models/item/kernel_pult_seed_packet.json
@@ -89,6 +90,7 @@ e0f7b66a84e6588f01abbbce75b1803ffe5d46e2 assets/floral_warfare/models/item/red_s
 807e3dbb6ab9e794c8a41742e6b54ce8c3fb654b assets/floral_warfare/models/item/scatter_tail_seed_packet.json
 f2da6d7f96c829467d22c73ab6cee39593232b27 assets/floral_warfare/models/item/shadow_pea_seed_packet.json
 78b01ad2d4e2ed93df6776c8fe7cfa2d18dffda5 assets/floral_warfare/models/item/shroom_sprout.json
+ff0639afcae5c5e5fabb40ba013824ecdb4ad714 assets/floral_warfare/models/item/silver_coin.json
 e3f5bcba83b2e01372be38b2de658ef3e5e3982d assets/floral_warfare/models/item/snapdragon_seed_packet.json
 f5d4906f93525e26e786ca09e2c14ab4e433a377 assets/floral_warfare/models/item/snow_pea_seed_packet.json
 388661d45d0e35cbe097e3551e42021e719f2b81 assets/floral_warfare/models/item/solar_pea_seed_packet.json

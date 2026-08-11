@@ -3,8 +3,6 @@ package nokunami.floral_warfare.common.registries;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.gardenOps.raidGroup.AbstractRaiderInstance;
-import nokunami.floral_warfare.common.gardenOps.raidGroup.BrowncoatRaiderInstance;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.DefaultRaiderInstances;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
 

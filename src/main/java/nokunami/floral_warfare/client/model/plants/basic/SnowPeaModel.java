@@ -10,7 +10,6 @@ import nokunami.floral_warfare.client.animations.entity.SnowPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.SnowPea;
-import org.jetbrains.annotations.NotNull;
 
 public class SnowPeaModel<T extends SnowPea> extends AbstractPeashooterModel<T> {
 	private final ModelPart iceTop;

@@ -6,23 +6,21 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.core.Rotations;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.ThreepeaterAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
-import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.Threepeater;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import static net.minecraft.client.renderer.entity.LivingEntityRenderer.isEntityUpsideDown;
 import static nokunami.floral_warfare.client.model.FWModelUtils.setupPartHead;
 
 public class ThreepeaterModel<T extends Threepeater> extends AbstractBaseLeafModel<T> {

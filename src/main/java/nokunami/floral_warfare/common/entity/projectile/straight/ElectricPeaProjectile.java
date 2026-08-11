@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.entity.projectile.straight;
 
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -10,16 +9,12 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.client.IArcInfo;
-import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.client.particles.ElectricChainParticleOption;
 import nokunami.floral_warfare.client.render.entity.layers.ElectricArcLayer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
@@ -27,9 +22,6 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
-
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.misc.ChainInstance.chainLightning;
 
 public class ElectricPeaProjectile extends AbstractPlantProjectile implements IArcInfo {
@@ -88,11 +80,11 @@ public class ElectricPeaProjectile extends AbstractPlantProjectile implements IA
                         getX() + vec3.x / f, getY() + vec3.y / f, getZ() + vec3.z / f,
                         -vec3.x/f, -vec3.y/f, -vec3.z/f);
 
-        if (tickCount % 10 == 0) {
+        if (tickCount % 5 == 0) {
             chainLightning(this, level(), position())
-                    .setDamage(getFinalDamage() / 2)
+                    .setDamage(getFinalDamage())
                     .setRadius(6)
-                    .setChainLimit(2)
+                    .setChainLimit(6)
                     .setBranchLimit(6)
                     .setDamageSourceRaw(getDamageSource())
                     .spawn();

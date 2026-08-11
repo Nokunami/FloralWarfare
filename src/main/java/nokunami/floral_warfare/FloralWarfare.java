@@ -12,16 +12,19 @@ import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import nokunami.floral_warfare.common.block.PotInteraction;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
+import nokunami.floral_warfare.common.item.GravePacketItem;
 import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.registries.*;
+import nokunami.floral_warfare.config.FWConfig;
 import nokunami.floral_warfare.data.FWLootModifiers;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import static nokunami.floral_warfare.common.entity.Personality.PERSONALITIES;
 import static nokunami.floral_warfare.common.entity.Personality.PERSONALITY_MAP;
-import static nokunami.floral_warfare.common.item.GravePacketItem.GRAVE_PACKET;
-import static nokunami.floral_warfare.common.item.GravePacketItem.ZOMBIE_TYPE_MAP;
+import static nokunami.floral_warfare.common.item.GravePacketItem.ZOMBIE_MAP;
+import static nokunami.floral_warfare.common.item.LegacyGravePacketItem.GRAVE_PACKET;
+import static nokunami.floral_warfare.common.item.LegacyGravePacketItem.ZOMBIE_TYPE_MAP;
 import static nokunami.floral_warfare.common.item.SeedPacketItem.PLANT_TYPE_MAP;
 import static nokunami.floral_warfare.common.item.SeedPacketItem.SEED_PACKET;
 
@@ -79,6 +82,7 @@ public class FloralWarfare {
         FWCriteriaTriggers.register();
         SEED_PACKET.forEach(seedPacket -> PLANT_TYPE_MAP.put(seedPacket.defaultType.get(), seedPacket));
         GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_TYPE_MAP.put(gravePacket.defaultType.get(), gravePacket));
+        GravePacketItem.GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_MAP.put(gravePacket.defaultType, gravePacket));
         PERSONALITIES.forEach(personality -> PERSONALITY_MAP.put(personality.getId(), personality));
 
         FWGameRules.init();

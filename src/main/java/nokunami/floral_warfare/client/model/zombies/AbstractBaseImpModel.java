@@ -15,7 +15,7 @@ import nokunami.floral_warfare.api.client.ICustomHeadedModel;
 import nokunami.floral_warfare.client.animations.entity.AbstractBaseZombieAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
-import nokunami.floral_warfare.common.entity.zombies.AbstractImp;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractImp;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 

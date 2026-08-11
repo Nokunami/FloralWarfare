@@ -9,12 +9,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.common.entity.plants.PlantAttributeValues.reinforceMintTamedHealthAlt;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class TallNut extends AbstractWallPlant {
 
@@ -64,10 +64,10 @@ public class TallNut extends AbstractWallPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
 //                .packet(PlantSunCost.tallNut, PacketCooldown.tallNut)
-                .setWithConfig(plantPropertiesConfig().tallNut)
+                .setWithConfig(plantInfoConfig().tallNut)
                 ;
     }
 

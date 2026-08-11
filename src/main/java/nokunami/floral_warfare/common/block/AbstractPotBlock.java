@@ -12,6 +12,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,7 +38,7 @@ import java.util.Map;
 import java.util.Objects;
 
 @SuppressWarnings("deprecation")
-public abstract class AbstractPotBlock extends Block {
+public abstract class AbstractPotBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     protected VoxelShape EMPTY_POT = Shapes.join(Shapes.or(
@@ -85,7 +86,7 @@ public abstract class AbstractPotBlock extends Block {
     }
 
     @Override public @Nullable PushReaction getPistonPushReaction(BlockState state) {
-//        state.setValue(OCCUPIED, false);
+        state.setValue(OCCUPIED, false);
         return PushReaction.NORMAL;
     }
 

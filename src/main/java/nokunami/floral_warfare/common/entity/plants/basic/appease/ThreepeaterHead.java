@@ -1,12 +1,10 @@
 package nokunami.floral_warfare.common.entity.plants.basic.appease;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.LookControl;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -14,13 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.control.PlantBodyRotation;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
@@ -31,7 +23,7 @@ import static java.lang.Math.atan2;
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
 import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlantPart;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlantPart;
 
 public class ThreepeaterHead extends AbstractPeaHead {
 
@@ -51,7 +43,27 @@ public class ThreepeaterHead extends AbstractPeaHead {
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlantPart(this)
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlantPart(this)
+//                .setSelectorPredicate(e -> {
+//                    var parent = getParent();
+//                    boolean shouldTarget = true;
+//                    if (parent instanceof Mob mob && parent instanceof IMultiHeadedEntity heads) {
+//                        boolean isParentTarget = mob.getTarget() == e;
+//                        for (PlantPartEntity head : heads.getAllHeads()) {
+//                            if (head != this)
+//                                shouldTarget = head.getTarget() != e || !isParentTarget;
+//                        }
+//                    }
+////                    return (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
+//                    boolean reachable = !(parent instanceof LivingEntity livingParent) || canFaceTarget(e, livingParent);
+//                    return reachable && (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
+//                })
+//                .setInvalidatePredicate(defaultAttackPlantPart(this).getValidateTargetPredicate()
+////                        .and(e -> {
+////
+////                        })
+//                )));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlantPart(this)
                 .setSelectorPredicate(e -> {
                     var parent = getParent();
                     boolean shouldTarget = true;
@@ -62,15 +74,10 @@ public class ThreepeaterHead extends AbstractPeaHead {
                                 shouldTarget = head.getTarget() != e || !isParentTarget;
                         }
                     }
-//                    return (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
                     boolean reachable = !(parent instanceof LivingEntity livingParent) || canFaceTarget(e, livingParent);
                     return reachable && (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
                 })
-                .setInvalidatePredicate(defaultAttackPlantPart(this).getValidateTargetPredicate()
-//                        .and(e -> {
-//
-//                        })
-                )));
+                .setInvalidatePredicate(newdefaultAttackPlantPart(this).getValidateTargetPredicate())));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 

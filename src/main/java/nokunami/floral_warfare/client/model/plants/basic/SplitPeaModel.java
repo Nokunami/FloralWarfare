@@ -3,25 +3,19 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 // Paste this class into your mod and generate all required imports
 
 
-import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.SplitPeaAnimation;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
-import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.SplitPea;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
-import java.util.List;
-
-import static net.minecraft.client.renderer.entity.LivingEntityRenderer.isEntityUpsideDown;
 import static nokunami.floral_warfare.client.model.FWModelUtils.setupPartHead;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 

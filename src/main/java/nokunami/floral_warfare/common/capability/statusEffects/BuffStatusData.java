@@ -2,15 +2,12 @@ package nokunami.floral_warfare.common.capability.statusEffects;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.network.PacketDistributor;
 import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.network.client.BuffStatusSyncS2CPacket;
-import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.statusBuff.BuffStatus;
 import nokunami.floral_warfare.common.statusBuff.BuffStatusInstance;
 

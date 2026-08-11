@@ -16,18 +16,16 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
     private int defaultRepeats;
     private final ActionConfig config;
 
-//    public LivingEntity target;
-
     public AbstractActionGoal(T actionEntity) {
         entity = actionEntity;
         config = entity.actConfig();
     }
 
-    @Override public boolean canUse() { return config().canUseGoal(entity) || isActionPerformed; }
-    @Override public boolean requiresUpdateEveryTick() { return config().shouldUpdateEveryTick(entity); }
+    @Override public boolean canUse() { return config().canUseGoal(entity, this) || isActionPerformed; }
+    @Override public boolean requiresUpdateEveryTick() { return config().shouldUpdateEveryTick(entity, this); }
 
     @Override public void start() {
-        entity.setActionStateIf(ActionState.START);
+        entity.setActionStateIf(ActionState.STARTING);
         isAnimStarted = false;
         isActionPerformed = false;
         defaultRepeats = config().repeatAmount(entity);
@@ -50,7 +48,8 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
     public void tick() {
         double i = entity.getActTick();
         entity.setAct(config().actState());
-        config().tickGoal(entity);
+        if (config().goalTick() != null)
+            config().tickGoal(entity);
         if (shouldTickAction()) tickAct();
         if (timeToStartAnim()) preAction();
         if (timeToPerformAction()) performAction();
@@ -99,7 +98,8 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
         entity.resetAction();
     }
 
-    public boolean shouldTickAction() { return config().canUseGoal(entity) || isActionPerformed; }
+    public boolean shouldTickAction() { return config().decrementTickAct(entity, this); }
+    public boolean defaultTickAction() { return config().canUseGoal(entity, this) || isActionPerformed; }
     public boolean timeToStartAnim() { return (entity.getActTick() <= getStartAnimationDelay()) && !isAnimStarted; }
     public boolean timeToPerformAction() { return entity.getActTick() <= getPostDelay() && !isActionPerformed; }
     public boolean timeToTickPostAction() { return entity.getActTick() <= getPostDelay(); }

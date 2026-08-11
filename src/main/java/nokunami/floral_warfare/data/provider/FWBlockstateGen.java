@@ -16,7 +16,6 @@ import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 import static nokunami.floral_warfare.data.provider.FWItemModelGen.genModel;
 
 public class FWBlockstateGen extends BlockStateProvider {

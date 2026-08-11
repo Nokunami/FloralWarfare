@@ -1,34 +1,42 @@
 [
   {
     "id": "floral_warfare:peashooter",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:sunflower",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:cherry_bomb",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:wall_nut",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:potato_mine",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:snow_pea",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:chomper",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:repeater",
+    "required": true,
     "weight": 1.0
   }
 ]

@@ -43,6 +43,19 @@ public class FWRenderType extends RenderType {
                         .createCompositeState(false));
     }
 
+    public static RenderType noShadingNoCull(ResourceLocation p_110489_) {
+        RenderStateShard.TextureStateShard renderstateshard$texturestateshard = new RenderStateShard.TextureStateShard(p_110489_, false, false);
+        return create("no_shading", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, false, true,
+                RenderType.CompositeState.builder()
+                        .setShaderState(RENDERTYPE_ENERGY_SWIRL_SHADER)
+                        .setTextureState(renderstateshard$texturestateshard)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setWriteMaskState(COLOR_DEPTH_WRITE)
+                        .setCullState(NO_CULL)
+                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
+                        .createCompositeState(false));
+    }
+
     /**
      * RenderType counterpart to ElectricChainParticle.ADDITIVE. Particles use
      * ParticleRenderType (its own tiny interface with just begin()/end()), which

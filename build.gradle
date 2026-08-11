@@ -194,6 +194,7 @@ dependencies {
     implementation fg.deobf("maven.modrinth:observable:${observable_version}")
     implementation fg.deobf("curse.maven:tickrate-api-969702:${tickrate_api}")
     implementation fg.deobf("curse.maven:item-nbt-viewer-514135:4578522")
+    implementation fg.deobf("maven.modrinth:supermartijn642s-config-lib:${supermartijn642s_config_lib}")
 
     compileOnly fg.deobf("maven.modrinth:ryoamiclights:${ryoamiclights_version}")
     compileOnly fg.deobf("maven.modrinth:jadens-nether-expansion:${jadens_nether_expansion_version}")

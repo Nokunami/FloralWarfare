@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.entity.ai.control;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 
 import static net.minecraft.util.Mth.clamp;

@@ -21,7 +21,11 @@ public class ChompActionGoal<T extends AbstractPlant & IChomper> extends Abstrac
             entity.getLookControl().setLookAt(getTarget(), 30, 30);
     }
 
-    @Override public boolean shouldTickAction() {
+//    @Override public boolean shouldTickAction() {
+//        return (getTarget() != null && isFoodWithinDistance(getTarget(), entity.getPerceivedTargetDistanceSquareForMeleeAttack(getTarget()))) || isActionPerformed;
+//    }
+    @Override
+    public boolean defaultTickAction() {
         return (getTarget() != null && isFoodWithinDistance(getTarget(), entity.getPerceivedTargetDistanceSquareForMeleeAttack(getTarget()))) || isActionPerformed;
     }
 

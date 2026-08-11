@@ -8,8 +8,6 @@ import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class FWItemPredicate {
     public static ResourceLocation DEGRADATION = FloralWarfare.fwId("degradation");
     public static ResourceLocation UPGRADE_PACKET = FloralWarfare.fwId("modified_packet");

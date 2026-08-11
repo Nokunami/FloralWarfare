@@ -6,9 +6,11 @@ import net.minecraftforge.common.data.LanguageProvider;
 import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.PlantFamily;
 import nokunami.floral_warfare.common.registries.*;
+import nokunami.floral_warfare.common.statusBuff.BuffStatus;
 
 import java.util.function.Supplier;
 
+import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 import static nokunami.floral_warfare.common.registries.FWItems.PlantSeedPackets.*;
 import static nokunami.floral_warfare.data.provider.FWSoundsGen.getSub;
@@ -55,9 +57,9 @@ public class FWLangGen extends LanguageProvider {
 
         add("particle.floral_warfare.potato_mine_spudow", "SPUDOW!");
 
-        add(FWAttributes.SOLAR_BANK, "Solar Bank");
-        add(FWAttributes.ACCUMULATION_TIME, "Accumulation Time");
-        add(FWAttributes.PACKET_COOLDOWN, "Packet Cooldown");
+        attribute(FWAttributes.SOLAR_BANK, "Solar Bank");
+        attribute(FWAttributes.ACCUMULATION_TIME, "Accumulation Time");
+        attribute(FWAttributes.PACKET_COOLDOWN, "Packet Cooldown");
 
         jade();
         almanacTooltip();
@@ -68,6 +70,7 @@ public class FWLangGen extends LanguageProvider {
         gardenRaid();
         mobEffects();
         damageTypes();
+        buffStatuses();
         plantEntities();
         zombieEntities();
         personalityNames();
@@ -124,6 +127,7 @@ public class FWLangGen extends LanguageProvider {
     private void sound() {
         add(getSub(FWSounds.FERTILIZE), "Fertilized");
         add(getSub(FWSounds.GROWTH), "Plant Growth");
+        add(getSub(FWSounds.SPEED_UP_AGE), "Age sped up");
 
         add(getSub(FWSounds.PLANTING), "Planting");
         add(getSub(FWSounds.SHOVELING), "Plant shoveled");
@@ -222,6 +226,8 @@ public class FWLangGen extends LanguageProvider {
         add(FWItems.SUN_POUCH.get(), "Sun Pouch");
         add(FWItems.MALLET_ITEM.get(), "Mallet");
         add(FWItems.ALMANAC.get(), "Almanac");
+        add(FWItems.SILVER_COIN.get(), "Silver Coin");
+        add(FWItems.GOLD_COIN.get(), "Gold Coin");
 
         add(FWItems.ZombieItems.BRAIN_FLAG.get(), "Brain Flag");
         add(FWItems.ZombieItems.SAFETY_CONE.get(), "Safety Cone");
@@ -353,6 +359,16 @@ public class FWLangGen extends LanguageProvider {
         addEffect(FWEffects.CURENDULAS_BLESSINGS, "Curendula's Blessings");
         addEffect(FWEffects.Z_SIGNAL, "Z-Signal");
         addEffect(FWEffects.BUTTERED, "Buttered");
+    }
+    private void buffStatuses() {
+        buff(FWBuffStatuses.CHILLED, "Chilled");
+        buff(FWBuffStatuses.FROZEN, "Frozen");
+        buff(FWBuffStatuses.HYPNOTIZED, "Hypnotized");
+//        buff(FWBuffStatuses.AILMENT, "Ailment");
+//        buff(FWBuffStatuses.FLORAL_CHEER, "Floral Cheer");
+//        buff(FWBuffStatuses.CURENDULAS_BLESSINGS, "Curendula's Blessings");
+//        buff(FWBuffStatuses.Z_SIGNAL, "Z-Signal");
+        buff(FWBuffStatuses.BUTTERED, "Buttered");
     }
     private void plantEntities() {
         add(FWEntityTypes.Projectiles.PEA.get(), "Pea");
@@ -498,8 +514,8 @@ public class FWLangGen extends LanguageProvider {
         if (!type3.isEmpty())
             add("death.attack." + sub + ".player.item", type3);
     }
-    public void add(Supplier<Attribute> attribute, String name) {
-        add(attribute.get().getDescriptionId(), name);
-    }
+    public void attribute(Supplier<Attribute> attribute, String name) { add(attribute.get().getDescriptionId(), name); }
     public void addFamily(Supplier<PlantFamily> familySupplier, String name) { add(familySupplier.get().getDescriptionId(), name); }
+    public void buff(Supplier<? extends BuffStatus> key, String name) { add(key.get().getDescriptionId(), name); }
+    public void config(String path, String name) { add("config." + FWID + "." + path, name); }
 }

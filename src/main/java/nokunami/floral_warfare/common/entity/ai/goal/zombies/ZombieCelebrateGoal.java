@@ -1,7 +1,7 @@
 package nokunami.floral_warfare.common.entity.ai.goal.zombies;
 
 import net.minecraft.world.entity.ai.goal.Goal;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidStatus;
 

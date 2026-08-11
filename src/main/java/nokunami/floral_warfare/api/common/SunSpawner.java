@@ -4,17 +4,21 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.api.common.ai.IBeneficialTargeting;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
+import nokunami.floral_warfare.common.registries.FWParticles;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isRequestingSun;
+import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class SunSpawner {
     Supplier<? extends EntityType<? extends AbstractSunOrb>> sun = FWEntityTypes.Misc.SUN_ORB;
@@ -23,6 +27,7 @@ public class SunSpawner {
     Vec3 pos;
     int count;
     boolean shouldDeductSolarBank = true;
+    boolean bankBaseSunCount = false;
 
     public static SunSpawner spawnSun(Entity entity, Level level, int sunCount) {
         return spawnSun(entity, level, entity.position(), sunCount);
@@ -56,6 +61,7 @@ public class SunSpawner {
 
     public SunSpawner setSun(Supplier<? extends EntityType<? extends AbstractSunOrb>> set, boolean should) { if (should) setSun(set); return this; }
     public SunSpawner setSun(Supplier<? extends EntityType<? extends AbstractSunOrb>> set) { sun = set; return this; }
+    public SunSpawner bankBaseCount(boolean set) { bankBaseSunCount = set; return this; }
 
     public SunSpawner deductSolarBank(boolean deduct) { shouldDeductSolarBank = deduct; return this; }
 
@@ -69,29 +75,36 @@ public class SunSpawner {
                     int temp = sp.getBank().getSolarBank();
                     sp.getBank().addSolarBank(-count);
                     int temp1 = sp.getBank().getSolarBank();
-                    sunCount = temp - temp1;
+                    if (bankBaseSunCount) sunCount = temp - temp1;
                 }
                 orb = orb.setupOrb(source, pos, sunCount);
                 if (consumer != null) consumer.accept(orb);
+                particleUtil(level, FWParticles.PRODUCE_SUN.get(), positionWithEyeOffset(source)).sendParticle();
                 level.addFreshEntity(orb);
             }
         }
     }
 
-    public static <T extends Entity & ISunProducer> void produceSun(T entity, int sunCount) {
-        var sunTarget = entity.getSunTarget();
+    public static <T extends Entity & ISunProducer & IBeneficialTargeting> void produceSun(T entity, int sunCount) {
+//        var sunTarget = entity.getSunTarget();
+        var sunTarget = entity.getAllyTarget();
         boolean plantSun = sunTarget instanceof AbstractPlant;
         if (sunTarget != null)
             spawnSun(entity, entity.position(), sunCount)
                     .setSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB, plantSun)
                     .setSun(FWEntityTypes.Misc.PLANT_SUN_ORB, isRequestingSun(sunTarget))
-                    .deductSolarBank(entity.pauseSolarGeneration())
+//                    .deductSolarBank(entity.pauseSolarGeneration())
+                    .deductSolarBank(entity.level().isNight())
+//                    .bankBaseCount()
                     .spawnSun(orb -> {
                         if (orb instanceof PlantHealingSunOrb heal) {
                             heal.shouldHealOnSunCost(true);
                             heal.setHealAmount(sunCount);
                         }
                     });
-        else entity.getBank().addSolarBank(sunCount);
+        else {
+            particleUtil(entity.level(), FWParticles.ACCUMULATE_SUN.get(), positionWithEyeOffset(entity)).sendParticle();
+            entity.getBank().addSolarBank(sunCount);
+        }
     }
 }

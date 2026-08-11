@@ -7,30 +7,27 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.MathFunc;
-import nokunami.floral_warfare.client.model.plants.basic.SunflowerModel;
+import nokunami.floral_warfare.client.model.plants.basic.MarigoldModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
-import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
+import nokunami.floral_warfare.common.entity.plants.Marigold;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.FloralWarfare.fwId;
 
-public class MarigoldGlowLayer<T extends Sunflower> extends RenderLayer<T, SunflowerModel<T>> {
-    public static ResourceLocation GLOW = FloralWarfare.fwId("textures/entity/plants/sunflower/sunflower_glow.png");
+public class MarigoldGlowLayer<T extends Marigold> extends RenderLayer<T, MarigoldModel<T>> {
+    public static ResourceLocation[] GLOW = {
+            fwId("textures/entity/plants/marigold/marigold_silver.png"),
+            fwId("textures/entity/plants/marigold/marigold_gold.png")
+    };
 
-    public MarigoldGlowLayer(RenderLayerParent<T, SunflowerModel<T>> renderer) { super(renderer); }
+    public MarigoldGlowLayer(RenderLayerParent<T, MarigoldModel<T>> renderer) { super(renderer); }
 
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (!(entity.isInvisible() || entity.isPlantBaby())) {
-//            float alpha = Mth.lerp(partialTick, entity.brightnessLayerO, entity.brightnessLayer);
-//            float alpha = entity.brightness(partialTick);
             float alpha = MathFunc.Easing.easeInCirc.apply(entity.brightness(partialTick));
-//            alpha *= alpha;
-            alpha = Mth.lerp(alpha, 0, entity.isDoubleSun() ? 1 : 0.5F);
-            VertexConsumer vertex = buffer.getBuffer(FWRenderType.noShading(GLOW));
+            VertexConsumer vertex = buffer.getBuffer(FWRenderType.noShading(GLOW[entity.getMoneyType()]));
 
             if (alpha > 0) {
                 getParentModel().renderToBuffer(poseStack, vertex, packedLight, OverlayTexture.NO_OVERLAY, 1, 1, 1, alpha);

@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -168,7 +167,7 @@ public class ZenBeaconBlock extends BaseEntityBlock {
             var be = level.getBlockEntity(pos);
             if (be instanceof ZenBeaconBlockEntity zen) {
                 if (stack.is(FWItems.SUN.get())) {
-                    zen.healBeacon(2);
+                    zen.healBlock(2);
                     level.playSound(null, pos, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.BLOCKS);
                 } else {
                     openMenu(level, pos, player);

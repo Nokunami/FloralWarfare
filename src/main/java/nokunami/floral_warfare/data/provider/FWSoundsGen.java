@@ -27,6 +27,7 @@ public class FWSoundsGen extends SoundDefinitionsProvider {
 
         add(FWSounds.FERTILIZE, definition().subtitle(getSub(FWSounds.FERTILIZE)).with(plant("fertilize")));
         add(FWSounds.GROWTH, definition().subtitle(getSub(FWSounds.GROWTH)).with(plant("growth")));
+        add(FWSounds.SPEED_UP_AGE, definition().subtitle(getSub(FWSounds.SPEED_UP_AGE)).with(generic("sun_collect")));
 
         add(FWSounds.PLANTING, definition().subtitle(getSub(FWSounds.PLANTING)).with(plant("plant1"), plant("plant2")));
         add(FWSounds.SHOVELING, definition().subtitle(getSub(FWSounds.SHOVELING)).with(plant("plant2")));

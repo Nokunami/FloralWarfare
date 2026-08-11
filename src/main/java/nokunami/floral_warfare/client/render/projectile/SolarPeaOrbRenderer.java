@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import nokunami.floral_warfare.client.model.SunOrbModel;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.projectile.SolarPeaProjectileModel;
 import nokunami.floral_warfare.client.render.FWRenderType;

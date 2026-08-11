@@ -37,11 +37,11 @@ import nokunami.floral_warfare.common.entity.plants.basic.spear.Cactus;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.ColdSnapdragon;
 import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.entity.zombies.AbstractImp;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractImp;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
-import nokunami.floral_warfare.common.registries.FWEntityTypes.*;
+import nokunami.floral_warfare.common.registries.FWEntityTypes.Plants;
 
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.GLOOM_SHROOM;
 

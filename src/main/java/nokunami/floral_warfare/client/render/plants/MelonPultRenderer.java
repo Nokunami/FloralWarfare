@@ -3,12 +3,12 @@ package nokunami.floral_warfare.client.render.plants;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.MelonPultModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyMelonPultModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.arma.MelonPult;
 
 @OnlyIn(Dist.CLIENT)
@@ -19,8 +19,8 @@ public class MelonPultRenderer<T extends MelonPult> extends AgeablePlantRenderer
     }
 
     @Override
-    public IAgeableModelProvider<T, MelonPultModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabyMelonPultModel<>(context));
+    public IFWModelProvider<T, MelonPultModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabyMelonPultModel<>(context));
     }
 
 //    @Override

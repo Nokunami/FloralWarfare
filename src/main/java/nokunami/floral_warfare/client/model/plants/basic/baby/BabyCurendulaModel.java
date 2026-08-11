@@ -7,15 +7,12 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.BabyCurendulaAnimation;
 import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.entity.CurendulaAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.CurendulaModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;

@@ -1,7 +1,5 @@
 package nokunami.floral_warfare.client.render.plants.curendula;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 //@OnlyIn(Dist.CLIENT)
 //public class CureNdulaMouthLayer<T extends Curendula> extends RenderLayer<T, MendingSunflowerModel<T>> {
 //    public static ResourceLocation mouth(int value) {

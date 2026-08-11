@@ -51,6 +51,7 @@ public class FWParticles {
     //SpriteSet
     public static final RegistryObject<SimpleParticleType> SLEEPING = register("sleeping");
     public static final RegistryObject<SimpleParticleType> ACCUMULATE_SUN = register("accumulate_sun");
+    public static final RegistryObject<SimpleParticleType> PRODUCE_SUN = register("produce_sun");
     public static final RegistryObject<SimpleParticleType> PEA_SPLAT_BIG = register("pea_splat_big");
     public static final RegistryObject<SimpleParticleType> PEA_SPLAT_SMALL = register("pea_splat_small");
     public static final RegistryObject<SimpleParticleType> SNOW_PEA_SPLAT_BIG = register("snow_pea_splat_big");
@@ -71,6 +72,8 @@ public class FWParticles {
 
     public static final RegistryObject<SimpleParticleType> FLAME = register("flame");
     public static final RegistryObject<SimpleParticleType> ELECTRIC_SPARK = register("electric_spark");
+    public static final RegistryObject<SimpleParticleType> SPOOK_SPIRIT = register("spook_spirit");
+    public static final RegistryObject<SimpleParticleType> SPOOK_SHOCKWAVE = register("spook_shockwave");
 
     //Special
     public static final RegistryObject<SimpleParticleType> PEA_SPLAT = register("pea_splat");

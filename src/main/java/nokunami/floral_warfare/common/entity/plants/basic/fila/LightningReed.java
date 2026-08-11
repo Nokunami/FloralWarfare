@@ -10,16 +10,14 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.client.particles.ElectricChainParticleOption;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 import static nokunami.floral_warfare.common.entity.misc.ChainInstance.chainLightning;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class LightningReed extends AbstractRangedPlant {
 
@@ -37,9 +35,9 @@ public class LightningReed extends AbstractRangedPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().lightningReed)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().lightningReed)
                 ;
     }
 

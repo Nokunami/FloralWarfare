@@ -1,50 +1,77 @@
 package nokunami.floral_warfare.common.entity.plants.basic.pepper;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.api.common.ai.action.LookAction;
+import nokunami.floral_warfare.api.util.MobUtil;
+import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSleepGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
-import nokunami.floral_warfare.common.entity.plants.PlantRandomLookAroundGoal;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
+import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import java.util.UUID;
+
+import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class GhostPepper extends AbstractExplodingPlant {
+    private static final UUID SPEED_MODIFIER_SPRINT_FLYING_UUID = UUID.fromString("f19e9f68-a803-4734-b77a-f7a19d10e417");
+    private static final AttributeModifier SPEED_MODIFIER_SPRINT_FLYING = new AttributeModifier(SPEED_MODIFIER_SPRINT_FLYING_UUID, "Sprint Flying speed boost", 0.3F, AttributeModifier.Operation.MULTIPLY_TOTAL);
+
     protected static final EntityDataAccessor<Integer> LIFETIME = SynchedEntityData.defineId(GhostPepper.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Integer> SCARE_STATE = SynchedEntityData.defineId(GhostPepper.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> TIRED = SynchedEntityData.defineId(GhostPepper.class, EntityDataSerializers.BOOLEAN);
 
-    public GhostPepper(EntityType<? extends AbstractExplodingPlant> type, Level level) {
-        super(type, level);
-        moveControl = new FlyingMoveControl(this, 20, true);
+    public GhostPepper(EntityType<? extends AbstractExplodingPlant> type, Level level) { super(type, level); }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return MobUtil.defaultPlantAttributes()
+                .add(Attributes.MAX_HEALTH, 10)
+                .add(Attributes.ATTACK_DAMAGE, 6)
+                .add(Attributes.MOVEMENT_SPEED, 0.33)
+                .add(Attributes.FOLLOW_RANGE, 20)
+                .add(Attributes.FLYING_SPEED, 0.25)
+                ;
     }
 
-    @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        if (isBaby()) return EntityDimensions.scalable(0.5F, 0.9F);
-        return super.getDimensions(pose);
-    }
+    @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.65F; }
 
-    @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.65F;
-    }
+    @Override protected @NotNull MoveControl createMoveControl() { return new FlyingMoveControl(this, 20, true); }
 
     @Override
     protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
@@ -58,82 +85,74 @@ public class GhostPepper extends AbstractExplodingPlant {
     @Override
     public void travel(@NotNull Vec3 travelVector) {
         if (isControlledByLocalInstance()) {
-            if (isInWater()) {
-                moveRelative(0.02F, travelVector);
-                move(MoverType.SELF, getDeltaMovement());
-                setDeltaMovement(getDeltaMovement().scale(0.8F));
-            } else if (isInLava()) {
-                moveRelative(0.02F, travelVector);
-                move(MoverType.SELF, getDeltaMovement());
-                setDeltaMovement(getDeltaMovement().scale(0.5D));
-            } else {
-                moveRelative(getSpeed(), travelVector);
-                move(MoverType.SELF, getDeltaMovement());
-//                setDeltaMovement(getDeltaMovement().scale(0.91F));
-                setDeltaMovement(getDeltaMovement().scale(0.9F));
-            }
+            boolean water = isInWater();
+            boolean lava = isInLava();
+            moveRelative(water || lava ? 0.02F : getSpeed(), travelVector);
+            move(MoverType.SELF, getDeltaMovement());
+            setDeltaMovement(getDeltaMovement().scale(water ? 0.8 : lava ? 0.5 : 0.9));
         }
         calculateEntityAnimation(false);
     }
 
-    @Override
-    protected boolean isFlapping() {
-        return !onGround();
-    }
-
-    @Override
-    protected void registerGoals() {
-        if (isPlantAlive()) {
-            if (!isPlantSleeping()) {
-                goalSelector.addGoal(1, new FloatGoal(this));
-            }
-        }
-        goalSelector.addGoal(0, new PlantSleepGoal<>(this, false));
-//        goalSelector.addGoal(1, new FollowOwnerVehicleGoal(this));
-        goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3));
-        goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
-        goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
-        targetingGoals();
-        personalityGoals();
-        explodeGoals();
-    }
-
-    @Override
-    protected void checkFallDamage(double pY, boolean pOnGround, @NotNull BlockState state, @NotNull BlockPos pos) { }
-
-    public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, 10)
-                .add(Attributes.ATTACK_DAMAGE, 12)
-                .add(Attributes.ATTACK_SPEED, 1)
-                .add(Attributes.MOVEMENT_SPEED, 0.33)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(Attributes.FOLLOW_RANGE, 20)
-                .add(Attributes.FLYING_SPEED, 0.25)
-                ;
-    }
+    @Override protected boolean isFlapping() { return !onGround(); }
 
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(LIFETIME, 201);
+        entityData.define(LIFETIME, 200);
+        entityData.define(SCARE_STATE, 0);
+        entityData.define(TIRED, false);
     }
 
     @Override
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("HauntTimeLeft", getLifetime());
+        tag.putInt("ScareMode", getScareState());
+        tag.putBoolean("IsTired", isTired());
     }
 
     @Override
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setLifetime(tag.getInt("HauntTimeLeft"));
+        setScareState(tag.getInt("ScareMode"));
+        setTired(tag.getBoolean("IsTired"));
     }
 
     public int getLifetime() { return entityData.get(LIFETIME); }
     public void setLifetime(int time) { entityData.set(LIFETIME, time); }
 
+    public int getScareState() { return entityData.get(SCARE_STATE); }
+    public void setScareState(int scare) { entityData.set(SCARE_STATE, scare); }
+
+    public boolean isTired() { return entityData.get(TIRED); }
+    public void setTired(boolean tired) { entityData.set(TIRED, tired); }
+
+    @Override
+    public void movementGoals() {
+        goalSelector.addGoal(2, new CombatMovementGoal<>(this, defaultPlant(2)));
+        goalSelector.addGoal(3, new PlantFollowOwnerGoal(this, 1, 4, 3));
+    }
+
+    @Override
+    public void targetingGoals() {
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+//                .setSelectorPredicate(defaultAttackPlant(this).getSelectorPredicate().and(e -> !isTired()))
+//                .setInvalidatePredicate(defaultAttackPlant(this).getValidateTargetPredicate().or(e -> isTired()))
+//        ));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+                .setSelectorPredicate(newdefaultAttackPlant(this).getSelectorPredicate().and(e -> !isTired()))
+                .setInvalidatePredicate(newdefaultAttackPlant(this).getValidateTargetPredicate().or(e -> isTired()))
+        ));
+        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+    }
+
+    @Override protected void explodeGoals() {
+        goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(4, getFollowRange())));
+    }
+
+    @Override protected void checkFallDamage(double pY, boolean pOnGround, @NotNull BlockState state, @NotNull BlockPos pos) { }
     @Override public boolean canBeAffected(@NotNull MobEffectInstance instance) { return false; }
     @Override public boolean attackable() { return false; }
     @Override public boolean canBeSeenAsEnemy() { return false; }
@@ -141,13 +160,44 @@ public class GhostPepper extends AbstractExplodingPlant {
     @Override public boolean isInvulnerableTo(@NotNull DamageSource source) { return true; }
 
     @Override
+    public void setSprinting(boolean sprint) {
+        super.setSprinting(sprint);
+        AttributeInstance instance = getAttribute(Attributes.FLYING_SPEED);
+        if (instance != null) {
+            if (instance.getModifier(SPEED_MODIFIER_SPRINT_FLYING_UUID) != null)
+                instance.removeModifier(SPEED_MODIFIER_SPRINT_FLYING);
+            if (sprint)
+                instance.addTransientModifier(SPEED_MODIFIER_SPRINT_FLYING);
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        if (getLifetime() < 200) {
-            setLifetime(getLifetime() - 1);
-            setPrimed(true);
+        if (!level().isClientSide()) {
+            handleExpire();
         }
-        if (getLifetime() <= 0) tickDeath();
+    }
+
+    protected void handleExpire() {
+        if (isPrimed() && getLifetime() > 0) setLifetime(getLifetime() - 1);
+        if (getLifetime() <= 0 && isPlantAlive()) {
+            if (isTamed()) {
+                setTired(true);
+                setPrimed(false);
+            } else {
+                die(damageSources().source(FWDamageTypes.ENCHANT));
+            }
+        }
+        if (isTamed()) {
+            if (isTired()) {
+                if (getLifetime() < 200) {
+                    setLifetime(getLifetime() + 1);
+                } else {
+                    setTired(false);
+                }
+            }
+        }
     }
 
     @Override
@@ -157,21 +207,109 @@ public class GhostPepper extends AbstractExplodingPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-//                .packet(PlantSunCost.ghostPepper, PacketCooldown.ghostPepper)
-//                .canMove(true, false)
-                .setWithConfig(plantPropertiesConfig().ghostPepper)
-                ;
-    }
-
-    @Override
     protected void tickDeath() {
         super.tickDeath();
     }
 
     @Override
-    public void fuseSound() {
+    protected void cooldownTick() {
+        explodeCooldownO = explodeCooldown;
+        var defaultTick = 200;
+        var tick = (float) getLifetime();
+        var min = 0;
+        float i = (defaultTick / tick);
+        float e = (tick / defaultTick);
+        boolean primed = isPrimed();
+        boolean tired = isTired();
+        if (primed) {
+            if (explodeCooldown >= Mth.clamp(0.5F + e, 0.5F, 1F)) inverse = true;
+            if (explodeCooldown == min) inverse = false;
+            var amount = inverse ? -Math.max(0.01F, i * 0.025F) : Math.max(0.01F, i * 0.025F );
+            explodeCooldown = Mth.clampedLerp(min, 1, explodeCooldown + amount);
+        }
+        if (tired) {
+            explodeCooldown = 1 - e;
+        }
+        if (!tired && !primed) {
+            explodeCooldown = 0;
+        }
+    }
 
+    public float getAlpha(float partialTick) {
+        return Mth.clamp(1 - (getCooldownTick(partialTick) * (isTired() ? 0.8F : 0.5F)), 0, 1);
+    }
+
+    @Override
+    public void animationTick() {
+        super.animationTick();
+        int i = getScareState();
+        actionAnim1.animateWhen(i >= 1 && i <= 2, tickCount);
+        actionAnim2.animateWhen(i == 2, tickCount);
+        actionAnim3.animateWhen(i == 3, tickCount);
+    }
+
+    @Override
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().ghostPepper)
+                .babyBb(EntityDimensions.scalable(0.375F, 0.9375F))
+                ;
+    }
+
+    @Override
+    public void syncedActions(int id) {
+        super.syncedActions(id);
+        particleUtil(level(), ParticleTypes.SCULK_SOUL, position()).spread(false, this, UniformInt.of(3, 5));
+    }
+
+    @Override
+    public ActionConfig actConfig() {
+        return super.actConfig()
+                .action(30, 10, 15)
+                .onGoalTick(LookAction::target)
+                .actionPredicate(DefaultActionPredicates.attackingPlant.or((p, g) -> getScareState() != 0))
+                .shouldAlwaysTick((mob, goal) -> getActTick() <= getDefaultDelay())
+                .shouldDecrementTick((mob, goal) -> goal.defaultTickAction() || goal.isAnimStarted)
+                ;
+    }
+
+    @Override public void startAction() { setScareState(0); }
+    @Override public void stopAction() { setScareState(0); }
+
+    @Override public void preAction() {
+        if (!isPrimed() && !isTired()) setPrimed(true);
+        if (getScareState() == 0) setScareState(1);
+    }
+
+    @Override
+    public void performAction(double damage) {
+        var target = getTarget();
+        boolean validScareNOT = target == null || target.distanceTo(this) > 5 || isTired();
+        if (!validScareNOT) {
+            for (Entity hitTarget : getTargetsInCone(this, 8, 360))
+                if (hitTarget instanceof LivingEntity living) {
+                    MobUtil.customHurt(living, FWDamageTypes.ENCHANT, this, (float) damage);
+                    buffUtil(living, FWBuffStatuses.SPOOKED).add(100, 1, false, false);
+                }
+            particleUtil(level(), FWParticles.SPOOK_SPIRIT, position()).spread(true, this, UniformInt.of(2, 5));
+            particleUtil(level(), FWParticles.SPOOK_SHOCKWAVE, positionWithEyeOffset(this)).sendParticle();
+            setScareState(2);
+        }
+        if (validScareNOT) setScareState(3);
+        else setRepeats(1);
+    }
+
+//    @Override
+//    public void postActionTick() {
+//        var target = getTarget();
+//        if (target == null || target.distanceTo(this) > 5 || isTired()) { setScareState(3); }
+//    }
+
+    @Override public void resetAction() { setScareState(0); }
+
+    @Override public void playAttackSound() {
+        if (getScareState() == 2) {
+            playSound(SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, 1, (float) getActionSpeed());
+        } else playSound(SoundEvents.ALLAY_DEATH, 1, (float) getActionSpeed());
     }
 }

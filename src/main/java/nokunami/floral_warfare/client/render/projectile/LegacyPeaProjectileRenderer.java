@@ -1,21 +1,5 @@
 package nokunami.floral_warfare.client.render.projectile;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import nokunami.floral_warfare.client.render.entity.PlantProjectileRenderer;
-import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
-import nokunami.floral_warfare.common.registries.FWItems;
-import org.jetbrains.annotations.NotNull;
-
 //public class LegacyPeaProjectileRenderer<T extends PeaProjectile> extends PlantProjectileRenderer<T> {
 //    private final ItemRenderer itemRenderer;
 //

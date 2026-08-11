@@ -6,28 +6,17 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlantPart;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlantPart;
 
 public class SplitPeaHead extends AbstractPeaHead {
 
@@ -45,7 +34,7 @@ public class SplitPeaHead extends AbstractPeaHead {
     @Override protected @NotNull BodyRotationControl createBodyControl() { return new SplitPeaHeadBodyControl(this); }
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
 //                .setSelectorPredicate(e -> {
 //                    if (getParent() instanceof Mob mob && mob.getTarget() == e) return false;
 //                    return isSeenAsEnemy(this, e) || isAngryAt(e);
@@ -54,7 +43,8 @@ public class SplitPeaHead extends AbstractPeaHead {
 //                    if (getParent() instanceof Mob mob && mob.getTarget() == e) return false;
 //                    return defaultAttackPlant(this).getValidateTargetPredicate().test(this);
 //                })));
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlantPart(this)));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlantPart(this)));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlantPart(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 

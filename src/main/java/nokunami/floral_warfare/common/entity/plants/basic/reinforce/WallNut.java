@@ -10,16 +10,15 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.FWParticleUtil;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class WallNut extends AbstractWallPlant {
     private static final EntityDataAccessor<Boolean> IS_BEING_PUSHED = SynchedEntityData.defineId(WallNut.class, EntityDataSerializers.BOOLEAN);
@@ -44,9 +43,9 @@ public class WallNut extends AbstractWallPlant {
         };
     }
 
-    @Override public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        return isBaby() ? EntityDimensions.scalable(0.5F, 0.625F) : super.getDimensions(pose);
-    }
+//    @Override public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        return isBaby() ? EntityDimensions.scalable(0.5F, 0.625F) : super.getDimensions(pose);
+//    }
 
     @Override
     protected @NotNull BodyRotationControl createBodyControl() {
@@ -113,7 +112,8 @@ public class WallNut extends AbstractWallPlant {
         Crackiness irongolem$crackiness = getCrackiness();
         boolean flag = hurt(source, amount);
         if (flag && getCrackiness() != irongolem$crackiness) {
-            FWParticleUtil.particleSpawner(level(), position(), FWParticles.NUT_CHIP.get(), this, UniformInt.of(2, 4));
+//            FWParticleUtil.particleSpawner(level(), position(), FWParticles.NUT_CHIP.get(), this, UniformInt.of(2, 4));
+            particleUtil(level(), FWParticles.NUT_CHIP.get(), position()).spread(false, this, UniformInt.of(2, 4));
             playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.0F, 1.0F);
         }
     }
@@ -146,10 +146,11 @@ public class WallNut extends AbstractWallPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
 //                .packet(PlantSunCost.wallNut, PacketCooldown.wallNut)
-                .setWithConfig(plantPropertiesConfig().wallNut)
+                .setWithConfig(plantInfoConfig().wallNut)
+                .babyBb(EntityDimensions.scalable(0.5F, 0.625F))
                 ;
     }
 }

@@ -20,8 +20,6 @@ import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class WaterDropletRenderer<T extends WaterDroplet> extends EntityRenderer<T> {
     public WaterDropletModel<T> model;
 

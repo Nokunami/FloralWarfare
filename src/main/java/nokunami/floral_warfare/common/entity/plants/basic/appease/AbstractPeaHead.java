@@ -4,6 +4,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
@@ -45,10 +46,7 @@ public class AbstractPeaHead extends PlantPartEntity {
                 .action(27, 5, 5)
                 .actionPredicate(DefaultActionPredicates.attackingPlant)
 //                .onGoalTick(mob -> LookAction.lookAt(this, mob))
-                .onGoalTick(mob -> {
-                    if (getTarget() != null)
-                        getLookControl().setLookAt(getTarget());
-                })
+                .onGoalTick(LookAction::target)
                 ;
     }
 

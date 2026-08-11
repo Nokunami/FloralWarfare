@@ -3,7 +3,7 @@ package nokunami.floral_warfare.common.gardenOps.raidGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 
 import javax.annotation.Nullable;

@@ -10,7 +10,6 @@ import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.ITeleporter;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
-import org.jetbrains.annotations.NotNull;
 
 public interface IMultiHeadedEntity {
     CompoundTag tempData = new CompoundTag();

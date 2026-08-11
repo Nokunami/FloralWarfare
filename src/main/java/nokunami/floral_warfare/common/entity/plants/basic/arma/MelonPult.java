@@ -6,11 +6,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class MelonPult extends AbstractLobbingPlant {
 
@@ -48,9 +48,9 @@ public class MelonPult extends AbstractLobbingPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().melonPult)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().melonPult)
                 ;
     }
 }

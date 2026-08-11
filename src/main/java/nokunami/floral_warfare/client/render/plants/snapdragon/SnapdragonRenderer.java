@@ -1,12 +1,12 @@
 package nokunami.floral_warfare.client.render.plants.snapdragon;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.SnapdragonModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabySnapdragonModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
 
 public class SnapdragonRenderer<T extends Snapdragon> extends AgeablePlantRenderer<T, SnapdragonModel<T>> {
@@ -24,7 +24,7 @@ public class SnapdragonRenderer<T extends Snapdragon> extends AgeablePlantRender
 //    }
 
     @Override
-    public IAgeableModelProvider<T, SnapdragonModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabySnapdragonModel<>(context));
+    public IFWModelProvider<T, SnapdragonModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabySnapdragonModel<>(context));
     }
 }

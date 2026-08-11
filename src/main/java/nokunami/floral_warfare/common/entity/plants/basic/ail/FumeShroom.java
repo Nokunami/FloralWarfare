@@ -9,7 +9,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
@@ -20,19 +20,19 @@ import org.jetbrains.annotations.NotNull;
 import java.util.HashSet;
 import java.util.Set;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class FumeShroom extends AbstractRangedShroom {
 
     public FumeShroom(EntityType<? extends AbstractRangedShroom> type, Level level) { super(type, level); }
 
-    @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        if (isBaby()) return EntityDimensions.scalable(0.6F, 0.7F);
-        return super.getDimensions(pose);
-    }
+//    @Override
+//    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        if (isPlantBaby()) return EntityDimensions.scalable(0.6F, 0.7F);
+//        return super.getDimensions(pose);
+//    }
 
     @Override public void attackingGoals() {
         goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(9, getFollowRange())));
@@ -86,10 +86,10 @@ public class FumeShroom extends AbstractRangedShroom {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-//                .packet(PlantSunCost.fumeShroom, PacketCooldown.fumeShroom)
-                .setWithConfig(plantPropertiesConfig().fumeShroom)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().fumeShroom)
+                .babyBb(EntityDimensions.scalable(0.6F, 0.7F))
                 ;
     }
 

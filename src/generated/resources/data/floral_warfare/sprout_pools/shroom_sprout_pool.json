@@ -1,26 +1,32 @@
 [
   {
     "id": "floral_warfare:puff_shroom",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:sun_shroom",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:fume_shroom",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:scaredy_shroom",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:ice_shroom",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:doom_shroom",
+    "required": true,
     "weight": 1.0
   }
 ]

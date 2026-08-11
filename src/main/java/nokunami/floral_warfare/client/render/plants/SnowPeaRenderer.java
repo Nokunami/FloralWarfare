@@ -3,12 +3,12 @@ package nokunami.floral_warfare.client.render.plants;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.SnowPeaModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabySnowPeaModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.SnowPea;
 
 @OnlyIn(Dist.CLIENT)
@@ -25,7 +25,7 @@ public class SnowPeaRenderer<T extends SnowPea> extends AgeablePlantRenderer<T, 
 //    }
 
     @Override
-    public IAgeableModelProvider<T, SnowPeaModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabySnowPeaModel<>(context));
+    public IFWModelProvider<T, SnowPeaModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabySnowPeaModel<>(context));
     }
 }

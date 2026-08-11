@@ -3,7 +3,6 @@ package nokunami.floral_warfare.client.render.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.Mth;
@@ -17,7 +16,6 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import static net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class ElectricArcRender {
     protected TextureAtlasSprite sprite;

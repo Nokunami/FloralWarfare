@@ -10,7 +10,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,17 +23,26 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.scores.Team;
 import nokunami.floral_warfare.FWIds;
+import nokunami.floral_warfare.api.common.block.IAttackableBlock;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 import nokunami.floral_warfare.common.inventory.menu.ZenBeaconMenu;
 import nokunami.floral_warfare.common.registries.FWBlockEntities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 import static nokunami.floral_warfare.common.block.ZenBeaconBlock.HALF;
 import static nokunami.floral_warfare.common.gardenOps.PoiSearcher.getNearbyActiveGardens;
 
-public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockEntity/*, IAlmanacHoverInfo*/, MenuProvider {
+public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockEntity/*, IAlmanacHoverInfo*/, MenuProvider, IAttackableBlock {
+    protected final RandomSource random = RandomSource.create();
+
+    protected UUID uuid = Mth.createInsecureUUID(random);
+    protected String stringUUID = this.uuid.toString();
+
     private int tick;
     private float health = 100;
     private float maxHealth = 100;
@@ -134,13 +145,18 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
         }
     }
 
+    @Override
     public boolean isAttackable() {
         return isActive() && getHealth() > 0 && getBlockState().getValue(HALF) != DoubleBlockHalf.UPPER;
     }
 
-    public void hurtBeacon(float amount) {
-        actuallyHurtBeacon(amount);
-        hurtTick = 10;
+    @Override
+    public boolean hurtBlock(DamageSource source, float amount) {
+        if (!isInvulnerableTo(source)) {
+            actuallyHurtBeacon(amount);
+            hurtTick = 10;
+        }
+        return true;
     }
 
     public void actuallyHurtBeacon(float amount) {
@@ -155,10 +171,14 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
         }
     }
 
-    public void healBeacon(float amount) {
+    @Override
+    public void healBlock(float amount) {
         setHealth(Mth.clamp(getHealth() + amount, 0, getMaxHealth()));
         if (isBroken() && getHealth() >= getMaxHealth()) setBroken(false);
     }
+
+    @Override public String getScoreboardName() { return stringUUID; }
+    @Override public Team getTeam() { return level != null ? level.getScoreboard().getPlayersTeam("") : null; }
 
     @Override
     public AABB getRenderBoundingBox() {

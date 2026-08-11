@@ -8,7 +8,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -18,18 +17,15 @@ import nokunami.floral_warfare.api.common.IHidablePlant;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.HideGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHidablePlant {
     private static final EntityDataAccessor<Boolean> SHOW_SHADOW = SynchedEntityData.defineId(ShadowPea.class, EntityDataSerializers.BOOLEAN);
@@ -43,8 +39,14 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
-                .setInvalidatePredicate(entity -> !hasPlantPose(PlantPose.HIDING))));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+//                .setInvalidatePredicate(entity -> !hasPlantPose(PlantPose.HIDING))));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+                .setSelectorPredicate(newdefaultAttackPlant(this).getSelectorPredicate()
+                        .and(e -> !hasPlantPose(PlantPose.HIDING)))
+                .setInvalidatePredicate(newdefaultAttackPlant(this).getValidateTargetPredicate()
+                        .and(e -> !hasPlantPose(PlantPose.HIDING))))
+        );
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -84,9 +86,9 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     public void setHideTickO(float tick) { entityData.set(HIDE_TICK_OLD, tick); }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
-                .setWithConfig(plantPropertiesConfig().shadowPea)
+                .setWithConfig(plantInfoConfig().shadowPea)
                 .hideAnimDuration(15)
                 ;
     }
@@ -142,7 +144,6 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .actionPredicate(super.actConfig().canUseGoal()
-                        .and(mob -> !hasPlantPose(PlantPose.HIDING)));
+                .actionPredicate(super.actConfig().canUseGoal().and((mob, goal) -> !hasPlantPose(PlantPose.HIDING)));
     }
 }

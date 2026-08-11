@@ -15,7 +15,6 @@ import nokunami.floral_warfare.client.animations.entity.CherryBombAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.CherryBombModel;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.CherryBomb;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyCherryBombModel<T extends CherryBomb> extends CherryBombModel<T> {
 	

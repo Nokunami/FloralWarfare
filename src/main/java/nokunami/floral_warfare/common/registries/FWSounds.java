@@ -8,13 +8,13 @@ import net.minecraftforge.registries.RegistryObject;
 import nokunami.floral_warfare.FloralWarfare;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, FWID);
 
     public static final RegistryObject<SoundEvent> FERTILIZE = itemSound("fertilize");
     public static final RegistryObject<SoundEvent> GROWTH = entitySound("growth");
+    public static final RegistryObject<SoundEvent> SPEED_UP_AGE = entitySound("speed_up_age");
 
     public static final RegistryObject<SoundEvent> PLANTING = entitySound("planting");
     public static final RegistryObject<SoundEvent> SHOVELING = entitySound("planting_alt");

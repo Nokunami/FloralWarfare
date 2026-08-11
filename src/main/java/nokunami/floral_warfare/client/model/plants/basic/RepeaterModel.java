@@ -10,7 +10,6 @@ import nokunami.floral_warfare.client.animations.entity.RepeaterAnimation;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.Repeater;
-import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 

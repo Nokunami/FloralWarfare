@@ -2,15 +2,26 @@ package nokunami.floral_warfare.event;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.ViewportEvent;
@@ -19,12 +30,15 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.PistonEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.capability.infiNutProtection.InfiNutProtection;
 import nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData;
 import nokunami.floral_warfare.common.capability.temperatureStatus.TemperatureStatus;
@@ -33,11 +47,14 @@ import nokunami.floral_warfare.common.entity.ai.MoraleValue;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.GhostPepper;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
+import nokunami.floral_warfare.common.item.WateringCanItem;
 import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.network.client.BuffStatusSyncS2CPacket;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -47,6 +64,8 @@ import nokunami.floral_warfare.compat.sculkHorde.FWSculkHordeCompat;
 import nokunami.floral_warfare.data.sprout.SproutPoolLoader;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
+import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.EXTRINSIC;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.INTRINSIC;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.*;
@@ -157,6 +176,7 @@ public class ForgeEvents {
                     event.setRoll((float) (event.getRoll() + shakeAmplitude * Math.cos(ticksExistedDelta * 4) * 25));
                 }
             }
+//            event.getCamera().isDetached()
         }
     }
 
@@ -167,7 +187,9 @@ public class ForgeEvents {
         public static void plantProjectileHurtEvent(LivingHurtEvent event) {
             LivingEntity target = event.getEntity();
             DamageSource source = event.getSource();
+            var amount = event.getAmount();
             var infiNutProt = InfiNutProtection.instance(target);
+            var buffStatus = statusData(target);
 
             if (infiNutProt.getProtectorUUID() != null)
                 infiNutProt.divertDamageToProtector(event);
@@ -175,6 +197,10 @@ public class ForgeEvents {
             if (source.getDirectEntity() instanceof AbstractPlantProjectile plantProjectile) {
                 plantProjectile.doPostHurtEffects(target);
                 if (source.is(FWDamageTypes.WINTER)) if (!target.hasEffect(FWEffects.CHILLED_EFFECT.get())) target.playSound(FWSounds.FROZEN.get());
+            }
+
+            if (buffStatus.hasBuff(FWBuffStatuses.SPOOKED) && !(source.getEntity() instanceof GhostPepper)) {
+                event.setAmount(amount + (amount * (0.15F * buffUtil(target, FWBuffStatuses.SPOOKED).getAmp())));
             }
         }
 
@@ -354,7 +380,7 @@ public class ForgeEvents {
         }
 
         private static void sendFullSync(LivingEntity entity) {
-            var data = BuffStatusData.statusData(entity);
+            var data = statusData(entity);
             CompoundTag tag = new CompoundTag();
             data.save(tag);
             FWNet.sentToTrackingEntityAndPlayer(entity, new BuffStatusSyncS2CPacket(entity.getId(), tag));
@@ -364,5 +390,77 @@ public class ForgeEvents {
         public static void addReloadListeners(AddReloadListenerEvent event) {
             event.addListener(new SproutPoolLoader());
         }
+
+        @SubscribeEvent
+        public static void rightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+            ItemStack itemStack = event.getItemStack();
+
+            if (event.getUseBlock().isAllowed()) {
+                if (itemStack.getItem() instanceof WateringCanItem) {
+                    event.setCanceled(true);
+                    event.setCancellationResult(InteractionResult.PASS);
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void rightClickEntity(PlayerInteractEvent.EntityInteract event) {
+            ItemStack itemStack = event.getItemStack();
+
+            if (event.getTarget() instanceof AbstractPlant) {
+                if (itemStack.getItem() instanceof WateringCanItem) {
+                    event.setCanceled(true);
+                    event.setCancellationResult(InteractionResult.PASS);
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void pistonEventPre(PistonEvent.Pre event) {
+            var level = event.getLevel();
+            if (level == null) return;
+
+            if (event.getPistonMoveType() == PistonEvent.PistonMoveType.EXTEND) {
+                PistonStructureResolver resolver = event.getStructureHelper();
+                if (resolver == null || !resolver.resolve()) return;
+
+                for (BlockPos pos : resolver.getToPush()) {
+                    resetOccupiedIfPot(level, pos);
+                }
+            } else { // RETRACT
+                boolean isSticky = level.getBlockState(event.getPos()).getBlock() == Blocks.STICKY_PISTON;
+                if (!isSticky) return;
+
+                BlockPos targetPos = event.getFaceOffsetPos().relative(event.getDirection());
+//                boolean canPush = PistonBaseBlock.isPushable(level.getBlockState(targetPos), (Level) level,
+//                        event.getFaceOffsetPos(), event.getDirection().getOpposite(), false, event.getDirection());
+//                boolean isAir = level.isEmptyBlock(targetPos);
+//
+//                if (!isAir && canPush) {
+//                    resetOccupiedIfPot(level, targetPos);
+//                }
+                resetOccupiedIfPot(level, targetPos);
+            }
+        }
+
+        private static void resetOccupiedIfPot(LevelAccessor level, BlockPos pos) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof AbstractPotBlock && state.hasProperty(BlockStateProperties.OCCUPIED)) {
+                level.setBlock(pos, state.setValue(BlockStateProperties.OCCUPIED, false), Block.UPDATE_CLIENTS);
+            }
+        }
+
+//        @SubscribeEvent
+//        public static void pistonEventPost(PistonEvent.Post event) {
+//            var level = event.getLevel();
+//            if (level != null) {
+//                var state = level.getBlockState(event.getFaceOffsetPos());
+////                var occupied = state.getValue(BlockStateProperties.OCCUPIED);
+//                if (state.getBlock() instanceof AbstractPotBlock && state.hasProperty(BlockStateProperties.OCCUPIED)/* && occupied*/) {
+////                    state.getValue(BlockStateProperties.OCCUPIED);
+//                    state.setValue(BlockStateProperties.OCCUPIED, Boolean.FALSE);
+//                }
+//            }
+//        }
     }
 }

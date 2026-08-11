@@ -10,14 +10,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Chomper extends AbstractChomper {
 
@@ -34,11 +34,11 @@ public class Chomper extends AbstractChomper {
         return dimensions.height * 0.75F;
     }
 
-    @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        if (isBaby()) return EntityDimensions.scalable(0.8F, 0.95F);
-        return super.getDimensions(pose);
-    }
+//    @Override
+//    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        if (isPlantBaby()) return EntityDimensions.scalable(0.8F, 0.95F);
+//        return super.getDimensions(pose);
+//    }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -57,10 +57,10 @@ public class Chomper extends AbstractChomper {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().chomper)
-//                .packet(PlantSunCost.chomper, PacketCooldown.chomper)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().chomper)
+                .babyBb(EntityDimensions.scalable(0.8F, 0.95F))
                 ;
     }
 

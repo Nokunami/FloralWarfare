@@ -13,8 +13,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 // Credits: Polarice3's Goety mod
 // https://github.com/Polarice3/Goety-2/blob/1.20/src/main/java/com/Polarice3/Goety/client/events/BossBarEvent.java
 public class RaidBarEvents {

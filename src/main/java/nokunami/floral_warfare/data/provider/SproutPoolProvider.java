@@ -1,11 +1,13 @@
 package nokunami.floral_warfare.data.provider;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -19,23 +21,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 public abstract class SproutPoolProvider implements DataProvider {
     private final PackOutput.PathProvider pathProvider;
     private final ExistingFileHelper existingFileHelper;
-    private final Function<EntityType<?>, ResourceLocation> intrinsicIdGetter;
+    private final Function<EntityType<?>, ResourceLocation> intrinsic;
     private final Map<ResourceLocation, List<SproutPool>> pools = new LinkedHashMap<>();
 
-    protected SproutPoolProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-        this.pathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "sprout_pools");
-        this.existingFileHelper = existingFileHelper;
-        this.intrinsicIdGetter = ForgeRegistries.ENTITY_TYPES::getKey;
+    public SproutPoolProvider(PackOutput output, ExistingFileHelper helper) {
+        pathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "sprout_pools");
+        existingFileHelper = helper;
+        intrinsic = ForgeRegistries.ENTITY_TYPES::getKey;
     }
 
     protected abstract void addPools();
 
     @Override
-    public CompletableFuture<?> run(@NotNull CachedOutput cache) {
+    public @NotNull CompletableFuture<?> run(@NotNull CachedOutput cache) {
         pools.clear();
         addPools();
 
@@ -45,15 +48,20 @@ public abstract class SproutPoolProvider implements DataProvider {
             Path path = pathProvider.json(fileId);
 
             for (SproutPool pool : entry.getValue()) {
-                ResourceLocation id = pool.getId();
-                if (!ForgeRegistries.ENTITY_TYPES.containsKey(id)) {
-                    throw new IllegalStateException(
-                            "Sprout pool file " + fileId + " references non-existent entity type: " + id
-                    );
+                if (pool.getId().left().isPresent()) {
+                    ResourceLocation entityId = pool.getId().left().get();
+                    if (!ForgeRegistries.ENTITY_TYPES.containsKey(entityId)) {
+                        throw new IllegalStateException(
+                                "Sprout pool file " + fileId + " references non-existent entity type: " + entityId
+                        );
+                    }
                 }
+                // Tag references aren't validated here — tag contents aren't guaranteed to exist
+                // at datagen time (they can come from other datapacks loaded later), so we skip
+                // eagerly checking tag membership and leave that to ExistingFileHelper below.
             }
 
-            existingFileHelper.trackGenerated(fileId, PackType.SERVER_DATA, ".json", "sprout_pools");
+            existingFileHelper.trackGenerated(fileId, PackType.SERVER_DATA, ".json", "sprout_pool");
 
             var json = SproutPool.LIST_CODEC.encodeStart(JsonOps.INSTANCE, entry.getValue())
                     .getOrThrow(false, err -> {
@@ -73,30 +81,27 @@ public abstract class SproutPoolProvider implements DataProvider {
 
         PoolBuilder(List<SproutPool> target) { this.target = target; }
 
-        public PoolBuilder add(EntityType<?> value) {
-            return add(intrinsicIdGetter.apply(value), false, 1);
+        public PoolBuilder addOptional(EntityType<?> plant) { return add(intrinsic.apply(plant), false, 1); }
+        public PoolBuilder addOptional(EntityType<?> plant, float weight) { return add(intrinsic.apply(plant), false, weight); }
+
+        public PoolBuilder add(Supplier<? extends EntityType<?>> plant) { return add(intrinsic.apply(plant.get()), true, 1); }
+        public PoolBuilder add(Supplier<? extends EntityType<?>> plant, float weight) { return add(intrinsic.apply(plant.get()), true, weight); }
+
+        public PoolBuilder add(EntityType<?> plant) { return add(intrinsic.apply(plant), true, 1); }
+        public PoolBuilder add(EntityType<?> plant, float weight) { return add(intrinsic.apply(plant), true, weight); }
+
+        private PoolBuilder add(ResourceLocation id, boolean required, float weight) {
+            target.add(new SproutPool(Either.left(id), required, weight)); return this;
         }
 
-        public PoolBuilder add(EntityType<?> value, float weight) {
-            return add(intrinsicIdGetter.apply(value), false, weight);
-        }
+        public PoolBuilder addOptionalTag(TagKey<EntityType<?>> tag) { return addTag(tag, false, 1); }
+        public PoolBuilder addOptionalTag(TagKey<EntityType<?>> tag, float weight) { return addTag(tag, false, weight); }
 
-        public PoolBuilder add(EntityType<?> value, boolean required, float weight) {
-            return add(intrinsicIdGetter.apply(value), required, weight);
-        }
+        public PoolBuilder addTag(TagKey<EntityType<?>> tag) { return addTag(tag, true, 1); }
+        public PoolBuilder addTag(TagKey<EntityType<?>> tag, float weight) { return addTag(tag, true, weight); }
 
-        public PoolBuilder addRequired(EntityType<?> value, float weight) {
-            return add(value, true, weight);
-        }
-
-        public PoolBuilder add(ResourceLocation id, float weight) {
-            target.add(new SproutPool(id, false, weight));
-            return this;
-        }
-
-        public PoolBuilder add(ResourceLocation id, boolean required, float weight) {
-            target.add(new SproutPool(id, required, weight));
-            return this;
+        private PoolBuilder addTag(TagKey<EntityType<?>> tag, boolean required, float weight) {
+            target.add(new SproutPool(Either.right(tag), required, weight)); return this;
         }
     }
 }

@@ -6,36 +6,35 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.projectile.straight.StingerProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
 
     public Cattail(EntityType<? extends Cattail> type, Level level) { super(type, level); }
 
     @Override public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
-                .setHorizontalRange(24)));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+//                .setHorizontalRange(24)));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+                .setVerticalRange(24))
+        );
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -68,16 +67,16 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
 //                .packet(PlantSunCost.cattail, PacketCooldown.cattail)
-                .setWithConfig(plantPropertiesConfig().cattail)
+                .setWithConfig(plantInfoConfig().cattail)
                 ;
     }
 
     @Override
     public void playAttackSound() {
-        playSound(FWSounds.THROW.get(), 2, (getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + 1);
+        playSound(FWSounds.THROW.get(), 2, (float) ((getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + getActionSpeed()));
     }
 
     @Override public EntityType<?> getPreUpgradePlant() { return FWEntityTypes.Plants.LILY_PAD.get(); }

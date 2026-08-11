@@ -1,7 +1,6 @@
 package nokunami.floral_warfare.common.entity.projectile.sunBomb;
 
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -12,7 +11,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.SunSpawner;
-import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -23,6 +21,8 @@ import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class IcySunBombProjectile extends AbstractSunBombProjectile {
 
@@ -47,9 +47,10 @@ public class IcySunBombProjectile extends AbstractSunBombProjectile {
     public void handleEntityEvent(byte pId) {
         if (pId == 3) {
             for(int i = 0; i < 8; ++i) {
-                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
-                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
-                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
+//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
+//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+                particleUtil(level(), ParticleTypes.SNOWFLAKE, position()).spread(false, this, UniformInt.of(9, 18));
             }
         }
 

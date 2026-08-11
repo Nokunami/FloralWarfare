@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -41,8 +40,6 @@ import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
-
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 public class FWCustomItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static Minecraft mcInst = Minecraft.getInstance();

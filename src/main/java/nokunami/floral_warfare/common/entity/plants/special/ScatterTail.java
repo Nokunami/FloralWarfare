@@ -18,7 +18,7 @@ import net.minecraftforge.common.ForgeMod;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
@@ -32,14 +32,14 @@ public class ScatterTail extends AbstractRangedPlant {
 
     public ScatterTail(EntityType<? extends ScatterTail> type, Level level) { super(type, level); }
 
-    @Override
-    public void targetingGoals() {
-        super.targetingGoals();
+//    @Override
+//    public void targetingGoals() {
+//        super.targetingGoals();
 //        goalSelector.addGoal(2, new PlantNearestTargetGoal(this, false, 8));
 //        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, targetGoalProperties()
 //                .setMustSee(false)
 //                .setHorizontalRange(8)));
-    }
+//    }
 
     @Override
     public void attackingGoals() {
@@ -138,8 +138,8 @@ public class ScatterTail extends AbstractRangedPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
                 .packet(PlantSunCost.scatterTail, PacketCooldown.scatterTail);
     }
 

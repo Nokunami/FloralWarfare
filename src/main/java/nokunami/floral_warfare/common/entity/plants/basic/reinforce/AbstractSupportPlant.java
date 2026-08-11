@@ -11,12 +11,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.item.SunPouchItem;
 import nokunami.floral_warfare.common.registries.FWItems;
@@ -38,7 +39,7 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     public int particleType = 0;
     public int defaultHealTick = 120;
     protected List<LivingEntity> supportList = new ArrayList<>();
-    @Nullable public LivingEntity supportTarget;
+//    @Nullable public LivingEntity supportTarget;
 
     public AbstractSupportPlant(EntityType<? extends AbstractSupportPlant> type, Level level) {
         super(type, level);
@@ -57,7 +58,8 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     // ----- [ SUPPORT LOGIC ]
 
     public void supportGoals() {
-//        goalSelector.addGoal(2, new PlantSupportGoal<>(this));
+//        goalSelector.addGoal(2, new PlantSupportActionGoal<>(this));
+        goalSelector.addGoal(0, new PlantActionGoal<>(this));
         goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
     }
 
@@ -65,43 +67,26 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
 
     @Override public SolarBank getBank() { return SolarBank.instance(this); }
 
-    @Override public boolean requestForSun() { return getSupportTarget() != null; }
+//    @Override public boolean requestForSun() { return getSupportTarget() != null; }
+    @Override public boolean requestForSun() { return getAllyTarget() != null; }
 
 //    @Override public boolean isAbleToSupport() { return getSupportState() && getSolarBank() > 0; }
     @Override public boolean isAbleToSupport() { return getSupportState() && getBank().hasSun(); }
 
     @Override public boolean shouldPathToTarget() { return false; }
 
-//    @Override public void healTargets() { }
-
-//    @Override public void effectTargets() { }
-
-//    @Override public void reviveTargets() { }
-
-//    @Override public List<LivingEntity> getSearchTarget() { return supportList; }
-
-    @Override public @Nullable LivingEntity getSupportTarget() { return supportTarget; }
-    @Override public void setSupportTarget(@Nullable LivingEntity target) { supportTarget = target; }
-
-//    @Override public boolean targetsForHeal() { return getSupportState(); }
-
-//    @Override public boolean targetsForEffect() { return getSupportState(); }
-
-//    @Override public boolean targetsForRevive() { return getSupportState(); }
+//    @Override public @Nullable LivingEntity getSupportTarget() { return supportTarget; }
+//    @Override public void setSupportTarget(@Nullable LivingEntity target) { supportTarget = target; }
 
     @Override public ActionConfig actConfig() {
         return new ActionConfig()
-                .actionPredicate(plant -> {
-                    if (getSupportTarget() instanceof AbstractPlant target && !target.isPlantAlive()) {
-                        if (target.getSwoonTime() < 2400) {
-                            return getBank().lessThan(5);
-                        } else {
-                            return getBank().hasSun();
-                        }
-                    }
-                    return getBank().hasSun() && getSupportState() && getSupportTarget() != null;
+                .onGoalTick(mob -> {
+                    if (getAllyTarget() != null)
+                        getLookControl().setLookAt(getAllyTarget());
                 })
-                .actStatus(getSupportState() || getSupportTarget() != null)
+                .actionPredicate(DefaultActionPredicates.supportPlant)
+//                .actStatus(getSupportState() || getSupportTarget() != null)
+                .actStatus(getSupportState() || getAllyTarget() != null)
                 ;
     }
 
@@ -141,9 +126,8 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
 
     @Override
     public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
-        super.saveToPacketTag(stack, tag, isTamed, isBaby);
-//        CompoundTag tag = tag.getOrCreateTag();
         SolarBank.saveToPacket(this, tag, isTamed, isBaby);
+        super.saveToPacketTag(stack, tag, isTamed, isBaby);
     }
 
     @Override
@@ -152,13 +136,13 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
         SolarBank.loadFromPacket(this, tag);
     }
 
-    @Override
-    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
-        super.displayInfo(player, almanacTexts);
-        if (getSupportTarget() != null)
-            almanacTexts.add(AlmanacText.component(getSupportTarget().getName())
-                    .setAdminOnly(true));
-    }
+//    @Override
+//    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
+//        super.displayInfo(player, almanacTexts);
+//        if (getSupportTarget() != null)
+//            almanacTexts.add(AlmanacText.component(getSupportTarget().getName())
+//                    .setAdminOnly(true));
+//    }
 
     // ----- [ ENTITY LOGIC ]
 
@@ -183,7 +167,7 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     @Override
     public void syncedActions(int id) {
         if (getSyncedActId() == 10) {
-            level().addParticle(FWParticles.ACCUMULATE_SUN.get(), getX(), getEyeY(), getZ(), 0, 0, 0);
+            level().addParticle(FWParticles.PRODUCE_SUN.get(), getX(), getEyeY(), getZ(), 0, 0, 0);
             int i = getStartAnimDelay();
             boolean producingSun = getActTick() <= i && isAct();
             if (!producingSun) blink(true, i);

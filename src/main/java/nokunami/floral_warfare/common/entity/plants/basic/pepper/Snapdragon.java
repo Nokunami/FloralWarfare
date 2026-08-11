@@ -6,19 +6,15 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractSnapdragon;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.getTargetsInCone;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Snapdragon extends AbstractSnapdragon {
 
@@ -35,10 +31,10 @@ public class Snapdragon extends AbstractSnapdragon {
                 ;
     }
 
-    @Override public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        var dimension = isBaby() ? EntityDimensions.scalable(0.65F, 1.1F) : super.getDimensions(pose);
-        return dimension.scale(1, isOrderedToSit() ? 0.8F : 1);
-    }
+//    @Override public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        var dimension = isPlantBaby() ? EntityDimensions.scalable(0.65F, 1.1F) : super.getDimensions(pose);
+//        return dimension.scale(1, isOrderedToSit() ? 0.8F : 1);
+//    }
 
     @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
         return dimensions.height * 0.75F;
@@ -78,9 +74,11 @@ public class Snapdragon extends AbstractSnapdragon {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().snapdragon)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().snapdragon)
+                .babyBb(EntityDimensions.scalable(0.65F, 1.1F))
+                .sittingHeight(0.8F)
                 ;
     }
 }

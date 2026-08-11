@@ -10,14 +10,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.straight.ElectricPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ElectroPea extends AbstractPeashooter {
 
@@ -41,10 +41,10 @@ public class ElectroPea extends AbstractPeashooter {
     }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
 //                .packet(PlantSunCost.electroPea, PacketCooldown.electroPea)
-                .setWithConfig(plantPropertiesConfig().electroPea)
+                .setWithConfig(plantInfoConfig().electroPea)
                 ;
     }
 

@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -25,6 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.IHaveCooldown;
+import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
@@ -64,7 +64,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
 //        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
 //        targetSelector.addGoal(3, new DefendGardenerGoal(this));
 //        targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
-//        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
 //        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
 //    }
 
@@ -121,9 +121,32 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         super.tick();
         if (getCooldown() > 0) setCooldown(getCooldown() - 1);
 
+//        if (getCooldown() > 0 || explodeCooldownO > 0) explodeCooldownO = explodeCooldown;
+//        if (getCooldown() > 0) {
+//            float i = ((float) getDefaultCooldown() / getCooldown());
+//            float e = ((float) getCooldown() / getDefaultCooldown());
+//            if (explodeCooldown >= Mth.clamp(0.5F + e, 0.1F, 1F)) inverse = true;
+//            if (explodeCooldown == 0) inverse = false;
+//            if (inverse) {
+//                explodeCooldown = Mth.clampedLerp(0, 1, explodeCooldown - Math.max(0.01F, ((float) getDefaultCooldown() / getCooldown()) * 0.025F ));
+//            } else {
+//                explodeCooldown = Mth.clampedLerp(0, 1, explodeCooldown + Math.max(0.01F, ((float) getDefaultCooldown() / getCooldown()) * 0.025F ));
+//            }
+//        } else {
+//            if (explodeCooldown == 0) inverse = false;
+//            explodeCooldown = 0;
+//        }
+        if (level().isClientSide())
+            cooldownTick();
+    }
+
+    /**
+     * only ticks on the client side.
+     */
+    protected void cooldownTick() {
         if (getCooldown() > 0 || explodeCooldownO > 0) explodeCooldownO = explodeCooldown;
         if (getCooldown() > 0) {
-            float i = ((float) getDefaultCooldown() / getCooldown());
+//            float i = ((float) getDefaultCooldown() / getCooldown());
             float e = ((float) getCooldown() / getDefaultCooldown());
             if (explodeCooldown >= Mth.clamp(0.5F + e, 0.1F, 1F)) inverse = true;
             if (explodeCooldown == 0) inverse = false;
@@ -199,7 +222,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         return new ActionConfig()
 //                .action(isManuallyActivated() || !isTamed() ? 20 : 200, 20, 20)
                 .action(40, 20, 20)
-                .actionPredicate(plant -> getTarget() != null && getTarget().isAlive() && isPlantAlive() && level().getDifficulty() != Difficulty.PEACEFUL)
+                .actionPredicate(DefaultActionPredicates.attackingPlant)
                 ;
     }
 

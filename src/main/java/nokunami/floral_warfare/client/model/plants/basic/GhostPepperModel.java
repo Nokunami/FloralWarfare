@@ -3,55 +3,77 @@ package nokunami.floral_warfare.client.model.plants.basic;// Made with Blockbenc
 // Paste this class into your mod and generate all required imports
 
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.google.common.collect.ImmutableList;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.client.animations.entity.GhostPepperAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.GhostPepper;
-import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
 
 public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel<T> {
-	private final ModelPart bone;
-	private final ModelPart stemBase;
-	private final ModelPart head;
-	private final ModelPart headOutline;
-	private final ModelPart stemBaseLeave;
-	private final ModelPart stem;
-	private final ModelPart stemLeaves;
-	private final ModelPart stemLeaf1;
-	private final ModelPart stemLeaf2;
-	private final ModelPart stemLeaf3;
-	private final ModelPart stemLeaf4;
-	private final ModelPart cloth;
-	private final ModelPart tail;
-	private final ModelPart tailOutline;
-	private final ModelPart tailSeg;
-	private final ModelPart tailSegOutline;
+	protected final ModelPart bone;
+	protected final ModelPart stemBase;
+	protected final ModelPart headBase;
+	protected final ModelPart stemBaseLeave;
+	protected final ModelPart stem;
+	protected final ModelPart stemTip;
+	protected final ModelPart stemLeaves;
+	protected final ModelPart stemLeaf1;
+	protected final ModelPart stemLeaf11;
+	protected final ModelPart stemLeaf2;
+	protected final ModelPart stemLeaf21;
+	protected final ModelPart stemLeaf3;
+	protected final ModelPart stemLeaf31;
+	protected final ModelPart stemLeaf4;
+	protected final ModelPart stemLeaf41;
+	protected final ModelPart head;
+	protected final ModelPart headBlink;
+	protected final ModelPart headOutline;
+	protected final ModelPart cloth;
+	protected final ModelPart clothBlink;
+	protected final ModelPart tail;
+	protected final ModelPart tailOutline;
+	protected final ModelPart tailSeg;
+	protected final ModelPart tailSegOutline;
+	protected final ModelPart tailSegTip;
+	protected final ModelPart tailSegTipOutline;
 
 	public GhostPepperModel(ModelPart root) {
-		super(root);
+		super(RenderType::entityTranslucent, root);
 		bone = root.getChild("bone");
 		stemBase = bone.getChild("stemBase");
-		head = stemBase.getChild("head");
-		headOutline = head.getChild("headOutline");
-		stemBaseLeave = head.getChild("stemBaseLeave");
+		headBase = stemBase.getChild("headBase");
+		stemBaseLeave = headBase.getChild("stemBaseLeave");
 		stem = stemBaseLeave.getChild("stem");
+		stemTip = stem.getChild("stemTip");
 		stemLeaves = stemBaseLeave.getChild("stemLeaves");
 		stemLeaf1 = stemLeaves.getChild("stemLeaf1");
+		stemLeaf11 = stemLeaf1.getChild("stemLeaf11");
 		stemLeaf2 = stemLeaves.getChild("stemLeaf2");
+		stemLeaf21 = stemLeaf2.getChild("stemLeaf21");
 		stemLeaf3 = stemLeaves.getChild("stemLeaf3");
+		stemLeaf31 = stemLeaf3.getChild("stemLeaf31");
 		stemLeaf4 = stemLeaves.getChild("stemLeaf4");
-		cloth = head.getChild("cloth");
+		stemLeaf41 = stemLeaf4.getChild("stemLeaf41");
+		head = headBase.getChild("head");
+		headBlink = head.getChild("headBlink");
+		headOutline = head.getChild("headOutline");
+		cloth = headBase.getChild("cloth");
+		clothBlink = cloth.getChild("clothBlink");
 		tail = stemBase.getChild("tail");
 		tailOutline = tail.getChild("tailOutline");
 		tailSeg = tail.getChild("tailSeg");
 		tailSegOutline = tailSeg.getChild("tailSegOutline");
+		tailSegTip = tailSeg.getChild("tailSegTip");
+		tailSegTipOutline = tailSegTip.getChild("tailSegTipOutline");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -62,41 +84,66 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 
 		PartDefinition stemBase = bone.addOrReplaceChild("stemBase", CubeListBuilder.create(), PartPose.ZERO);
 
-		PartDefinition head = stemBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -10, -4, 8, 10, 8), PartPose.offset(0, -7, 0));
+		PartDefinition headBase = stemBase.addOrReplaceChild("headBase", CubeListBuilder.create(), PartPose.offset(0, -7, 0));
 
-		head.addOrReplaceChild("headOutline", CubeListBuilder.create().texOffs(32, 0).addBox(-4, -10, -4, 8, 10, 8, new CubeDeformation(0.125F)), PartPose.ZERO);
+		PartDefinition stemBaseLeave = headBase.addOrReplaceChild("stemBaseLeave", CubeListBuilder.create().texOffs(52, 59).addBox(-1.5F, -2, -1.5F, 3, 2, 3), PartPose.offset(0, -8.75F, 0));
 
-		PartDefinition stemBaseLeave = head.addOrReplaceChild("stemBaseLeave", CubeListBuilder.create().texOffs(52, 43).addBox(-1.5F, -2, -1.5F, 3, 2, 3), PartPose.offset(0, -10, 0));
-		stemBaseLeave.addOrReplaceChild("stem", CubeListBuilder.create()
-				.texOffs(60, 48).addBox(-0.5F, -5, -0.5F, 1, 5, 1)
-				.texOffs(54, 48).addBox(-2.5F, -5, -0.5F, 2, 1, 1), PartPose.ZERO);
+		PartDefinition stem = stemBaseLeave.addOrReplaceChild("stem", CubeListBuilder.create().texOffs(60, 53).addBox(-0.5F, -5, -0.5F, 1, 5, 1), PartPose.offset(0, -0.5F, 0));
+		stem.addOrReplaceChild("stemTip", CubeListBuilder.create().texOffs(58, 51).addBox(-2, -0.5F, -0.5F, 2, 1, 1), PartPose.offset(-0.5F, -4.5F, 0));
 
-		PartDefinition stemLeaves = stemBaseLeave.addOrReplaceChild("stemLeaves", CubeListBuilder.create(), PartPose.offset(0, 0.5F, 0));
+		PartDefinition stemLeaves = stemBaseLeave.addOrReplaceChild("stemLeaves", CubeListBuilder.create(), PartPose.ZERO);
 
-		PartDefinition stemLeaf1 = stemLeaves.addOrReplaceChild("stemLeaf1", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -1, 0, -0.0873F, -0.7854F, 0));
-		stemLeaf1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(52, 27).addBox(0.25F, 0, -3.25F, 3, 1, 3), PartPose.offsetAndRotation(0, -0.5F, 0, 0, 0.7854F, 0));
-		PartDefinition stemLeaf2 = stemLeaves.addOrReplaceChild("stemLeaf2", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -1, 0, -0.0873F, 0.7854F, 0));
-		stemLeaf2.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(52, 31).addBox(0.25F, 0, -3.25F, 3, 1, 3), PartPose.offsetAndRotation(0, -0.5F, 0, 0, 0.7854F, 0));
-		PartDefinition stemLeaf3 = stemLeaves.addOrReplaceChild("stemLeaf3", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -1, 0, -0.0873F, -2.3562F, 0));
-		stemLeaf3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(52, 35).addBox(0.25F, 0, -3.25F, 3, 1, 3), PartPose.offsetAndRotation(0, -0.5F, 0, 0, 0.7854F, 0));
-		PartDefinition stemLeaf4 = stemLeaves.addOrReplaceChild("stemLeaf4", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -1, 0, -0.0873F, 2.3562F, 0));
-		stemLeaf4.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(52, 39).addBox(0.25F, 0, -3.25F, 3, 1, 3), PartPose.offsetAndRotation(0, -0.5F, 0, 0, 0.7854F, 0));
-		
-		head.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 27).addBox(-4, -11, -4, 8, 12, 8, new CubeDeformation(0.3F)), PartPose.offset(0, 1, 0));
+		PartDefinition stemLeaf1 = stemLeaves.addOrReplaceChild("stemLeaf1", CubeListBuilder.create().texOffs(0, 52).addBox(-2, -1, -2, 4, 1, 3), PartPose.offsetAndRotation(1.5F, -0.5F, -1.5F, -0.1745F, -0.7854F, 0));
+		stemLeaf1.addOrReplaceChild("stemLeaf11", CubeListBuilder.create().texOffs(5, 56).addBox(-1.5F, 0, -3, 3, 0, 3), PartPose.offsetAndRotation(0, 0, -2, 0.3927F, 0, 0));
+		PartDefinition stemLeaf2 = stemLeaves.addOrReplaceChild("stemLeaf2", CubeListBuilder.create().texOffs(14, 52).addBox(-2, -1, -2, 4, 1, 3), PartPose.offsetAndRotation(-1.5F, -0.5F, -1.5F, -0.1745F, 0.7854F, 0));
+		stemLeaf2.addOrReplaceChild("stemLeaf21", CubeListBuilder.create().texOffs(19, 56).addBox(-1.5F, 0, -3, 3, 0, 3), PartPose.offsetAndRotation(0, 0, -2, 0.3927F, 0, 0));
+		PartDefinition stemLeaf3 = stemLeaves.addOrReplaceChild("stemLeaf3", CubeListBuilder.create().texOffs(28, 52).addBox(-2, -1, -2, 4, 1, 3), PartPose.offsetAndRotation(1.5F, -0.5F, 1.5F, -0.1745F, -2.3562F, 0));
+		stemLeaf3.addOrReplaceChild("stemLeaf31", CubeListBuilder.create().texOffs(33, 56).addBox(-1.5F, 0, -3, 3, 0, 3), PartPose.offsetAndRotation(0, 0, -2, 0.3927F, 0, 0));
+		PartDefinition stemLeaf4 = stemLeaves.addOrReplaceChild("stemLeaf4", CubeListBuilder.create().texOffs(42, 52).addBox(-2, -1, -2, 4, 1, 3), PartPose.offsetAndRotation(-1.5F, -0.5F, 1.5F, -0.1745F, 2.3562F, 0));
+		stemLeaf4.addOrReplaceChild("stemLeaf41", CubeListBuilder.create().texOffs(47, 56).addBox(-1.5F, 0, -3, 3, 0, 3), PartPose.offsetAndRotation(0, 0, -2, 0.3927F, 0, 0));
 
-		PartDefinition tail = stemBase.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(0, 18).addBox(-2.5F, -1, -2.5F, 5, 4, 5), PartPose.offsetAndRotation(0, -7, 0, 0.2618F, 0, 0));
-		tail.addOrReplaceChild("tailOutline", CubeListBuilder.create().texOffs(32, 18).addBox(-2.5F, -1, -2.5F, 5, 4, 5, new CubeDeformation(0.125F)), PartPose.ZERO);
+		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -9, -3.5F, 7, 9, 7), PartPose.ZERO);
+		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 16).addBox(-3.5F, -9, -3.5F, 7, 9, 7), PartPose.ZERO);
+		head.addOrReplaceChild("headOutline", CubeListBuilder.create().texOffs(28, 0).addBox(-3.5F, -9, -3.5F, 7, 9, 7, new CubeDeformation(0.125F)), PartPose.ZERO);
 
-		PartDefinition tailSeg = tail.addOrReplaceChild("tailSeg", CubeListBuilder.create().texOffs(20, 18).addBox(-1.5F, -1, -1.5F, 3, 5, 3), PartPose.offsetAndRotation(0, 3, 0, 0.5672F, 0, 0));
-		tailSeg.addOrReplaceChild("tailSegOutline", CubeListBuilder.create().texOffs(52, 18).addBox(-1.5F, -1, -1.5F, 3, 5, 3, new CubeDeformation(0.125F)), PartPose.ZERO);
+		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 34).addBox(-3.5F, -10, -3.5F, 7, 11, 7, new CubeDeformation(0.25F)), PartPose.offset(0, 1, 0));
+		cloth.addOrReplaceChild("clothBlink", CubeListBuilder.create().texOffs(28, 34).addBox(-3.5F, -10, -3.5F, 7, 11, 7, new CubeDeformation(0.25F)), PartPose.ZERO);
+
+		PartDefinition tail = stemBase.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(28, 16).addBox(-2.5F, -1, -2.5F, 5, 4, 5), PartPose.offsetAndRotation(0, -7, 0, 0.2618F, 0, 0));
+		tail.addOrReplaceChild("tailOutline", CubeListBuilder.create().texOffs(28, 25).addBox(-2.5F, -1, -2.5F, 5, 4, 5, new CubeDeformation(0.125F)), PartPose.ZERO);
+		PartDefinition tailSeg = tail.addOrReplaceChild("tailSeg", CubeListBuilder.create().texOffs(48, 16).addBox(-1.5F, -1, -1.5F, 3, 4, 3), PartPose.offsetAndRotation(0, 3, 0, 0.6981F, 0, 0));
+		tailSeg.addOrReplaceChild("tailSegOutline", CubeListBuilder.create().texOffs(48, 25).addBox(-1.5F, 0, -1.5F, 3, 4, 3, new CubeDeformation(0.125F)), PartPose.offset(0, -1, 0));
+		PartDefinition tailSegTip = tailSeg.addOrReplaceChild("tailSegTip", CubeListBuilder.create().texOffs(60, 16).addBox(-0.5F, 0, -0.5F, 1, 3, 1), PartPose.offsetAndRotation(0, 3, 0, 0.9599F, 0, 0));
+		tailSegTip.addOrReplaceChild("tailSegTipOutline", CubeListBuilder.create().texOffs(60, 25).addBox(-0.5F, 0, -0.5F, 1, 3, 1, new CubeDeformation(0.125F)), PartPose.ZERO);
 
 		return LayerDefinition.create(meshdefinition, 64, 64);
 	}
 
 	@Override
 	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
-		tail.yRot = setValue(tail.yRot, netHeadYaw * Mth.DEG_TO_RAD, invert);
-		tailSeg.yRot = setValue(tailSeg.yRot, netHeadYaw * Mth.DEG_TO_RAD, invert);
+		if (entity.getScareState() == 0) {
+			headBase.xRot += headPitch * Mth.DEG_TO_RAD;
+			headBase.yRot = setValue(headBase.yRot, netHeadYaw * Mth.DEG_TO_RAD, invert);
+
+			tail.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.75F;
+			tail.yRot = setValue(tail.yRot, (netHeadYaw * -Mth.DEG_TO_RAD) * 0.25F, invert);
+
+			tailSeg.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.5F;
+			tailSeg.yRot = setValue(tail.yRot, (netHeadYaw * -Mth.DEG_TO_RAD) * 0.5F, invert);
+
+			tailSegTip.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.25F;
+			tailSegTip.yRot = setValue(tail.yRot, (netHeadYaw * -Mth.DEG_TO_RAD) * 0.75F, invert);
+		}
+	}
+
+	@Override
+	public void keyFramedAnim(T entity, float ageInTicks) {
+		animate(entity.spawnAnim, GhostPepperAnimation.spawn, ageInTicks);
+		animate(entity.actionAnim1, GhostPepperAnimation.initateSpook, ageInTicks);
+		animate(entity.actionAnim2, GhostPepperAnimation.spookIdle, ageInTicks);
+		animate(entity.actionAnim3, GhostPepperAnimation.stopSpook, ageInTicks);
+		animate(entity.sitAnim, GhostPepperAnimation.sit, ageInTicks);
+		animate(entity.unSitAnim, GhostPepperAnimation.unsit, ageInTicks);
 	}
 
 	@Override
@@ -112,7 +159,8 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 		float bodyRotAmount = properties.bodyRotationAmount();
 		float fall = properties.fall();
 
-		float f = entity.getIdleAgeTick(partialTick) * 0.125F;
+//		float f = entity.getIdleAgeTick(partialTick) * 0.125F;
+		float f = ageInTicks * 0.125F;
 		float v = 1 - entity.getIdleTick(partialTick);
 		float limit = 0.25F;
 		float limit2 = -limit;
@@ -137,9 +185,13 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 		float b1p = Mth.cos(bodyRot + Mth.PI) * brsm;
 		float b11p = Math.min(0, b1p);
 
-		stemBase.y += c1 * 0.75F;
+		if (entity.getScareState() == 0) {
+			stemBase.y += c1 * 0.75F;
 
-		tail.xRot += c1 * 0.25F;
-		tailSeg.xRot += c1 * 0.125F;
+			tail.xRot += c1 * 0.25F;
+			tailSeg.xRot += c1 * 0.125F;
+		}
 	}
+
+	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink, clothBlink); }
 }

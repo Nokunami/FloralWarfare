@@ -16,14 +16,12 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class ClientSeedPacketTooltip implements ClientTooltipComponent {
     private final ResourceLocation ALMANAC_BACKGROUND = FloralWarfare.fwId("textures/gui/seed_packet_tooltip.png");
     private final EntityType<?> entityType;
     private final ItemStack seedPacketStack;
-    private int sizeX = 20;
-    private int sizeY = 10;
+    private int sizeX = 0;
+    private int sizeY = 9;
     List<Component> tooltipList = Lists.newArrayList();
 
     public ClientSeedPacketTooltip(SeedPacketTooltip tooltip) {

@@ -3,12 +3,11 @@ package nokunami.floral_warfare.compat.ryoamicLights;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
-import nokunami.floral_warfare.FWConfig;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.thinkingstudio.ryoamiclights.api.DynamicLightHandlers;
 
-import static nokunami.floral_warfare.FWConfig.client;
+import static nokunami.floral_warfare.config.FWConfig.client;
 
 public class RyoamicLightsPlugin {
 
@@ -49,7 +48,8 @@ public class RyoamicLightsPlugin {
         return switch (client().dynamicLightsConfig.sunLightQuality) {
             case OFF -> 0;
             case SIMPLE -> maxValue;
-            case FANCY -> (int) (plant.brightnessLayer * maxValue);
+//            case FANCY -> (int) (plant.brightnessLayer * maxValue);
+            case FANCY -> (int) (plant.getBrightness() * maxValue);
         };
     }
 }

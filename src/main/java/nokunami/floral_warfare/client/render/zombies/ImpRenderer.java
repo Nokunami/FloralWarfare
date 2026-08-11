@@ -9,7 +9,7 @@ import nokunami.floral_warfare.client.model.zombies.AbstractBaseImpModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.layers.CustomArmorLayer;
 import nokunami.floral_warfare.client.render.entity.layers.FWCustomHeadLayer;
-import nokunami.floral_warfare.common.entity.zombies.lightweight.Imp;
+import nokunami.floral_warfare.common.entity.zombies.entity.lightweight.Imp;
 import org.jetbrains.annotations.NotNull;
 
 public class ImpRenderer<T extends Imp> extends MobRenderer<T, AbstractBaseImpModel<T>> {

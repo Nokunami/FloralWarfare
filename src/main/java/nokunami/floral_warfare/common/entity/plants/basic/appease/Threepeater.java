@@ -24,11 +24,11 @@ import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.FollowOwnerVehicleGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
@@ -37,10 +37,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntity {
     protected static final EntityDataAccessor<Boolean> LEFT_HEAD_SUMMONED = SynchedEntityData.defineId(Threepeater.class, EntityDataSerializers.BOOLEAN);
@@ -81,7 +81,16 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+//                .setSelectorPredicate(e -> {
+//                    boolean shouldTarget = true;
+//                    for (PlantPartEntity head : getAllHeads()) {
+//                        if (head != null)
+//                            shouldTarget = head.getTarget() != e;
+//                    }
+//                    return (shouldTarget || e.distanceTo(this) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
+//                })));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
                 .setSelectorPredicate(e -> {
                     boolean shouldTarget = true;
                     for (PlantPartEntity head : getAllHeads()) {
@@ -121,9 +130,9 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
     public void setRightHeadSummoned(boolean isSummoned) { entityData.set(RIGHT_HEAD_SUMMONED, isSummoned); }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
-                .setWithConfig(plantPropertiesConfig().threepeater)
+                .setWithConfig(plantInfoConfig().threepeater)
                 ;
     }
 
@@ -292,8 +301,9 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .actionPredicate(super.actConfig().canUseGoal()
-                        .and(mob -> !(mob.getTarget() instanceof ThreepeaterHead)));
+                .actionPredicate(super.actConfig().canUseGoal().and((mob, goal) -> !(getTarget() instanceof ThreepeaterHead)))
+//                .actionPredicate(super.actConfig().canUseGoal().and(mob -> !(mob.getTarget() instanceof ThreepeaterHead)))
+                ;
     }
 
     public static class ThreepeaterLookControl extends LookControl {

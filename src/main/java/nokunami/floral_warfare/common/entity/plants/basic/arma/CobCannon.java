@@ -9,7 +9,7 @@ import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.plantTypes.ISpecialUpgrade;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
@@ -52,8 +52,8 @@ public class CobCannon extends BasePlant implements ISpecialUpgrade {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
                 .packet(PlantSunCost.cobCannon, PacketCooldown.cobCannon);
     }
 }

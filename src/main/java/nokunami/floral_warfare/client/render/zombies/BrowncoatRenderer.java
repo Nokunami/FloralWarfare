@@ -9,7 +9,7 @@ import nokunami.floral_warfare.client.model.zombies.BrowncoatZombieModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.layers.CustomArmorLayer;
 import nokunami.floral_warfare.client.render.entity.layers.FWCustomHeadLayer;
-import nokunami.floral_warfare.common.entity.zombies.basic.Browncoat;
+import nokunami.floral_warfare.common.entity.zombies.entity.basic.Browncoat;
 import org.jetbrains.annotations.NotNull;
 
 public class BrowncoatRenderer<T extends Browncoat> extends MobRenderer<T, BrowncoatZombieModel<T>> {

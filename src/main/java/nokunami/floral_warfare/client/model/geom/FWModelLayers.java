@@ -169,6 +169,7 @@ public class FWModelLayers {
 //    public static final ModelLayerLocation LIGHTNING_REED_OUTLINE = createLocation("lightning_reed_outline");
 
     public static final ModelLayerLocation GHOST_PEPPER = createLocation("ghost_pepper");
+    public static final ModelLayerLocation GHOST_PEPPER_SCARE = createLocation("ghost_pepper_scare");
     public static final ModelLayerLocation GHOST_PEPPER_BABY = createLocation("ghost_pepper_baby");
 
     public static final ModelLayerLocation SNAPDRAGON = createLocation("snapdragon");
@@ -323,16 +324,15 @@ public class FWModelLayers {
 
         event.registerLayerDefinition(LIGHTNING_REED, LightningReedModel::createBodyLayer);
         event.registerLayerDefinition(LIGHTNING_REED_BABY, BabyLightningReedModel::createBodyLayer);
-//        event.registerLayerDefinition(LIGHTNING_REED_OUTLINE, LightningReedModel::createOutlineLayer);
 
         event.registerLayerDefinition(GHOST_PEPPER, GhostPepperModel::createBodyLayer);
+        event.registerLayerDefinition(GHOST_PEPPER_SCARE, GhostPepperScareModel::createBodyLayer);
         event.registerLayerDefinition(GHOST_PEPPER_BABY, BabyGhostPepperModel::createBodyLayer);
 
         event.registerLayerDefinition(SNAPDRAGON, SnapdragonModel::createBodyLayer);
         event.registerLayerDefinition(SNAPDRAGON_BABY, BabySnapdragonModel::createBodyLayer);
 
         event.registerLayerDefinition(SHADOW_PEA, ShadowPeaModel::createBodyLayer);
-//        event.registerLayerDefinition(SHADOW_PEA_FLAME, ShadowPeaFlameModel::createBodyLayer);
 //        event.registerLayerDefinition(SHADOW_PEA_BABY, BabyShadowPeaModel::createBodyLayer);
 
         event.registerLayerDefinition(COLD_SNAPDRAGON, ColdSnapdragonModel::createBodyLayer);

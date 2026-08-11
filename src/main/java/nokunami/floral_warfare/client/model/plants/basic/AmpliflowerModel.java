@@ -225,6 +225,6 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 	@Override
 	public void blink(T entity, float partialTick) {
 		super.blink(entity, partialTick);
-		headCheer.visible = entity.cheerTick > 0;
+		headCheer.visible = entity.getActionState().post();
 	}
 }

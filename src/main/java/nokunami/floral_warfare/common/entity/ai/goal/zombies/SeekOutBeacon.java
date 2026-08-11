@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.tag.FWPoiTags;
 
 import static nokunami.floral_warfare.common.gardenOps.PoiSearcher.getAllNearby;

@@ -11,19 +11,17 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
-import nokunami.floral_warfare.common.entity.plants.AbstractShroom;
-import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.getTargetsInCone;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
 
@@ -46,9 +44,9 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
     @Override public EntityType<?> getUpgradedPlant() { return FWEntityTypes.Plants.GLOOM_SHROOM.get(); }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().gloomShroom)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().gloomShroom)
                 ;
     }
 

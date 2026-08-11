@@ -48,7 +48,7 @@ public class BuffStatus {
     public boolean isInstantenous() { return false; }
 
     protected String getOrCreateDescriptionId() {
-        return descriptionId == null ? descriptionId = Util.makeDescriptionId("effect", FWRegistries.statusEffects().getKey(this)) : descriptionId;
+        return descriptionId == null ? descriptionId = Util.makeDescriptionId("buff_status", FWRegistries.statusEffects().getKey(this)) : descriptionId;
     }
     public String getDescriptionId() { return getOrCreateDescriptionId(); }
     public Component getDisplayName() { return Component.translatable(getDescriptionId()); }

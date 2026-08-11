@@ -7,14 +7,11 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.BabySnapdragonAnimation;
 import nokunami.floral_warfare.client.animations.entity.SnapdragonAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.SnapdragonModel;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 public class BabySnapdragonModel<T extends Snapdragon> extends SnapdragonModel<T> {
 

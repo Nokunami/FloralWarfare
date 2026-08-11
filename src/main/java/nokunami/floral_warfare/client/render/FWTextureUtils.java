@@ -13,6 +13,7 @@ import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
 import nokunami.floral_warfare.common.entity.plants.basic.fila.LightningReed;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
+import nokunami.floral_warfare.common.entity.plants.basic.pepper.GhostPepper;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.ColdSnapdragon;
 
 import static nokunami.floral_warfare.FloralWarfare.fwId;
@@ -32,7 +33,7 @@ public class FWTextureUtils {
 
     public static <T extends AbstractPlant> ResourceLocation defaultPlantWithBaby(T plant) {
         var path = getDefaultType(plant);
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby.png" : ".png"));
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby.png" : ".png"));
     }
 
     public static <T extends AbstractPlant> ResourceLocation defaultPlant(T plant) {
@@ -44,7 +45,7 @@ public class FWTextureUtils {
         return plant(path + "/" + path + ".png");
     }
     public static ResourceLocation defaultPlantWithBaby(AbstractPlant plant, String path) {
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby.png" : ".png"));
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby.png" : ".png"));
     }
 
     public static <T extends BasePlant> ResourceLocation genericPlant(T plant) {
@@ -52,7 +53,7 @@ public class FWTextureUtils {
     }
     public static <T extends BasePlant> ResourceLocation genericPlant(String path, T plant) {
         int i = !plant.canPerformActions() || plant.isBlinking() || plant.isPlantSleeping() || !plant.isPlantAlive() ? 1 : 0;
-        String s = path + (plant.isBaby() ? "_baby" : "");
+        String s = path + (plant.isPlantBaby() ? "_baby" : "");
         return plant(path + "/" + s + (i > 0 ? "_blink.png" : ".png"));
     }
 
@@ -121,7 +122,7 @@ public class FWTextureUtils {
     public static ResourceLocation sunflowerFace(AbstractSunProducer plant) {
         var path = getDefaultType(plant);
         var state = "_" + (!plant.isPlantAlive() ? "dying" : plant.isPlantSleeping() ? "sleep" : EmotionUtils.isFeelingSad(plant) ? "sad" : "base");
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + state + ".png");
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + state + ".png");
     }
 //    public static ResourceLocation CHERRY_BOMB = plant("cherry_bomb/cherry_bomb.png");
 //    public static ResourceLocation[] WALL_NUT = {
@@ -132,7 +133,7 @@ public class FWTextureUtils {
     public static <T extends AbstractPlant & IHaveDegradationStages> ResourceLocation wallNut(T plant, int i) {
         var path = getDefaultType(plant);
         var state = i > 1 ? "_heavily_damaged" : i > 0 ? "_damaged" : "";
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + state + ".png");
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + state + ".png");
     }
     public static ResourceLocation POTATO_MINE = plant("potato_mine/potato_mine.png");
     public static ResourceLocation[] SNOW_PEA = {
@@ -152,7 +153,7 @@ public class FWTextureUtils {
     public static <T extends AbstractPlant> ResourceLocation ailShroom(T plant, boolean b) {
         var path = getDefaultType(plant);
         var state = b ? "_toxic" : "";
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + state + ".png");
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + state + ".png");
     }
 //    public static ResourceLocation[] PUFF_SHROOM = {
 //            plant("puff_shroom/puff_shroom.png"),
@@ -246,7 +247,7 @@ public class FWTextureUtils {
 //    public static ResourceLocation cabbagePult(CabbagePult entity) {
 //        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
 //        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
-//        String s = "cabbage_pult" + (entity.isBaby() ? "_baby" : "");
+//        String s = "cabbage_pult" + (entity.isPlantBaby() ? "_baby" : "");
 //        return plant("cabbage_pult/" + s + (i > 0 ? "_blink.png" : ".png"));
 //    }
     public static ResourceLocation FLOWER_POT = plant("flower_pot/flower_pot.png");
@@ -259,7 +260,7 @@ public class FWTextureUtils {
 ////        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
 //        boolean isAttacking = entity.isAct() && (entity.getActTick() > 51);
 //        int i = !entity.canPerformActions() || entity.blink || isAttacking ? 1 : 0;
-//        String s = "kernel_pult" + (entity.isBaby() ? "_baby" : "");
+//        String s = "kernel_pult" + (entity.isPlantBaby() ? "_baby" : "");
 //        return plant("kernel_pult/" + s + (i > 0 ? "_blink.png" : ".png"));
 //    }
     public static ResourceLocation COFFEE_BEAN = plant("coffee_bean/coffee_bean.png");
@@ -315,11 +316,11 @@ public class FWTextureUtils {
 
     public static ResourceLocation firePeaFire(FirePea plant, int i) {
         var path = getDefaultType(plant);
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + "_flame_" + i + ".png");
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + "_flame_" + i + ".png");
     }
     public static ResourceLocation firePeaAlt(FirePea plant) {
         var path = getDefaultType(plant);
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + "_alt" + ".png");
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + "_alt" + ".png");
     }
     public static ResourceLocation[] FIRE_PEA = {
             plant("fire_pea/fire_pea.png"),
@@ -369,7 +370,7 @@ public class FWTextureUtils {
     public static <T extends ElectroPea> ResourceLocation electroPea(T plant, int type) {
 //        var path = BuiltInRegistries.ENTITY_TYPE.getKey(plant.getType()).getPath();
         var path = getDefaultType(plant);
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
     }
 
     public static ResourceLocation[] CURENDULA = {
@@ -402,31 +403,50 @@ public class FWTextureUtils {
             plant("solar_pea/solar_pea_emissive.png")
     };
 
-    public static ResourceLocation[] GHOST_PEPPER = {
-            plant("ghost_pepper/ghost_pepper_base.png"),
-            plant("ghost_pepper/ghost_pepper.png"),
-            plant("ghost_pepper/ghost_pepper_blink.png"),
-            plant("ghost_pepper/ghost_pepper_outline.png"),
-            plant("ghost_pepper/ghost_pepper_baby_base.png"),
-            plant("ghost_pepper/ghost_pepper_baby.png"),
-            plant("ghost_pepper/ghost_pepper_baby_blink.png"),
-            plant("ghost_pepper/ghost_pepper_baby_outline.png")
-    };
-    public static ResourceLocation[] GHOST_PEPPER_CLOTH = {
-            plant("ghost_pepper/ghost_pepper_cloth_0.png"),
-            plant("ghost_pepper/ghost_pepper_cloth_1.png"),
-            plant("ghost_pepper/ghost_pepper_cloth_2.png"),
-            plant("ghost_pepper/ghost_pepper_cloth_3.png"),
-            plant("ghost_pepper/ghost_pepper_baby_cloth_0.png"),
-            plant("ghost_pepper/ghost_pepper_baby_cloth_1.png"),
-            plant("ghost_pepper/ghost_pepper_baby_cloth_2.png")
-    };
-    public static ResourceLocation[] SNAPDRAGON = {
-            plant("snapdragon/snapdragon.png"),
-            plant("snapdragon/snapdragon_blink.png"),
-            plant("snapdragon/snapdragon_baby.png"),
-            plant("snapdragon/snapdragon_baby_blink.png")
-    };
+//    public static ResourceLocation[] GHOST_PEPPER = {
+//            plant("ghost_pepper/ghost_pepper_base.png"),
+//            plant("ghost_pepper/ghost_pepper.png"),
+//            plant("ghost_pepper/ghost_pepper_blink.png"),
+//            plant("ghost_pepper/ghost_pepper_outline.png"),
+//            plant("ghost_pepper/ghost_pepper_baby_base.png"),
+//            plant("ghost_pepper/ghost_pepper_baby.png"),
+//            plant("ghost_pepper/ghost_pepper_baby_blink.png"),
+//            plant("ghost_pepper/ghost_pepper_baby_outline.png")
+//    };
+//    public static ResourceLocation[] GHOST_PEPPER_CLOTH = {
+//            plant("ghost_pepper/ghost_pepper_cloth_0.png"),
+//            plant("ghost_pepper/ghost_pepper_cloth_1.png"),
+//            plant("ghost_pepper/ghost_pepper_cloth_2.png"),
+//            plant("ghost_pepper/ghost_pepper_cloth_3.png"),
+//            plant("ghost_pepper/ghost_pepper_baby_cloth_0.png"),
+//            plant("ghost_pepper/ghost_pepper_baby_cloth_1.png"),
+//            plant("ghost_pepper/ghost_pepper_baby_cloth_2.png")
+//    };
+    public static <T extends GhostPepper> ResourceLocation ghostPepper(T plant, int type) {
+        var path = getDefaultType(plant);
+        var baby = plant.isPlantBaby();
+        var tired = plant.isTired();
+        return plant(path + "/" + path
+                + (baby ? "_baby" : type != 1 && tired ? "_tired" : "")
+                + (plant.getScareState() == 2 && !tired && type != 1 ? "_scare" : "")
+                + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
+    }
+    public static <T extends GhostPepper> ResourceLocation ghostPepperCloth(T plant, int type) {
+        var path = getDefaultType(plant);
+        var baby = plant.isPlantBaby();
+        var tired = plant.isTired();
+        return plant(path + "/" + path
+                + (baby ? "_baby" : tired ? "_tired" : "")
+                + (plant.getScareState() == 2 && !tired ? "_scare" : "")
+                + "_cloth_" + type + ".png");
+    }
+
+    //    public static ResourceLocation[] SNAPDRAGON = {
+//            plant("snapdragon/snapdragon.png"),
+//            plant("snapdragon/snapdragon_blink.png"),
+//            plant("snapdragon/snapdragon_baby.png"),
+//            plant("snapdragon/snapdragon_baby_blink.png")
+//    };
     public static ResourceLocation shadowPea(int i, boolean baby, boolean empowered) {
 //        String s = "shadow_pea" + (baby ? "_baby" : "") + (empowered ? "_empowered" : "");
 //        return switch (i) {
@@ -445,12 +465,12 @@ public class FWTextureUtils {
 
     public static <T extends LightningReed> ResourceLocation lightningReed(T plant, int type) {
         var path = getDefaultType(plant);
-        return plant(path + "/" + path + (plant.isBaby() ? "_baby" : "") + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
+        return plant(path + "/" + path + (plant.isPlantBaby() ? "_baby" : "") + (type == 1 ? "_outline.png" : type == 2 ? "_emissive.png" : ".png"));
     }
 
     public static <T extends ColdSnapdragon> ResourceLocation coldSnapdragon(T plant, int type) {
         var path = getDefaultType(plant);
-        return plant(path + "/" + path /*+ (plant.isBaby() ? "_baby" : "")*/ + (type == 1 ? "_glow.png" : type == 2 ? "_emissive.png" : ".png"));
+        return plant(path + "/" + path /*+ (plant.isPlantBaby() ? "_baby" : "")*/ + (type == 1 ? "_glow.png" : type == 2 ? "_emissive.png" : ".png"));
     }
 
 

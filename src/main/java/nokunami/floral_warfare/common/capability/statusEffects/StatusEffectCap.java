@@ -16,8 +16,6 @@ import nokunami.floral_warfare.FloralWarfare;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class StatusEffectCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("status_effect");
     public static Capability<BuffStatusData> CAP = CapabilityManager.get(new CapabilityToken<>() { });

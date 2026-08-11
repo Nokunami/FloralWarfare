@@ -3,14 +3,13 @@ package nokunami.floral_warfare.client.render.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.*;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.client.IArmorWearer;
@@ -19,7 +18,6 @@ import nokunami.floral_warfare.client.model.misc.ButteredModel;
 import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 import static nokunami.floral_warfare.api.util.ModelPartUtils.setPart;
 import static nokunami.floral_warfare.client.render.FWTextureUtils.buffStatusModel;
 import static nokunami.floral_warfare.client.render.FWTextureUtils.entity;
@@ -81,8 +79,10 @@ public class BuffStatusLayer<T extends LivingEntity, M extends EntityModel<T>> e
         if (buffData.hasBuff(FWBuffStatuses.FROZEN)) {
             VertexConsumer frozenIcicleVC = buffer.getBuffer(RenderType.entityCutoutNoCull(buffStatusModel("frozen_icicles.png")));
             float size = entity.getBbWidth() * 1.25F;
+            float bodyRot = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
 
             poseStack.pushPose();
+            poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
             poseStack.translate(0, 1.5, 0);
             poseStack.scale(size, size, size);
             frozenIciclesModel.render(poseStack, frozenIcicleVC, packedLight);
@@ -93,6 +93,4 @@ public class BuffStatusLayer<T extends LivingEntity, M extends EntityModel<T>> e
             getParentModel().renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, 1, 0, 1, 0.25F);
         }
     }
-
-//    @Override protected @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return entity("misc/buttered.png"); }
 }

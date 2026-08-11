@@ -2,435 +2,559 @@
 version = 0
 
 [peashooter]
+# Test
 sunCost = 16
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [sunflower]
+# Test
 sunCost = 6
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [cherryBomb]
+# Test
 sunCost = 36
 packetCooldown = 1000
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [wallNut]
+# Test
 sunCost = 12
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [potatoMine]
+# Test
 sunCost = 4
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [snowPea]
+# Test
 sunCost = 20
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 2
 
 [chomper]
+# Test
 sunCost = 20
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [repeater]
+# Test
 sunCost = 30
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [puffShroom]
+# Test
 sunCost = 0
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [sunShroom]
+# Test
 sunCost = 3
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [fumeShroom]
+# Test
 sunCost = 14
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [graveBuster]
+# Test
 sunCost = 8
 packetCooldown = 600
 maxLevel = 100
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [hypnoShroom]
+# Test
 sunCost = 16
 packetCooldown = 600
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [scaredyShroom]
+# Test
 sunCost = 10
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [iceShroom]
+# Test
 sunCost = 24
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [doomShroom]
+# Test
 sunCost = 50
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [lilyPad]
+# Test
 sunCost = 3
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [squash]
+# Test
 sunCost = 6
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [threepeater]
+# Test
 sunCost = 50
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [tangleKelp]
+# Test
 sunCost = 3
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [jalapeno]
+# Test
 sunCost = 28
 packetCooldown = 1000
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [spikeweed]
+# Test
 sunCost = 12
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [torchwood]
+# Test
 sunCost = 20
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [tallNut]
+# Test
 sunCost = 24
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [seaShroom]
+# Test
 sunCost = 0
 packetCooldown = 600
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [plantern]
+# Test
 sunCost = 4
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [cactus]
+# Test
 sunCost = 18
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [blover]
+# Test
 sunCost = 12
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [splitPea]
+# Test
 sunCost = 20
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [starfruit]
+# Test
 sunCost = 36
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [pumpkin]
+# Test
 sunCost = 16
 packetCooldown = 600
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [magnetShroom]
+# Test
 sunCost = 16
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [cabbagePult]
+# Test
 sunCost = 18
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [flowerPot]
+# Test
 sunCost = 2
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [kernelPult]
+# Test
 sunCost = 18
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [coffeeBean]
+# Test
 sunCost = 3
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [garlic]
+# Test
 sunCost = 2
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [umbrellaLeaf]
+# Test
 sunCost = 4
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [marigold]
+# Test
 sunCost = 2
 packetCooldown = 600
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [melonPult]
+# Test
 sunCost = 48
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [gatlingPea]
+# Test
 sunCost = 58
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [twinSunflower]
+# Test
 sunCost = 18
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [gloomShroom]
+# Test
 sunCost = 30
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [cattail]
+# Test
 sunCost = 26
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [winterMelon]
+# Test
 sunCost = 28
 packetCooldown = 30
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [goldMagnet]
+# Test
 sunCost = 6
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [spikerock]
+# Test
 sunCost = 20
 packetCooldown = 1000
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [cobCannon]
+# Test
 sunCost = 80
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [explodeONut]
+# Test
 sunCost = 15
 packetCooldown = 1000
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [firePea]
+# Test
 sunCost = 34
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [electroPea]
+# Test
 sunCost = 36
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [ghostPepper]
+# Test
 sunCost = 20
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = false
+frostWalker = 0
 
 [snapdragon]
+# Test
 sunCost = 30
 packetCooldown = 150
 maxLevel = 100
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [shadowPea]
+# Test
 sunCost = 20
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [scatterTail]
+# Test
 sunCost = 38
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [frostPea]
+# Test
 sunCost = 37
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 3
 
 [curendula]
+# Test
 sunCost = 26
 packetCooldown = 600
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [ampliflower]
+# Test
 sunCost = 32
 packetCooldown = 600
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [solarPea]
+# Test
 sunCost = 30
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [darkFlower]
+# Test
 sunCost = 34
 packetCooldown = 150
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0
 
 [lightningReed]
+# Test
 sunCost = 10
 packetCooldown = 150
 maxLevel = 0
 canMove = false
 canSprint = false
+frostWalker = 0
 
 [coldSnapdragon]
+# Test
 sunCost = 30
 packetCooldown = 1000
 maxLevel = 0
 canMove = true
 canSprint = true
+frostWalker = 0

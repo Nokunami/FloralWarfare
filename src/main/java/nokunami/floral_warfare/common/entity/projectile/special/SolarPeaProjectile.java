@@ -1,34 +1,18 @@
 package nokunami.floral_warfare.common.entity.projectile.special;
 
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.FWParticleUtil;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
-import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SolarPea;
 import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
-import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
-import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
-import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
@@ -109,7 +93,7 @@ public class SolarPeaProjectile extends AbstractLobbingProjectile {
 
     @Override
     public void makeParticles() {
-        particleUtil(level(), FWParticles.ACCUMULATE_SUN.get(), position()).addParticle();
+        particleUtil(level(), FWParticles.PRODUCE_SUN.get(), position()).addParticle();
     }
 
     @Override

@@ -14,7 +14,8 @@ public class SunProducerGoal<T extends AbstractPlant & ISunProducer> extends Abs
     @Override
     public void tick() {
         super.tick();
-        target = entity.getSunTarget();
+//        target = entity.getSunTarget();
+        target = entity.getAllyTarget();
         if (target != null) {
             setLookAtEntity(target);
         }
@@ -28,7 +29,7 @@ public class SunProducerGoal<T extends AbstractPlant & ISunProducer> extends Abs
         super.performAction();
     }
 
-    @Override public boolean shouldTickAction() { return !entity.pauseSunProduction() || isActionPerformed; }
+    @Override public boolean defaultTickAction() { return !entity.pauseSunProduction() || isActionPerformed; }
 
     public void setLookAtEntity(LivingEntity entity) { this.entity.getLookControl().setLookAt(entity); }
     public Level level() { return entity.level(); }

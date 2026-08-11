@@ -6,8 +6,6 @@ import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.advancements.critereon.PacketedPlantTrigger;
 import nokunami.floral_warfare.common.advancements.critereon.TamePlantTrigger;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class FWCriteriaTriggers {
     public static TamePlantTrigger TAME_PLANT = new TamePlantTrigger();
     public static PacketedPlantTrigger PACKET_PLANT = new PacketedPlantTrigger();

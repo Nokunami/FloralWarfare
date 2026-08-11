@@ -1,23 +1,20 @@
 package nokunami.floral_warfare.common.entity.plants.basic.ail;
 
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
-import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class SeaShroom extends PuffShroom {
 
     public SeaShroom(EntityType<? extends AbstractRangedShroom> type, Level level) { super(type, level); }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-                .setWithConfig(plantPropertiesConfig().seaShroom)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().seaShroom)
                 ;
     }
 }

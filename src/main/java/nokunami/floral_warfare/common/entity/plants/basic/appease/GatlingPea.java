@@ -20,15 +20,15 @@ import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     public static final EntityDataAccessor<Integer> GATLING = SynchedEntityData.defineId(GatlingPea.class, EntityDataSerializers.INT);
@@ -112,9 +112,9 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
-                .setWithConfig(plantPropertiesConfig().gatlingPea)
+                .setWithConfig(plantInfoConfig().gatlingPea)
                 ;
     }
 

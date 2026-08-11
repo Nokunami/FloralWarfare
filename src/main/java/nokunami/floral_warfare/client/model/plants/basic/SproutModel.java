@@ -12,9 +12,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.SproutAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
-import org.jetbrains.annotations.NotNull;
-
-import static nokunami.floral_warfare.api.util.ModelPartUtils.*;
 
 public class SproutModel<T extends AbstractSprout> extends FWHierarchicalModel<T> {
 	private final ModelPart bone;

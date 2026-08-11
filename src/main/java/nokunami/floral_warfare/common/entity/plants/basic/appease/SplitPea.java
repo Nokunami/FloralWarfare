@@ -14,7 +14,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.LookControl;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,14 +22,11 @@ import net.minecraftforge.common.util.ITeleporter;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.FollowOwnerVehicleGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
@@ -39,10 +35,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class SplitPea extends AbstractPeashooter implements IMultiHeadedEntity {
     protected static final EntityDataAccessor<Boolean> SPLIT_HEAD_SUMMONED = SynchedEntityData.defineId(SplitPea.class, EntityDataSerializers.BOOLEAN);
@@ -82,12 +78,20 @@ public class SplitPea extends AbstractPeashooter implements IMultiHeadedEntity {
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this, defaultAttackPlant(this)
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+//                .setSelectorPredicate(e -> {
+//                    for (PlantPartEntity head : getAllHeads()) {
+//                        if (head != null)
+//                            if (e == head.getTarget())
+//                                return false;
+//                    }
+//                    return isSeenAsEnemy(this, e) || isAngryAt(e);
+//                })));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
                 .setSelectorPredicate(e -> {
                     for (PlantPartEntity head : getAllHeads()) {
-                        if (head != null)
-                            if (e == head.getTarget())
-                                return false;
+                        if (head != null && e == head.getTarget())
+                            return false;
                     }
                     return isSeenAsEnemy(this, e) || isAngryAt(e);
                 })));
@@ -169,9 +173,9 @@ public class SplitPea extends AbstractPeashooter implements IMultiHeadedEntity {
     }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
-                .setWithConfig(plantPropertiesConfig().splitPea)
+                .setWithConfig(plantInfoConfig().splitPea)
                 ;
     }
 

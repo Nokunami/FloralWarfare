@@ -88,14 +88,16 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
             f /= 0.25F;
             f *= f * f;
         }
-        if (entity.canPerformActions() || !(entity.getActTick() < entity.getStartAnimDelay())) {
-            float pitch = headPitch * Mth.DEG_TO_RAD;
-            neckBase.yRot = netHeadYaw * Mth.DEG_TO_RAD;
-            if (headPitch < 0)
-                neckBase.xRot = (float) (pitch - (pitch * 0.1));
-        }
-        if (entity.walkAnimation.speed() > 0.01) {
-            neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+        if (entity.canPerformActions()) {
+            if (!(entity.getActTick() < entity.getStartAnimDelay())) {
+                float pitch = headPitch * Mth.DEG_TO_RAD;
+                neckBase.yRot = netHeadYaw * Mth.DEG_TO_RAD;
+                if (headPitch < 0)
+                    neckBase.xRot = (float) (pitch - (pitch * 0.1));
+            }
+            if (entity.walkAnimation.speed() > 0.01) {
+                neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
+            }
         }
     }
 

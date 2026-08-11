@@ -12,26 +12,30 @@ public class FWSproutPoolProvider extends SproutPoolProvider {
     @Override
     protected void addPools() {
         pool(SproutPoolList.NORMAL_SPROUT_POOL)
-                .add(Plants.PEASHOOTER.get())
-                .add(Plants.SUNFLOWER.get())
-                .add(Plants.CHERRY_BOMB.get())
-                .add(Plants.WALL_NUT.get())
-                .add(Plants.POTATO_MINE.get())
-                .add(Plants.SNOW_PEA.get())
-                .add(Plants.CHOMPER.get())
-                .add(Plants.REPEATER.get());
+                .add(Plants.PEASHOOTER)
+                .add(Plants.SUNFLOWER)
+                .add(Plants.CHERRY_BOMB)
+                .add(Plants.WALL_NUT)
+                .add(Plants.POTATO_MINE)
+                .add(Plants.SNOW_PEA)
+                .add(Plants.CHOMPER)
+                .add(Plants.REPEATER)
+        ;
 
         pool(SproutPoolList.PEA_SPROUT_POOL)
-                .add(Plants.PEASHOOTER.get())
-                .add(Plants.SNOW_PEA.get())
-                .add(Plants.REPEATER.get());
+                .add(Plants.PEASHOOTER)
+                .add(Plants.SNOW_PEA)
+                .add(Plants.REPEATER)
+                .add(Plants.THREEPEATER)
+                .add(Plants.SPLIT_PEA)
+        ;
 
         pool(SproutPoolList.SHROOM_SPROUT_POOL)
-                .add(Plants.PUFF_SHROOM.get())
-                .add(Plants.SUN_SHROOM.get())
-                .add(Plants.FUME_SHROOM.get())
-                .add(Plants.SCAREDY_SHROOM.get())
-                .add(Plants.ICE_SHROOM.get())
-                .add(Plants.DOOM_SHROOM.get());
+                .add(Plants.PUFF_SHROOM)
+                .add(Plants.SUN_SHROOM)
+                .add(Plants.FUME_SHROOM)
+                .add(Plants.SCAREDY_SHROOM)
+                .add(Plants.ICE_SHROOM)
+                .add(Plants.DOOM_SHROOM);
     }
 }

@@ -12,8 +12,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.common.gardenOps.GardenRaidStatus.STOPPED;
-
 public class FWRaid {
     public static final Component RAID_NAME_COMPONENT = Component.translatable("event.floral_warfare.garden_raid");
 
@@ -35,9 +33,7 @@ public class FWRaid {
 
     public final RaidBossBarEvent bossBar = new RaidBossBarEvent(RAID_NAME_COMPONENT);
 
-    public FWRaid(ServerLevel serverLevel) {
-        level = serverLevel;
-    }
+    public FWRaid(ServerLevel serverLevel) { level = serverLevel; }
 
     public void save(CompoundTag tag) {
         tag.putInt("RaidId", id);

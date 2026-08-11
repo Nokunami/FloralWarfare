@@ -3,7 +3,7 @@ package nokunami.floral_warfare.common.entity.ai.goal.plants.defend;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 import java.util.function.Function;
 import java.util.function.Predicate;

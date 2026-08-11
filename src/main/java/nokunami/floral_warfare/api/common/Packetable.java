@@ -2,7 +2,6 @@ package nokunami.floral_warfare.api.common;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -11,7 +10,7 @@ import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
-import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 
 public interface Packetable {
 
@@ -30,7 +29,6 @@ public interface Packetable {
         boolean isTamed = plant.isTamed();
         boolean isBaby = plant.isPlantBaby();
         boolean isUpgrade = plant instanceof IUpgradePlant;
-//        CompoundTag tag = packet.getOrCreateTag();
         if (isTamed || isBaby || isUpgrade) tag.putBoolean("ModifiedPacket", true);
         //Defaults
         if (isTamed) {
@@ -70,7 +68,7 @@ public interface Packetable {
             tag.putUUID("Gardener", plant.getGardenerUUID());
         }
         if (isBaby) tag.putBoolean("IsBaby", plant.isPlantBaby());
-        if (isTamed && plant.getAge() != 0) tag.putInt("PlantAge", plant.getAge());
+        if (isTamed) tag.putInt("PlantAge", plant.getAge());
         if (plant.isAgeLocked()) tag.putBoolean("AgeLock", plant.isAgeLocked());
         if (!plant.isPlantAlive()) {
             tag.putInt("SwoonTime", plant.getSwoonTime());

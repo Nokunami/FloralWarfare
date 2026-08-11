@@ -29,11 +29,11 @@ public class PumpkinRenderer<T extends Pumpkin> extends /*Custom*/PlantRenderer<
     }
 
 //    @Override
-//    public IAgeableModelProvider<T, PumpkinModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+//    public IFWModelProvider<T, PumpkinModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
 //        boolean jackenstein = entity.hasCustomName() && "Jackenstein".equals(entity.getName().getString());
 //        var pumpkinPart = context.bakeLayer(FWModelLayers.PUMPKIN);
 //        var jackensteinPart = context.bakeLayer(FWModelLayers.PUMPKIN_JACKENSTEIN);
-//        return new BabyPlantModelProvider<>(jackenstein ? new PumpkinOutlineModel<>(jackensteinPart) : new PumpkinModel<>(pumpkinPart));
+//        return new BabyModelProvider<>(jackenstein ? new PumpkinOutlineModel<>(jackensteinPart) : new PumpkinModel<>(pumpkinPart));
 //    }
 }
 

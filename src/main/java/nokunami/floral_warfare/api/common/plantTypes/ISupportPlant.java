@@ -1,11 +1,10 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
 import net.minecraft.world.entity.LivingEntity;
+import nokunami.floral_warfare.api.common.ai.IBeneficialTargeting;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 
-import java.util.List;
-
-public interface ISupportPlant extends ISolarPower, IFWAction {
+public interface ISupportPlant extends ISolarPower, IFWAction, IBeneficialTargeting {
 
     boolean isAbleToSupport();
 
@@ -15,21 +14,21 @@ public interface ISupportPlant extends ISolarPower, IFWAction {
 
     void setSupportState(boolean state);
 
-    @Deprecated default List<LivingEntity> getSearchTarget() { return List.of(); }
+//    @Deprecated default List<LivingEntity> getSearchTarget() { return List.of(); }
 
-    LivingEntity getSupportTarget();
+//    @Deprecated LivingEntity getSupportTarget();
 
-    void setSupportTarget(LivingEntity healingTarget);
+//    @Deprecated void setSupportTarget(LivingEntity healingTarget);
 
-    @Deprecated default boolean targetsForHeal() { return false; }
+//    @Deprecated default boolean targetsForHeal() { return false; }
 
-    @Deprecated default boolean targetsForEffect() { return false; }
+//    @Deprecated default boolean targetsForEffect() { return false; }
 
-    @Deprecated default boolean targetsForRevive() { return false; }
+//    @Deprecated default boolean targetsForRevive() { return false; }
 
-    @Deprecated default void healTargets() { }
+//    @Deprecated default void healTargets() { }
 
-    @Deprecated default void effectTargets() { }
+//    @Deprecated default void effectTargets() { }
 
-    @Deprecated default void reviveTargets() { }
+//    @Deprecated default void reviveTargets() { }
 }

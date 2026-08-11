@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IConcealMint;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,8 +35,8 @@ public class MoonFlower extends AbstractSunProducer implements IConcealMint {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties();
+    public PlantInfo plantProperties() {
+        return new PlantInfo();
     }
 
 //    @Override public boolean isEmpowered() {

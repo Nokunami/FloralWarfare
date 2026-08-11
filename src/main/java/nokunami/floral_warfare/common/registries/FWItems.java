@@ -2,7 +2,10 @@ package nokunami.floral_warfare.common.registries;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BowlFoodItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Tiers;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -73,6 +76,9 @@ public class FWItems {
     public static final RegistryObject<Item> FERTILIZER = ITEM.register("fertilizer", () -> new Item(new Item.Properties()));
 
     public static final RegistryObject<Item> ALMANAC = ITEM.register("almanac", AlmanacItem::new);
+
+    public static final RegistryObject<Item> SILVER_COIN = ITEM.register("silver_coin", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> GOLD_COIN = ITEM.register("gold_coin", () -> new Item(new Item.Properties()));
 
     public static class PlantSeedPackets {
         public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
@@ -191,7 +197,7 @@ public class FWItems {
         }
 
 //        private static RegistryObject<Item> registerPacket(String id, Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie) {
-//            return ITEM.register(id, () -> new GravePacketItem(zombie, 0, new Item.TargetGoalConfig()));
+//            return ITEM.register(id, () -> new LegacyGravePacketItem(zombie, 0, new Item.TargetGoalConfig()));
 //        }
 //        private static RegistryObject<Item> registerPacket(String id, Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie, ItemHolder stack) {
 //            return registerPacket(id, zombie, stack, new Item.TargetGoalConfig());
@@ -203,19 +209,26 @@ public class FWItems {
 //            return registerPacket(id, zombie, stack, 0, properties);
 //        }
 //        private static RegistryObject<Item> registerPacket(String id, Supplier<? extends EntityType<? extends AbstractBrainMuncher>> zombie, ItemHolder stack, int cooldown, Item.TargetGoalConfig properties) {
-//            return ITEM.register(id, () -> new GravePacketItem(zombie, stack, cooldown, properties));
+//            return ITEM.register(id, () -> new LegacyGravePacketItem(zombie, stack, cooldown, properties));
 //        }
     }
 
     public static class ZombiePackets {
         public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
 
-        public static final RegistryObject<Item> BROWNCOAT_GRAVE_PACKET = ITEM.register("browncoat_grave_packet", () -> new GravePacketItem(FWEntityTypes.Zombies.BROWN_COAT));
-        public static final RegistryObject<Item> CONEHEAD_GRAVE_PACKET = ITEM.register("conehead_grave_packet", () -> new GravePacketItem(FWEntityTypes.Zombies.BROWN_COAT, new ItemHolder(ZombieItems.SAFETY_CONE)));
-        public static final RegistryObject<Item> BUCKETHEAD_GRAVE_PACKET = ITEM.register("buckethead_grave_packet", () -> new GravePacketItem(FWEntityTypes.Zombies.BROWN_COAT, new ItemHolder(ZombieItems.STAINED_BUCKET)));
-        public static final RegistryObject<Item> SHIELDED_GRAVE_PACKET = ITEM.register("test_shield_grave_packet", () -> new GravePacketItem(FWEntityTypes.Zombies.BROWN_COAT, new ItemHolder(Items.SHIELD)));
+//        public static final RegistryObject<Item> BROWNCOAT_GRAVE_PACKET = ITEM.register("browncoat_grave_packet", () -> new LegacyGravePacketItem(FWEntityTypes.Zombies.BROWN_COAT));
+//        public static final RegistryObject<Item> CONEHEAD_GRAVE_PACKET = ITEM.register("conehead_grave_packet", () -> new LegacyGravePacketItem(FWEntityTypes.Zombies.BROWN_COAT, new ItemHolder(ZombieItems.SAFETY_CONE)));
+//        public static final RegistryObject<Item> BUCKETHEAD_GRAVE_PACKET = ITEM.register("buckethead_grave_packet", () -> new LegacyGravePacketItem(FWEntityTypes.Zombies.BROWN_COAT, new ItemHolder(ZombieItems.STAINED_BUCKET)));
+//        public static final RegistryObject<Item> SHIELDED_GRAVE_PACKET = ITEM.register("test_shield_grave_packet", () -> new LegacyGravePacketItem(FWEntityTypes.Zombies.BROWN_COAT, new ItemHolder(Items.SHIELD)));
 
-        public static final RegistryObject<Item> IMP_GRAVE_PACKET = ITEM.register("imp_grave_packet", () -> new GravePacketItem(FWEntityTypes.Zombies.IMP));
+//        public static final RegistryObject<Item> IMP_GRAVE_PACKET = ITEM.register("imp_grave_packet", () -> new LegacyGravePacketItem(FWEntityTypes.Zombies.IMP));
+
+        public static final RegistryObject<Item> BROWNCOAT_GRAVE_PACKET = ITEM.register("browncoat_grave_packet", () -> new GravePacketItem(ZombieVariants.browncoat));
+        public static final RegistryObject<Item> CONEHEAD_GRAVE_PACKET = ITEM.register("conehead_grave_packet", () -> new GravePacketItem(ZombieVariants.coneHead));
+        public static final RegistryObject<Item> BUCKETHEAD_GRAVE_PACKET = ITEM.register("buckethead_grave_packet", () -> new GravePacketItem(ZombieVariants.bucketHead));
+        public static final RegistryObject<Item> SHIELDED_GRAVE_PACKET = ITEM.register("test_shield_grave_packet", () -> new GravePacketItem(ZombieVariants.testShield));
+
+        public static final RegistryObject<Item> IMP_GRAVE_PACKET = ITEM.register("imp_grave_packet", () -> new GravePacketItem(ZombieVariants.imp));
     }
 
     public static void register(IEventBus eventBus) {

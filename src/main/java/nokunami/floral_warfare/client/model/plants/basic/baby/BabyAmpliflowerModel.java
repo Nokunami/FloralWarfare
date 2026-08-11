@@ -13,7 +13,6 @@ import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.AmpliflowerModel;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Ampliflower;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyAmpliflowerModel<T extends Ampliflower> extends AmpliflowerModel<T> {
 

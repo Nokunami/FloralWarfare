@@ -12,8 +12,6 @@ import nokunami.floral_warfare.FloralWarfare;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class HypnotizedMobCap implements ICapabilityProvider, ICapabilitySerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("hypnotized_cap");
     public static Capability<HypnotizedMob> CAP = CapabilityManager.get(new CapabilityToken<>() { });

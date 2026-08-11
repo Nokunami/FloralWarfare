@@ -10,13 +10,11 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.BabyMelonPultAnimation;
 import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.MelonPultModel;
 import nokunami.floral_warfare.common.entity.plants.basic.arma.MelonPult;
-import org.jetbrains.annotations.NotNull;
 
 public class BabyMelonPultModel<T extends MelonPult> extends MelonPultModel<T> {
 

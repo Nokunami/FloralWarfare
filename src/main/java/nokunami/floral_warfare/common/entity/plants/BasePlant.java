@@ -36,17 +36,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.common.util.BlockSnapshot;
 import net.minecraftforge.event.ForgeEventFactory;
 import nokunami.floral_warfare.api.common.IPersonality;
-import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.entity.EmotionUtils;
 import nokunami.floral_warfare.common.entity.MoraleEventType;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.ai.MoraleValue;
-import nokunami.floral_warfare.common.entity.ai.PlantMood;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.*;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWPersonalities;
@@ -62,6 +60,7 @@ import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
 
 public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPersonality {
     private static final EntityDataAccessor<Boolean> CAFFEINATED = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
@@ -84,19 +83,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     public BasePlant(EntityType<? extends BasePlant> type, Level level) {
         super(type, level);
         setPersistenceRequired();
-//        setPathfindingMalus(BlockPathTypes.LEAVES, 0);
-//        if (getType().is(FWEntityTypeTags.PEPPER_MINT)) {
-//            setPathfindingMalus(BlockPathTypes.LAVA, 0);
-//            setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0);
-//            setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0);
-//        }
-//        if (getType().is(FWEntityTypeTags.WINTER_MINT)) {
-//            setPathfindingMalus(BlockPathTypes.WATER, 0);
-//            setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, 0);
-//        }
-//        if (getType().is(FWEntityTypeTags.AQUATIC_PLANT)) {
-//            setPathfindingMalus(BlockPathTypes.WATER, 0);
-//        }
         blink(30);
     }
 
@@ -142,7 +128,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         tag.putFloat("Morale", getMorale());
         tag.putFloat("TempMorale", getTempMorale());
         tag.putString("Personality", getPersonalityId());
-        tag.putInt("SwoonTime", getSwoonTime());
         tag.putBoolean("Wet", isWet());
         tag.putInt("WetTick", getWetTick());
 
@@ -155,7 +140,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         setMorale(tag.getFloat("Morale"));
         setTempMorale(tag.getFloat("TempMorale"));
         setPersonalityId(tag.getString("Personality"));
-        setSwoonTime(tag.getInt("SwoonTime"));
         setWet(tag.getBoolean("Wet"));
         setWetTick(tag.getInt("WetTick"));
 
@@ -164,8 +148,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
 
     public boolean canPerformActions() { return isPlantAlive() && !isPlantSleeping() && super.canPerformActions(); }
 
-    public int getFrostWalker() { return frostWalker; }
-    public void setFrostWalker(int level) { frostWalker = level; }
+    @Deprecated(forRemoval = true, since = "0.2.0-20.1-alpha-28") public int getFrostWalker() { return frostWalker; }
+    @Deprecated(forRemoval = true, since = "0.2.0-20.1-alpha-28") public void setFrostWalker(int level) { frostWalker = level; }
 
     public void setWateringAnim() { wateringAnim = true; }
 
@@ -229,7 +213,7 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         if (getType().is(FWEntityTypeTags.WINTER_MINT)) {
             if (onGround()) {
                 BlockState blockstate = Blocks.FROSTED_ICE.defaultBlockState();
-                int i = Math.min(16, 2 + getFrostWalker());
+                int i = Math.min(16, 2 + plantProperties().frostWalker());
                 BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
                 for (BlockPos blockpos : BlockPos.betweenClosed(pos.offset(-i, -1, -i), pos.offset(i, -1, i))) {
@@ -276,7 +260,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     }
 
     public void targetingGoals() {
-        targetSelector.addGoal(5, new CustomNearestTargetGoal<>(this));
+//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -331,7 +316,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
                 for (Mob target : list)
                     if (target.getTarget() != this && getTarget() != target) {
                         target.setTicksFrozen(target.getTicksFrozen() - 80);
-                        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(3, 5));
+//                        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(3, 5));
+                        particleUtil(level(), ParticleTypes.FLAME, position()).spread(false, this, UniformInt.of(3, 5));
                         effectUtil(target, FWEffects.CHILLED_EFFECT).decrement();
                         effectUtil(target, FWEffects.FREEZE_EFFECT).clear();
                     }
@@ -467,6 +453,18 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
 //        if (getActTick() != getDefaultDelay())
 //            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
 //    }
+
+    @Override
+    public boolean isReadyToBeWatered() {
+        return super.isReadyToBeWatered();
+    }
+    @Override
+    public void watered() {
+        super.watered();
+        setWet(true);
+        setWetTick(60);
+    }
+
 
     // -------------------------------- [ CLIENT ] -------------------------------- //
 

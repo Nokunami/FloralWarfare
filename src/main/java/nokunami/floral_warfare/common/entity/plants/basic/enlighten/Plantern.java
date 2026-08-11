@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -35,7 +35,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Plantern extends BasePlant {
     protected static final EntityDataAccessor<Optional<UUID>> CURSOR1 = SynchedEntityData.defineId(Plantern.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -183,11 +183,11 @@ public class Plantern extends BasePlant {
 //    public boolean isAbleToMove() { return false; }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
 //                .packet(PlantSunCost.plantern, PacketCooldown.plantern)
 //                .canMove(false)
-                .setWithConfig(plantPropertiesConfig().plantern)
+                .setWithConfig(plantInfoConfig().plantern)
                 ;
     }
 

@@ -249,7 +249,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(Plants.FIRE_PEA.get())
                 .add(Plants.SNAPDRAGON.get())
                 .add(Plants.COLD_SNAPDRAGON.get())
-//                .add(FWEntityTypes.GHOST_PEPPER.get())
+                .add(Plants.GHOST_PEPPER.get())
 //                .add(FWEntityTypes.PEPPER_PULT.get())
 //                .add(FWEntityTypes.LAVA_GUAVA.get())
 //                .add(FWEntityTypes.HOT_DATE.get())
@@ -262,6 +262,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
 //                .add(FWEntityTypes.HYPNO_SHROOM.get())
                 .add(MARIGOLD.get())
 //                .add(FWEntityTypes.GOLD_MAGNET.get())
+                .add(GHOST_PEPPER.get())
 //                .add(FWEntityTypes.WISDOM_BLOOM.get())
 //                .add(FWEntityTypes.SHRINKING_VIOLET.get()) // might not be added till 1.21
 //                .add(FWEntityTypes.WITCH_HAZEL.get())

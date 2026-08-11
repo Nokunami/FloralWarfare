@@ -13,15 +13,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal1;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.NearestSupportGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
+import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -29,6 +26,8 @@ import nokunami.floral_warfare.common.registries.FWEffects;
 import java.util.List;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.supportPlant;
 
 public class Ampliflower extends AbstractSupportPlant {
     public int cheerTick;
@@ -59,25 +58,31 @@ public class Ampliflower extends AbstractSupportPlant {
 //    @Override
 //    protected void registerGoals() {
 //        super.registerGoals();
-//        goalSelector.addGoal(2, new PlantSupportGoal<>(this, HealerType.SUPPORT_ALL));
+//        goalSelector.addGoal(2, new PlantSupportActionGoal<>(this, HealerType.SUPPORT_ALL));
 //        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
 //    }
 
-    @Override
-    public void supportGoals() {
-        super.supportGoals();
-        goalSelector.addGoal(0, new PlantSupportGoal1<>(this));
-    }
+//    @Override
+//    public void supportGoals() {
+//        super.supportGoals();
+//        goalSelector.addGoal(0, new PlantSupportActionGoal<>(this));
+//    }
 
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(1, new NearestSupportGoal<>(this, AbstractPlant.class, true, e -> true));
-//        targetSelector.addGoal(2, new NearestSupportGoal<>(this, Player.class, true, e -> !e.isSpectator()));
-        targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+//        targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+//                .setTargetType(LivingEntity.class)
+//                .setSelectorPredicate(entity -> getSupportState() && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get()) && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemy(this, entity))))
+//                .setInvalidatePredicate(entity -> entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || isSeenAsEnemy(this, entity))
+//                .setHorizontalRange(8)
+//        ));
+        targetSelector.addGoal(0, new newPlantNearestTargetGoal<>(this, supportPlant(this)
                 .setTargetType(LivingEntity.class)
-                .setSelectorPredicate(entity -> getSupportState() && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get()) && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemy(this, entity))))
-                .setInvalidatePredicate(entity -> entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || isSeenAsEnemy(this, entity))
                 .setHorizontalRange(8)
+                .setSelectorPredicate(entity -> getSupportState()
+                        && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get())
+                        && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemy(this, entity))))
+                .setInvalidatePredicate(entity -> entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || isSeenAsEnemy(this, entity))
         ));
     }
 
@@ -85,7 +90,8 @@ public class Ampliflower extends AbstractSupportPlant {
     public void syncedActions(int id) {
         if (id == 10) {
             cheerTick = 60;
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 4));
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.HAPPY_VILLAGER, this, UniformInt.of(3, 4));
+            particleUtil(level(), ParticleTypes.HAPPY_VILLAGER, position()).spread(false, this, UniformInt.of(3, 4));
         }
         super.syncedActions(id);
     }
@@ -118,8 +124,8 @@ public class Ampliflower extends AbstractSupportPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
                 .packet(PlantSunCost.ampliflower, PacketCooldown.ampliflower);
     }
 

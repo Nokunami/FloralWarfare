@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
 import nokunami.floral_warfare.common.entity.ai.goal.AbstractActionGoal;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 public class ZombieAttackActionGoal<T extends AbstractBrainMuncher & IFWAction> extends AbstractActionGoal<T> {
     boolean attackBeacon;
@@ -28,7 +28,10 @@ public class ZombieAttackActionGoal<T extends AbstractBrainMuncher & IFWAction> 
             entity.getLookControl().setLookAt(getTarget(), 30, 30);
     }
 
-    @Override public boolean shouldTickAction() {
+//    @Override public boolean shouldTickAction() {
+//        return (getTarget() != null && isTargetWithinDistance(getTarget(), entity.getPerceivedTargetDistanceSquareForMeleeAttack(getTarget()))) || isActionPerformed;
+//    }
+    @Override public boolean defaultTickAction() {
         return (getTarget() != null && isTargetWithinDistance(getTarget(), entity.getPerceivedTargetDistanceSquareForMeleeAttack(getTarget()))) || isActionPerformed;
     }
 
@@ -51,7 +54,7 @@ public class ZombieAttackActionGoal<T extends AbstractBrainMuncher & IFWAction> 
                     if (entity.getActTick() <= 0) {
                         entity.broadcastAnimEvent(1, false);
                         entity.setActTick(entity.getDefaultActTick());
-                        zen.hurtBeacon((float) entity.getAttackDamage());
+                        zen.hurtBlock(entity.damageSources().mobAttack(entity), (float) entity.getAttackDamage());
                     }
                 }
             }

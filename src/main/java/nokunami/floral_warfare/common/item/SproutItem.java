@@ -1,6 +1,8 @@
 package nokunami.floral_warfare.common.item;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -13,8 +15,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.sprout.AbstractSprout;
+import nokunami.floral_warfare.common.inventory.tooltip.SeedPacketTooltip;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,9 +59,9 @@ public class SproutItem extends SeedPacketItem {
 
     @Override
     public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack stack) {
-        return Optional.empty();
-//        getType()
-//        return getPlantId(stack) != null ? Optional.of(new SeedPacketTooltip(getType(stack.getOrCreateTag()), stack)) : Optional.empty();
+        var s = ResourceLocation.parse(getPlantId(stack));
+        var plant = ForgeRegistries.ENTITY_TYPES.getValue(s);
+        return stack.getOrCreateTag().contains("ModifiedPacket") ? Optional.of(new SeedPacketTooltip(plant, stack)) : Optional.empty();
     }
 
     public static void setPlantId(ItemStack stack, String plantId) {
@@ -65,7 +70,34 @@ public class SproutItem extends SeedPacketItem {
     }
     public static String getPlantId(ItemStack stack) {
         var tag = stack.getOrCreateTag();
-        return tag.getString("PlantId");
+        var data = tag.getCompound("EmbeddedPlantData");
+        return data.getString("PlantId");
+    }
+    public static <T extends AbstractPlant> void setDataToSprout(T plant, ItemStack stack) {
+        var sproutTag = stack.getOrCreateTag();
+        var tag = new CompoundTag();
+        sproutTag.putBoolean("ModifiedPacket", true);
+        plant.saveToPacketTag(null, tag, plant.isTamed(), plant.isPlantBaby());
+        if (plant.hasCustomName())
+            stack.setHoverName(plant.getCustomName());
+        if (plant.getEncodeId() != null)
+            tag.putString("PlantId", plant.getEncodeId());
+        tag.putFloat("Health", 1);
+        tag.putInt("PlantAge", 6000);
+        tag.putBoolean("IsBaby", true);
+        tag.putInt("SwoonTime", 2400);
+        tag.putBoolean("IsPlantAlive", true);
+        sproutTag.put("EmbeddedPlantData", tag);
+    }
+    public static <T extends AbstractSprout> void setDataToSprout(T plant, ItemStack stack) {
+        var sproutTag = stack.getOrCreateTag();
+        var tag = new CompoundTag();
+        sproutTag.putBoolean("ModifiedPacket", true);
+        plant.saveToPacketTag(null, tag, plant.isTamed(), plant.isPlantBaby());
+        if (plant.hasCustomName())
+            stack.setHoverName(plant.getCustomName());
+        var embedded = plant.getEmbeddedPlantData();
+        if (embedded != null) sproutTag.put("EmbeddedPlantData", embedded);
     }
 
     @Override
@@ -75,8 +107,27 @@ public class SproutItem extends SeedPacketItem {
             mob.setYHeadRot(player.getYHeadRot());
             mob.setYBodyRot(player.getYHeadRot());
             if (mob instanceof AbstractSprout sprout) {
-                sprout.setGardenerUUID(player.getUUID());
-                sprout.setPlantTypeId(getPlantId(stack));
+//                var tag = stack.getOrCreateTag();
+//                var data = (CompoundTag) tag.get("EmbeddedPlantData");
+//                if (data != null) {
+//                    var plantId = data.getString("PlantId");
+//                    sprout.setPlantTypeId(plantId);
+//                    sprout.setEmbeddedPlantData(data);
+//                }
+//                else sprout.setGardenerUUID(player.getUUID());
+
+                var tag = stack.getOrCreateTag();
+                var data = (CompoundTag) tag.get("EmbeddedPlantData");
+                if (data != null) {
+                    var plantId = data.getString("PlantId");
+                    sprout.setPlantTypeId(plantId);
+                    sprout.setEmbeddedPlantData(data);
+                }
+
+                if (data != null && data.hasUUID("Gardener")) {
+                    sprout.setGardenerUUID(data.getUUID("Gardener"));
+                } else
+                    sprout.setGardenerUUID(player.getUUID());
             }
         });
     }

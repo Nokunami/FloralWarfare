@@ -2,7 +2,6 @@ package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.api.common.IPersonality;

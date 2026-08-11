@@ -9,14 +9,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IVinePlant;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Pumpkin extends AbstractWallPlant implements IVinePlant {
     protected static final EntityDataAccessor<Optional<UUID>> VINED_PLANT_UUID = SynchedEntityData.defineId(Pumpkin.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -89,10 +89,10 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
 //                .packet(PlantSunCost.pumpkin, PacketCooldown.pumpkin)
-                .setWithConfig(plantPropertiesConfig().pumpkin)
+                .setWithConfig(plantInfoConfig().pumpkin)
                 ;
     }
 

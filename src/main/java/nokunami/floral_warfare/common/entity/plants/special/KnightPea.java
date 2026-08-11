@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.plants.special;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 
 public class KnightPea extends AbstractPeashooter {
@@ -12,7 +12,7 @@ public class KnightPea extends AbstractPeashooter {
     }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties();
     }
 }

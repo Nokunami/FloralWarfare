@@ -10,8 +10,8 @@ import nokunami.floral_warfare.common.entity.FWItemEntity;
 import nokunami.floral_warfare.common.entity.misc.AoeEntity;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.misc.ElectricChainEntity;
-import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.Marigold;
+import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.GloomShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
@@ -55,8 +55,8 @@ import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.VioletSunOrb;
-import nokunami.floral_warfare.common.entity.zombies.basic.Browncoat;
-import nokunami.floral_warfare.common.entity.zombies.lightweight.Imp;
+import nokunami.floral_warfare.common.entity.zombies.entity.basic.Browncoat;
+import nokunami.floral_warfare.common.entity.zombies.entity.lightweight.Imp;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
@@ -301,7 +301,7 @@ public class FWEntityTypes {
     //            () -> EntityType.Builder.of(HypnoShroom::new, PLANT).sized(0.75F, 0.6F).build("hypno_shroom"));
         public static final RegistryObject<EntityType<ScaredyShroom>> SCAREDY_SHROOM = PLANTS.register("scaredy_shroom",
                 () -> EntityType.Builder.of(ScaredyShroom::new, PLANT)
-                        .sized(0.5F, 1.1F)
+                        .sized(0.625F, 1.2F)
                         .clientTrackingRange(10)
                         .build("scaredy_shroom"));
         public static final RegistryObject<EntityType<IceShroom>> ICE_SHROOM = PLANTS.register("ice_shroom",
@@ -489,7 +489,7 @@ public class FWEntityTypes {
                         .build("snapdragon"));
         public static final RegistryObject<EntityType<GhostPepper>> GHOST_PEPPER = PLANTS.register("ghost_pepper",
                 () -> EntityType.Builder.of(GhostPepper::new, PLANT)
-                        .sized(0.6F, 1.25F)
+                        .sized(0.55F, 1.25F)
                         .clientTrackingRange(10)
                         .build("ghost_pepper"));
 

@@ -1,19 +1,18 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.SUNFLOWER;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.TWIN_SUNFLOWER;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class TwinSunflower extends Sunflower implements IUpgradePlant {
 
@@ -40,10 +39,10 @@ public class TwinSunflower extends Sunflower implements IUpgradePlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
 //                .packet(PlantSunCost.twinSunflower, PacketCooldown.twinSunflower)
-                .setWithConfig(plantPropertiesConfig().twinSunflower)
+                .setWithConfig(plantInfoConfig().twinSunflower)
                 .defaultSleepDelay(30);
     }
 }

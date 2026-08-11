@@ -17,25 +17,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
-import nokunami.floral_warfare.api.common.SunSpawner;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
-import nokunami.floral_warfare.common.PacketCooldown;
-import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.PlantAttributeValues;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.special.SolarPeaProjectile;
-import nokunami.floral_warfare.common.entity.projectile.straight.OldSolarPeaProjectile;
-import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
 import nokunami.floral_warfare.common.registries.FWAttributes;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
 import static nokunami.floral_warfare.api.common.SunSpawner.spawnSun;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class SolarPea extends AbstractPeashooter implements ISolarPower {
     private static final EntityDataAccessor<Boolean> LOBBING_MODE = SynchedEntityData.defineId(SolarPea.class, EntityDataSerializers.BOOLEAN);
@@ -87,9 +81,9 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
     }
 
     @Override
-    public PlantProperties plantProperties() {
+    public PlantInfo plantProperties() {
         return super.plantProperties()
-                .setWithConfig(plantPropertiesConfig().solarPea);
+                .setWithConfig(plantInfoConfig().solarPea);
     }
 
     @Override public boolean secondaryInteract(Player player, ItemStack stack) {

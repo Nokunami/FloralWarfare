@@ -23,7 +23,7 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElement;
 import snownee.jade.api.ui.IElementHelper;
 
-import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 
 public enum SunProducerProvider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
     INSTANCE;
@@ -44,7 +44,7 @@ public enum SunProducerProvider implements IEntityComponentProvider, IServerData
                 if (pressedShiftKey) {
                     IElement clock = elements.item(new ItemStack(Items.CLOCK), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
                     iTooltip.append(clock);
-                    iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), attributeUtil(plant, FWAttributes.ACCUMULATION_TIME).intValue()));
+                    iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), attributeUtil(plant, FWAttributes.ACCUMULATION_TIME).valueInt()));
 //                    iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), serverData.getInt("AccumulateTick")));
                 }
                 if (plant instanceof ISunProducer sunProd && !sunProd.isProducingSun())
@@ -62,7 +62,7 @@ public enum SunProducerProvider implements IEntityComponentProvider, IServerData
 
         if (entityAccessor.getEntity() instanceof ISolarPower power) {
             compoundTag.putInt("SolarBank", power.getBank().getSolarBank());
-            compoundTag.putInt("MaxSolarBank", attributeUtil(entityAccessor.getEntity(), FWAttributes.SOLAR_BANK).intValue());
+            compoundTag.putInt("MaxSolarBank", attributeUtil(entityAccessor.getEntity(), FWAttributes.SOLAR_BANK).valueInt());
             compoundTag.putInt("AccumulationTime", power.getBank().getAccumulateTick());
         }
     }

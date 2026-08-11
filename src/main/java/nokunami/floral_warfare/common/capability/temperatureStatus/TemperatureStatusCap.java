@@ -16,8 +16,6 @@ import nokunami.floral_warfare.FloralWarfare;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class TemperatureStatusCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("temperature_status");
     public static Capability<TemperatureStatus> CAP = CapabilityManager.get(new CapabilityToken<>() { });

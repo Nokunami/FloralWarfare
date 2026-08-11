@@ -17,8 +17,6 @@ import nokunami.floral_warfare.api.common.IHidablePlant;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class PlantHidingCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("plant_hiding");
     public static Capability<PlantHiding> CAP = CapabilityManager.get(new CapabilityToken<>() { });

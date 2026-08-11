@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.entity.projectile.sunBomb;
 
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;

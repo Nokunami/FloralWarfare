@@ -12,7 +12,6 @@ import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 import java.util.function.Supplier;
 

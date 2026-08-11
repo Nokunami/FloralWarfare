@@ -86,6 +86,8 @@ public class FWItemModelGen extends ItemModelProvider {
 
         generatedItem(FWItems.FERTILIZER);
         generatedItem(FWItems.ALMANAC);
+        generatedItem(FWItems.SILVER_COIN);
+        generatedItem(FWItems.GOLD_COIN);
 
         plantSeedPackets();
         zombieGravePackets();

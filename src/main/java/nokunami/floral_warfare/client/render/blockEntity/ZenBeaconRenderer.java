@@ -17,8 +17,6 @@ import nokunami.floral_warfare.common.block.ZenBeaconBlock;
 import nokunami.floral_warfare.common.block.entity.ZenBeaconBlockEntity;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class ZenBeaconRenderer<T extends ZenBeaconBlockEntity> implements BlockEntityRenderer<T> {
     private BlockEntityRendererProvider.Context context;
     private final ZenBeaconModel<T> model;

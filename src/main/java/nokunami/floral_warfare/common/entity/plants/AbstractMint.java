@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.plants;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 
 public class AbstractMint extends BasePlant/* implements IPowerMint*/ {
 
@@ -16,7 +16,7 @@ public class AbstractMint extends BasePlant/* implements IPowerMint*/ {
 //    }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties();
+    public PlantInfo plantProperties() {
+        return new PlantInfo();
     }
 }

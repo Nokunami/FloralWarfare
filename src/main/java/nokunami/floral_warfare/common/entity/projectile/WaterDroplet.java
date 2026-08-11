@@ -147,7 +147,7 @@ public class WaterDroplet extends ThrowableItemProjectile {
         for(AbstractPlant plant : level().getEntitiesOfClass(AbstractPlant.class, aabb)) if (plant.isReadyToBeWatered()) plant.watered();
     }
 
-    private void applySplash(List<MobEffectInstance> pEffectInstances, @Nullable Entity pTarget) {
+    private void applySplash(List<MobEffectInstance> pEffectInstances, @Nullable Entity target) {
         AABB aabb = getBoundingBox().inflate(4, 2, 4);
         List<LivingEntity> list = level().getEntitiesOfClass(LivingEntity.class, aabb);
         if (!list.isEmpty()) {
@@ -158,7 +158,7 @@ public class WaterDroplet extends ThrowableItemProjectile {
                     double d0 = distanceToSqr(living);
                     if (d0 < 16) {
                         double d1;
-                        if (living == pTarget) {
+                        if (living == target) {
                             d1 = 1;
                         } else {
                             d1 = 1 - Math.sqrt(d0) / 4;

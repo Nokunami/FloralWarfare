@@ -7,8 +7,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.FWParticleUtil;
-import nokunami.floral_warfare.common.entity.PlantProperties;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
@@ -17,8 +16,9 @@ import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FWConfig.plantPropertiesConfig;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
+import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class IceShroom extends AbstractExplodingPlant {
 
@@ -45,17 +45,17 @@ public class IceShroom extends AbstractExplodingPlant {
 
     @Override
     public void syncedActions(int id) {
-        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
-        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
-        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+//        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
+//        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
+//        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+        particleUtil(level(), ParticleTypes.SNOWFLAKE, position()).spread(false, this, UniformInt.of(9, 18));
         super.syncedActions(id);
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
-//                .packet(PlantSunCost.iceShroom, PacketCooldown.iceShroom)
-                .setWithConfig(plantPropertiesConfig().iceShroom)
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
+                .setWithConfig(plantInfoConfig().iceShroom)
                 .visuallyShake(false);
     }
 
@@ -65,12 +65,12 @@ public class IceShroom extends AbstractExplodingPlant {
     @Override
     public void explode(double damage) {
         super.explode(damage);
-//        broadcastSyncedActionsEvent();
-        broadcastSyncedAction(plant -> {
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
-        });
+        broadcastSyncedActionsEvent();
+//        broadcastSyncedAction(plant -> {
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+//        });
         genericExplode(16, FWDamageTypes.WINTER, (float) damage, new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 800, 3), FWSounds.FROZEN, 5, 1, true);
         FWSporeCompat.flashFreeze(blockPosition(), level(), 0.0F, 8);
     }
@@ -80,12 +80,12 @@ public class IceShroom extends AbstractExplodingPlant {
 
     @Override
     public void performAttack(double damage) {
-//        broadcastSyncedActionsEvent();
-        broadcastSyncedAction(plant -> {
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
-            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
-        });
+        broadcastSyncedActionsEvent();
+//        broadcastSyncedAction(plant -> {
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+//        });
         genericAttack(8, FWDamageTypes.WINTER, (float) damage, new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 200, 2), FWSounds.FROZEN, 1, 2);
     }
 

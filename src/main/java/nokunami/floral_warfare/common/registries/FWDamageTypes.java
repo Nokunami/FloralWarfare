@@ -5,8 +5,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
 import nokunami.floral_warfare.FloralWarfare;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class FWDamageTypes {
 
     public static final ResourceKey<DamageType> FILA = register("fila_damage");

@@ -11,8 +11,8 @@ import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.SnapdragonAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
+import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.Snapdragon;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -278,10 +278,15 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 
 		stemBase.y += -lfsm * 2;
 		stemBase.zRot += s2 * 0.15F;
-		leaf1.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
-		leaf2.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
-		leaf3.offsetRotation(new Vector3f(s1, s2p / 2, s1p));
-		leaf4.offsetRotation(new Vector3f(s1p, s2p / 2, s1p));
+		leaf1.offsetRotation(new Vector3f(s1, s2p, s1p));
+		leaf2.offsetRotation(new Vector3f(s1p, s2p, s1p));
+		leaf3.offsetRotation(new Vector3f(s1, s2p, s1p));
+		leaf4.offsetRotation(new Vector3f(s1p, s2p, s1p));
+
+		FWModelUtils.baseLeafPhysicsAnim(leaf1, entity, properties);
+		FWModelUtils.baseLeafPhysicsAnim(leaf2, entity, properties);
+		FWModelUtils.baseLeafPhysicsAnim(leaf3, entity, properties);
+		FWModelUtils.baseLeafPhysicsAnim(leaf4, entity, properties);
 	}
 
 	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }

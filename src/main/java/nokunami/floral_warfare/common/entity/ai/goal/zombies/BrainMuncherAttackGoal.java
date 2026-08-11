@@ -1,7 +1,7 @@
 package nokunami.floral_warfare.common.entity.ai.goal.zombies;
 
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import nokunami.floral_warfare.common.entity.zombies.AbstractBrainMuncher;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 public class BrainMuncherAttackGoal extends MeleeAttackGoal {
     public AbstractBrainMuncher zombie;

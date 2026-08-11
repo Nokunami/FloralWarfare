@@ -22,15 +22,12 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.EffectUtil;
-import nokunami.floral_warfare.common.FWParticleUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.support.PlantSupportGoal1;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.NearestSupportGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig;
+import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -42,6 +39,8 @@ import java.util.function.Predicate;
 
 import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.supportPlant;
 
 public class Curendula extends AbstractSupportPlant {
     protected static final EntityDataAccessor<ItemStack> POTION_STACK = SynchedEntityData.defineId(Curendula.class, EntityDataSerializers.ITEM_STACK);
@@ -102,34 +101,48 @@ public class Curendula extends AbstractSupportPlant {
 //        return getPotionStack().isEmpty();
 //    }
 
-    @Override
-    public void supportGoals() {
-        super.supportGoals();
-        goalSelector.addGoal(0, new PlantSupportGoal1<>(this));
-    }
+//    @Override
+//    public void supportGoals() {
+//        super.supportGoals();
+////        goalSelector.addGoal(0, new PlantSupportActionGoal<>(this));
+//        goalSelector.addGoal(0, new PlantActionGoal<>(this));
+//    }
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+//        targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
+//                .setTargetType(LivingEntity.class)
+//                .setSelectorPredicate(entity -> {
+//                    boolean swoonedPlant = entity instanceof AbstractPlant plant && !plant.isPlantAlive();
+//                    return getSupportState() && VALID_FOR_EFFECT.test(entity) || swoonedPlant;
+//                })
+//                .setInvalidatePredicate(entity -> {
+////                    if (isTargetingFriendly(entity)) return true;
+////                    if (VALID_FOR_EFFECT.test(entity)) return false;
+////                    if (entity instanceof AbstractPlant plant) return plant.isPlantAlive();
+////                    return isAngryAt(entity);
+//                    return validEffectTarget(entity, MobEffectCategory.HARMFUL) && entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get()) || isSeenAsEnemy(this, entity);
+//                })
+//                .setHorizontalRange(8)
+//        ));
+        targetSelector.addGoal(0, new newPlantNearestTargetGoal<>(this, supportPlant(this)
                 .setTargetType(LivingEntity.class)
-                .setSelectorPredicate(entity -> {
-                    boolean swoonedPlant = entity instanceof AbstractPlant plant && !plant.isPlantAlive();
-                    return getSupportState() && VALID_FOR_EFFECT.test(entity) || swoonedPlant;
-                })
-                .setInvalidatePredicate(entity -> {
-//                    if (isTargetingFriendly(entity)) return true;
-//                    if (VALID_FOR_EFFECT.test(entity)) return false;
-//                    if (entity instanceof AbstractPlant plant) return plant.isPlantAlive();
-//                    return isAngryAt(entity);
-                    return validEffectTarget(entity, MobEffectCategory.HARMFUL) && entity.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get()) || isSeenAsEnemy(this, entity);
-                })
                 .setHorizontalRange(8)
+                .setSelectorPredicate(target -> {
+                    boolean swoonedPlant = target instanceof AbstractPlant plant && !plant.isPlantAlive();
+                    return getSupportState() && VALID_FOR_EFFECT.test(target) || swoonedPlant;
+                })
+                .setInvalidatePredicate(target -> canPerformActions()
+                        && validEffectTarget(target, MobEffectCategory.HARMFUL)
+                        && target.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get()) || isSeenAsEnemy(this, target))
         ));
     }
 
     @Override
     public void syncedActions(int id) {
-        if (id == 1) FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLASH, this, UniformInt.of(1, 3));
+        if (id == 1)
+//            FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLASH, this, UniformInt.of(1, 3));
+            particleUtil(level(), ParticleTypes.FLASH, position()).spread(false, this, UniformInt.of(1, 3));
         super.syncedActions(id);
     }
 
@@ -152,8 +165,8 @@ public class Curendula extends AbstractSupportPlant {
     }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
                 .packet(PlantSunCost.curendula, PacketCooldown.curendula);
     }
 
@@ -164,12 +177,14 @@ public class Curendula extends AbstractSupportPlant {
     @Override
     public void performAction(double damage) {
         super.performAction(damage);
-        if (getSupportTarget() instanceof AbstractPlant plant) {
+//        if (getSupportTarget() instanceof AbstractPlant plant) {
+        if (getAllyTarget() instanceof AbstractPlant plant) {
             if (plant.getSwoonTime() > 2400 && getBank().moreOrEqual(5)) {
                 getBank().addSolarBank(-5);
                 plant.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 1));
                 plant.revivePlant((float) ((plant.getMaxHealth() / 10) + getAttributeValue(Attributes.ATTACK_DAMAGE)));
-                setSupportTarget(null);
+//                setSupportTarget(null);
+                setAllyTarget(null);
             } else if (getBank().hasSun()) {
                 getBank().addSolarBank(-1);
                 plant.setSwoonTime(plant.getSwoonTime() + 800);

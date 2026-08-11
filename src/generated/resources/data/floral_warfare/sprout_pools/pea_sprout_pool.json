@@ -1,14 +1,27 @@
 [
   {
     "id": "floral_warfare:peashooter",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:snow_pea",
+    "required": true,
     "weight": 1.0
   },
   {
     "id": "floral_warfare:repeater",
+    "required": true,
+    "weight": 1.0
+  },
+  {
+    "id": "floral_warfare:threepeater",
+    "required": true,
+    "weight": 1.0
+  },
+  {
+    "id": "floral_warfare:split_pea",
+    "required": true,
     "weight": 1.0
   }
 ]

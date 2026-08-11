@@ -3,12 +3,12 @@ package nokunami.floral_warfare.client.render.plants.curendula;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.CurendulaModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyCurendulaModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.Curendula;
 
 @OnlyIn(Dist.CLIENT)
@@ -27,7 +27,7 @@ public class CurendulaRenderer<T extends Curendula> extends AgeablePlantRenderer
 //    }
 
     @Override
-    public IAgeableModelProvider<T, CurendulaModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabyCurendulaModel<>(context));
+    public IFWModelProvider<T, CurendulaModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabyCurendulaModel<>(context));
     }
 }

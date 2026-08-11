@@ -17,8 +17,6 @@ import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class SolarPowerCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("solar_power");
     public static Capability<SolarBank> CAP = CapabilityManager.get(new CapabilityToken<>() { });

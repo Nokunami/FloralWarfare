@@ -1,12 +1,12 @@
 package nokunami.floral_warfare.client.render.plants;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.IceShroomModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyIceShroomModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.client.render.entity.layers.CooldownIndicatorLayer;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.IceShroom;
 
@@ -18,7 +18,7 @@ public class IceShroomRenderer<T extends IceShroom> extends AgeablePlantRenderer
     }
 
     @Override
-    public IAgeableModelProvider<T, IceShroomModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabyIceShroomModel<>(context));
+    public IFWModelProvider<T, IceShroomModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabyIceShroomModel<>(context));
     }
 }

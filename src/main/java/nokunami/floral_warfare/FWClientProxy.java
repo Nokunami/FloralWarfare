@@ -2,6 +2,7 @@ package nokunami.floral_warfare;
 
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.particle.HeartParticle;
+import net.minecraft.client.particle.SoulParticle;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
@@ -49,7 +50,6 @@ import nokunami.floral_warfare.client.render.plants.sprout.ShroomSproutRenderer;
 import nokunami.floral_warfare.client.render.plants.sprout.SproutRenderer;
 import nokunami.floral_warfare.client.render.plants.sunShroom.SunShroomRenderer;
 import nokunami.floral_warfare.client.render.plants.sunflower.SunflowerRenderer;
-import nokunami.floral_warfare.client.render.plants.threepeater.ThreepeaterHeadRenderer;
 import nokunami.floral_warfare.client.render.plants.threepeater.ThreepeaterRenderer;
 import nokunami.floral_warfare.client.render.plants.twinSunflower.TwinSunflowerRenderer;
 import nokunami.floral_warfare.client.render.projectile.*;
@@ -64,9 +64,7 @@ import java.util.UUID;
 
 import static net.minecraftforge.common.MinecraftForge.EVENT_BUS;
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.PROXY;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
-import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.MELON_PULT;
 
 @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class FWClientProxy extends FWCommonProxy {
@@ -262,7 +260,8 @@ public class FWClientProxy extends FWCommonProxy {
 
         //SpriteSet
         event.registerSpriteSet(FWParticles.SLEEPING.get(), SleepingParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.ACCUMULATE_SUN.get(), AccumulateSunParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.ACCUMULATE_SUN.get(), AccumulateSunParticle.ProviderShrink::new);
+        event.registerSpriteSet(FWParticles.PRODUCE_SUN.get(), AccumulateSunParticle.Provider::new);
         event.registerSpriteSet(FWParticles.PEA_SPLAT_BIG.get(), PeaSplatParticle.BigSplatProvider::new);
         event.registerSpriteSet(FWParticles.PEA_SPLAT_SMALL.get(), PeaSplatParticle.Provider::new);
         event.registerSpriteSet(FWParticles.SNOW_PEA_SPLAT_BIG.get(), PeaSplatParticle.BigSplatProvider::new);
@@ -285,6 +284,8 @@ public class FWClientProxy extends FWCommonProxy {
         event.registerSpriteSet(FWParticles.DROPLET_SPELL.get(), DropletSpellParticle.InstantProvider::new);
         event.registerSpriteSet(FWParticles.FLAME.get(), FlameSparkParticle.Provider::new);
         event.registerSpriteSet(FWParticles.ELECTRIC_SPARK.get(), ElectricSparkParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.SPOOK_SPIRIT.get(), SoulParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.SPOOK_SHOCKWAVE.get(), SpookShockwaveParticle.Provider::new);
 
         //Special
         event.registerSpecial(FWParticles.PEA_SPLAT.get(), new ImpactParticle.PeaProvider());

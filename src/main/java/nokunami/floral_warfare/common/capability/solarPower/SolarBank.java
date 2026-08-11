@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 
-import static nokunami.floral_warfare.api.util.MobUtil.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 
 public class SolarBank {
     private final Entity entity;
@@ -26,7 +26,7 @@ public class SolarBank {
     public void addSolarBank(int i) { setSolarBank(Mth.clamp(getSolarBank() + i, 0, getMaxSolarBank())); }
 
 //    public int getMaxSolarBank() { return (int) getAttributeValue(solarBankEntity, FWAttributes.SOLAR_BANK); }
-    public int getMaxSolarBank() { return attributeUtil(entity, FWAttributes.SOLAR_BANK).intBaseValue(); }
+    public int getMaxSolarBank() { return attributeUtil(entity, FWAttributes.SOLAR_BANK).baseValueInt(); }
 
 //    public boolean capReached() { return getSolarBank() >= getMaxSolarBank(); }
     public boolean capReached() { return moreOrEqual(getMaxSolarBank()); }
@@ -48,7 +48,7 @@ public class SolarBank {
         setAccumulateTick(getAccumulateTick() <= 0 ? getAccumulationTime() : tick);
     }
 
-    public int getAccumulationTime() { return attributeUtil(entity, FWAttributes.ACCUMULATION_TIME).intBaseValue(); }
+    public int getAccumulationTime() { return attributeUtil(entity, FWAttributes.ACCUMULATION_TIME).valueInt(); }
 
     public boolean isRequestingSun() { return requestForSun; }
     public void setRequestForSun(boolean state) { requestForSun = state; }
@@ -89,9 +89,7 @@ public class SolarBank {
         var solarBank = instance(entity);
         if (solarBank.hasSun()) tag.putInt("SolarBank", solarBank.getSolarBank());
         if (isTamed) tag.putInt("AccumulateTick", solarBank.getAccumulateTick());
-        var bank = attributeUtil(entity, FWAttributes.SOLAR_BANK);
-        if (bank.doubleDefaultValue() != bank.doubleValue())
-            tag.putInt("SolarBankTotal", bank.intValue());
+        tag.putInt("SolarBankTotal", attributeUtil(entity, FWAttributes.SOLAR_BANK).valueInt());
     }
     public static void loadFromPacket(Entity entity, CompoundTag tag) {
         var solarBank = instance(entity);

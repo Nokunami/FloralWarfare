@@ -5,7 +5,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.*;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.NewRegistryEvent;
+import net.minecraftforge.registries.RegistryBuilder;
+import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.almanac.AbstractAlmanacEntry;
 import nokunami.floral_warfare.common.entity.Personality;
@@ -15,7 +18,6 @@ import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
 import nokunami.floral_warfare.common.statusBuff.BuffStatus;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.FloralWarfare.fwId;
 
 @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class FWRegistries {

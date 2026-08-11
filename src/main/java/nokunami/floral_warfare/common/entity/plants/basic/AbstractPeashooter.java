@@ -9,9 +9,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantProperties;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
+import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -30,17 +28,18 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
         return dimensions.height * 0.8F;
     }
 
-    @Override
-    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-        float width = bbWidth;
-        float height = bbHeight;
-        if (isBaby()) {
-            width = 0.45F;
-            height = 0.8F;
-        }
-        height *= isOrderedToSit() ? 0.8F : 1;
-        return EntityDimensions.scalable(width, height);
-    }
+//    @Override
+//    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
+//        var babyModel = isPlantBaby();
+//        float width = babyModel ? 0.45F : bbWidth;
+//        float height = (babyModel ? 0.8F : bbHeight) * (isOrderedToSit() ? 0.8F : 1);
+////        if (isPlantBaby()) {
+////            width = 0.45F;
+////            height = 0.8F;
+////        }
+////        height *= isOrderedToSit() ? 0.8F : 1;
+//        return EntityDimensions.scalable(width, height);
+//    }
 
     // ----- [ PEASHOOTER LOGIC ]
 
@@ -68,9 +67,11 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
     public void setPeaType(int peaType) { this.peaType = peaType; }
 
     @Override
-    public PlantProperties plantProperties() {
-        return new PlantProperties()
+    public PlantInfo plantProperties() {
+        return new PlantInfo()
                 .maxLevel(100)
+                .babyBb(EntityDimensions.scalable(0.45F, 0.8F))
+                .sittingHeight(0.8F)
                 ;
     }
 

@@ -6,7 +6,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.ForgeHooksClient;
@@ -16,7 +15,7 @@ import org.joml.Matrix4f;
 
 import static nokunami.floral_warfare.client.render.FWTextureUtils.defaultPlant;
 
-public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityModel<T>> extends MobRenderer<T, M> {
+public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityModel<T>> extends FWMobRenderer<T, M> {
 
     public PlantRenderer(EntityRendererProvider.Context context, M model, float shadow) {
         super(context, model, shadow);
@@ -44,7 +43,6 @@ public abstract class PlantRenderer<T extends AbstractPlant, M extends EntityMod
         double d0 = entityRenderDispatcher.distanceToSqr(entity);
 
         if (!entity.isPotted()) {
-//            if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && !entity.isPlantAlive() && entity.getSwoonTime() > 0 && entity.isTamed()) {
             if (ForgeHooksClient.isNameplateInRenderDistance(entity, d0) && entity.showSwoonTick()) {
                 boolean flag = !entity.isDiscrete();
                 float f = entity.getNameTagOffsetY();

@@ -6,17 +6,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.util.Mth;
-import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
-import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.entity.FirePeaAnimation;
 import nokunami.floral_warfare.client.animations.entity.PeashooterAnimation;
-import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Vector3f;
 
 import java.util.function.Supplier;
 

@@ -14,8 +14,8 @@ import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.ExplodeONut;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-import static nokunami.floral_warfare.client.render.FWTextureUtils.*;
+import static nokunami.floral_warfare.client.render.FWTextureUtils.getDefaultType;
+import static nokunami.floral_warfare.client.render.FWTextureUtils.plant;
 
 @OnlyIn(Dist.CLIENT)
 public class ExplodeONutEmissiveLayer<T extends ExplodeONut> extends RenderLayer<T, WallNutModel<T>> {

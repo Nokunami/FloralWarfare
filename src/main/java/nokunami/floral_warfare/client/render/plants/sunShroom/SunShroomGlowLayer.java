@@ -17,8 +17,6 @@ import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SunShroom;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 @OnlyIn(Dist.CLIENT)
 public class SunShroomGlowLayer<T extends SunShroom> extends RenderLayer<T, SunShroomModel<T>> {
     public static ResourceLocation GLOW = FloralWarfare.fwId("textures/entity/plants/sun_shroom/sun_shroom_glow.png");

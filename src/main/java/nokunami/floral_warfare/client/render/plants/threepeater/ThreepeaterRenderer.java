@@ -1,21 +1,15 @@
 package nokunami.floral_warfare.client.render.plants.threepeater;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.ThreepeaterModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyThreepeaterModel;
-import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
-import nokunami.floral_warfare.client.render.entity.PlantRenderer;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.Threepeater;
-import org.jetbrains.annotations.NotNull;
 
 @OnlyIn(Dist.CLIENT)
 public class ThreepeaterRenderer<T extends Threepeater> extends AgeablePlantRenderer<T, ThreepeaterModel<T>> {
@@ -25,8 +19,8 @@ public class ThreepeaterRenderer<T extends Threepeater> extends AgeablePlantRend
     }
 
     @Override
-    public IAgeableModelProvider<T, ThreepeaterModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabyThreepeaterModel<>(context));
+    public IFWModelProvider<T, ThreepeaterModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabyThreepeaterModel<>(context));
     }
 
 //    @Override

@@ -1,12 +1,12 @@
 package nokunami.floral_warfare.client.render.plants.splitPea;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import nokunami.floral_warfare.api.client.IAgeableModelProvider;
+import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.SplitPeaModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabySplitPeaModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
-import nokunami.floral_warfare.client.render.entity.BabyPlantModelProvider;
+import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.SplitPea;
 
 public class SplitPeaRenderer<T extends SplitPea> extends AgeablePlantRenderer<T, SplitPeaModel<T>> {
@@ -33,7 +33,7 @@ public class SplitPeaRenderer<T extends SplitPea> extends AgeablePlantRenderer<T
 //    }
 
     @Override
-    public IAgeableModelProvider<T, SplitPeaModel<T>> getBabyRenderer(EntityRendererProvider.Context context) {
-        return new BabyPlantModelProvider<>(new BabySplitPeaModel<>(context));
+    public IFWModelProvider<T, SplitPeaModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
+        return new BabyModelProvider<>(new BabySplitPeaModel<>(context));
     }
 }

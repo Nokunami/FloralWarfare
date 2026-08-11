@@ -49,7 +49,7 @@ public class BabySunShroomModel<T extends SunShroom> extends SunShroomModel<T> {
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		int i = (int) entity.getActionSpeed();
 		animate(entity.spawnAnim, BabySunShroomAnimation.spawn, ageInTicks, i);
-		animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, (!entity.isGrown() ? 1.67F : 1) * i);
+		animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, (entity.getGrowthStage() == -1 ? 1.67F : 1) * i);
 		animate(entity.dyingAnim, BabySunShroomAnimation.deadOrDown, ageInTicks, i);
 		animate(entity.reviveAnim, BabySunShroomAnimation.revive, ageInTicks, i);
 		animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks, i);

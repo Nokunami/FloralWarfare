@@ -15,8 +15,6 @@ import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.FloralWarfare.fwId;
-
 public class SunflowerGlowLayer<T extends Sunflower> extends RenderLayer<T, SunflowerModel<T>> {
     public static ResourceLocation GLOW = FloralWarfare.fwId("textures/entity/plants/sunflower/sunflower_glow.png");
 

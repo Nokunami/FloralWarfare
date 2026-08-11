@@ -29,7 +29,8 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Predicate;
 
-import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.api.util.MobUtil.canHitTarget;
+import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class ElectricChainEntity extends Entity implements TraceableEntity {
