@@ -27,19 +27,6 @@ public class RaidBossBarEvent extends ServerBossEvent {
         timerPercent = 1;
     }
 
-//    public void update() {
-//        this.setProgress(this.boss.getHealth() / this.boss.getMaxHealth());
-//        Iterator<ServerPlayer> it = this.getPlayers().iterator();
-//
-//        while(it.hasNext()) {
-//            ServerPlayer player = it.next();
-//            if (this.boss.getSensing().hasLineOfSight(player)) {
-//                super.addPlayer(player);
-//                it.remove();
-//            }
-//        }
-//
-//    }
     public void update() {
         for (ServerPlayer player : players) {
             FWNet.sendToClient(player, new RaidBarUpdateS2CPacket(getId(), false,

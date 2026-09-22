@@ -82,8 +82,14 @@ public class WallNutModel<T extends WallNut> extends FWHierarchicalModel<T> impl
 
     @Override
     public void blink(T entity, float partialTick) {
-        super.blink(entity, partialTick);
-        face.visible = !entity.isBlinking();
-        pupils.visible = !entity.isBlinking();
+        if (entity.isPlantSleeping()) {
+            face.visible = false;
+            pupils.visible = false;
+            blinkParts().forEach(part -> part.visible = true);
+        } else {
+            super.blink(entity, partialTick);
+            face.visible = !entity.isBlinking();
+            pupils.visible = !entity.isBlinking();
+        }
     }
 }

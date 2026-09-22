@@ -32,7 +32,7 @@ public class newPlantNearestTargetGoal<T extends LivingEntity, R extends BasePla
         randomInterval = reducedTickDelay(properties.getRandomInterval());
         goalConfig = properties;
         targetConditions = properties.targetingConditions()
-                .range(properties.getHorizontalRange())
+                .range(properties.getHorizontalRange(basePlant))
                 .selector(properties.getSelectorPredicate());
         setFlags(EnumSet.of(Flag.TARGET));
     }
@@ -52,7 +52,7 @@ public class newPlantNearestTargetGoal<T extends LivingEntity, R extends BasePla
 
     @Override public boolean isInvalid(LivingEntity entity) { return goalConfig.getValidateTargetPredicate().test(entity); }
 
-    protected AABB getTargetSearchArea() { return mob.getBoundingBox().inflate(goalConfig.getHorizontalRange(), goalConfig.getVerticalRange(), goalConfig.getHorizontalRange()); }
+    protected AABB getTargetSearchArea() { return mob.getBoundingBox().inflate(goalConfig.getHorizontalRange(plant), goalConfig.getVerticalRange(plant), goalConfig.getHorizontalRange(plant)); }
 
     protected void findTarget() {
         if (targetType != Player.class && targetType != ServerPlayer.class)
@@ -73,17 +73,24 @@ public class newPlantNearestTargetGoal<T extends LivingEntity, R extends BasePla
         var priority = goalConfig.getPriority();
         if (!priority.isNone()) {
             if (tick > 0) tick--;
-            if (cachedTarget != null && tick == 0) {
-                Predicate<Mob> targetPredicate = c -> (priority.any() ? MobUtil.isTargetingFriendly(c) : c.getTarget() == plant) && c != cachedTarget;
-                List<Mob> list = plant.level().getEntitiesOfClass(Mob.class, getTargetSearchArea().deflate(goalConfig.getHorizontalRange() * 0.25), targetPredicate);
-                for (Mob enemy : list) {
-                    double distanceToEnemy = enemy.distanceTo(plant);
-                    double distanceToCurrent = cachedTarget.distanceTo(plant);
-                    if (priority.isFurthest() && distanceToEnemy > distanceToCurrent || priority.isClosest() && distanceToEnemy < distanceToCurrent) {
-                        setTargetAndResetCount(enemy);
+            if (tick == 0) {
+                if (priority.any()) {
+                    findTarget();
+                    tick = reducedTickDelay(randomInterval);
+                }
+                else if (cachedTarget != null && priority.target()) {
+                    Predicate<Mob> targetPredicate = c -> (priority.any() ? goalConfig.getValidateTargetPredicate().test(c) : c.getTarget() == plant) && c != cachedTarget;
+                    List<Mob> list = plant.level().getEntitiesOfClass(Mob.class, getTargetSearchArea().deflate(goalConfig.getHorizontalRange(plant) * 0.25), targetPredicate);
+                    for (Mob enemy : list) {
+                        double distanceToEnemy = enemy.distanceTo(plant);
+                        double distanceToCurrent = cachedTarget.distanceTo(plant);
+                        if (priority.isFurthest() && distanceToEnemy > distanceToCurrent || priority.isClosest() && distanceToEnemy < distanceToCurrent) {
+                            setTargetAndResetCount(enemy);
+                        }
                     }
                 }
             }
+
         }
     }
 

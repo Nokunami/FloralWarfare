@@ -86,9 +86,9 @@ public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T
 		animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
 		animate(entity.dyingAnim, SplitPeaAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, SplitPeaAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim, AbstractPeashooterAnimation.shoot, ageInTicks, i);
 		if (split != null)
-			animate(split.actionAnim1, SplitPeaAnimation.backShoot, ageInTicks, i);
+			animate(split.actionAnim, SplitPeaAnimation.backShoot, ageInTicks, i);
 	}
 
 	@Override

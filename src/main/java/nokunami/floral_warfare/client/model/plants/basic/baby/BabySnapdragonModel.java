@@ -137,6 +137,6 @@ public class BabySnapdragonModel<T extends Snapdragon> extends SnapdragonModel<T
 		animate(entity.unSitAnim, SnapdragonAnimation.unsit, ageInTicks);
 		animate(entity.dyingAnim, BabySnapdragonAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabySnapdragonAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, SnapdragonAnimation.breath, ageInTicks, i);
+		animate(entity.actionAnim, SnapdragonAnimation.breath, ageInTicks, i);
 	}
 }

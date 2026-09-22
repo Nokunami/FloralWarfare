@@ -27,10 +27,10 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.item.SeedPacketItem;
 import nokunami.floral_warfare.common.registries.FWBlocks;
+import nokunami.floral_warfare.ids.InteractionIds;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -119,14 +119,14 @@ public abstract class AbstractPotBlock extends Block implements SimpleWaterlogge
         ItemStack itemstack = player.getItemInHand(hand);
         PotInteraction potInteraction = interactions.get(itemstack.getItem());
         if (state.getValue(OCCUPIED)) {
-            player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.occupiedPot, "Pot is occupied"), true);
+            player.displayClientMessage(Component.translatableWithFallback(InteractionIds.occupiedPot, "Pot is occupied"), true);
             return InteractionResult.CONSUME;
         } else {
             ItemStack itemStack = player.getItemInHand(hand);
             if (itemStack.getItem() instanceof SeedPacketItem packetItem) {
                 if (level.isClientSide) return InteractionResult.CONSUME;
                 else if (state.getValue(OCCUPIED)) {
-                    player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.occupiedPot, "Pot is occupied"), true);
+                    player.displayClientMessage(Component.translatableWithFallback(InteractionIds.occupiedPot, "Pot is occupied"), true);
                 } else return packetItem.plantOnPot(interactions, level, player, itemStack, pos);
             }
             return potInteraction.interact(state, level, pos, player, hand, itemstack);

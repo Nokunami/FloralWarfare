@@ -12,9 +12,7 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
+import java.util.function.*;
 
 import static net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat;
 import static net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat;
@@ -26,20 +24,21 @@ public class TargetGoalConfig<T extends LivingEntity> {
     private int randomInterval = 10;
     private boolean mustSee = true;
     private boolean mustReach = false;
-    private double horizontalRange;
-    private double verticalRange = 4;
+    private ToDoubleFunction<LivingEntity> horizontalRange;
+    private ToDoubleFunction<LivingEntity> verticalRange = living -> 4;
     private Predicate<LivingEntity> selectorPredicate;
     private TargetPriority priority = TargetPriority.CLOSEST_TARGET;
     private Predicate<LivingEntity> validateTargetPredicate;
     private Function<Mob, LivingEntity> targetGetter = Mob::getTarget;
     private Consumer<LivingEntity> targetSetter;
+    private BiPredicate<LivingEntity, LivingEntity> targetSwitchCondition = (oldTarget, newTarget) -> false;
 
     public static TargetGoalConfig<LivingEntity> targetGoalProperties() { return new TargetGoalConfig<>(); }
 
     public static <M extends LivingEntity & IFWAction & IMultiHeadedEntity> TargetGoalConfig<M> defaultMultiHeaded(M plant) {
         return new TargetGoalConfig<M>()
                 .setHorizontalRange(plant.getFollowRange())
-                .setSelectorPredicate(e -> isSeenAsEnemy(plant, e))
+                .setSelectorPredicate(e -> isSeenAsEnemyByPlant(plant, e))
                 .setInvalidatePredicate(entity -> !plant.canAttack(entity))
                 ;
     }
@@ -47,7 +46,7 @@ public class TargetGoalConfig<T extends LivingEntity> {
     public static TargetGoalConfig<LivingEntity> defaultAttackPlant(BasePlant plant) {
         return new TargetGoalConfig<>()
                 .setHorizontalRange(plant.getFollowRange())
-                .setSelectorPredicate(e -> isSeenAsEnemy(plant, e) || plant.isAngryAt(e))
+                .setSelectorPredicate(e -> isSeenAsEnemyByPlant(plant, e) || plant.isAngryAt(e))
                 .setInvalidatePredicate(entity -> !plant.canAttack(entity))
                 ;
     }
@@ -56,7 +55,7 @@ public class TargetGoalConfig<T extends LivingEntity> {
                 .setHorizontalRange(plant.getFollowRange())
                 .setSelectorPredicate(e -> {
                     if (plant.getParent() instanceof Mob mob && mob.getTarget() == e) return false;
-                    return isSeenAsEnemy(plant, e) || plant.isAngryAt(e);
+                    return isSeenAsEnemyByPlant(plant, e) || plant.isAngryAt(e);
                 })
                 .setInvalidatePredicate(e -> {
                     if (plant.getParent() instanceof Mob mob && mob.getTarget() == e) return true;
@@ -87,7 +86,7 @@ public class TargetGoalConfig<T extends LivingEntity> {
     if (!plant.canPerformActions() || target.isSpectator()) return false;
     if (target instanceof Player) return !plant.isProducingSun();
     if (target instanceof AbstractPlant ap) return !ap.isPlantAlive() || !isEntityHurt(ap);
-    return isSeenAsEnemy(plant, target);
+    return isSeenAsEnemyByPlant(plant, target);
                         }
                 )
                 ;
@@ -96,7 +95,7 @@ public class TargetGoalConfig<T extends LivingEntity> {
     public static TargetGoalConfig<LivingEntity> newdefaultAttackPlant(BasePlant plant) {
         return new TargetGoalConfig<>()
                 .setHorizontalRange(plant.getFollowRange())
-                .setSelectorPredicate(e -> isSeenAsEnemy(plant, e) || plant.isAngryAt(e))
+                .setSelectorPredicate(e -> isSeenAsEnemyByPlant(plant, e) || plant.isAngryAt(e))
                 .setInvalidatePredicate(entity -> !plant.canAttack(entity))
                 .setTargetSetter(plant::setTarget)
                 ;
@@ -106,7 +105,7 @@ public class TargetGoalConfig<T extends LivingEntity> {
                 .setHorizontalRange(plant.getFollowRange())
                 .setSelectorPredicate(e -> {
                     if (plant.getParent() instanceof Mob mob && mob.getTarget() == e) return false;
-                    return isSeenAsEnemy(plant, e) || plant.isAngryAt(e);
+                    return isSeenAsEnemyByPlant(plant, e) || plant.isAngryAt(e);
                 })
                 .setInvalidatePredicate(e -> {
                     if (plant.getParent() instanceof Mob mob && mob.getTarget() == e) return true;
@@ -118,6 +117,7 @@ public class TargetGoalConfig<T extends LivingEntity> {
     public static <T extends BasePlant & ISunProducer> TargetGoalConfig<LivingEntity> newdefaultSunPlant(T plant) {
         return supportPlant(plant)
                 .setHorizontalRange(8)
+                .setPriority(TargetPriority.CLOSEST_TARGET)
                 .setSelectorPredicate(target -> {
                     boolean player = target instanceof Player;
                     boolean injuredPlant = target instanceof AbstractPlant ap && isEntityHurt(target) && ap.isPlantAlive();
@@ -125,10 +125,18 @@ public class TargetGoalConfig<T extends LivingEntity> {
 
                     return (plant.isProducingSun() ? player || injuredPlant || solarPlant : injuredPlant || solarPlant) && !target.isSpectator();
                 })
-                .setInvalidatePredicate(target -> plant.canPerformActions()
-                        && !target.isSpectator()
-                        && (target instanceof AbstractPlant ap ? !ap.isPlantAlive() || !isEntityHurt(ap) : isSeenAsEnemy(plant, target))
-                )
+                .setInvalidatePredicate(target -> {
+                    return !plant.canPerformActions() || target.isSpectator()
+                            || target instanceof Player && !plant.isProducingSun()
+                            || target instanceof AbstractPlant ap && (!ap.isPlantAlive() || !isEntityHurt(ap))
+                            || isSeenAsEnemyByPlant(plant, target);
+//                    return !plant.canPerformActions() || target.isSpectator() || isSeenAsEnemyByPlant(plant, target) || (
+//                            plant.isProducingSun() ? isEntityHurt(target) : target instanceof Player
+//                            );
+//                    plant.canPerformActions()
+//                            && !target.isSpectator()
+//                            && (target instanceof AbstractPlant ap ? !ap.isPlantAlive() || !isEntityHurt(ap) : isSeenAsEnemyByPlant(plant, target))
+                })
                 ;
     }
     public static <T extends AbstractPlant> TargetGoalConfig<LivingEntity> supportPlant(T plant) {
@@ -153,13 +161,14 @@ public class TargetGoalConfig<T extends LivingEntity> {
     public int getRandomInterval() { return randomInterval; }
     public boolean isMustSee() { return mustSee; }
     public boolean isMustReach() { return mustReach; }
-    public double getHorizontalRange() { return horizontalRange; }
-    public double getVerticalRange() { return verticalRange; }
+    public double getHorizontalRange(LivingEntity entity) { return horizontalRange.applyAsDouble(entity); }
+    public double getVerticalRange(LivingEntity entity) { return verticalRange.applyAsDouble(entity); }
     public Predicate<LivingEntity> getSelectorPredicate() { return selectorPredicate; }
     public TargetPriority getPriority() { return priority; }
     public Predicate<LivingEntity> getValidateTargetPredicate() { return validateTargetPredicate; }
     public Function<Mob, LivingEntity> targetGetter() { return targetGetter; }
     public Consumer<LivingEntity> targetSetter() { return targetSetter; }
+    public BiPredicate<LivingEntity, LivingEntity> targetSwitchFilter() { return targetSwitchCondition; }
 
     public <M extends LivingEntity> TargetGoalConfig<T> setTargetType(Class<M> tClass) { targetType = (Class<T>) tClass; return this; }
     public TargetGoalConfig<T> setRandomInterval(int interval) { randomInterval = interval; return this; }
@@ -167,8 +176,11 @@ public class TargetGoalConfig<T extends LivingEntity> {
     public TargetGoalConfig<T> setMustSee(boolean target) { mustSee = target; return this; }
     public TargetGoalConfig<T> setMustReach(boolean target) { mustReach = target; return this; }
 
-    public TargetGoalConfig<T> setHorizontalRange(double range) { horizontalRange = range; return this; }
-    public TargetGoalConfig<T> setVerticalRange(double range) { verticalRange = range; return this; }
+    public TargetGoalConfig<T> setHorizontalRange(ToDoubleFunction<LivingEntity> range) { horizontalRange = range; return this; }
+    public TargetGoalConfig<T> setHorizontalRange(double range) { return setHorizontalRange(e -> range); }
+
+    public TargetGoalConfig<T> setVerticalRange(double range) { return setVerticalRange(e -> range); }
+    public TargetGoalConfig<T> setVerticalRange(ToDoubleFunction<LivingEntity> range) { verticalRange = range; return this; }
 
     public TargetGoalConfig<T> setSelectorPredicate(Predicate<LivingEntity> predicate) { selectorPredicate = predicate; return this; }
     public TargetGoalConfig<T> setPriority(TargetPriority targetPriority) { priority = targetPriority; return this; }
@@ -179,4 +191,5 @@ public class TargetGoalConfig<T extends LivingEntity> {
     public TargetGoalConfig<T> setInvalidatePredicate(Predicate<LivingEntity> predicate) { validateTargetPredicate = predicate; return this; }
     public TargetGoalConfig<T> setTargetGetter(Function<Mob, LivingEntity> function) { targetGetter = function; return this; }
     public TargetGoalConfig<T> setTargetSetter(Consumer<LivingEntity> consumer) { targetSetter = consumer; return this; }
+    public TargetGoalConfig<T> setTargetSwitchFilter(BiPredicate<LivingEntity, LivingEntity> predicate) { targetSwitchCondition = predicate; return this; }
 }

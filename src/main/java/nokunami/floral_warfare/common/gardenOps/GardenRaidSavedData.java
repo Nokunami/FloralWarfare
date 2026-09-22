@@ -145,7 +145,6 @@ public class GardenRaidSavedData extends SavedData {
     }
 
     private GardenRaid getOrCreateRaid(ServerLevel level, BlockPos pos, RaidGroup raidGroup) {
-//        GardenRaid raid = ((FWServerLevelAccessor) level).FW$getGardenRaidAt(pos);
         GardenRaid raid = GRUtil(level).getGardenRaidAt(pos);
         return raid != null ? raid : new GardenRaid(getUniqueId(), level, pos, raidGroup);
     }

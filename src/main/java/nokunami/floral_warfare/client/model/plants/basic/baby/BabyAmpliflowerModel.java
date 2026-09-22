@@ -91,6 +91,6 @@ public class BabyAmpliflowerModel<T extends Ampliflower> extends AmpliflowerMode
 		animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
 		animate(entity.dyingAnim, BabyAmpliflowerAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyAmpliflowerAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, AmpliflowerAnimation.cheer, ageInTicks, i);
+		animate(entity.actionAnim, AmpliflowerAnimation.cheer, ageInTicks, i);
 	}
 }

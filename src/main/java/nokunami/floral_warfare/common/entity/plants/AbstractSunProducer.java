@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -16,7 +15,6 @@ import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.SunProducerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
@@ -24,18 +22,15 @@ import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import static nokunami.floral_warfare.api.common.SunSpawner.produceSun;
 import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
-import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultSunPlant;
 
 public abstract class AbstractSunProducer extends BasePlant implements ISunProducer {
     private static final EntityDataAccessor<Boolean> PRODUCE_SUN = SynchedEntityData.defineId(AbstractSunProducer.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DOUBLE_SUN = SynchedEntityData.defineId(AbstractSunProducer.class, EntityDataSerializers.BOOLEAN);
-    @Nullable public LivingEntity sunTarget;
 
     public AbstractSunProducer(EntityType<? extends AbstractSunProducer> type, Level level) { super(type, level); }
 
@@ -46,14 +41,10 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     }
 
     @Override public void targetingGoals() {
-//        targetSelector.addGoal(0, new NearestSunTargetGoal<>(this, defaultSunPlant(this)));
         targetSelector.addGoal(0, new newPlantNearestTargetGoal<>(this, newdefaultSunPlant(this)));
     }
 
     // ----- [ SUN PRODUCER LOGIC ]
-
-//    @Override public @Nullable LivingEntity getSunTarget() { return sunTarget; }
-//    @Override public void setSunTarget(@Nullable LivingEntity target) { sunTarget = target; }
 
     protected void sunGoals() {
         goalSelector.addGoal(5, new SunProducerGoal<>(this));
@@ -143,7 +134,7 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .maxLevel(100);
     }
@@ -153,7 +144,7 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     @Override public void syncedActions(int id) {
         if (getSyncedActId() == 10) {
 //            level().addParticle(FWParticles.ACCUMULATE_SUN.get(), getX(), getEyeY(), getZ(), 0, 0, 0);
-            particleUtil(level(), FWParticles.PRODUCE_SUN.get(), positionWithEyeOffset(this)).addParticle();
+            particleUtil(level(), FWParticles.PRODUCE_SUN.get(), getEyePosition()).addParticle();
             boolean producingSun = getActTick() <= getStartAnimDelay() && isAct();
             if (!producingSun) blink(true, getStartAnimDelay());
         } else super.syncedActions(id);
@@ -191,8 +182,10 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     @Override
     public void brightnessTick() {
         super.brightnessTick();
-        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
-        setBrightness((float) Mth.clamp(getBrightness() + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1));
+        if (!level().isClientSide()) {
+            float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
+            setBrightness((float) Mth.clamp(getBrightness() + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1));
+        }
     }
 
 //    @Override

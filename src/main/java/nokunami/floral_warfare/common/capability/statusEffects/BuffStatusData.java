@@ -69,7 +69,7 @@ public class BuffStatusData {
         try {
             while(iterator.hasNext()) {
                 BuffStatus mobeffect = iterator.next();
-                BuffStatusInstance mobeffectinstance = this.activeEffects.get(mobeffect);
+                BuffStatusInstance mobeffectinstance = activeEffects.get(mobeffect);
                 if (!mobeffectinstance.tick(entity, () -> onEffectUpdated(mobeffectinstance, true, null))) {
 //                    if (!level().isClientSide && !MinecraftForge.EVENT_BUS.post(new MobEffectEvent.Expired(this, mobeffectinstance))) {
 //                        iterator.remove();
@@ -135,10 +135,7 @@ public class BuffStatusData {
 //        }
     }
 
-    @Nullable
-    public BuffStatusInstance removeEffectNoUpdate(@Nullable BuffStatus status) {
-        return activeEffects.remove(status);
-    }
+    @Nullable public BuffStatusInstance removeEffectNoUpdate(@Nullable BuffStatus status) { return activeEffects.remove(status); }
 
     public boolean removeBuff(BuffStatus status) {
 //        if (MinecraftForge.EVENT_BUS.post(new MobEffectEvent.Remove(this, status))) return false;
@@ -201,7 +198,7 @@ public class BuffStatusData {
             removeEffectNoUpdate(buff);
             addBuff(new BuffStatusInstance(buff, duration, amp, instance.isVisible(), instance.showIcon()));
         } else {
-            addBuff(instance);
+            addBuff(instance, entity);
         }
     }
 

@@ -17,12 +17,6 @@ public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extend
         minRange = info.minRange;
         maxRange = info.maxRange;
         setAggressive(true);
-//        setFlags(EnumSet.of(Flag.LOOK));
-    }
-
-    @Override
-    public boolean canUse() {
-        return super.canUse() || isAnimStarted;
     }
 
     @Override

@@ -97,7 +97,7 @@ public class IceShroomModel<T extends IceShroom> extends AbstractShroomModel<T> 
         animate(entity.unSitAnim, IceShroomAnimation.unSit, ageInTicks);
         animate(entity.dyingAnim, IceShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, IceShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, IceShroomAnimation.explode, ageInTicks, i);
+        animate(entity.actionAnim, IceShroomAnimation.explode, ageInTicks, i);
 //        animate(entity.actionAnim2, IceShroomAnimation.attack, ageInTicks, i);
         animate(entity.sleepStartAnim, IceShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, IceShroomAnimation.sleepStop, ageInTicks);

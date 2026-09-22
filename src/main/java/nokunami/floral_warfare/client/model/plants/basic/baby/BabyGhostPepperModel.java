@@ -47,11 +47,15 @@ public class BabyGhostPepperModel<T extends GhostPepper> extends GhostPepperMode
 		PartDefinition stemLeaf4 = stemLeaves.addOrReplaceChild("stemLeaf4", CubeListBuilder.create().texOffs(42, 59).addBox(-1.5F, -1, -1.5F, 3, 1, 2), PartPose.offsetAndRotation(-1.5F, -0.5F, 1.5F, -0.1745F, 2.3562F, 0));
 		stemLeaf4.addOrReplaceChild("stemLeaf41", CubeListBuilder.create().texOffs(44, 62).addBox(-1.5F, 0, -2, 3, 0, 2), PartPose.offsetAndRotation(0, 0, -1.5F, 0.3927F, 0, 0));
 
-		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -6, -2.5F, 5, 6, 5), PartPose.ZERO);
+//		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -6, -2.5F, 5, 6, 5), PartPose.ZERO);
+		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+		head.addOrReplaceChild("headPart", CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -6, -2.5F, 5, 6, 5), PartPose.ZERO);
 		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 11).addBox(-2.5F, -6, -2.5F, 5, 6, 5), PartPose.ZERO);
 		head.addOrReplaceChild("headOutline", CubeListBuilder.create().texOffs(20, 0).addBox(-2.5F, -6, -2.5F, 5, 6, 5, new CubeDeformation(0.125F)), PartPose.ZERO);
 
-		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 25).addBox(-2.5F, -8, -2.5F, 5, 8, 5, new CubeDeformation(0.3F)), PartPose.offset(0, 2, 0));
+//		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 25).addBox(-2.5F, -8, -2.5F, 5, 8, 5, new CubeDeformation(0.3F)), PartPose.offset(0, 2, 0));
+		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create(), PartPose.offset(0, 2, 0));
+		cloth.addOrReplaceChild("clothPart", CubeListBuilder.create().texOffs(0, 25).addBox(-2.5F, -8, -2.5F, 5, 8, 5, new CubeDeformation(0.3F)), PartPose.ZERO);
 		cloth.addOrReplaceChild("clothBlink", CubeListBuilder.create().texOffs(20, 25).addBox(-2.5F, -8, -2.5F, 5, 8, 5, new CubeDeformation(0.3F)), PartPose.ZERO);
 
 		PartDefinition tail = stemBase.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(20, 11).addBox(-1.5F, -1, -1.5F, 3, 4, 3), PartPose.offsetAndRotation(0, -5, 0, 0.2618F, 0, 0));
@@ -67,9 +71,9 @@ public class BabyGhostPepperModel<T extends GhostPepper> extends GhostPepperMode
 	@Override
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.spawnAnim, BabyGhostPepperAnimation.spawn, ageInTicks);
-		animate(entity.actionAnim1, GhostPepperAnimation.initateSpook, ageInTicks);
-		animate(entity.actionAnim2, GhostPepperAnimation.spookIdle, ageInTicks);
-		animate(entity.actionAnim3, GhostPepperAnimation.stopSpook, ageInTicks);
+		animate(entity.actionAnim, GhostPepperAnimation.initateSpook, ageInTicks);
+		animate(entity.spookIdleAnim, GhostPepperAnimation.spookIdle, ageInTicks);
+		animate(entity.stopSpookAnim, GhostPepperAnimation.stopSpook, ageInTicks);
 		animate(entity.sitAnim, GhostPepperAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, GhostPepperAnimation.unsit, ageInTicks);
 

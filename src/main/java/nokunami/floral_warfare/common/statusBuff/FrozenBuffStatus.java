@@ -16,9 +16,9 @@ public class FrozenBuffStatus extends BuffStatus {
 
     public FrozenBuffStatus() {
         super(MobEffectCategory.HARMFUL, 9154528);
-        addAttributeModifier(Attributes.ATTACK_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -1F, AttributeModifier.Operation.MULTIPLY_TOTAL);
-        addAttributeModifier(Attributes.MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -1F, AttributeModifier.Operation.MULTIPLY_TOTAL);
-        addAttributeModifier(Attributes.FLYING_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -10F, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        addAttributeModifier(Attributes.ATTACK_SPEED, "04bbe540-713c-493b-8335-7fb603e4ab37", -1F, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        addAttributeModifier(Attributes.MOVEMENT_SPEED, "3b6c9acc-36f6-4c6f-af2c-f93f9c2471a6", -1F, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        addAttributeModifier(Attributes.FLYING_SPEED, "62ffe477-f441-417e-84c3-dd64a6ecf3f4", -10F, AttributeModifier.Operation.MULTIPLY_TOTAL);
 //        this.addAttributeModifier(Attributes.JUMP_STRENGTH, "7107DE5E-7CE8-4030-940E-514C1F160890", 10F, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 

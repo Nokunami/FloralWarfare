@@ -34,9 +34,5 @@ public class AbstractImp extends AbstractBrainMuncher {
     @Override public float popArmHealth() { return ((getMaxHealth() / 2) / 2) * 3; }
     @Override public float popHeadHealth() { return (getMaxHealth() / 2); }
 
-    @Override
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-    }
-
     @Override public SoundEvent getCelebrateSound() { return null; }
 }

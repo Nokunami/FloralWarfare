@@ -26,6 +26,7 @@ import org.joml.Quaternionf;
 public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWHierarchicalModel<T> implements ICustomHeadedModel, ArmedModel, IArmorWearer {
 	protected final ModelPart bone;
 	protected final ModelPart body;
+	protected final ModelPart neckBase;
 	protected final ModelPart head;
 	protected final ModelPart jaw;
 	protected final ModelPart rightArm;
@@ -39,7 +40,8 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 		super(root);
 		bone = root.getChild("bone");
 		body = bone.getChild("body");
-		head = body.getChild("head");
+		neckBase = body.getChild("neckBase");
+		head = neckBase.getChild("head");
 		jaw = head.getChild("jaw");
 		rightArm = body.getChild("rightArm");
 		rightArmSeg = rightArm.getChild("rightArmSeg");
@@ -53,29 +55,25 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();
 
-		PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 2.0F));
+		PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0, 24, 2));
+		PartDefinition body = bone.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 16).addBox(-4, -12, -2, 8, 12, 4), PartPose.offsetAndRotation(0, -12, 0, 0.2182F, 0, 0));
 
-		PartDefinition body = bone.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 16).addBox(-4.0F, -12.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -12.0F, 0.0F, 0.2182F, 0.0F, 0.0F));
+		PartDefinition neckBase = body.addOrReplaceChild("neckBase", CubeListBuilder.create(), PartPose.offsetAndRotation(0, -10.5F, 0, -0.0873F, 0, 0));
+		PartDefinition head = neckBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -9.5F, -4, 8, 8, 8, new CubeDeformation(0.01F)), PartPose.ZERO);
+		head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(32, 0).addBox(-4, -2, -5, 8, 6, 6, new CubeDeformation(-0.25F)), PartPose.offset(0, -5, 1));
 
-		PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -9.5F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.01F)), PartPose.offsetAndRotation(0.0F, -10.5F, 0.0F, -0.0873F, 0.0F, 0.0F));
+		PartDefinition leftArm = body.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(44, 12).addBox(0, -1, -1.5F, 3, 6, 3), PartPose.offsetAndRotation(4, -11, 0, -0.2618F, 0, 0));
+		leftArm.addOrReplaceChild("leftArmSeg", CubeListBuilder.create().texOffs(44, 21).addBox(-2, 0, -1.5F, 3, 6, 3), PartPose.offset(2, 5, 0));
 
-		PartDefinition jaw = head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -2.0F, -5.0F, 8.0F, 6.0F, 6.0F, new CubeDeformation(-0.25F)), PartPose.offset(0.0F, -5.0F, 1.0F));
+		PartDefinition rightArm = body.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(32, 12).addBox(-3, -1, -1.5F, 3, 6, 3), PartPose.offsetAndRotation(-4, -11, 0, -0.2618F, 0, 0));
+		rightArm.addOrReplaceChild("rightArmSeg", CubeListBuilder.create().texOffs(32, 21).addBox(-1, 0, -1.5F, 3, 6, 3), PartPose.offset(-2, 5, 0));
 
-		PartDefinition leftArm = body.addOrReplaceChild("leftArm", CubeListBuilder.create().texOffs(44, 12).addBox(0.0F, -1.0F, -1.5F, 3.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(4.0F, -11.0F, 0.0F, -0.2618F, 0.0F, 0.0F));
-
-		PartDefinition leftArmSeg = leftArm.addOrReplaceChild("leftArmSeg", CubeListBuilder.create().texOffs(44, 21).addBox(-2.0F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(2.0F, 5.0F, 0.0F));
-
-		PartDefinition rightArm = body.addOrReplaceChild("rightArm", CubeListBuilder.create().texOffs(32, 12).addBox(-3.0F, -1.0F, -1.5F, 3.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.0F, -11.0F, 0.0F, -0.2618F, 0.0F, 0.0F));
-
-		PartDefinition rightArmSeg = rightArm.addOrReplaceChild("rightArmSeg", CubeListBuilder.create().texOffs(32, 21).addBox(-1.0F, 0.0F, -1.5F, 3.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(-2.0F, 5.0F, 0.0F));
-
-		PartDefinition leftLeg = bone.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(16, 32).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
-				.texOffs(44, 32).addBox(-1.5F, 0.025F, -1.5F, 3.0F, 12.0F, 3.0F, new CubeDeformation(0.0F))
-				.texOffs(16, 48).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offsetAndRotation(2.0F, -12.0F, 0.0F, 0.0873F, 0.4363F, 0.0F));
-
-		PartDefinition rightLeg = bone.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(0, 32).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.0F))
-				.texOffs(32, 32).addBox(-1.5F, 0.025F, -1.5F, 3.0F, 12.0F, 3.0F, new CubeDeformation(0.0F))
-				.texOffs(0, 48).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.25F)), PartPose.offset(-2.0F, -12.0F, 0.0F));
+		bone.addOrReplaceChild("leftLeg", CubeListBuilder.create().texOffs(16, 32).addBox(-2, 0, -2, 4, 12, 4)
+				.texOffs(44, 32).addBox(-1.5F, 0.025F, -1.5F, 3, 12, 3)
+				.texOffs(16, 48).addBox(-2, 0, -2, 4, 12, 4, new CubeDeformation(0.25F)), PartPose.offsetAndRotation(2, -12, 0, 0.0873F, 0.4363F, 0));
+		bone.addOrReplaceChild("rightLeg", CubeListBuilder.create().texOffs(0, 32).addBox(-2, 0, -2, 4, 12, 4)
+				.texOffs(32, 32).addBox(-1.5F, 0.025F, -1.5F, 3, 12, 3)
+				.texOffs(0, 48).addBox(-2, 0, -2, 4, 12, 4, new CubeDeformation(0.25F)), PartPose.offset(-2, -12, 0));
 
 		return meshdefinition;
 	}
@@ -93,8 +91,8 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 		if (f < 1) {
 			f = 1;
 		}
-		head.xRot += headPitch * ((float)Math.PI / 180F);
-		head.yRot += netHeadYaw * ((float)Math.PI / 180F);
+		neckBase.xRot += headPitch * Mth.DEG_TO_RAD;
+		neckBase.yRot += netHeadYaw * Mth.DEG_TO_RAD;
 //		if (entity.walkAnimation.speed() > 0.01) {
 //			leftArm.xRot -= limbSwingAmount;
 //			rightArm.xRot -= limbSwingAmount;
@@ -110,8 +108,12 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
 		animate(entity.mouthAnim, AbstractBaseZombieAnimation.mouthAnim, ageInTicks, i);
-		animate(entity.actionAnim1, AbstractBaseZombieAnimation.biteAttack, ageInTicks, i);
 		animate(entity.dyingAnim, !entity.isLeftHanded() ? AbstractBaseZombieAnimation.genericDieLeft : AbstractBaseZombieAnimation.genericDieRight, ageInTicks);
+		animate(entity.startBiteAttackAnim, AbstractBaseZombieAnimation.startBiteAttack, ageInTicks, i);
+		animate(entity.leftBiteAttackAnim, AbstractBaseZombieAnimation.leftBiteAttack, ageInTicks, i);
+		animate(entity.rightBiteAttackAnim, AbstractBaseZombieAnimation.rightBiteAttack, ageInTicks, i);
+		animate(entity.biteAttackAnim, AbstractBaseZombieAnimation.biteAttack, ageInTicks, i);
+		animate(entity.stopBiteAttackAnim, AbstractBaseZombieAnimation.stopBiteAttack, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return head; }
@@ -121,10 +123,10 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 		poseStack.translate(0, 0, 0);
 		bone.translateAndRotate(poseStack);
 		body.translateAndRotate(poseStack);
-		head.translateAndRotate(poseStack);
+		neckBase.translateAndRotate(poseStack);
 		poseStack.mulPose((new Quaternionf()).rotateX((float) Math.PI));
 		poseStack.mulPose((new Quaternionf()).rotateY((float) Math.PI));
-		poseStack.translate(0.0F, 0.35F, 0.0F);
+		poseStack.translate(0, 0.35F, 0);
 		poseStack.scale(0.625F, 0.625F, 0.625F);
 	}
 
@@ -164,8 +166,8 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 		float ageInTicks = properties.ageInTicks();
 		float limbSwing = properties.limbSwing();
 		float limbSwingAmount = properties.limbSwingAmount();
-//		float leafSwing = properties.leafSwing();
-//		float leafSwingAmount = properties.leafSwingAmount();
+		float leafSwing = properties.leafSwing();
+		float leafSwingAmount = properties.leafSwingAmount();
 //		float bodyRot = properties.bodyRotation();
 //		float bodyRotAmount = properties.bodyRotationAmount();
 //		float fall = properties.fall();
@@ -198,17 +200,17 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 //		float b2p = Mth.sin(bodyRot + Mth.PI) * brsm;
 //		float b21p = Math.min(0, b2p);
 
-		float lfsm = Math.min(0.5F, 3 * limbSwingAmount);
-		limbSwing *= 0.8F;
+		float lfsm = Math.min(0.5F, 3 * leafSwingAmount);
+		leafSwing *= 0.8F;
 
-		float s1 = Mth.cos(limbSwing) * lfsm;
+		float s1 = Mth.cos(leafSwing) * lfsm;
 		float s11 = Math.min(0, s1);
-		float s1p = Mth.cos(limbSwing + Mth.PI) * lfsm;
+		float s1p = Mth.cos(leafSwing + Mth.PI) * lfsm;
 		float s11p = Math.min(0, s1p);
 
-		float s2 = Mth.sin(limbSwing) * lfsm;
+		float s2 = Mth.sin(leafSwing) * lfsm;
 		float s21 = Math.min(0, s2);
-		float s2p = Mth.sin(limbSwing + Mth.PI) * lfsm;
+		float s2p = Mth.sin(leafSwing + Mth.PI) * lfsm;
 		float s21p = Math.min(0, s2p);
 
 		jaw.y += lfsm;
@@ -252,7 +254,7 @@ public class AbstractBaseZombieModel<T extends AbstractBrainMuncher> extends FWH
 		poseStack.translate(0, -0.125, 0);
 		bone.translateAndRotate(poseStack);
 		body.translateAndRotate(poseStack);
-		head.translateAndRotate(poseStack);
+		neckBase.translateAndRotate(poseStack);
 	}
 
 	@Override

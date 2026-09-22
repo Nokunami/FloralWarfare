@@ -21,12 +21,12 @@ import nokunami.floral_warfare.common.entity.projectile.straight.FlamedPeaProjec
 import org.jetbrains.annotations.NotNull;
 
 public class FlamedPeaProjectileRenderer<T extends FlamedPeaProjectile> extends PlantProjectileRenderer<T, PeaProjectileModel<T>> {
-    public PeaProjectileModel<T> model;
+//    public PeaProjectileModel<T> model;
     public PeaOutlineProjectileModel<T> modelOutline;
 
     public FlamedPeaProjectileRenderer(EntityRendererProvider.Context context) {
-        super(context);
-        model = new PeaProjectileModel<>(context.bakeLayer(FWModelLayers.PEA_PROJECTILE));
+        super(context, new PeaProjectileModel<>(context.bakeLayer(FWModelLayers.PEA_PROJECTILE)));
+//        model = ;
         modelOutline = new PeaOutlineProjectileModel<>(context.bakeLayer(FWModelLayers.PEA_PROJECTILE_OUTLINE));
     }
 

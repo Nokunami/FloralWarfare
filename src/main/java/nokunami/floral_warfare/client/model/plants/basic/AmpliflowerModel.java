@@ -215,7 +215,7 @@ public class AmpliflowerModel<T extends Ampliflower> extends AbstractBaseLeafMod
 		animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
 		animate(entity.dyingAnim, AmpliflowerAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, AmpliflowerAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, AmpliflowerAnimation.cheer, ageInTicks, i);
+		animate(entity.actionAnim, AmpliflowerAnimation.cheer, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return head; }

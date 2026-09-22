@@ -12,7 +12,7 @@ public class ChilledBuffStatus extends BuffStatus {
 
     public ChilledBuffStatus() {
         super(MobEffectCategory.HARMFUL, 9154528);
-        this.addAttributeModifier(Attributes.MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -0.15F, AttributeModifier.Operation.MULTIPLY_TOTAL);
+        this.addAttributeModifier(Attributes.MOVEMENT_SPEED, "fe7f7300-c0d7-4c5f-a526-773bb2ca9f3c", -0.15F, AttributeModifier.Operation.MULTIPLY_TOTAL);
     }
 
     @Override

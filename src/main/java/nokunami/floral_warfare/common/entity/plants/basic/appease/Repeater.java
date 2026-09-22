@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
@@ -25,11 +25,7 @@ import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 public class Repeater extends AbstractPeashooter {
     protected static final EntityDataAccessor<Boolean> ALT = SynchedEntityData.defineId(Repeater.class, EntityDataSerializers.BOOLEAN);
 
-    public Repeater(EntityType<? extends Repeater> type, Level level) {
-        super(type, level);
-//        setDefaultAmmoAmount(2);
-//        setShootingInterval(3);
-    }
+    public Repeater(EntityType<? extends Repeater> type, Level level) { super(type, level); }
 
     @Override
     protected void defineSynchedData() {
@@ -59,8 +55,8 @@ public class Repeater extends AbstractPeashooter {
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().repeater)
                 ;
     }
@@ -69,7 +65,7 @@ public class Repeater extends AbstractPeashooter {
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
 
-        if (itemStack.is(Items.NETHERITE_HELMET)) {
+        if (itemStack.is(Items.NETHERITE_HELMET) && getExp() >= getMaxLevel()) {
             convertPlant(FWEntityTypes.Plants.GATLING_PEA.get(), true);
             itemStack.shrink(1);
             return InteractionResult.SUCCESS;

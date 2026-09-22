@@ -106,13 +106,14 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
         super.keyFramedAnim(entity, ageInTicks);
         float speed = entity.getMood(IS_DEPRESSED) ? 0.6F : entity.getMood(IS_SAD) ? 0.8F : 1;
         float i = (float) (entity.getActionSpeed() * speed);
+        boolean isProducing = entity.isProducingSun();
         animate(entity.spawnAnim, SunflowerAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, i);
-        animate(entity.idleAnim, SunflowerAnimation.idlePetals, ageInTicks, i);
+        animate(entity.idleAnim, isProducing ? SunflowerAnimation.idle : SunflowerAnimation.idleAlt, ageInTicks, i);
+        if (isProducing) animate(entity.idleAnim, SunflowerAnimation.idlePetals, ageInTicks, i);
         animate(entity.leafAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
         animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, SunflowerAnimation.revive, ageInTicks);
-        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, i);
+        if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim, SunflowerAnimation.produceSun, ageInTicks, i);
         animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);

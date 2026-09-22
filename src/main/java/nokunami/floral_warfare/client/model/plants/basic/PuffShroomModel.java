@@ -56,7 +56,7 @@ public class PuffShroomModel<T extends PuffShroom> extends AbstractShroomModel<T
         animate(entity.idleAnim, PuffShroomAnimation.idle, ageInTicks);
         animate(entity.dyingAnim, PuffShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, PuffShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, PuffShroomAnimation.shoot, ageInTicks);
+        animate(entity.actionAnim, PuffShroomAnimation.shoot, ageInTicks);
         animate(entity.sleepStartAnim, PuffShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, PuffShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, PuffShroomAnimation.sleepIdle, ageInTicks);

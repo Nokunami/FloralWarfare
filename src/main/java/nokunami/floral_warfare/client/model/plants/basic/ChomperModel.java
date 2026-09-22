@@ -150,7 +150,7 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
     public void keyFramedAnim(T entity, float ageInTicks) {
         float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, ChomperAnimation.spawn, ageInTicks);
-        animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks, i);
+        animate(entity.idleAnim, entity.isAttackMode() ? ChomperAnimation.idleAlt : ChomperAnimation.idle, ageInTicks, i);
         animate(entity.leafAnim, ChomperAnimation.leafIdle, ageInTicks, i);
 
         animate(entity.dyingAnim, ChomperAnimation.deadOrDown, ageInTicks);
@@ -158,24 +158,30 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
         animate(entity.sitAnim, ChomperAnimation.sit, ageInTicks);
         animate(entity.unSitAnim, ChomperAnimation.unSit, ageInTicks);
         animate(entity.pottedAnim, ChomperAnimation.potted, ageInTicks);
+        animate(entity.sleepStartAnim, ChomperAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, ChomperAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, ChomperAnimation.sleepIdle, ageInTicks);
 
-        animate(entity.actionAnim1, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompAttack, ageInTicks, i);
-        animate(entity.actionAnim2, ChomperAnimation.jawIdle, ageInTicks, i);
-        animate(entity.actionAnim3, ChomperAnimation.jawChewing, ageInTicks, i);
-        animate(entity.actionAnim4, ChomperAnimation.finishedChewing, ageInTicks, i);
+//        animate(entity.actionAnim, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompBite, ageInTicks, (entity.isAttackMode() ? 1.3F : 1) * i);
+        if (entity.isAttackMode())
+            animate(entity.actionAnim, ChomperAnimation.chompAttack, ageInTicks, i);
+        else animate(entity.actionAnim, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompBite, ageInTicks, (entity.isAttackMode() ? 1.3F : 1) * i);
+        animate(entity.jawIdleAnim, entity.isAttackMode() ? ChomperAnimation.jawIdleAlt : ChomperAnimation.jawIdle, ageInTicks, i);
+        animate(entity.chewingAnim, ChomperAnimation.jawChewing, ageInTicks, i);
+        animate(entity.swallowAnim, ChomperAnimation.finishedChewing, ageInTicks, i);
     }
 
-    @Override
-    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
-        super.extraAnim(entity, properties, invert);
-        float partialTick = properties.partialTick();
-        float ageInTicks = properties.ageInTicks();
-        float limbSwing = properties.limbSwing();
-        float limbSwingAmount = properties.limbSwingAmount();
-        float bodyRot = properties.bodyRotation();
-        float bodyRotAmount = properties.bodyRotationAmount();
-        float fall = properties.fall();
-    }
+//    @Override
+//    public void extraAnim(T entity, FWModelProperties properties, boolean invert) {
+//        super.extraAnim(entity, properties, invert);
+//        float partialTick = properties.partialTick();
+//        float ageInTicks = properties.ageInTicks();
+//        float limbSwing = properties.limbSwing();
+//        float limbSwingAmount = properties.limbSwingAmount();
+//        float bodyRot = properties.bodyRotation();
+//        float bodyRotAmount = properties.bodyRotationAmount();
+//        float fall = properties.fall();
+//    }
 
     @Override public @NotNull ModelPart getHead() { return neckBase; }
 
@@ -233,9 +239,9 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
         }
 
         float walkRot = limbSwingAmount * 0.25F;
-        leaf11.offsetRotation(new Vector3f(wRot2 + walkRot + fallX + bRot2, 0, 0));
-        leaf21.offsetRotation(new Vector3f(wRot1 + walkRot + fallX + bRot1, 0, 0));
-        leaf31.offsetRotation(new Vector3f(wRot1 + walkRot + fallX + bRot1, 0, 0));
-        leaf41.offsetRotation(new Vector3f(wRot2 + walkRot + fallX + bRot2, 0, 0));
+        leaf11.offsetRotation(new Vector3f(wRot2 + walkRot + fallX /*+ bRot2*/, 0, 0));
+        leaf21.offsetRotation(new Vector3f(wRot1 + walkRot + fallX /*+ bRot1*/, 0, 0));
+        leaf31.offsetRotation(new Vector3f(wRot1 + walkRot + fallX /*+ bRot1*/, 0, 0));
+        leaf41.offsetRotation(new Vector3f(wRot2 + walkRot + fallX /*+ bRot2*/, 0, 0));
     }
 }

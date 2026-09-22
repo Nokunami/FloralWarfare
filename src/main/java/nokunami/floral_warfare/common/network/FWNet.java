@@ -34,15 +34,15 @@ public class FWNet {
 //        INSTANCE.registerMessage(netId(), GatherBlockEntityAlmanacToolTipC2SPacket.class, GatherBlockEntityAlmanacToolTipC2SPacket::toBytes, GatherBlockEntityAlmanacToolTipC2SPacket::new, GatherBlockEntityAlmanacToolTipC2SPacket::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         INSTANCE.registerMessage(netId(), BuffStatusSyncS2CPacket.class, BuffStatusSyncS2CPacket::toBytes, BuffStatusSyncS2CPacket::new, BuffStatusSyncS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         INSTANCE.registerMessage(netId(), OpenAlmanacS2CPacket.class, OpenAlmanacS2CPacket::toBytes, OpenAlmanacS2CPacket::new, OpenAlmanacS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        INSTANCE.registerMessage(netId(), SyncConcealMintS2CPacket.class, SyncConcealMintS2CPacket::toBytes, SyncConcealMintS2CPacket::new, SyncConcealMintS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        INSTANCE.registerMessage(netId(), OpenMegaphoneScreenS2CPacket.class, OpenMegaphoneScreenS2CPacket::toBytes, OpenMegaphoneScreenS2CPacket::new, OpenMegaphoneScreenS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static <MSG> void sendTo(Player player, MSG msg) {
         FWNet.INSTANCE.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), msg);
     }
 
-    public static <MSG> void sendToServer(MSG msg) {
-        FWNet.INSTANCE.sendToServer(msg);
-    }
+    public static <MSG> void sendToServer(MSG msg) { FWNet.INSTANCE.sendToServer(msg); }
 
     public static <MSG> void sentToTrackingChunk(LevelChunk chunk, MSG msg) {
         FWNet.INSTANCE.send(PacketDistributor.TRACKING_CHUNK.with(() -> chunk), msg);
@@ -56,13 +56,9 @@ public class FWNet {
         FWNet.INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), msg);
     }
 
-    public static <MSG> void sendToALL(MSG msg) {
-        FWNet.INSTANCE.send(PacketDistributor.ALL.noArg(), msg);
-    }
+    public static <MSG> void sendToALL(MSG msg) { FWNet.INSTANCE.send(PacketDistributor.ALL.noArg(), msg); }
 
-    public static <MSG> void sendToNear(MSG msg) {
-        FWNet.INSTANCE.send(PacketDistributor.NEAR.noArg(), msg);
-    }
+    public static <MSG> void sendToNear(MSG msg) { FWNet.INSTANCE.send(PacketDistributor.NEAR.noArg(), msg); }
 
     public static <MSG> void sendToClient(ServerPlayer player, MSG msg) {
         FWNet.INSTANCE.sendTo(msg, player.connection.connection, NetworkDirection.PLAY_TO_CLIENT);

@@ -26,8 +26,8 @@ public class FWDataGen {
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
         String modId = FWID;
 
-        gen.addProvider(event.includeClient(), new FWItemModelGen(output, modId, helper));
         gen.addProvider(event.includeClient(), new FWBlockstateGen(output, modId, helper));
+        gen.addProvider(event.includeClient(), new FWItemModelGen(output, modId, helper));
         gen.addProvider(event.includeClient(), new FWLangGen(output, modId, "en_us"));
         gen.addProvider(event.includeClient(), new FWSoundsGen(output, modId, helper));
 
@@ -35,6 +35,7 @@ public class FWDataGen {
 
         gen.addProvider(event.includeServer(), new FWGlobalLootModifier(output, modId));
         gen.addProvider(event.includeServer(), new FWRecipeGen(output));
+        gen.addProvider(event.includeServer(), FWLootTableProviders.create(output));
         FWBlockTagsGen blockTagGenerator = gen.addProvider(event.includeServer(), new FWBlockTagsGen(output, lookupProvider, modId, helper));
         gen.addProvider(event.includeServer(), new FWItemTagsGen(output, lookupProvider, blockTagGenerator.contentsGetter(), modId, helper));
         gen.addProvider(event.includeServer(), new FWFluidTagsGen(output, lookupProvider, modId, helper));

@@ -21,7 +21,8 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
         config = entity.actConfig();
     }
 
-    @Override public boolean canUse() { return config().canUseGoal(entity, this) || isActionPerformed; }
+    @Override public boolean canUse() { return config().canUseGoal(entity, this) || defaultCanUse(); }
+    public boolean defaultCanUse() { return isAnimStarted || isActionPerformed; }
     @Override public boolean requiresUpdateEveryTick() { return config().shouldUpdateEveryTick(entity, this); }
 
     @Override public void start() {
@@ -50,11 +51,13 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
         entity.setAct(config().actState());
         if (config().goalTick() != null)
             config().tickGoal(entity);
-        if (shouldTickAction()) tickAct();
-        if (timeToStartAnim()) preAction();
-        if (timeToPerformAction()) performAction();
-        if (timeToTickPostAction()) postAction();
-        if (timeToResetCycle()) resetCycle();
+        if (shouldTickAction()) {
+            tickAct();
+            if (timeToStartAnim()) preAction();
+            if (timeToPerformAction()) performAction();
+            if (timeToTickPostAction()) postAction();
+            if (timeToResetCycle()) resetCycle();
+        }
     }
 
     protected ActionConfig config() { return config; }
@@ -90,16 +93,16 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
     }
     protected void resetCycle() {
         entity.setActionStateIf(ActionState.RESETTING);
-        defaultRepeats = config().repeatAmount(entity);
+        entity.setActTick(getInterval());
         isAnimStarted = false;
         isActionPerformed = false;
-        entity.setActTick(getInterval());
+        defaultRepeats = config().repeatAmount(entity);
         if (resetRepeats()) entity.setRepeats(defaultRepeats);
         entity.resetAction();
     }
 
     public boolean shouldTickAction() { return config().decrementTickAct(entity, this); }
-    public boolean defaultTickAction() { return config().canUseGoal(entity, this) || isActionPerformed; }
+    public boolean defaultTickAction() { return config().canUseGoal(entity, this) || isAnimStarted || isActionPerformed; }
     public boolean timeToStartAnim() { return (entity.getActTick() <= getStartAnimationDelay()) && !isAnimStarted; }
     public boolean timeToPerformAction() { return entity.getActTick() <= getPostDelay() && !isActionPerformed; }
     public boolean timeToTickPostAction() { return entity.getActTick() <= getPostDelay(); }

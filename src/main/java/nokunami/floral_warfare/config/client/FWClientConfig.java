@@ -15,9 +15,14 @@ public class FWClientConfig extends Config {
     public FWClientConfig() { super(FloralWarfare.fwId("client")); }
 
     public dynamicLightsConfig dynamicLightsConfig = new dynamicLightsConfig();
+    public debugRenderers debugRenderers = new debugRenderers();
 
     public static class dynamicLightsConfig extends ConfigSection {
         public SunLightQuality sunLightQuality = SunLightQuality.FANCY;
         public ValidatedInt sunProducingBrightness = new ValidatedInt(15, 15, 0);
+    }
+
+    public static class debugRenderers extends ConfigSection {
+        public boolean goalSelectorRenderer = false;
     }
 }

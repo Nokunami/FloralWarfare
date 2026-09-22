@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import static java.lang.Math.atan2;
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
+import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlantPart;
 
 public class ThreepeaterHead extends AbstractPeaHead {
@@ -75,7 +75,7 @@ public class ThreepeaterHead extends AbstractPeaHead {
                         }
                     }
                     boolean reachable = !(parent instanceof LivingEntity livingParent) || canFaceTarget(e, livingParent);
-                    return reachable && (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
+                    return reachable && (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemyByPlant(this, e) || isAngryAt(e));
                 })
                 .setInvalidatePredicate(newdefaultAttackPlantPart(this).getValidateTargetPredicate())));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
@@ -93,8 +93,7 @@ public class ThreepeaterHead extends AbstractPeaHead {
         return diff >= -bounds[1] && diff <= bounds[0];
     }
 
-    /** {positiveMaxDif, negativeMaxDif} for this head's side, matching clampHeadRotationToBody. */
-    protected float[] getYawClampBounds() {
+    public float[] getYawClampBounds() {
         boolean isLeft = getHeadId() == 0;
         float v = getMaxHeadYRot();
         float pos = isLeft ? v : Math.min(v, 15);
@@ -104,7 +103,6 @@ public class ThreepeaterHead extends AbstractPeaHead {
 
     @Override
     public void tick() {
-        super.tick();
         if (getParent() != null && getParent() instanceof Threepeater pea) {
             if (!level().isClientSide()) {
 //                double y = 0.45;
@@ -124,6 +122,7 @@ public class ThreepeaterHead extends AbstractPeaHead {
             yBodyRot = pea.yBodyRot;
 //            setXRot(pea.xRotO);
         }
+        super.tick();
     }
 
     @Override

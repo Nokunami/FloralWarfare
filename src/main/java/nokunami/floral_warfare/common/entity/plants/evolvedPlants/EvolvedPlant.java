@@ -8,6 +8,7 @@ import net.tslat.smartbrainlib.api.SmartBrainOwner;
 import net.tslat.smartbrainlib.api.core.BrainActivityGroup;
 import net.tslat.smartbrainlib.api.core.SmartBrainProvider;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.look.LookAtTarget;
+import net.tslat.smartbrainlib.api.core.behaviour.custom.move.FollowOwner;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.move.MoveToWalkTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.target.InvalidateAttackTarget;
 import net.tslat.smartbrainlib.api.core.behaviour.custom.target.SetPlayerLookTarget;
@@ -17,6 +18,7 @@ import net.tslat.smartbrainlib.api.core.sensor.ExtendedSensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.HurtBySensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyLivingEntitySensor;
 import net.tslat.smartbrainlib.api.core.sensor.vanilla.NearbyPlayersSensor;
+import nokunami.floral_warfare.common.entity.ai.brain.task.move.PlantFollowOwner;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 
@@ -24,11 +26,7 @@ import java.util.List;
 
 public abstract class EvolvedPlant extends AbstractPlant implements SmartBrainOwner<EvolvedPlant> {
 
-    public EvolvedPlant(EntityType<? extends EvolvedPlant> type, Level level) {
-        super(type, level);
-    }
-
-//    @Override public boolean isPacketable(Player player) { return false; }
+    public EvolvedPlant(EntityType<? extends EvolvedPlant> type, Level level) { super(type, level); }
 
     @Override protected Brain.@NotNull Provider<?> brainProvider() { return new SmartBrainProvider<>(this); }
 
@@ -45,7 +43,8 @@ public abstract class EvolvedPlant extends AbstractPlant implements SmartBrainOw
     public BrainActivityGroup<? extends EvolvedPlant> getCoreTasks() {
         return BrainActivityGroup.coreTasks(
                 new LookAtTarget<>(),
-                new MoveToWalkTarget<>()
+                new MoveToWalkTarget<>(),
+                new PlantFollowOwner<>()
         );
     }
 
@@ -66,12 +65,7 @@ public abstract class EvolvedPlant extends AbstractPlant implements SmartBrainOw
         );
     }
 
-    @Override
-    protected void customServerAiStep() {
-        tickBrain(this);
-    }
+    @Override protected void customServerAiStep() { tickBrain(this); }
 
-    @Override
-    public void animationTick() {
-    }
+    @Override public boolean canPerformMitosis() { return false; }
 }

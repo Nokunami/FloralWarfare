@@ -34,14 +34,14 @@ public interface IPersonality {
     default Personality getPersonality() { return Personality.getPersonality(this); }
     default boolean isPersonality(Personality personality) { return Personality.getPersonality(this) == personality; }
 
-    default void addToAlmanacTooltip(List<AlmanacText> almanacTexts, boolean hasShiftDown) {
+    default void addToAlmanacTooltip(List<Component> tooltip, boolean hasShiftDown) {
         if (!isPersonality(FWPersonalities.DEFAULT.get())) {
             if (hasShiftDown)
-                almanacTexts.add(AlmanacText.component(Component.translatableWithFallback("jade.floral_warfare.personality_detailed", "%s | Morale: %s", getPersonality().getDescription(), getAllMorale())));
+                tooltip.add(Component.translatableWithFallback("jade.floral_warfare.personality_detailed", "%s | Morale: %s", getPersonality().getDescription(), getAllMorale()));
             else
-                almanacTexts.add(AlmanacText.component(Component.translatableWithFallback("jade.floral_warfare.personality", "%s", getPersonality().getDescription())));
+                tooltip.add(Component.translatableWithFallback("jade.floral_warfare.personality", "%s", getPersonality().getDescription()));
             if (hasShiftDown && getTempMorale() > 0)
-                almanacTexts.add(AlmanacText.component(Component.translatableWithFallback("jade.floral_warfare.temp_morale", "+%s Temp Morale", getTempMorale()).withStyle(ChatFormatting.YELLOW)).setDropShadow(true));
+                tooltip.add(Component.translatableWithFallback("jade.floral_warfare.temp_morale", "+%s Temp Morale", getTempMorale()).withStyle(ChatFormatting.YELLOW));
         }
     }
 }

@@ -6,16 +6,19 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IHidablePlant;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.HideGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import org.jetbrains.annotations.NotNull;
 
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ScaredyShroom extends AbstractRangedShroom implements IHidablePlant {
@@ -45,29 +48,24 @@ public class ScaredyShroom extends AbstractRangedShroom implements IHidablePlant
     }
 
     @Override public void attackingGoals() { if (!getHidingCap().isHiding()) super.attackingGoals(); }
-    @Override public void targetingGoals() { if (!getHidingCap().isHiding()) super.targetingGoals(); }
+    @Override public void targetingGoals() {
+        if (!getHidingCap().isHiding()) {
+            targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+                    .setVerticalRange(12)));
+            targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+        }
+    }
 
     @Override public PlantHiding getHidingCap() { return PlantHiding.instance(this); }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().scaredyShroom)
+                .eyeHeight(0.65)
                 .babyBb(EntityDimensions.scalable(0.5F, 0.9375F))
                 ;
     }
-
-//    @Override
-//    public void performAction(double damage) {
-//        if (!getHidingCap().isHiding()) {
-////            PuffSporeProjectile spore = PuffSporeProjectile.instance(this, level(), true);
-////            spore.setKnockback(0);
-////            spore.setPierceLevel((byte) 0);
-////            spore.shootSpore(this, 1F, getSporeType(), damage, -0.15);
-////            level().addFreshEntity(spore);
-//            defaultSpore(this, level(), damage, true, -0.15);
-//        }
-//    }
 
     @Override
     public ActionConfig actConfig() {

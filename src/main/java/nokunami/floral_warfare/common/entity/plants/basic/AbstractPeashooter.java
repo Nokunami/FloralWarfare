@@ -5,12 +5,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
@@ -22,24 +21,6 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
     public int peaType = 0;
 
     public AbstractPeashooter(EntityType<? extends AbstractPeashooter> type, Level level) { super(type, level); }
-
-    @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.8F;
-    }
-
-//    @Override
-//    public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-//        var babyModel = isPlantBaby();
-//        float width = babyModel ? 0.45F : bbWidth;
-//        float height = (babyModel ? 0.8F : bbHeight) * (isOrderedToSit() ? 0.8F : 1);
-////        if (isPlantBaby()) {
-////            width = 0.45F;
-////            height = 0.8F;
-////        }
-////        height *= isOrderedToSit() ? 0.8F : 1;
-//        return EntityDimensions.scalable(width, height);
-//    }
 
     // ----- [ PEASHOOTER LOGIC ]
 
@@ -67,11 +48,13 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
     public void setPeaType(int peaType) { this.peaType = peaType; }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .maxLevel(100)
                 .babyBb(EntityDimensions.scalable(0.45F, 0.8F))
                 .sittingHeight(0.8F)
+                .eyeHeight(0.8)
+                .defaultSleepDelay(35)
                 ;
     }
 
@@ -93,9 +76,8 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
     @Override
     public void playAttackSound() {
         SoundEvent shoot = FWSounds.THROW.get();
-        if (getPeaType() >= 1) shoot = FWSounds.SHOOT_FIRE_PEA.get();
-        if (getPeaType() <= -1) shoot = FWSounds.SHOOT_SNOW_PEA.get();
-//        playSound(shoot, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1);
+        if (getPeaType() >= 1) shoot = FWSounds.FIRE_PEA_SHOOT.get();
+        if (getPeaType() <= -1) shoot = FWSounds.SNOW_PEA_SHOOT.get();
         playSound(shoot, 2.0F, (float) ((random.nextFloat() - random.nextFloat()) * 0.2F + getActionSpeed()));
     }
 }

@@ -17,7 +17,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isRequestingSun;
-import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class SunSpawner {
@@ -28,6 +27,7 @@ public class SunSpawner {
     int count;
     boolean shouldDeductSolarBank = true;
     boolean bankBaseSunCount = false;
+    Vec3 particlePos = null;
 
     public static SunSpawner spawnSun(Entity entity, Level level, int sunCount) {
         return spawnSun(entity, level, entity.position(), sunCount);
@@ -62,6 +62,7 @@ public class SunSpawner {
     public SunSpawner setSun(Supplier<? extends EntityType<? extends AbstractSunOrb>> set, boolean should) { if (should) setSun(set); return this; }
     public SunSpawner setSun(Supplier<? extends EntityType<? extends AbstractSunOrb>> set) { sun = set; return this; }
     public SunSpawner bankBaseCount(boolean set) { bankBaseSunCount = set; return this; }
+    public SunSpawner particlePos(Vec3 pos) { particlePos = pos; return this; }
 
     public SunSpawner deductSolarBank(boolean deduct) { shouldDeductSolarBank = deduct; return this; }
 
@@ -79,14 +80,14 @@ public class SunSpawner {
                 }
                 orb = orb.setupOrb(source, pos, sunCount);
                 if (consumer != null) consumer.accept(orb);
-                particleUtil(level, FWParticles.PRODUCE_SUN.get(), positionWithEyeOffset(source)).sendParticle();
+                if (particlePos == null) particlePos = source.getEyePosition();
+                particleUtil(level, FWParticles.PRODUCE_SUN.get(), particlePos).sendParticle();
                 level.addFreshEntity(orb);
             }
         }
     }
 
     public static <T extends Entity & ISunProducer & IBeneficialTargeting> void produceSun(T entity, int sunCount) {
-//        var sunTarget = entity.getSunTarget();
         var sunTarget = entity.getAllyTarget();
         boolean plantSun = sunTarget instanceof AbstractPlant;
         if (sunTarget != null)
@@ -103,7 +104,7 @@ public class SunSpawner {
                         }
                     });
         else {
-            particleUtil(entity.level(), FWParticles.ACCUMULATE_SUN.get(), positionWithEyeOffset(entity)).sendParticle();
+            particleUtil(entity.level(), FWParticles.ACCUMULATE_SUN.get(), entity.getEyePosition()).sendParticle();
             entity.getBank().addSolarBank(sunCount);
         }
     }

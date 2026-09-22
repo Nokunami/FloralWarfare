@@ -12,24 +12,16 @@ import java.util.List;
 
 public class AilmentEffect extends MobEffect {
 
-    public AilmentEffect() {
-        super(MobEffectCategory.HARMFUL, 9154528);
-    }
+    public AilmentEffect() { super(MobEffectCategory.HARMFUL, 9154528); }
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amp) {
         if (entity.tickCount % Mth.clamp(25/(amp + 1), 1, 25) == 0) {
-            MobUtil.customHurt(entity, FWDamageTypes.AIL, 1);
+            MobUtil.customHurt(entity, FWDamageTypes.PLANT_POISON, 1);
         }
     }
 
-    @Override
-    public boolean isDurationEffectTick(int duration, int amp) {
-        return true;
-    }
+    @Override public boolean isDurationEffectTick(int duration, int amp) { return true; }
 
-    @Override
-    public List<ItemStack> getCurativeItems() {
-        return List.of();
-    }
+    @Override public List<ItemStack> getCurativeItems() { return List.of(); }
 }

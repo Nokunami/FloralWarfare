@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.FloralWarfare;
-import nokunami.floral_warfare.api.MathFunc;
+import nokunami.floral_warfare.api.Easing;
 import nokunami.floral_warfare.client.model.blocks.ZenBeaconModel;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.common.block.ZenBeaconBlock;
@@ -37,7 +37,7 @@ public class ZenBeaconRenderer<T extends ZenBeaconBlockEntity> implements BlockE
         model.setupAnim(blockEntity, blockEntity.getClientTicks() + partialTick, partialTick);
 
         float i = 1 - (((float) blockEntity.getBeaconHurtTick() / 10) * 0.6F);
-        i = MathFunc.Easing.easeInOutQuad.apply(i);
+        i = Easing.easeInOutQuad.apply(i);
         model.renderToBuffer(poseStack, vertexconsumer, packedLight, OverlayTexture.NO_OVERLAY, 1, i, i, 1);
         poseStack.popPose();
     }

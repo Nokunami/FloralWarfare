@@ -1,12 +1,14 @@
 package nokunami.floral_warfare.data.provider;
 
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraftforge.common.data.LanguageProvider;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.PlantFamily;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.common.statusBuff.BuffStatus;
+import nokunami.floral_warfare.ids.*;
 
 import java.util.function.Supplier;
 
@@ -32,10 +34,10 @@ public class FWLangGen extends LanguageProvider {
         add("desc.floral_warfare.packet.morale", "Morale: %s");
         add("desc.floral_warfare.packet.personality", "Personality: %s");
 
-        add(FWIds.Tab.plantItemsLang, "Floral Warfare: Plant Items");
-        add(FWIds.Tab.plantsLang, "Floral Warfare: Plants");
-        add(FWIds.Tab.zombieItemsLang, "Floral Warfare: Zombie Items");
-        add(FWIds.Tab.zombiesLang, "Floral Warfare: Zombies");
+        add(Tab.plantItemsLang, "Floral Warfare: Plant Items");
+        add(Tab.plantsLang, "Floral Warfare: Plants");
+        add(Tab.zombieItemsLang, "Floral Warfare: Zombie Items");
+        add(Tab.zombiesLang, "Floral Warfare: Zombies");
 
         add("item.floral_warfare.insufficient_sun", "Not enough sun");
         add("item.floral_warfare.invalid_planting", "Can't plant here");
@@ -49,11 +51,11 @@ public class FWLangGen extends LanguageProvider {
         add("entity.floral_warfare.plant_unsit_desc", "Following");
         add("entity.floral_warfare.plant_sleep_interact", "%s is asleep.");
 //        add("entity.floral_warfare.plant_fallen", "%s has Fallen");
-        add(FWIds.Entity.plantSwooned, "%s has Fallen. (%s)");
+        add(Entity.plantSwooned, "%s has Fallen. (%s)");
         add("entity.floral_warfare.plant_aggro_true_desc", "Aggressive");
         add("entity.floral_warfare.plant_aggro_false_desc", "Neutral");
 //        add("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.");
-        add(FWIds.Entity.bombardMintCooldown, "%s is on cooldown.");
+        add(Entity.bombardMintCooldown, "%s is on cooldown.");
 
         add("particle.floral_warfare.potato_mine_spudow", "SPUDOW!");
 
@@ -86,25 +88,25 @@ public class FWLangGen extends LanguageProvider {
     }
 
     private void jade() {
-        add("config.jade.plugin_" + FWIds.Jade.FW_PLANT_MORAL.toLanguageKey(), "Plant Info");
-        add("config.jade.plugin_" + FWIds.Jade.FW_PLANT_FAMILY.toLanguageKey(), "Plant Family");
-        add("config.jade.plugin_" + FWIds.Jade.FW_PLANT_INFO.toLanguageKey(), "Sun Info");
-        add("config.jade.plugin_" + FWIds.Jade.FW_PLANT_GARDENER.toLanguageKey(), "Gardener Info");
-        add("config.jade.plugin_" + FWIds.Jade.FW_SUN_PRODUCER_INFO.toLanguageKey(), "Sun Producer");
-        add("config.jade.plugin_" + FWIds.Jade.FW_PLANT_PERSONALITY_DEBUG.toLanguageKey(), "Personality Debug Info");
-        add("config.jade.plugin_" + FWIds.Jade.FW_STATUS_BUFFS.toLanguageKey(), "Status Buff Info");
-        add(FWIds.Jade.Tooltip.morale, "Plant Morale: %s");
-        add(FWIds.Jade.Tooltip.moraleTemp, "+%s");
-        add(FWIds.Jade.Tooltip.age, "Age: %s");
-        add(FWIds.Jade.Tooltip.exp, "Exp: %s");
-        add(FWIds.Jade.Tooltip.expMaxed, "Exp: MAX");
-        add(FWIds.Jade.Tooltip.gardenerName, "Gardener: %s");
-        add(FWIds.Jade.Tooltip.solarBank, "Solar Bank: %s / %s");
-        add(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s");
+        add("config.jade.plugin_" + Jade.FW_PLANT_MORAL.toLanguageKey(), "Plant Info");
+        add("config.jade.plugin_" + Jade.FW_PLANT_FAMILY.toLanguageKey(), "Plant Family");
+        add("config.jade.plugin_" + Jade.FW_PLANT_INFO.toLanguageKey(), "Sun Info");
+        add("config.jade.plugin_" + Jade.FW_PLANT_GARDENER.toLanguageKey(), "Gardener Info");
+        add("config.jade.plugin_" + Jade.FW_SUN_PRODUCER_INFO.toLanguageKey(), "Sun Producer");
+        add("config.jade.plugin_" + Jade.FW_PLANT_PERSONALITY_DEBUG.toLanguageKey(), "Personality Debug Info");
+        add("config.jade.plugin_" + Jade.FW_STATUS_BUFFS.toLanguageKey(), "Status Buff Info");
+        add(Jade.Tooltip.morale, "Plant Morale: %s");
+        add(Jade.Tooltip.moraleTemp, "+%s");
+        add(Jade.Tooltip.age, "Age: %s");
+        add(Jade.Tooltip.exp, "Exp: %s");
+        add(Jade.Tooltip.expMaxed, "Exp: MAX");
+        add(Jade.Tooltip.gardenerName, "Gardener: %s");
+        add(Jade.Tooltip.solarBank, "Solar Bank: %s / %s");
+        add(Jade.Tooltip.accumulationTime, ": %s / %s");
 
         add("jade.floral_warfare.action_time", "Action Time: %s");
         add("jade.floral_warfare.sun_cooldown", "Sun Cooldown: %s");
-        add(FWIds.Jade.Tooltip.sunProductionPaused, "Sun Production Paused");
+        add(Jade.Tooltip.sunProductionPaused, "Sun Production Paused");
         add("jade.floral_warfare.fuse_time", "Fuse: %s");
         add("jade.floral_warfare.explosion_cooldown", "Explosion Cooldown: %s");
         add("jade.floral_warfare.primed", "Primed");
@@ -116,12 +118,12 @@ public class FWLangGen extends LanguageProvider {
         add("jade.floral_warfare.personality_neg", "Negative In: %s Ex: %s | Combat In: %s Ex: %s");
     }
     private void almanacTooltip() {
-        add(FWIds.AlmanacTooltip.health, "%s/%s");
-        add(FWIds.AlmanacTooltip.healthDev, "%s/%s");
-        add(FWIds.AlmanacTooltip.absorption, "(%s)");
-        add(FWIds.AlmanacTooltip.experience, "Exp: %s");
-        add(FWIds.AlmanacTooltip.maxLevel, "Exp: (MAX)");
-        add(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)");
+        add(AlmanacTooltip.health, "%s/%s");
+        add(AlmanacTooltip.healthDev, "%s/%s");
+        add(AlmanacTooltip.absorption, "(%s)");
+        add(AlmanacTooltip.experience, "Exp: %s");
+        add(AlmanacTooltip.maxLevel, "Exp: (MAX)");
+        add(AlmanacTooltip.actDelay, "Action time: %s (%s)");
     }
 
     private void sound() {
@@ -141,57 +143,111 @@ public class FWLangGen extends LanguageProvider {
         add(getSub(FWSounds.PRODUCE_SUN), "Sun Produced");
         add(getSub(FWSounds.LIMBS_POP), "Limb Pop");
 
-        addSoundSubtitles("dirt_rise", "Rising Dirt");
-        addSoundSubtitles("spudow", "SPUDOW!");
-        addSoundSubtitles("snow_pea", "Snowpea Shoots");
-        addSoundSubtitles("frozen", "Something Froze");
-        addSoundSubtitles("explosion_fuse", "I think you should run");
-        addSoundSubtitles("cherry_bomb_explosion", "POWIE!");
+//        addSoundSubtitles("dirt_rise", "Rising Dirt");
+//        addSoundSubtitles("spudow", "SPUDOW!");
+//        addSoundSubtitles("snow_pea", "Snowpea Shoots");
+//        addSoundSubtitles("frozen", "Something Froze");
+//        addSoundSubtitles("explosion_fuse", "I think you should run");
+//        addSoundSubtitles("cherry_bomb_explosion", "POWIE!");
+        add(getSub(FWSounds.DIRT_RISE), "Rising Dirt");
+        add(getSub(FWSounds.SPUDOW), "SPUDOW!");
+        add(getSub(FWSounds.SNOW_PEA_SHOOT), "Snow Pea Shoots");
+        add(getSub(FWSounds.FROZEN), "Something Froze");
+        add(getSub(FWSounds.EXPLOSION_FUSE), "I think you should run");
+        add(getSub(FWSounds.CHERRY_BOMB_EXPLOSION), "POWIE!");
 
-        addSoundSubtitles("puff_shoot", "Shroom Shoots");
-        addSoundSubtitles("fume_shoot", "Fume Shroom Shoots");
-        addSoundSubtitles("gravestone_rumble", "Gravestone Rumbles");
-        addSoundSubtitles("grave_munch", "Stone Munching");
-        addSoundSubtitles("hypnotized", "Hypnotized");
-        addSoundSubtitles("doom", "DOOOOOOM");
+//        addSoundSubtitles("puff_shoot", "Shroom Shoots");
+//        addSoundSubtitles("fume_shoot", "Fume Shroom Shoots");
+//        addSoundSubtitles("gravestone_rumble", "Gravestone Rumbles");
+//        addSoundSubtitles("grave_munch", "Stone Munching");
+//        addSoundSubtitles("hypnotized", "Hypnotized");
+//        addSoundSubtitles("doom", "DOOOOOOM");
+        add(getSub(FWSounds.PUFF_SHOOT), "Shroom Shoots");
+        add(getSub(FWSounds.FUME_SHOOT), "Fume Shroom Shoots");
+        add(getSub(FWSounds.GRAVESTONE_RUMBLE), "Gravestone Rumbles");
+        add(getSub(FWSounds.GRAVE_MUNCH), "Stone Munching");
+        add(getSub(FWSounds.HYPNOTIZED), "Hypnotized");
+        add(getSub(FWSounds.DOOM), "DOOOOOOM!");
 
-        addSoundSubtitles("planting_aquatic", "Planting");
-        addSoundSubtitles("planting_aquatic_alt", "Plant shoveled");
-        addSoundSubtitles("explosion", "Explosion");
-        addSoundSubtitles("fire_pea", "Fire Pea Shoots");
-        addSoundSubtitles("fire_pea_ignite", "Fire Pea Impact");
+//        addSoundSubtitles("planting_aquatic", "Planting");
+//        addSoundSubtitles("planting_aquatic_alt", "Plant shoveled");
+//        addSoundSubtitles("explosion", "Explosion");
+//        addSoundSubtitles("fire_pea", "Fire Pea Shoots");
+//        addSoundSubtitles("fire_pea_ignite", "Fire Pea Impact");
+        add(getSub(FWSounds.PLANTING_AQUATIC), "Planting");
+        add(getSub(FWSounds.PLANTING_AQUATIC_ALT), "Plant shoveled");
+        add(getSub(FWSounds.EXPLOSION), "Explosion");
+        add(getSub(FWSounds.FIRE_PEA_SHOOT), "Fire Pea Shoots");
+        add(getSub(FWSounds.FIRE_PEA_IGNITE), "Pea Ignites");
 
-        addSoundSubtitles("plantern", "God");
-        addSoundSubtitles("magnetize", "Magnetized");
+//        addSoundSubtitles("plantern", "God");
+//        addSoundSubtitles("magnetize", "Magnetized");
+        add(getSub(FWSounds.PLANTERN), "God");
+        add(getSub(FWSounds.MAGNETIZE), "Magnetized");;
 
-        addSoundSubtitles("kernel_impact", "Kernel Impact");
-        addSoundSubtitles("melon_impact", "Melon Impact");
+//        addSoundSubtitles("kernel_impact", "Kernel Impact");
+//        addSoundSubtitles("melon_impact", "Melon Impact");
+        add(getSub(FWSounds.KERNEL_IMPACT), "Kernel Impact");
         add(getSub(FWSounds.MELON_IMPACT_OLD), "Melon Impact");
         add(getSub(FWSounds.MELON_IMPACT), "Melon Impact");
         add(getSub(FWSounds.MELON_IMPACT_FREEZE), "Melon Impact");
+
+        add(getSub(FWSounds.GATLING_PEA_SHOT), "Gatling Pea Shoots");
+
+        add(getSub(FWSounds.WATERING_CAN_USE), "Watering Can Waters");
+        add(getSub(FWSounds.WATER_DROPLET_SPLASH), "Splash");
+
+        add(getSub(FWSounds.ZAP), "Zap!");
     }
 
     private void damageTypes() {
-        addDamage(FWDamageTypes.FILA.location().toLanguageKey(), "%1$s was electrocuted", "%1$s was electrocuted by %2$s", "");
-        addDamage(FWDamageTypes.REINFORCE.location().toLanguageKey(), "%1$s was killed", "%1$s was killed by %2$s", "");
-        addDamage(FWDamageTypes.BOMBARD.location().toLanguageKey(), "%1$s blew up", "%1$s was in the blast radius of %2$s", "");
-        addDamage(FWDamageTypes.ARMA.location().toLanguageKey(), "%1$s was killed", "%1$s was killed by %2$s", "");
-        addDamage(FWDamageTypes.CONTAIN.location().toLanguageKey(), "%1$s was contained", "%1$s was contained by %2$s", "");
-        addDamage(FWDamageTypes.SPEAR.location().toLanguageKey(), "%1$s was impaled", "%1$s was impaled by %2$s", "");
-        addDamage(FWDamageTypes.PEPPER.location().toLanguageKey(), "%1$s couldn't handle the heat", "%1$s was burnt to a crisp by %2$s", "");
-        addDamage(FWDamageTypes.ENCHANT.location().toLanguageKey(), "%1$s was killed with magic", "%1$s was killed by %2$s using magic", "");
-        addDamage(FWDamageTypes.WINTER.location().toLanguageKey(), "%1$s froze up", "%1$s was frozen by %2$s", "");
-        addDamage(FWDamageTypes.APPEASE.location().toLanguageKey(), "%1$s could not handle peas", "%1$s shot to death with peas by %2$s", "");
-        addDamage(FWDamageTypes.SPORE.location().toLanguageKey(), "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
-        addDamage(FWDamageTypes.FUME.location().toLanguageKey(), "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
-        addDamage(FWDamageTypes.AIL.location().toLanguageKey(), "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
-        addDamage(FWDamageTypes.ENFORCE.location().toLanguageKey(), "%1$s was killed", "%1$s was killed by %2$s", "");
-        addDamage(FWDamageTypes.CONCEAL.location().toLanguageKey(), "%1$s was consumed by darkness", "%1$s was killed by %2$s using darkness", "");
-        addDamage(FWDamageTypes.ENLIGHTEN.location().toLanguageKey(), "%1$s was enlightened", "%1$s was enlightened by %2$s", "");
+//        addDamage(FWDamageTypes.FILA, "%1$s was electrocuted", "%1$s was electrocuted by %2$s", "");
+//        addDamage(FWDamageTypes.REINFORCE, "%1$s was killed", "%1$s was killed by %2$s", "");
+//        addDamage(FWDamageTypes.BOMBARD, "%1$s blew up", "%1$s was in the blast radius of %2$s", "");
+//        addDamage(FWDamageTypes.ARMA, "%1$s was killed", "%1$s was killed by %2$s", "");
+//        addDamage(FWDamageTypes.CONTAIN, "%1$s was contained", "%1$s was contained by %2$s", "");
+//        addDamage(FWDamageTypes.SPEAR, "%1$s was impaled", "%1$s was impaled by %2$s", "");
+//        addDamage(FWDamageTypes.PEPPER, "%1$s couldn't handle the heat", "%1$s was burnt to a crisp by %2$s", "");
+//        addDamage(FWDamageTypes.ENCHANT, "%1$s was killed with magic", "%1$s was killed by %2$s using magic", "");
+//        addDamage(FWDamageTypes.WINTER, "%1$s froze up", "%1$s was frozen by %2$s", "");
+//        addDamage(FWDamageTypes.APPEASE, "%1$s could not handle peas", "%1$s shot to death with peas by %2$s", "");
+//        addDamage(FWDamageTypes.SPORE, "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
+//        addDamage(FWDamageTypes.FUME, "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
+//        addDamage(FWDamageTypes.AIL, "%1$s poisoned to death", "%1$s was electrocuted by %2$s", "");
+//        addDamage(FWDamageTypes.ENFORCE, "%1$s was killed", "%1$s was killed by %2$s", "");
+//        addDamage(FWDamageTypes.CONCEAL, "%1$s was consumed by darkness", "%1$s was killed by %2$s using darkness", "");
+//        addDamage(FWDamageTypes.ENLIGHTEN, "%1$s was enlightened", "%1$s was enlightened by %2$s", "");
 
-        addDamage(FWDamageTypes.EAT.location().toLanguageKey(), "%1$s was eaten", "%1$s was eaten by %2$s", "");
-        addDamage(FWDamageTypes.CRASH.location().toLanguageKey(), "%1$s was crushed", "%1$s was crushed by %2$s", "");
-        addDamage(FWDamageTypes.SMASH.location().toLanguageKey(), "%1$s was smashed", "%1$s was smashed by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_NORMAL, "%1$s was vanquished", "%1$s was vanquished by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_BLAST, "%1$s was blasted to smithereens", "%1$s was blasted to smithereens by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_SMITE, "%1$s was smited", "%1$s was smited by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_FREEZE, "%1$s frozen up", "%1$s was frozen by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_BURN, "%1$s burnt to a crisp", "%1$s was burnt by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_PIERCE, "%1$s turn into a pin cushion", "%1$s was impaled by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_MAGIC, "%1$s was vanquished with magic!", "%1$s was dusted with magic by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_FUME, "%1$s was vanquished", "%1$s was vanquished by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_ELECTRIC, "%1$s was electrocuted", "%1$s was electrocuted by %2$s", "");
+//        addDamage(FWDamageTypes.PLANT_POISON, "%1$s was dealt with AIL-intent", "%1$s was vanquished by %2$s with ailments", "");
+//        addDamage(FWDamageTypes.PLANT_SHADOW, "%1$s was consumed by darkness", "%1$s was pushed into the shadow realm by %2$s", "");
+        addDamage(FWDamageTypes.PLANT_NORMAL, "%1$s was vanquished by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_CHOMP, "%1$s became %2$s's delectable snack", "", "");
+        addDamage(FWDamageTypes.PLANT_BLAST, "%1$s was blown to smithereens by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_SMITE, "%1$s was smited by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_FREEZE, "%1$s was frozen and shattered in a million pieces by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_BURN, "%1$s was burnt by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_PIERCE, "%1$s was turn into a pin cushion by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_MAGIC, "%1$s was nullified with magic! by %2$s!", "", "");
+        addDamage(FWDamageTypes.PLANT_FUME, "%1$s was vanquished by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_ELECTRIC, "%1$s was electrocuted by %2$s", "", "");
+        addDamage(FWDamageTypes.PLANT_POISON, "%1$s was dealt with by %2$s, with AIL-intent", "", "");
+        addDamage(FWDamageTypes.PLANT_SHADOW, "%1$s was shoved into the shadow realm by %2$s", "", "");
+
+//        addDamage(FWDamageTypes.ZOMBIE_EAT, "%1$s was eaten", "%1$s was eaten by %2$s", "");
+//        addDamage(FWDamageTypes.ZOMBIE_CRASH, "%1$s was crushed", "%1$s was crushed by %2$s", "");
+//        addDamage(FWDamageTypes.ZOMBIE_SMASH, "%1$s was smashed", "%1$s was smashed by %2$s", "");
+        addDamage(FWDamageTypes.ZOMBIE_EAT, "%1$s was eaten by %2$s", "", "");
+        addDamage(FWDamageTypes.ZOMBIE_CRASH, "%1$s was crushed by %2$s", "", "");
+        addDamage(FWDamageTypes.ZOMBIE_SMASH, "%1$s was smashed by %2$s", "", "");
     }
     private void tagNames() {
         add("tag.entity_type.floral_warfare.fila_mint_plants", "Fila-mint");
@@ -229,6 +285,9 @@ public class FWLangGen extends LanguageProvider {
         add(FWItems.SILVER_COIN.get(), "Silver Coin");
         add(FWItems.GOLD_COIN.get(), "Gold Coin");
 
+        add(FWItems.MITO_FLORA.get(), "Mito Flora");
+        add(FWItems.MITO_SEED.get(), "Mito Seed");
+
         add(FWItems.ZombieItems.BRAIN_FLAG.get(), "Brain Flag");
         add(FWItems.ZombieItems.SAFETY_CONE.get(), "Safety Cone");
         add(FWItems.ZombieItems.STAINED_BUCKET.get(), "Stained Bucket");
@@ -243,11 +302,7 @@ public class FWLangGen extends LanguageProvider {
 
         add(FWItems.SPROUT.get(), "Sprout");
         add(FWItems.PEA_SPROUT.get(), "Pea Sprout");
-//        add(FWItems.SUN_SPROUT.get(), "Sun Sprout");
-//        add(FWItems.LATENT_SPROUT.get(), "Latent Sprout");
         add(FWItems.SHROOM_SPROUT.get(), "Shroom Sprout");
-
-//        add(FWItems.SPROUTENTIAL.get(), "Sproutential");
 
         add(FWItems.SUN_BOMB.get(), "Sun Bomb");
         add(FWItems.ICY_SUN_BOMB.get(), "Icy Sun Bomb");
@@ -289,7 +344,7 @@ public class FWLangGen extends LanguageProvider {
         add(TALL_NUT_SEED_PACKET.get(), "Tall-nut Seed Packet");
 
 //        add(FWItems.SEA_SHROOM_SEED_PACKET.get(), "Sea Shroom Packet");
-        add(PLANTERN_SEED_PACKET.get(), "Planter Seed Packet");
+        add(PLANTERN_SEED_PACKET.get(), "Plantern Seed Packet");
         add(CACTUS_SEED_PACKET.get(), "Cactus Seed Packet");
 //        add(FWItems.BLOVER_SEED_PACKET.get(), "Blover Seed Packet");
         add(SPLIT_PEA_SEED_PACKET.get(), "Split Pea Seed Packet");
@@ -330,6 +385,7 @@ public class FWLangGen extends LanguageProvider {
         add(SHADOW_PEA_SEED_PACKET.get(), "Shadow Pea Seed Packet");
         add(LIGHTNING_REED_SEED_PACKET.get(), "Lightning Reed Seed Packet");
         add(COLD_SNAPDRAGON_SEED_PACKET.get(), "Cold Snapdragon Seed Packet");
+        add(MOONFLOWER_SEED_PACKET.get(), "Moonflower Seed Packet");
 
         // DLC
         add(AMPLIFLOWER_SEED_PACKET.get(), "Ampliflower Seed Packet");
@@ -346,9 +402,13 @@ public class FWLangGen extends LanguageProvider {
 //        add(FWBlocks.ZEN_BEACON.get(), "Zen Beacon");
         add(FWBlocks.DIRT_GARDEN_POT.get(), "Dirt Garden Pot");
         add(FWBlocks.WATER_GARDEN_POT.get(), "Water Garden Pot");
+        add(FWBlocks.AGED_BRICKS.get(), "Aged Bricks");
+        add(FWBlocks.AGED_BRICK_STAIRS.get(), "Aged Brick Stairs");
+        add(FWBlocks.AGED_BRICK_SLAB.get(), "Aged Brick Slab");
+        add(FWBlocks.MITO_FLORA.get(), "Mito Flora");
     }
     void blockInteraction() {
-        add(FWIds.Interaction.occupiedPot, "Pot is occupied");
+        add(InteractionIds.occupiedPot, "Pot is occupied");
     }
     private void mobEffects() {
         addEffect(FWEffects.CHILLED_EFFECT, "Chilled");
@@ -376,6 +436,17 @@ public class FWLangGen extends LanguageProvider {
         add(FWEntityTypes.Projectiles.FLAMED_PEA.get(), "Flamed Pea");
         add(FWEntityTypes.Projectiles.SPORE.get(), "Spore");
 //        add(FWEntityTypes.Projectiles.FUME.get(), "Fume");
+        add(FWEntityTypes.Projectiles.ELECTRIC_PEA_PROJECTILE.get(), "Electric Pea");
+        add(FWEntityTypes.Projectiles.NEEDLE.get(), "Needle");
+        add(FWEntityTypes.Projectiles.SOLAR_PEA_PROJECTILE.get(), "Smithing Pea");
+        add(FWEntityTypes.Projectiles.CABBAGE_PROJECTILE.get(), "Cabbage");
+        add(FWEntityTypes.Projectiles.KERNEL_PROJECTILE.get(), "Kernel");
+        add(FWEntityTypes.Projectiles.MELON_PROJECTILE.get(), "Melon");
+        add(FWEntityTypes.Projectiles.BOMBKIN.get(), "Bombkin");
+        add(FWEntityTypes.Projectiles.BOMBKIN_SEED.get(), "Bombkin Seed");
+        add(FWEntityTypes.Projectiles.SUN_BOMB.get(), "Sun Bomb");
+        add(FWEntityTypes.Projectiles.ICY_SUN_BOMB.get(), "Icy Sun Bomb");
+        add(FWEntityTypes.Projectiles.ZAPPY_SUN_BOMB.get(), "Zappy Sun Bomb");
         add(FWEntityTypes.Misc.SUN_ORB.get(), "Sun");
         add(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB.get(), "Healing Sun");
         add(FWEntityTypes.Misc.PLANT_SUN_ORB.get(), "Plant Sun");
@@ -454,6 +525,7 @@ public class FWLangGen extends LanguageProvider {
         add(SHADOW_PEA.get(), "Shadow Pea");
         add(LIGHTNING_REED.get(), "Lightning Reed");
         add(COLD_SNAPDRAGON.get(), "Cold Snapdragon");
+        add(MOONFLOWER.get(), "Moonflower");
 
         add(SCATTER_TAIL.get(), "Scatter-Tail");
         add(CURENDULA.get(), "Curendula");
@@ -505,6 +577,9 @@ public class FWLangGen extends LanguageProvider {
 
     public void addSoundSubtitles(String sub, String name) {
         add("subtitle.entity.floral_warfare." + sub, name);
+    }
+    public void addDamage(ResourceKey<DamageType> type, String type1, String type2, String type3) {
+        addDamage(type.location().toLanguageKey(), type1, type2, type3);
     }
     public void addDamage(String sub, String type1, String type2, String type3) {
         if (!type1.isEmpty())

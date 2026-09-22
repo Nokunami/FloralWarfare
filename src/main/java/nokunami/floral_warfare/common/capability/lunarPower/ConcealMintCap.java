@@ -22,9 +22,12 @@ public class ConcealMintCap implements ICapabilityProvider, INBTSerializable<Com
     public static Capability<ConcealMintPowered> CAP = CapabilityManager.get(new CapabilityToken<>() { });
     private ConcealMintPowered concealMint = null;
     private final LazyOptional<ConcealMintPowered> optional = LazyOptional.of(this::create);
+    private final LivingEntity livingEntity;
+
+    public ConcealMintCap(LivingEntity entity) { livingEntity = entity; }
 
     private ConcealMintPowered create() {
-        if(concealMint == null) concealMint = new ConcealMintPowered();
+        if(concealMint == null) concealMint = new ConcealMintPowered(livingEntity);
         return concealMint;
     }
 
@@ -45,7 +48,7 @@ public class ConcealMintCap implements ICapabilityProvider, INBTSerializable<Com
         var entity = event.getObject();
         if (entity instanceof LivingEntity living && living instanceof IConcealMint) {
             if (!entity.getCapability(CAP).isPresent()) {
-                event.addCapability(ID, new ConcealMintCap());
+                event.addCapability(ID, new ConcealMintCap(living));
             }
         }
     }

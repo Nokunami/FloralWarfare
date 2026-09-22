@@ -9,12 +9,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec2;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.ids.Jade;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -40,15 +40,15 @@ public enum SunProducerProvider implements IEntityComponentProvider, IServerData
                 IElement sun = elements.item(new ItemStack(FWItems.SUN.get()), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
                 iTooltip.add(sun);
 //                iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.solarBank, "Solar Bank: %s / %s", serverData.getInt("SolarBank"), attributeUtil(plant, FWAttributes.SOLAR_BANK).intValue()));
-                iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.solarBank, "Solar Bank: %s / %s", serverData.getInt("SolarBank"), serverData.getInt("MaxSolarBank")));
+                iTooltip.append(Component.translatableWithFallback(Jade.Tooltip.solarBank, "Solar Bank: %s / %s", serverData.getInt("SolarBank"), serverData.getInt("MaxSolarBank")));
                 if (pressedShiftKey) {
                     IElement clock = elements.item(new ItemStack(Items.CLOCK), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
                     iTooltip.append(clock);
-                    iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), attributeUtil(plant, FWAttributes.ACCUMULATION_TIME).valueInt()));
+                    iTooltip.append(Component.translatableWithFallback(Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), attributeUtil(plant, FWAttributes.ACCUMULATION_TIME).valueInt()));
 //                    iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), serverData.getInt("AccumulateTick")));
                 }
                 if (plant instanceof ISunProducer sunProd && !sunProd.isProducingSun())
-                    iTooltip.add(Component.translatableWithFallback(FWIds.Jade.Tooltip.sunProductionPaused, "Sun Production Paused"));
+                    iTooltip.add(Component.translatableWithFallback(Jade.Tooltip.sunProductionPaused, "Sun Production Paused"));
             }
         }
     }
@@ -67,5 +67,5 @@ public enum SunProducerProvider implements IEntityComponentProvider, IServerData
         }
     }
 
-    @Override public ResourceLocation getUid() { return FWIds.Jade.FW_SUN_PRODUCER_INFO; }
+    @Override public ResourceLocation getUid() { return Jade.FW_SUN_PRODUCER_INFO; }
 }

@@ -1,9 +1,7 @@
 package nokunami.floral_warfare.common.entity.plants.basic.spear;
 
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
@@ -11,27 +9,24 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
-import nokunami.floral_warfare.common.entity.projectile.straight.StingerProjectile;
+import nokunami.floral_warfare.common.entity.projectile.straight.NeedleProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
-import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
-public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
+public class Cattail extends AbstractRangedPlant /*implements IUpgradePlant*/ {
 
     public Cattail(EntityType<? extends Cattail> type, Level level) { super(type, level); }
 
     @Override public void targetingGoals() {
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
-//                .setHorizontalRange(24)));
         targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
                 .setVerticalRange(24))
         );
@@ -43,10 +38,10 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
         goalSelector.addGoal(0, new RangeAttackActionGoal<>(this));
     }
 
-    @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.35F;
-    }
+//    @Override
+//    protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) {
+//        return dim.height * 0.35F;
+//    }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
@@ -67,10 +62,10 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
-//                .packet(PlantSunCost.cattail, PacketCooldown.cattail)
                 .setWithConfig(plantInfoConfig().cattail)
+                .eyeHeight(0.35)
                 ;
     }
 
@@ -79,21 +74,25 @@ public class Cattail extends AbstractRangedPlant implements IUpgradePlant {
         playSound(FWSounds.THROW.get(), 2, (float) ((getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + getActionSpeed()));
     }
 
-    @Override public EntityType<?> getPreUpgradePlant() { return FWEntityTypes.Plants.LILY_PAD.get(); }
+//    @Override public EntityType<?> getPreUpgradePlant() { return FWEntityTypes.Plants.LILY_PAD.get(); }
 
-    @Override
-    public EntityType<?> getUpgradedPlant() {
-        if (this.getRandom().nextIntBetweenInclusive(0, 100) == 50) return FWEntityTypes.Plants.SCATTER_TAIL.get();
-        return FWEntityTypes.Plants.CATTAIL.get();
-    }
+//    @Override
+//    public EntityType<?> getUpgradedPlant() {
+//        if (this.getRandom().nextIntBetweenInclusive(0, 100) == 50) return FWEntityTypes.Plants.SCATTER_TAIL.get();
+//        return FWEntityTypes.Plants.CATTAIL.get();
+//    }
 
     @Override
     public void performAction(double damage) {
-        StingerProjectile stinger = StingerProjectile.instance(this, level());
-        stinger.setKnockback(0);
-        stinger.setPierceLevel(0);
-        stinger.shootStinger(this, true, 0.5F, damage, 0.25);
-        level().addFreshEntity(stinger);
+//        NeedleProjectile stinger = NeedleProjectile.instance(this, level());
+//        stinger.setKnockback(0);
+//        stinger.setup(this, damage, getEyePosition(), app -> {
+//            if (app instanceof NeedleProjectile needle)
+//                needle.setHoming(true);
+//        });
+//        stinger.shootStinger(this, true, 0.5F, damage, 0.25);
+//        level().addFreshEntity(stinger);
+        NeedleProjectile.defaultNeedle(this, level(), damage);
     }
 
     @Override

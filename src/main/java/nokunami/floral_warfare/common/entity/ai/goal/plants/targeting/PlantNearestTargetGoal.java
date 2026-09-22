@@ -41,10 +41,10 @@ public class PlantNearestTargetGoal<T extends LivingEntity, R extends BasePlant 
         goalConfig = properties;
         targetConditions = TargetingConditions
                 .forCombat()
-                .range(properties.getHorizontalRange())
+//                .range(properties.getHorizontalRange())
                 .selector(properties.getSelectorPredicate());
-        horizontalDistance = properties.getHorizontalRange();
-        verticalDistance = properties.getVerticalRange();
+//        horizontalDistance = properties.getHorizontalRange();
+//        verticalDistance = properties.getVerticalRange();
         priority = properties.getPriority();
         setFlags(EnumSet.of(Flag.TARGET));
     }

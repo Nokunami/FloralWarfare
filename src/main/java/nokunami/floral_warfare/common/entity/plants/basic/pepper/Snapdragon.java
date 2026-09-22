@@ -6,13 +6,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractSnapdragon;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.api.util.MobUtil.getTargetsInCone;
+import static nokunami.floral_warfare.api.util.FWEntityGetter.getEntitiesInDegrees;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
@@ -36,25 +35,25 @@ public class Snapdragon extends AbstractSnapdragon {
 //        return dimension.scale(1, isOrderedToSit() ? 0.8F : 1);
 //    }
 
-    @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.75F;
-    }
+//    @Override protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) {
+//        return dim.height * 0.75F;
+//    }
 
-    @Override
-    protected void tickDeath() {
-        ++deathTime;
-        if (deathTime >= 40 && !level().isClientSide() && !isRemoved()) {
-            super.tickDeath();
-        }
-    }
+//    @Override
+//    protected void tickDeath() {
+//        ++deathTime;
+//        if (deathTime >= 40 && !level().isClientSide() && !isRemoved()) {
+//            super.tickDeath();
+//        }
+//    }
 
     @Override public void tamedAttributes(boolean tamed) { tamedHealthStat(this, 30); }
 
     @Override
     public void performAction(double damage) {
-        for(Entity hitTarget : getTargetsInCone(this, 8, 180))
+        for(Entity hitTarget : getEntitiesInDegrees(this, Entity.class, 8, 180, e -> MobUtil.canHitTarget(this, e)))
             if (hitTarget instanceof LivingEntity living)
-                MobUtil.customHurt(living, FWDamageTypes.PEPPER, this, (float) damage);
+                MobUtil.customHurt(living, FWDamageTypes.PLANT_BURN, this, (float) damage);
     }
 
     @Override
@@ -74,11 +73,13 @@ public class Snapdragon extends AbstractSnapdragon {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().snapdragon)
                 .babyBb(EntityDimensions.scalable(0.65F, 1.1F))
                 .sittingHeight(0.8F)
+                .deathTicks(40)
+                .eyeHeight(0.75)
                 ;
     }
 }

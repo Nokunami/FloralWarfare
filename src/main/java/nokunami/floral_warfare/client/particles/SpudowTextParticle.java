@@ -52,15 +52,9 @@ public class SpudowTextParticle extends Particle {
         poseStack.popPose();
     }
 
-    @Override
-    public @NotNull ParticleRenderType getRenderType() {
-        return ParticleRenderType.CUSTOM;
-    }
+    @Override public @NotNull ParticleRenderType getRenderType() { return ParticleRenderType.CUSTOM; }
 
-    @Override
-    public @NotNull Optional<ParticleGroup> getParticleGroup() {
-        return Optional.of(new ParticleGroup(1000));
-    }
+    @Override public @NotNull Optional<ParticleGroup> getParticleGroup() { return Optional.of(new ParticleGroup(1000)); }
 
     public static class SpudowParticle extends NoRenderParticle {
         private final ParticleEngine engine;

@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
+import nokunami.floral_warfare.common.entity.zombies.IZombieSpawner;
 import nokunami.floral_warfare.common.entity.zombies.ZombieHolder;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import org.jetbrains.annotations.NotNull;
@@ -32,25 +33,22 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class GravePacketItem extends Item {
     public static final List<GravePacketItem> GRAVE_PACKET = new ArrayList<>();
-    public static final Map<ZombieHolder, GravePacketItem> ZOMBIE_IDS = new IdentityHashMap<>();
-    public static final Map<ZombieHolder, GravePacketItem> ZOMBIE_MAP = new IdentityHashMap<>();
-    public final ZombieHolder defaultType;
+    public static final Map<IZombieSpawner, GravePacketItem> ZOMBIE_IDS = new IdentityHashMap<>();
+    public static final Map<IZombieSpawner, GravePacketItem> ZOMBIE_MAP = new IdentityHashMap<>();
+    public final IZombieSpawner defaultType;
 
-    public GravePacketItem(ZombieHolder zombie) {
-        this(zombie, new Properties());
-    }
-    public GravePacketItem(ZombieHolder zombie, Properties properties) {
+    public GravePacketItem(IZombieSpawner zombie) { this(zombie, new Properties()); }
+    public GravePacketItem(IZombieSpawner zombie, Properties properties) {
         super(properties);
         defaultType = zombie;
-
-        if (zombie != null)
-            GRAVE_PACKET.add(this);
+        if (zombie != null) GRAVE_PACKET.add(this);
     }
 
     public static GravePacketItem fromEntityType(@Nullable AbstractBrainMuncher brainMuncher) {
-        AtomicReference<ZombieHolder> re = new AtomicReference<>();
+        AtomicReference<IZombieSpawner> re = new AtomicReference<>();
         ZOMBIE_MAP.forEach((holder, packet) -> {
-            if (brainMuncher != null && holder.getZombie() == brainMuncher.getType())
+//            if (brainMuncher != null && holder.getZombie() == brainMuncher.getType())
+            if (brainMuncher != null && holder.match(brainMuncher))
                 re.set(holder);
         });
         GravePacketItem ret = ZOMBIE_MAP.get(re.get());
@@ -68,7 +66,7 @@ public class GravePacketItem extends Item {
         return getZombieHolder().getZombie();
     }
 
-    protected ZombieHolder getZombieHolder() { return defaultType; }
+    protected IZombieSpawner getZombieHolder() { return defaultType; }
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
@@ -79,7 +77,6 @@ public class GravePacketItem extends Item {
             var itemStack = context.getItemInHand();
             var blockPos = context.getClickedPos();
             var direction = context.getClickedFace();
-//            var state = level.getBlockState(blockPos);
 
             return rise(player, context.getLevel(), itemStack, blockPos, direction);
         }
@@ -120,7 +117,7 @@ public class GravePacketItem extends Item {
         var entityType = getType(stack.getTag());
         var entity = entityType.create((ServerLevel) level, tag, null, pos, MobSpawnType.SPAWN_EGG, true, true);
         if (entity != null) {
-            getZombieHolder().apply(entity);
+            getZombieHolder().applyEquipment(entity);
             level.addFreshEntity(entity);
             level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
         }

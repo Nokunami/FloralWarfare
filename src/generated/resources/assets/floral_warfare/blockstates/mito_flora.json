@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "floral_warfare:block/mito_flora_stage0"
+    },
+    "age=1": {
+      "model": "floral_warfare:block/mito_flora_stage1"
+    },
+    "age=2": {
+      "model": "floral_warfare:block/mito_flora_stage1"
+    },
+    "age=3": {
+      "model": "floral_warfare:block/mito_flora_stage2"
+    },
+    "age=4": {
+      "model": "floral_warfare:block/mito_flora_stage2"
+    },
+    "age=5": {
+      "model": "floral_warfare:block/mito_flora_stage3"
+    },
+    "age=6": {
+      "model": "floral_warfare:block/mito_flora_stage3"
+    },
+    "age=7": {
+      "model": "floral_warfare:block/mito_flora_stage4"
+    }
+  }
+}

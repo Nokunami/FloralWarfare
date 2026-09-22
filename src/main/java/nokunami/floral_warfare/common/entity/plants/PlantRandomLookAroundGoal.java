@@ -14,6 +14,6 @@ public class PlantRandomLookAroundGoal extends RandomLookAroundGoal {
 
     @Override
     public boolean canUse() {
-        return plant.canPerformActions() && !plant.isAct() && !plant.getMood(IS_DEPRESSED) && super.canUse();
+        return plant.isPlantSleeping() && !plant.isAct() && !plant.getMood(IS_DEPRESSED) && super.canUse();
     }
 }

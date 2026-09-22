@@ -3,16 +3,14 @@ package nokunami.floral_warfare.common.entity.plants.basic.ail;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -41,10 +39,10 @@ public class PuffShroom extends AbstractRangedShroom {
                 ;
     }
 
-    @Override
-    protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) {
-        return dimensions.height * 0.45F;
-    }
+//    @Override
+//    protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) {
+//        return dim.height * 0.45F;
+//    }
 
 //    @Override
 //    public void tick() {
@@ -69,10 +67,11 @@ public class PuffShroom extends AbstractRangedShroom {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().puffShroom)
                 .babyBb(EntityDimensions.scalable(0.4F, 0.45F))
+                .eyeHeight(0.45)
                 ;
     }
 }

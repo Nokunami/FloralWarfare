@@ -16,9 +16,9 @@ import java.util.function.Function;
 public abstract class FWHierarchicalModel<T extends Entity> extends HierarchicalModel<T> implements IFloralWarfareModel<T> {
     private final ModelPart root;
 
-    public FWHierarchicalModel(ModelPart rootPart) { this(RenderType::entityCutoutNoCull, rootPart); }
+    public FWHierarchicalModel(ModelPart rootPart) { this(rootPart, RenderType::entityCutoutNoCull); }
 
-    public FWHierarchicalModel(Function<ResourceLocation, RenderType> renderTypeFunction, ModelPart rootPart) {
+    public FWHierarchicalModel(ModelPart rootPart, Function<ResourceLocation, RenderType> renderTypeFunction) {
         super(renderTypeFunction);
         root = rootPart;
     }
@@ -59,7 +59,7 @@ public abstract class FWHierarchicalModel<T extends Entity> extends Hierarchical
 
     public void blink(T entity, float partialTick) {
         if (!blinkParts().isEmpty() && entity instanceof AbstractPlant plant) {
-            blinkParts().forEach(p -> p.visible = plant.isBlinking() || !plant.isPlantAlive());
+            blinkParts().forEach(p -> p.visible = plant.isBlinking() || !plant.isPlantAlive() || plant.isPlantSleeping());
         }
     }
 }

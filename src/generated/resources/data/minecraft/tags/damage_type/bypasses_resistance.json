@@ -1,19 +1,11 @@
 {
   "values": [
     {
-      "id": "floral_warfare:ail_damage",
-      "required": false
-    },
-    {
-      "id": "floral_warfare:enchant_damage",
-      "required": false
-    },
-    {
-      "id": "floral_warfare:enlighten_damage",
-      "required": false
-    },
-    {
       "id": "floral_warfare:plant_magic",
+      "required": false
+    },
+    {
+      "id": "floral_warfare:plant_poison",
       "required": false
     }
   ]

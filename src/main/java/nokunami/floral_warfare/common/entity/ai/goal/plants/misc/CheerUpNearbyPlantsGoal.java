@@ -25,7 +25,7 @@ public class CheerUpNearbyPlantsGoal extends Goal {
 
     @Override
     public void start() {
-        plant.broadcastAnimEvent(4);
+//        plant.broadcastAnimEvent(4);
         for (AbstractPlant otherPlants : plant.getNearbyPlants(8)) {
             if (otherPlants instanceof BasePlant basePlant) {
                 basePlant.addMorale(2 + plant.getMorale()/100, MoraleEventType.EXTRINSIC);

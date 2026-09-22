@@ -16,6 +16,7 @@ import nokunami.floral_warfare.client.model.plants.basic.baby.*;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.FlowerHeadGiftRibbonCosmetic;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.ShadesFlowerHeadCosmetic;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.TestFlowerHeadCosmetic;
+import nokunami.floral_warfare.client.model.plants.warfare.WarfareSunflowerModel;
 import nokunami.floral_warfare.client.model.projectile.*;
 import nokunami.floral_warfare.client.model.zombies.AbstractBaseImpModel;
 import nokunami.floral_warfare.client.model.zombies.BrowncoatZombieModel;
@@ -52,6 +53,8 @@ public class FWModelLayers {
     public static final ModelLayerLocation PUMPKAT_PROJECTILE = createLocation("pumpkat_projectile");
     public static final ModelLayerLocation PUMPKAT_SEED_PROJECTILE = createLocation("pumpkat_seed_projectile");
     public static final ModelLayerLocation WATER_DROPLET = createLocation("water_droplet");
+    public static final ModelLayerLocation BOMBKIN_PROJECTILE = createLocation("bombkin_projectile");
+    public static final ModelLayerLocation BOMBKIN_SEED_PROJECTILE = createLocation("bombkin_seed_projectile");
 
     // PLANTS
     public static final ModelLayerLocation SPROUT = createLocation("sprout");
@@ -181,6 +184,12 @@ public class FWModelLayers {
 
     public static final ModelLayerLocation COLD_SNAPDRAGON = createLocation("cold_snapdragon");
 
+    public static final ModelLayerLocation MOONFLOWER = createLocation("moonflower");
+    public static final ModelLayerLocation MOONFLOWER_BABY = createLocation("moonflower_baby");
+
+    // EVOLVED | WARFARE
+    public static final ModelLayerLocation WARFARE_SUNFLOWER = createLocation("warfare_sunflower");
+
     // COSMETICS
     public static final ModelLayerLocation GIFT_RIBBON_COSMETIC = createLocation("gift_ribbon_cosmetic");
     public static final ModelLayerLocation SHADES_COSMETIC = createLocation("shades_cosmetic");
@@ -213,6 +222,8 @@ public class FWModelLayers {
         event.registerLayerDefinition(PUMPKAT_PROJECTILE, ScatterPumpkinProjectileModel::createBodyLayer);
         event.registerLayerDefinition(PUMPKAT_SEED_PROJECTILE, ScatterPumpkinSeedProjectileModel::createBodyLayer);
         event.registerLayerDefinition(WATER_DROPLET, WaterDropletModel::createBodyLayer);
+        event.registerLayerDefinition(BOMBKIN_PROJECTILE, BombkinProjectileModel::createBodyLayer);
+        event.registerLayerDefinition(BOMBKIN_SEED_PROJECTILE, BombkinSeedProjectileModel::createBodyLayer);
 
         event.registerLayerDefinition(SPROUT, SproutModel::createBodyLayer);
         event.registerLayerDefinition(SHROOM_SPROUT, ShroomSproutModel::createBodyLayer);
@@ -336,6 +347,11 @@ public class FWModelLayers {
 //        event.registerLayerDefinition(SHADOW_PEA_BABY, BabyShadowPeaModel::createBodyLayer);
 
         event.registerLayerDefinition(COLD_SNAPDRAGON, ColdSnapdragonModel::createBodyLayer);
+
+        event.registerLayerDefinition(MOONFLOWER, MoonflowerModel::createBodyLayer);
+        event.registerLayerDefinition(MOONFLOWER_BABY, BabyMoonflowerModel::createBodyLayer);
+
+        event.registerLayerDefinition(WARFARE_SUNFLOWER, WarfareSunflowerModel::createBodyLayer);
     }
 
     public static final ModelLayerLocation BROWNCOAT = createLocation("browncoat");

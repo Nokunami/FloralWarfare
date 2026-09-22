@@ -28,6 +28,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
 import nokunami.floral_warfare.api.SunGetter;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
+import nokunami.floral_warfare.api.util.ItemUtil;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.block.PotInteraction;
 import nokunami.floral_warfare.common.entity.FWItemEntity;
@@ -169,7 +170,7 @@ public class SeedPacketItem extends Item {
         if (!level.isClientSide()) {
             var pos = target.blockPosition();
             var entity = getType(stack.getTag()).create((ServerLevel) level, stack.getOrCreateTag(), getConsumer((ServerLevel) level, stack, player), pos, MobSpawnType.SPAWN_EGG, true, true);
-            if (entity instanceof IUpgradePlant upgradePlant && !isPacketModified(stack)) {
+            if (entity instanceof IUpgradePlant upgradePlant && !ItemUtil.isPacketModified(stack)) {
                 if (!isPlantUpgradable(entity, target))
                     return upgradeFailedMsg(player, entity, 0);
                 else {
@@ -197,7 +198,7 @@ public class SeedPacketItem extends Item {
         final boolean shouldOffsetYMore = !Objects.equals(pos, spawnPos) && direction == Direction.UP;
         var entity = getType(stack.getTag()).create((ServerLevel) level, stack.getOrCreateTag(), getConsumer((ServerLevel) level, stack, player), spawnPos, MobSpawnType.SPAWN_EGG, true, shouldOffsetYMore);
         state = level.getBlockState(spawnPos);
-        if (isAnUpgradePlant(entity) && !isPacketModified(stack) && !player.isCreative())
+        if (isAnUpgradePlant(entity) && !ItemUtil.isPacketModified(stack) && !player.isCreative())
             return upgradeFailedMsg(player, entity, 0);
         if (!isPlantableOn(entity, state, pos, spawnPos, stack))
             return plantingFailed(player, 1);
@@ -214,7 +215,7 @@ public class SeedPacketItem extends Item {
         EntityType<?> entityType = getType(stack.getTag());
 
         var entity = entityType.create((ServerLevel) level, stack.getOrCreateTag(), getConsumer((ServerLevel) level, stack, player), pos, MobSpawnType.SPAWN_EGG, true, true);
-        if (isAnUpgradePlant(entity) && !isPacketModified(stack) && !player.isCreative())
+        if (isAnUpgradePlant(entity) && !ItemUtil.isPacketModified(stack) && !player.isCreative())
             return upgradeFailedMsg(player, entity, 0);
         if (!isPottableOn(entity, interaction, stack))
             return plantingFailed(player, 1);
@@ -232,7 +233,7 @@ public class SeedPacketItem extends Item {
         var entityType = getType(stack.getTag());
         var entity = entityType.create((ServerLevel) level, tag, getConsumer((ServerLevel) level, stack, player), pos, MobSpawnType.SPAWN_EGG, true, shouldOffsetMore);
         if (entity != null) {
-            loadPacketData(entity, tag);
+//            loadPacketData(entity, tag);
             if (pot) setPotBeforePlanting(entity, pos);
             level.addFreshEntity(entity);
             addCooldown(player, stack.getItem(), getSeedPacketCooldown(entity));
@@ -256,7 +257,7 @@ public class SeedPacketItem extends Item {
         return InteractionResult.FAIL;
     }
 
-    public boolean deductSun(Player player, int cost) { return SunGetter.getSunFrom1(player, cost); }
+    public boolean deductSun(Player player, int cost) { return SunGetter.enoughSunToPlant(player, cost); }
 
     /// Credits: Crops 'n' Corpses SeedPacketItem
     public <F extends Entity> Consumer<F> getConsumer(ServerLevel level, ItemStack stack, Player player) {

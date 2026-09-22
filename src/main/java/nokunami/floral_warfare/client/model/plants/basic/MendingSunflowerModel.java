@@ -190,7 +190,7 @@ public class MendingSunflowerModel<T extends Curendula> extends HierarchicalMode
 //            FWModelUtils.leafWalkingAnimation(stemBase, limbSwing, limbSwingAmount, f);
         }
         if (!entity.getMood(IS_DEPRESSED)) {
-            this.animate(entity.actionAnim1, SunflowerAnimation.produceSun, ageInTicks, speed);
+            this.animate(entity.actionAnim, SunflowerAnimation.produceSun, ageInTicks, speed);
         }
         this.animate(entity.dyingAnim, SunflowerAnimation.deadOrDown, ageInTicks);
         this.animate(entity.idleAnim, SunflowerAnimation.idle, ageInTicks, speed);

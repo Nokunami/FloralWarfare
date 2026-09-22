@@ -73,13 +73,12 @@ public class SunShroomModel<T extends SunShroom> extends AbstractShroomModel<T> 
     public void keyFramedAnim(T entity, float ageInTicks) {
         float i = (float) entity.getActionSpeed();
         animate(entity.spawnAnim, SunShroomAnimation.spawn, ageInTicks);
-//        animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, !entity.isGrown() ? 1.67F : 1);
         animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, i);
         animate(entity.dyingAnim, SunShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, SunShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks, i);
-        animate(entity.actionAnim2, SunShroomAnimation.small, ageInTicks);
-        animate(entity.actionAnim3, SunShroomAnimation.growUp, ageInTicks);
+        animate(entity.actionAnim, SunShroomAnimation.produceSun, ageInTicks, i);
+        animate(entity.shrinkAnim, SunShroomAnimation.small, ageInTicks);
+        animate(entity.growAnim, SunShroomAnimation.growUp, ageInTicks);
         animate(entity.sleepStartAnim, SunShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, SunShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks, i);

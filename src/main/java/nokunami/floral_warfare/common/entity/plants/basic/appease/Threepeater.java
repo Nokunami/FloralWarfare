@@ -21,10 +21,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.ITeleporter;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.FollowOwnerVehicleGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
@@ -37,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemy;
+import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
@@ -97,7 +96,7 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
                         if (head != null)
                             shouldTarget = head.getTarget() != e;
                     }
-                    return (shouldTarget || e.distanceTo(this) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
+                    return (shouldTarget || e.distanceTo(this) < 5) && (isSeenAsEnemyByPlant(this, e) || isAngryAt(e));
                 })));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
@@ -130,8 +129,8 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
     public void setRightHeadSummoned(boolean isSummoned) { entityData.set(RIGHT_HEAD_SUMMONED, isSummoned); }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().threepeater)
                 ;
     }
@@ -266,37 +265,37 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 //    @Override public PlantPartEntity getHeads(int head) { return heads[head]; }
 //    @Override public void setHeads(int head, PlantPartEntity entity) { heads[head] = entity; }
 
-    @Override
-    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
-        super.displayInfo(player, almanacTexts);
-        for (PlantPartEntity head : getAllHeads()) {
-            if (head != null) {
-                head.displayInfo(player, almanacTexts);
-            }
-        }
-    }
+//    @Override
+//    public void displayInfo(Player player, List<Component> tooltip) {
+//        super.displayInfo(player, tooltip);
+//        for (PlantPartEntity head : getAllHeads()) {
+//            if (head != null) {
+//                head.displayInfo(player, tooltip);
+//            }
+//        }
+//    }
 
-    @Override
-    public void seedPacketList(Player player, List<Component> textList, ItemStack stack) {
-        super.seedPacketList(player, textList, stack);
-        CompoundTag tag = stack.getOrCreateTag();
-        boolean hasShiftDown = Screen.hasShiftDown();
-
-        if (tag.getBoolean("ModifiedPacket")) {
-            for (int i = 0; i < getAllHeads().length; i++) {
-                var tagHead = (CompoundTag) tag.get("Head" + i);
-                if (tagHead != null) {
-                    textList.add(Component.literal("=== Head " + i).withStyle(ChatFormatting.BLUE));
-                    if (tag.contains("PlantExp"))
-                        textList.add(Component.literal("| ").append(Component.translatableWithFallback("desc.floral_warfare.packet.plant_exp", "Exp: %s", tagHead.getInt("PlantExp"))).withStyle(ChatFormatting.GRAY));
-                    if (tag.contains("Morale"))
-                        textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.morale", "Morale: %s", tagHead.getInt("Morale")).withStyle(ChatFormatting.GRAY));
-                    if (tag.contains("Personality"))
-                        textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.personality", "Personality: %s", Personality.getPersonality(tagHead.getString("Personality"))).withStyle(ChatFormatting.GRAY));
-                }
-            }
-        }
-    }
+//    @Override
+//    public void seedPacketList(Player player, List<Component> textList, ItemStack stack) {
+//        super.seedPacketList(player, textList, stack);
+//        CompoundTag tag = stack.getOrCreateTag();
+//        boolean hasShiftDown = Screen.hasShiftDown();
+//
+//        if (tag.getBoolean("ModifiedPacket")) {
+//            for (int i = 0; i < getAllHeads().length; i++) {
+//                var tagHead = (CompoundTag) tag.get("Head" + i);
+//                if (tagHead != null) {
+//                    textList.add(Component.literal("=== Head " + i).withStyle(ChatFormatting.BLUE));
+//                    if (tag.contains("PlantExp"))
+//                        textList.add(Component.literal("| ").append(Component.translatableWithFallback("desc.floral_warfare.packet.plant_exp", "Exp: %s", tagHead.getInt("PlantExp"))).withStyle(ChatFormatting.GRAY));
+//                    if (tag.contains("Morale"))
+//                        textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.morale", "Morale: %s", tagHead.getInt("Morale")).withStyle(ChatFormatting.GRAY));
+//                    if (tag.contains("Personality"))
+//                        textList.add(Component.translatableWithFallback("desc.floral_warfare.packet.personality", "Personality: %s", Personality.getPersonality(tagHead.getString("Personality"))).withStyle(ChatFormatting.GRAY));
+//                }
+//            }
+//        }
+//    }
 
     @Override
     public ActionConfig actConfig() {

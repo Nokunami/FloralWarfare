@@ -68,7 +68,7 @@ public class SproutModel<T extends AbstractSprout> extends FWHierarchicalModel<T
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.idleAnim, SproutAnimation.idle, ageInTicks, 0.25F);
 		if (entity.getGrowthStage() == 0) applyStatic(SproutAnimation.growthStage0);
-		animate(entity.actionAnim2, SproutAnimation.growthStage1, ageInTicks);
-		animate(entity.actionAnim3, SproutAnimation.grow, ageInTicks);
+		animate(entity.growAnim, SproutAnimation.growthStage1, ageInTicks);
+		animate(entity.sproutPetalsAnim, SproutAnimation.grow, ageInTicks);
 	}
 }

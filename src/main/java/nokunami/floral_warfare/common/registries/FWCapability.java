@@ -6,8 +6,12 @@ import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.capability.hiding.PlantHidingCap;
+import nokunami.floral_warfare.common.capability.knockbackChecker.KnockbackSuppressor;
+import nokunami.floral_warfare.common.capability.knockbackChecker.KnockbackSuppressorCap;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintCap;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
+import nokunami.floral_warfare.common.capability.plantCommands.PlantCommandStorage;
+import nokunami.floral_warfare.common.capability.plantCommands.PlantCommandStorageCap;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.capability.solarPower.SolarPowerCap;
 import nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData;
@@ -22,6 +26,8 @@ public class FWCapability {
         event.register(PlantHiding.class);
         event.register(ConcealMintPowered.class);
         event.register(BuffStatusData.class);
+        event.register(PlantCommandStorage.class);
+        event.register(KnockbackSuppressor.class);
     }
 
     public static void attachCapability(AttachCapabilitiesEvent<Entity> event) {
@@ -29,6 +35,8 @@ public class FWCapability {
         PlantHidingCap.addCap(event);
         ConcealMintCap.addCap(event);
         StatusEffectCap.addCap(event);
+        PlantCommandStorageCap.addCap(event);
+        KnockbackSuppressorCap.addCap(event);
     }
 
 //    @SubscribeEvent

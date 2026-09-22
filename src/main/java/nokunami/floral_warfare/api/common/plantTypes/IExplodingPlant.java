@@ -11,18 +11,12 @@ public interface IExplodingPlant extends IFWAction, IHaveCooldown {
     int getFuseTime();
     void setFuseTime(int time);
 
-//    int getExplosionCooldown();
-//    void setExplosionCooldown(int time);
-
-//    int getDefaultExplosionCooldown();
-//    void setDefaultExplosionCooldown(int time);
-
     boolean isManuallyActivated();
     void setManuallyActivated(boolean activated);
 
     void fuseSound();
 
-    void performAttack(double damage);
+//    @Deprecated void performAttack(double damage);
 
     double getExplodeAttackDamage();
 

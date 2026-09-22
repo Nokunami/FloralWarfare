@@ -8,7 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IPotPlant;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
 
@@ -71,7 +71,7 @@ public class LilyPad extends BasePlant implements IPotPlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
 //                .packet(PlantSunCost.lilyPad, PacketCooldown.lilyPad)
                 .setWithConfig(plantInfoConfig().lilyPad)

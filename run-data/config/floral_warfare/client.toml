@@ -4,3 +4,6 @@ version = 0
 [dynamicLightsConfig]
 sunLightQuality = "FANCY"
 sunProducingBrightness = 15
+
+[debugRenderers]
+goalSelectorRenderer = false

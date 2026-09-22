@@ -65,6 +65,7 @@ public abstract class AbstractSunBombProjectile extends ThrowableItemProjectile 
         for (int j = 0; j < 12; j++) {
             SunSpawner.spawnSun(getOwner(), level(), position(), 2)
                     .deductSolarBank(false)
+                    .particlePos(position())
                     .setSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB)
                     .spawnSun(orb -> {
                         if (orb instanceof PlantHealingSunOrb healOrb)
@@ -74,8 +75,8 @@ public abstract class AbstractSunBombProjectile extends ThrowableItemProjectile 
         }
         for(Entity entity : entityList) {
             if (entity instanceof LivingEntity livingEntity && !(entity instanceof AbstractPlant)) {
-                Entity var6 = getOwner();
-                if (var6 instanceof LivingEntity living) {
+                Entity owner = getOwner();
+                if (owner instanceof LivingEntity living) {
                     MobUtil.customHurt(livingEntity, level().damageSources().mobProjectile(this, living), 2);
                 }
             }

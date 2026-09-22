@@ -22,20 +22,10 @@ public class FrozenPeaProjectile extends PeaProjectile {
         return projectile;
     }
 
-    public static void defaultPea(AbstractPeashooter plant, Level level, double damage) {
-        defaultPea(plant, level, damage, plant.getPeaType());
-    }
-
-    public static void defaultPea(AbstractPeashooter plant, Level level, double damage, int type) {
-        FrozenPeaProjectile pea = FrozenPeaProjectile.instance(plant, level);
-        pea.shootPea(plant, type, 1, damage);
-        pea.addProjectileToLevel();
-    }
-
     @Override
     protected void convertPea() {
         if (isOnFire()) {
-            setType(getPeaType() + 1, getBaseDamage(), getBackupOwner());
+            setType(getPeaType() + 1);
             if (getPeaType() >= 0)
                 convertProjectile(FWEntityTypes.Projectiles.PEA.get());
         }
@@ -52,11 +42,8 @@ public class FrozenPeaProjectile extends PeaProjectile {
     public void doPostHurtEffects(LivingEntity target) {
         super.doPostHurtEffects(target);
         int i = getPeaType();
-//        if (getPeaType() <= -2) {
         if (i <= -2) {
-//            effectUtil(target, FWEffects.CHILLED_EFFECT).increment(0, 6);
             buffUtil(target, FWBuffStatuses.CHILLED).increment(0, 6);
-//            statusData(target).stackBuff(new BuffStatusInstance(FWBuffStatuses.CHILLED.get(), 200, 1, false, false));
         }
     }
 }

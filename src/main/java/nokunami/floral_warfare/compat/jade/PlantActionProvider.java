@@ -4,13 +4,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
 import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.ids.Jade;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -25,7 +24,9 @@ public enum PlantActionProvider implements IEntityComponentProvider {
         boolean pressedShiftKey = p != null && p.isSecondaryUseActive();
         if (entityAccessor.getEntity() instanceof AbstractPlant plant) {
 //            if (plant.getAge() != 0) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.age", "Age: %s", Math.round((float) plant.getAge() / 20)));
-            if (plant.getAge() != 0) iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.age", "Age: %s", StringUtil.formatTickDuration(plant.getAge())));
+            if (plant.getAge() != 0) {
+                iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.age", "Age: %s", plant.getFormattedAge()));
+            }
             if (plant instanceof BasePlant basePlant) {
 //                boolean ranged = basePlant instanceof IRangedAttacker;
 //                boolean solarBank = basePlant instanceof ISolarPower;
@@ -49,5 +50,5 @@ public enum PlantActionProvider implements IEntityComponentProvider {
     }
 
     @Override
-    public ResourceLocation getUid() { return FWIds.Jade.FW_PLANT_INFO; }
+    public ResourceLocation getUid() { return Jade.FW_PLANT_INFO; }
 }

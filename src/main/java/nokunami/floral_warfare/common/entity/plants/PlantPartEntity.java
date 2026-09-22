@@ -2,8 +2,6 @@ package nokunami.floral_warfare.common.entity.plants;
 
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -22,12 +20,9 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
 import net.minecraftforge.fluids.FluidType;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.IGardenGrown;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
-import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.control.PlantPartBodyRotation;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSleepGoal;
@@ -35,7 +30,6 @@ import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNe
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -116,12 +110,11 @@ public class PlantPartEntity extends BasePlant {
     public int getHeadId() { return entityData.get(HEAD_ID); }
     public void setHeadId(int count) { entityData.set(HEAD_ID, count); }
 
-    @Override public PlantInfo plantProperties() { return new PlantInfo()
+    @Override public PlantInfo plantInfo() { return new PlantInfo()
             .canMove(false); }
 
     @Override
     public void tick() {
-        super.tick();
         var parent = getParent();
         if (!level().isClientSide() && parent != null)
             if (parent.getId() != getParentId())
@@ -130,6 +123,7 @@ public class PlantPartEntity extends BasePlant {
             if (parent instanceof IMultiHeadedEntity multi && multi.getHeads(getHeadId()) != this)
                 multi.setHeads(getHeadId(), this);
         if (getPlantPose() != PlantPose.STAND) setPlantPose(PlantPose.STAND);
+        super.tick();
     }
 
     @Override
@@ -253,6 +247,7 @@ public class PlantPartEntity extends BasePlant {
 
     public CompoundTag savePartToPacket(boolean isTamed, boolean isBaby) {
         var tag = new CompoundTag();
+        tag.putString("PartName", getName().getString());
         saveToPacketTag(null, tag, isTamed, isBaby);
         return tag;
     }
@@ -266,22 +261,24 @@ public class PlantPartEntity extends BasePlant {
         }
     }
 
-    @Override
-    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
-        boolean creative = player.isCreative();
-        boolean shift = player.isSecondaryUseActive();
-        almanacTexts.add(AlmanacText.component(CommonComponents.SPACE));
-        almanacTexts.add(AlmanacText.component(Component.empty().append(getName()).withStyle()));
-
-        getPlantFamily().forEach(p -> p.addAlmanacText(almanacTexts));
-        addToAlmanacTooltip(almanacTexts, shift);
-
-        if (getActTick() != getDefaultDelay())
-            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
-
-        if (getTarget() != null)
-            almanacTexts.add(AlmanacText
-                    .component(Component.translatableWithFallback(
-                            FWIds.AlmanacTooltip.plantTarget, "%s: %s", getName(), getTarget().getName())).setAdminOnly(true));
-    }
+//    @Override
+//    public void displayInfo(Player player, List<Component> tooltip) {
+//        boolean creative = player.isCreative();
+//        boolean shift = player.isSecondaryUseActive();
+//        tooltip.add(CommonComponents.SPACE);
+//        tooltip.add(Component.empty().append(getName()).withStyle());
+//
+//        getPlantFamily().forEach(p -> p.addTooltip(tooltip));
+//        addToAlmanacTooltip(tooltip, shift);
+//
+//        if (getActTick() != getDefaultDelay())
+//            tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick()).withStyle(TextStyles.BROWN));
+//
+//        if (creative) {
+//            if (getTarget() != null)
+//                tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.plantTarget, "Target: %s", getTarget().getName()).withStyle(TextStyles.BROWN));
+//            if (getAllyTarget() != null)
+//                tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.plantAllyTarget, "Ally Target: %s", getAllyTarget().getName()).withStyle(TextStyles.BROWN));
+//        }
+//    }
 }

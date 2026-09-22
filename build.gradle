@@ -186,6 +186,7 @@ dependencies {
     implementation fg.deobf("maven.modrinth:fzzy-config:${fzzy_config}")
 //    implementation fg.deobf("maven.modrinth:kotlin-for-forge:${kotlin}")
     implementation fg.deobf("maven.modrinth:ordsPcFz:${kotlin}")
+    implementation fg.deobf("maven.modrinth:LX0FqVRm:jrXLuqC6")
 
     implementation fg.deobf("maven.modrinth:obsidianui:${obsidianui_version}")
     implementation fg.deobf("maven.modrinth:elysium-api:${elysium_version}")

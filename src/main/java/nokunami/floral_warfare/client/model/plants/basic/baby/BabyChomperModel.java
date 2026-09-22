@@ -95,7 +95,7 @@ public class BabyChomperModel<T extends Chomper> extends ChomperModel<T> {
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, ChomperAnimation.spawn, ageInTicks, i);
-		animate(entity.idleAnim, ChomperAnimation.idle, ageInTicks, i);
+		animate(entity.idleAnim, entity.isAttackMode() ? ChomperAnimation.idleAlt : ChomperAnimation.idle, ageInTicks, i);
 		animate(entity.leafAnim, ChomperAnimation.leafIdle, ageInTicks, i);
 
 		animate(entity.dyingAnim, BabyChomperAnimation.deadOrDown, ageInTicks);
@@ -104,9 +104,9 @@ public class BabyChomperModel<T extends Chomper> extends ChomperModel<T> {
 		animate(entity.unSitAnim, ChomperAnimation.unSit, ageInTicks);
 		animate(entity.pottedAnim, ChomperAnimation.potted, ageInTicks);
 
-		animate(entity.actionAnim1, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompAttack, ageInTicks, i);
-		animate(entity.actionAnim2, ChomperAnimation.jawIdle, ageInTicks, i);
-		animate(entity.actionAnim3, BabyChomperAnimation.jawChewing, ageInTicks, i);
-		animate(entity.actionAnim4, ChomperAnimation.finishedChewing, ageInTicks, i);
+		animate(entity.actionAnim, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompBite, ageInTicks, i);
+		animate(entity.jawIdleAnim, entity.isAttackMode() ? ChomperAnimation.jawIdleAlt : ChomperAnimation.jawIdle, ageInTicks, i);
+		animate(entity.chewingAnim, BabyChomperAnimation.jawChewing, ageInTicks, i);
+		animate(entity.swallowAnim, ChomperAnimation.finishedChewing, ageInTicks, i);
 	}
 }

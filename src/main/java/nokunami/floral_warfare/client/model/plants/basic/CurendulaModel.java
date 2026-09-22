@@ -178,7 +178,7 @@ public class CurendulaModel<T extends Curendula> extends AbstractBaseLeafModel<T
         animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
         animate(entity.dyingAnim, CurendulaAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, CurendulaAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, CurendulaAnimation.heal, ageInTicks, i);
+        animate(entity.actionAnim, CurendulaAnimation.heal, ageInTicks, i);
     }
 
     @Override public @NotNull ModelPart getHead() { return head; }

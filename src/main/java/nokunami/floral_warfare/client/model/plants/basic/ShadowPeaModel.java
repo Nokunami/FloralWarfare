@@ -15,8 +15,8 @@ import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
 
-import static nokunami.floral_warfare.api.MathFunc.Easing.easeInExpo;
-import static nokunami.floral_warfare.api.MathFunc.Easing.easeInOutExpo;
+import static nokunami.floral_warfare.api.Easing.easeInExpo;
+import static nokunami.floral_warfare.api.Easing.easeInOutExpo;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
 public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel<T> {
@@ -52,6 +52,11 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 	}
 
 	@Override
+	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
+		super.mathAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, invert);
+	}
+
+	@Override
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, AbstractPeashooterAnimation.spawn, ageInTicks);
@@ -61,7 +66,7 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 		animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
 		animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim, AbstractPeashooterAnimation.shoot, ageInTicks, i);
 //		animate(entity.actionAnim2, ShadowPeaAnimation.showShadow, ageInTicks);
 //		animate(entity.actionAnim3, ShadowPeaAnimation.hideShadow, ageInTicks);
 //		animate(entity.actionAnim4, ShadowPeaAnimation.jumpIntoShadow, ageInTicks);
@@ -92,9 +97,8 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 			part.zScale -= leafScale;
 			part.xRot += leafRot;
 		});
-	}
 
-	public void rotateShadow(float rotationYaw) {
-		shadow.yRot = -rotationYaw * Mth.DEG_TO_RAD;
+		float bodyRot = Mth.rotLerp(properties.partialTick(), entity.yBodyRotO, entity.yBodyRot);
+		shadow.yRot = -bodyRot * Mth.DEG_TO_RAD;
 	}
 }

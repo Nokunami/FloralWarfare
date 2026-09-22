@@ -3,6 +3,9 @@ package nokunami.floral_warfare.common.entity.projectile;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,20 +16,20 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.*;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import nokunami.floral_warfare.FWHooks;
+import nokunami.floral_warfare.api.util.FWProjectileUtil;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
@@ -41,13 +44,18 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 
-public class AbstractPlantProjectile extends Projectile {
+public abstract class AbstractPlantProjectile extends Projectile {
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DAMAGE_BONUS = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SPLASH_DAMAGE = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SPLASH_DAMAGE_RADIUS = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> KNOCKBACK = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PIERCE_LEVEL = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> HIT_TRIGGER = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.BOOLEAN);
@@ -56,34 +64,24 @@ public class AbstractPlantProjectile extends Projectile {
     private static final EntityDataAccessor<Float> SPAWN_POS_X = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SPAWN_POS_Y = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SPAWN_POS_Z = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> BLOCK_COLLISION = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ENTITY_COLLISION = SynchedEntityData.defineId(AbstractPlantProjectile.class, EntityDataSerializers.BOOLEAN);
     public Potion potion = Potions.EMPTY;
     public final Set<MobEffectInstance> effects = Sets.newHashSet();
-    private DamageSource damageSource = damageSources().source(FWDamageTypes.APPEASE, getOwner());
-    private SoundEvent soundEvent = FWSounds.GENERIC_SPLAT.get();
+//    private ResourceKey<DamageType> damageType = FWDamageTypes.PLANT_NORMAL;
+//    private DamageSource damageSource = damageSources().source(FWDamageTypes.PLANT_NORMAL, getOwner());
+//    private SoundEvent soundEvent = FWSounds.GENERIC_SPLAT.get();
     @Nullable
     public IntOpenHashSet piercingIgnore = new IntOpenHashSet(5);
     @Nullable
     public List<Entity> piercedAndKilled = Lists.newArrayListWithCapacity(5);
     public final IntOpenHashSet ignoredEntities = new IntOpenHashSet();
-    private boolean entityCollision = true;
-    private boolean blockCollision = true;
     public boolean inGround;
     public BlockState lastState;
     public int inGroundTime;
+    private Vec3 hitPos;
 
-    public AbstractPlantProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
-    }
-
-    protected AbstractPlantProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        setPos(pX, pY, pZ);
-    }
-
-    public AbstractPlantProjectile(EntityType<? extends Projectile> type, LivingEntity shooter, Level level) {
-        this(type, shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), level);
-        setOwner(shooter);
-    }
+    public AbstractPlantProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
     public void shootStraightProjectile(Entity shooter, float velocity, double yOffset) {
         shootStraightProjectile(shooter, velocity, yOffset, 1);
@@ -128,25 +126,53 @@ public class AbstractPlantProjectile extends Projectile {
         setYRot(pY);
     }
 
-    @Override
-    public void handleEntityEvent(byte pId) {
-        if (pId == 3) makeParticles();
+    public void lobProjectile(Entity shooter, float velocity, LivingEntity enemy) {
+        var lob = new LeLobb(level());
+        lob.lobProjectile(this, shooter, velocity, enemy);
     }
 
-    public void sendParticlesEvent() { level().broadcastEntityEvent(this, (byte) 3); }
+    public final void setup(@Nullable Entity owner, double damage, @Nullable Vec3 spawnPos) {
+        setup(owner, damage, spawnPos, abstractPlantProjectile -> {});
+    }
+
+    public void setup(@Nullable Entity owner, double damage, @Nullable Vec3 spawnPos, Consumer<AbstractPlantProjectile> projectileConsumer) {
+        projectileConsumer.accept(this);
+        if (owner != null)
+            setOwner(owner);
+        if (spawnPos != null) {
+            setSpawnPos(spawnPos);
+            setPos(spawnPos);
+        }
+        setBaseDamage(damage);
+    }
+
+    protected abstract Properties properties();
+
+//    @Override public void handleEntityEvent(byte pId) {
+//        if (pId == 3) makeParticles();
+//        else super.handleEntityEvent(pId);
+//    }
+
+//    public void sendParticlesEvent() {
+//        level().broadcastEntityEvent(this, (byte) 3);
+//    }
 
     @Override
     protected void defineSynchedData() {
         entityData.define(DAMAGE, 0F);
         entityData.define(DAMAGE_BONUS, 0F);
+        entityData.define(SPLASH_DAMAGE, 0F);
+        entityData.define(SPLASH_DAMAGE_RADIUS, 0F);
         entityData.define(KNOCKBACK, 0);
         entityData.define(PIERCE_LEVEL, 0);
         entityData.define(HIT_TRIGGER, false);
         entityData.define(DESPAWN_WHEN_DISTANT, true);
-        entityData.define(DESPAWN_DISTANCE, 32F);
+        entityData.define(DESPAWN_DISTANCE, 64F);
         entityData.define(SPAWN_POS_X, 0F);
         entityData.define(SPAWN_POS_Y, 0F);
         entityData.define(SPAWN_POS_Z, 0F);
+        entityData.define(BLOCK_COLLISION, true);
+        entityData.define(ENTITY_COLLISION, true);
     }
 
     @Override
@@ -154,14 +180,16 @@ public class AbstractPlantProjectile extends Projectile {
         super.addAdditionalSaveData(tag);
         tag.putDouble("Damage", getBaseDamage());
         tag.putDouble("BonusDamage", getBonusDamage());
+        tag.putDouble("SplashDamage", getSplashDamage());
+        tag.putDouble("SplashRadius", getSplashRadius());
         tag.putInt("Knockback", getKnockback());
         tag.putInt("Pierce", getPierceLevel());
         tag.putBoolean("HitTriggered", getHitTrigger());
-        tag.putBoolean("DespawnWhenDistant", isDespawnWhenDistant());
-        tag.putFloat("DespawnDistance", getDespawnDistance());
         tag.putFloat("SpawnPosX", (float) getSpawnPos().x);
         tag.putFloat("SpawnPosY", (float) getSpawnPos().y);
         tag.putFloat("SpawnPosZ", (float) getSpawnPos().z);
+        tag.putBoolean("BlockCollision", hasBlockCollision());
+        tag.putBoolean("EntityCollision", hasEntityCollision());
     }
 
     @Override
@@ -169,15 +197,17 @@ public class AbstractPlantProjectile extends Projectile {
         super.readAdditionalSaveData(tag);
         setBaseDamage(tag.getDouble("Damage"));
         setBonusDamage(tag.getDouble("BonusDamage"));
+        setSplashDamage(tag.getDouble("SplashDamage"));
+        setSplashRadius(tag.getDouble("SplashRadius"));
         setKnockback(tag.getInt("Knockback"));
         setPierceLevel(tag.getInt("Pierce"));
         setHitTrigger(tag.getBoolean("HitTriggered"));
-        setDespawnWhenDistant(tag.getBoolean("DespawnWhenDistant"));
-        setDespawnDistance(tag.getFloat("DespawnDistance"));
         float tX = tag.getFloat("SpawnPosX");
         float tY = tag.getInt("SpawnPosY");
         float tZ = tag.getInt("SpawnPosZ");
         setSpawnPos(new Vec3(tX, tY, tZ));
+        setBlockCollision(tag.getBoolean("BlockCollision"));
+        setEntityCollision(tag.getBoolean("EntityCollision"));
     }
 
     public void setBaseDamage(double damage) { entityData.set(DAMAGE, (float) damage); }
@@ -190,14 +220,18 @@ public class AbstractPlantProjectile extends Projectile {
 
     public double getFinalDamage() { return getBaseDamage() + getBonusDamage(); }
 
-    public void setDamageSource(ResourceKey<DamageType> source, Entity entity) {
-        damageSource = level().damageSources().source(source, entity, getBackupOwner());
+    public float getSplashDamage() { return entityData.get(SPLASH_DAMAGE); }
+    public void setSplashDamage(double damage) { entityData.set(SPLASH_DAMAGE, (float) damage); }
+
+    public double getSplashRadius() { return entityData.get(SPLASH_DAMAGE_RADIUS); }
+    public void setSplashRadius(double radius) { entityData.set(SPLASH_DAMAGE_RADIUS, (float) radius); }
+
+    public ResourceKey<DamageType> getDamageType() { return properties().damageType(this); }
+
+    public DamageSource getDamageSource() {
+        if (getOwner() != null) return damageSources().source(getDamageType(), this, getOwner());
+        return damageSources().source(getDamageType(), this);
     }
-    public void setDamageSource(ResourceKey<DamageType> source) {
-        damageSource = level().damageSources().source(source, this, getBackupOwner());
-    }
-    public void setDamageSourceRaw(DamageSource source) { damageSource = source; }
-    public DamageSource getDamageSource() { return damageSource; }
 
     public void setKnockback(int knockback) { entityData.set(KNOCKBACK, knockback); }
     public int getKnockback() { return entityData.get(KNOCKBACK); }
@@ -208,16 +242,8 @@ public class AbstractPlantProjectile extends Projectile {
     public boolean getHitTrigger() { return entityData.get(HIT_TRIGGER); }
     public void setHitTrigger(boolean trigger) { entityData.set(HIT_TRIGGER, trigger); }
 
-    public boolean isDespawnWhenDistant() { return entityData.get(DESPAWN_WHEN_DISTANT); }
-    public void setDespawnWhenDistant(boolean despawnWhenDistant) { entityData.set(DESPAWN_WHEN_DISTANT, despawnWhenDistant); }
-
-    public float getDespawnDistance() { return entityData.get(DESPAWN_DISTANCE); }
-    public void setDespawnDistance(float distance) { entityData.set(DESPAWN_DISTANCE, distance); }
-
-    public void shouldDespawnWhenDistant(boolean despawn, double despawnDistance) {
-        setDespawnWhenDistant(despawn);
-        setDespawnDistance((float) despawnDistance);
-    }
+    public double getDespawnDistance() { return properties().despawnDistance(); }
+    public boolean isDespawnWhenDistant() { return properties().despawnWhenFar(); }
 
     public Vec3 getSpawnPos() { return new Vec3(entityData.get(SPAWN_POS_X), entityData.get(SPAWN_POS_Y), entityData.get(SPAWN_POS_Z)); }
     public void setSpawnPos(Vec3 pos) {
@@ -226,47 +252,42 @@ public class AbstractPlantProjectile extends Projectile {
         entityData.set(SPAWN_POS_Z, (float) pos.z);
     }
 
-    public SoundEvent getImpactSound() { return soundEvent; }
-    public void setImpactSound(Supplier<? extends SoundEvent> soundEvent) { setImpactSound(soundEvent.get()); }
-    public void setImpactSound(SoundEvent pSoundEvent) { soundEvent = pSoundEvent; }
+    public SoundEvent getImpactSound() { return properties().impactSound(this); }
 
-    public boolean hasBlockCollision() { return blockCollision; }
-    public void setBlockCollision(boolean collision) { blockCollision = collision; }
+    public boolean hasBlockCollision() { return entityData.get(BLOCK_COLLISION); }
+    public void setBlockCollision(boolean collision) { entityData.set(BLOCK_COLLISION, collision); }
 
-    public boolean hasEntityCollision() { return entityCollision; }
-    public void setEntityCollision(boolean collision) { entityCollision = collision; }
+    public boolean hasEntityCollision() { return entityData.get(ENTITY_COLLISION); }
+    public void setEntityCollision(boolean collision) { entityData.set(ENTITY_COLLISION, collision); }
+
+    public float getDrag() { return properties().drag(); }
+    public float getGravity() { return properties().gravity(); }
 
     public boolean isNoPhysics() { return noPhysics; }
     public void setNoPhysics(boolean tooClose) { noPhysics = tooClose; }
 
+    public Vec3 getHitPos() { return hitPos; }
+    public void setHitPos(Vec3 vec3) { hitPos = vec3; }
+
     public boolean isAttackable() { return false; }
-
-    public Entity getBackupOwner() {
-        Entity entity = getOwner();
-        if (entity == null) entity = this;
-
-        else if (entity instanceof LivingEntity l)
-            l.setLastHurtMob(getOwner());
-
-        return entity;
-    }
 
     @Override
     public boolean shouldRenderAtSqrDistance(double pDistance) {
-        double d0 = getBoundingBox().getSize() * 10.0D;
-        if (Double.isNaN(d0)) {
-            d0 = 1.0D;
-        }
+        double d0 = getBoundingBox().getSize() * 10;
+        if (Double.isNaN(d0)) d0 = 1;
 
-        d0 *= 64.0D * getViewScale();
+        d0 *= 64 * getViewScale();
         return pDistance < d0 * d0;
     }
 
     @Override
     public void tick() {
+//        if (MobUtil.projectileDespawnAnd(this) || isRemoved())
+//            setHitTrigger(true);
         Vec3 vec3 = getDeltaMovement();
+        gravityTick();
 
-        if (isNoPhysics() && distanceToSqr(getBackupOwner()) > Mth.square(4)) setBlockCollision(false);
+        if (isNoPhysics() && getOwner() != null && distanceToSqr(getOwner()) > Mth.square(4)) setBlockCollision(false);
 
         Vec3 vec32 = position();
         Vec3 vec33 = vec32.add(vec3);
@@ -277,14 +298,14 @@ public class AbstractPlantProjectile extends Projectile {
 
             if (result != null && result.getType() == HitResult.Type.ENTITY) {
                 Entity entity = ((EntityHitResult) result).getEntity();
-                if ((entity instanceof Player && getBackupOwner() instanceof Player && !((Player) getBackupOwner()).canHarmPlayer((Player)entity)) || !hasEntityCollision()) {
+                if ((entity instanceof Player resultPlayer && getOwner() instanceof Player ownerPlayer && !ownerPlayer.canHarmPlayer(resultPlayer)) || !hasEntityCollision()) {
                     result = null;
                     entityResult = null;
                 }
             }
 
             if (result != null && result.getType() != HitResult.Type.MISS && (!isNoPhysics())) {
-                switch (ForgeEventFactory.onProjectileImpactResult(this, result)) {
+                switch (FWHooks.onProjectileImpactResult(this, result)) {
                     case SKIP_ENTITY:
                         if (result.getType() != HitResult.Type.ENTITY) { // If there is no entity, we just return default behaviour
                             onHit(result);
@@ -299,7 +320,7 @@ public class AbstractPlantProjectile extends Projectile {
                         entityResult = null; // Don't process any further
                         break;
                     case STOP_AT_CURRENT:
-                        setPierceLevel((byte) 0);
+                        setPierceLevel(0);
                     case DEFAULT:
                         onHit(result);
                         hasImpulse = true;
@@ -310,10 +331,72 @@ public class AbstractPlantProjectile extends Projectile {
             if (entityResult == null || getPierceLevel() <= 0) break;
             result = null;
         }
-        if (isRemoved()) return;
         tickDespawn();
+        if (isRemoved()) return;
         super.tick();
     }
+
+    public void gravityTick() {
+        BlockPos blockpos = blockPosition();
+        BlockState blockstate = level().getBlockState(blockpos);
+        if (!blockstate.isAir()) {
+            VoxelShape voxelshape = blockstate.getCollisionShape(level(), blockpos);
+            if (!voxelshape.isEmpty()) {
+                Vec3 vec31 = position();
+                for(AABB aabb : voxelshape.toAabbs())
+                    if (aabb.move(blockpos).contains(vec31)) {
+                        inGround = true;
+                        break;
+                    }
+            }
+        }
+
+        if (isInWaterOrRain() || blockstate.is(Blocks.POWDER_SNOW) || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) {
+            clearFire();
+        }
+
+        if (inGround) {
+            if (lastState != blockstate && shouldFall()) {
+                startFalling();
+            } else if (!level().isClientSide) {
+//                tickDespawn();
+                setHitTrigger(true);
+            }
+
+            ++inGroundTime;
+        } else {
+            inGroundTime = 0;
+
+            if (isRemoved())
+                return;
+
+            Vec3 vec3 = getDeltaMovement();
+            double d5 = vec3.x, d6 = vec3.y, d1 = vec3.z,
+                    d7 = getX() + d5, d2 = getY() + d6, d3 = getZ() + d1;
+
+            var f = getDrag();
+            if (isInWater()) {
+                for(int j = 0; j < 4; ++j) {
+                    float f2 = 0.25F;
+                    level().addParticle(ParticleTypes.BUBBLE, d7 - d5 * f2, d2 - d6 * f2, d3 - d1 * f2, d5, d6, d1);
+                }
+                f = getWaterInertia();
+            }
+
+            setDeltaMovement(vec3.scale(f));
+            if ((!isNoGravity() && !isNoPhysics())) {
+                Vec3 vec4 = new Vec3(0, -getGravity(), 0);
+//                setDeltaMovement(getDeltaMovement().add(vec4.normalize().scale(0.05)));
+                setDeltaMovement(getDeltaMovement().add(vec4));
+            }
+//            else setPos(d7, d2, d3);
+//            setPos(d7, d2, d3);
+            setPos(position().add(getDeltaMovement()));
+            checkInsideBlocks();
+        }
+    }
+
+    protected float getWaterInertia() { return 0.85F; }
 
     public boolean shouldFall() {
         return inGround && level().noCollision((new AABB(position(), position())).inflate(0.06D));
@@ -331,16 +414,17 @@ public class AbstractPlantProjectile extends Projectile {
         if (type != MoverType.SELF && shouldFall()) {
             startFalling();
         }
-
     }
 
-    public void tickDespawn() {
-        if (isDespawnWhenDistant() && (tickCount >= 600 || MobUtil.projectileDespawnAnd(getOwner(), this, getDespawnDistance(), 256))) {
-            sendParticlesEvent();
-            discard();
-        }
-        if (getHitTrigger()) {
-            sendParticlesEvent();
+    public void onDespawn() { }
+
+    public final void tickDespawn() {
+        if (getHitTrigger() || (isDespawnWhenDistant() && MobUtil.projectileDespawnAnd(this)) || (tickCount >= 600)) {
+            var pos = getHitPos() != null ? getHitPos() : position();
+            if (getImpactParticle() != null)
+                particleUtil(level(), getImpactParticle(), pos).sendParticle();
+            playSound(getImpactSound(), 1, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
+            onDespawn();
             discard();
         }
     }
@@ -350,7 +434,24 @@ public class AbstractPlantProjectile extends Projectile {
         if (piercingIgnore != null) piercingIgnore.clear();
     }
 
-    public void makeParticles() {
+    protected ParticleOptions getImpactParticle() { return null; }
+
+    @Override
+    protected void onHit(HitResult result) {
+        HitResult.Type hitresult$type = result.getType();
+        if (hitresult$type == HitResult.Type.ENTITY && hasEntityCollision()) {
+            var entityResult = (EntityHitResult) result;
+            onHitEntity(entityResult);
+            splashDamage(entityResult);
+            level().gameEvent(GameEvent.PROJECTILE_LAND, result.getLocation(), GameEvent.Context.of(this, null));
+        } else if (hitresult$type == HitResult.Type.BLOCK && hasBlockCollision()) {
+            var blockResult = (BlockHitResult) result;
+            onHitBlock(blockResult);
+            splashDamage(null);
+            BlockPos blockpos = blockResult.getBlockPos();
+            level().gameEvent(GameEvent.PROJECTILE_LAND, blockpos, GameEvent.Context.of(this, level().getBlockState(blockpos)));
+        }
+        setHitPos(result.getLocation());
     }
 
     @Override
@@ -364,13 +465,8 @@ public class AbstractPlantProjectile extends Projectile {
 //            piercingIgnore.add(entity.getId());
 //        }
         if (getPierceLevel() > 0) {
-            if (piercingIgnore == null) {
-                piercingIgnore = new IntOpenHashSet(5);
-            }
-
-            if (piercedAndKilled == null) {
-                piercedAndKilled = Lists.newArrayListWithCapacity(5);
-            }
+            if (piercingIgnore == null) piercingIgnore = new IntOpenHashSet(5);
+            if (piercedAndKilled == null) piercedAndKilled = Lists.newArrayListWithCapacity(5);
 
             if (piercingIgnore.size() >= getPierceLevel() + 1) {
                 discard();
@@ -382,28 +478,22 @@ public class AbstractPlantProjectile extends Projectile {
 
         handleDamageInvulnerability(entity);
         if (!getHitTrigger()) {
-//            if (MobUtil.customHurt1(entity, getDamageSource(), (float) getBaseDamage())) {
             if (damageEntity(entity)) {
-                if (entity instanceof LivingEntity livingentity) {
-//                doPostHurtEffects(livingentity);
-                if (getBackupOwner() != null) {
-                    if (getBackupOwner() instanceof AbstractPlant plant && plant.isTamed() && plant.getOwnerUUID() != null) {
-                        livingentity.setLastHurtByPlayer(level().getPlayerByUUID(plant.getOwnerUUID()));
+                if (entity instanceof LivingEntity living) {
+                    if (getOwner() != null) {
+                        if (getOwner() instanceof AbstractPlant plant && plant.isTamed() && plant.getOwnerUUID() != null)
+                            living.setLastHurtByPlayer(level().getPlayerByUUID(plant.getOwnerUUID()));
+                        if (!entity.isAlive() && piercedAndKilled != null) piercedAndKilled.add(living);
                     }
                 }
-                    if (!entity.isAlive() && piercedAndKilled != null) piercedAndKilled.add(livingentity);
-                }
             }
-            if (getPierceLevel() <= 0) {
-                makeParticles();
+            if (getPierceLevel() <= 0)
                 setHitTrigger(true);
-            }
-            playSound(getImpactSound(), 1.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
         }
     }
 
     protected boolean damageEntity(Entity entity) {
-        return MobUtil.customHurt1(entity, getDamageSource(), (float) getFinalDamage());
+        return MobUtil.customHurt(entity, getDamageSource(), (float) getFinalDamage());
     }
 
     public void handleDamageInvulnerability(Entity entity) { }
@@ -418,20 +508,15 @@ public class AbstractPlantProjectile extends Projectile {
             setDeltaMovement(vec3);
             Vec3 vec31 = vec3.normalize().scale(0.05F);
             setPosRaw(getX() - vec31.x, getY() - vec31.y, getZ() - vec31.z);
-            playSound(getImpactSound(), 1.0F, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
-            setPierceLevel((byte) 0);
+            setPierceLevel(0);
         }
     }
 
     protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
-        return ProjectileUtil.getEntityHitResult(
-                level(),
-                this,
-//                startVec.add(0.1, 0.1, 0.1),
-//                startVec.add(0.5, 0.5, 0.5),
-                startVec,
-                endVec,
+        return FWProjectileUtil.getEntityHitResult(
+                level(), this, startVec, endVec,
                 getBoundingBox().inflate(0.75).expandTowards(getDeltaMovement()).inflate(0.75),
+//                getBoundingBox().expandTowards(getDeltaMovement()).inflate(1),
                 this::canHitEntity);
     }
 
@@ -451,22 +536,28 @@ public class AbstractPlantProjectile extends Projectile {
                     -> p_268168_ / 8), 1), mobeffectinstance.getAmplifier(), mobeffectinstance.isAmbient(), mobeffectinstance.isVisible()), entity);
         }
 
-        if (!effects.isEmpty()) {
-            for(MobEffectInstance mobeffectinstance1 : effects) {
-                target.addEffect(mobeffectinstance1, entity);
-            }
-        }
+        if (!effects.isEmpty())
+            for(MobEffectInstance effectInstance : effects)
+                target.addEffect(effectInstance, entity);
 
-        if (source.is(FWDamageTypes.PEPPER)) {
+        if (source.is(FWDamageTypes.PLANT_BURN)) {
             target.setTicksFrozen(Math.max(target.getTicksFrozen() - 140, 0));
             target.removeEffect(FWEffects.CHILLED_EFFECT.get());
             target.removeEffect(FWEffects.FREEZE_EFFECT.get());
         }
-        if (source.is(FWDamageTypes.WINTER)) {
-//            if (!target.hasEffect(FWEffects.CHILLED_EFFECT.get())) target.playSound(FWSounds.FROZEN.get());
+        if (source.is(FWDamageTypes.PLANT_FREEZE)) {
             target.setTicksFrozen(Math.max(target.getTicksFrozen() + 140, 0));
             statusData(target).addBuff(new BuffStatusInstance(FWBuffStatuses.CHILLED.get(), 200, 1, false, false));
             FWSporeCompat.basicFreeze(target.blockPosition(), level(), 0.075F, 1.25);
+        }
+    }
+
+    protected void splashDamage(EntityHitResult result) {
+        if (getSplashRadius() > 0) {
+            List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(getSplashRadius()), c -> MobUtil.canHitTarget(this, c));
+            for (Mob mob : list)
+                if (result == null || mob != result.getEntity())
+                    MobUtil.customHurt(mob, getDamageSource(), getSplashDamage());
         }
     }
 
@@ -475,8 +566,9 @@ public class AbstractPlantProjectile extends Projectile {
         if (owner != null) {
 //            return owner.distanceTo(this) > ((owner.getBbWidth() * 1.75) + (getBbWidth() * 1.5));
 //            return !owner.getBoundingBox().intersects(getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.25));
-//            return tickCount < 1 ? owner.distanceToSqr(this) > /*12.25*/6.125 : tickCount > 1;
-            return !owner.getBoundingBox().inflate(0.75).intersects(getBoundingBox().inflate(0.5).expandTowards(getDeltaMovement()));
+            return tickCount > 1 || owner.distanceToSqr(this) > 6.125;
+//            return !owner.getBoundingBox().inflate(0.75).intersects(getBoundingBox().inflate(0.75).expandTowards(getDeltaMovement()));
+//            return !owner.getBoundingBox().inflate(0.5).intersects(getBoundingBox().inflate(0.75).expandTowards(getDeltaMovement()).inflate(0.75));
         } else return true;
     }
 
@@ -498,14 +590,18 @@ public class AbstractPlantProjectile extends Projectile {
                 t.setInvulnerable(isInvulnerable());
                 t.setOwner(getOwner());
                 t.setBaseDamage(getBaseDamage());
-                t.setDamageSourceRaw(getDamageSource());
+//                t.setDamageSourceRaw(getDamageSource());
+//                t.setDamageType(getDamageType());
                 t.setKnockback(getKnockback());
                 t.setPierceLevel(getPierceLevel());
-                t.setHitTrigger(getHitTrigger());
-                t.setDespawnWhenDistant(isDespawnWhenDistant());
-                t.setDespawnDistance(getDespawnDistance());
+//                t.setHitTrigger(getHitTrigger());
+                t.setHitTrigger(false);
+//                t.setDespawnWhenDistant(isDespawnWhenDistant());
+//                t.setDespawnDistance(getDespawnDistance());
                 t.setSpawnPos(getSpawnPos());
-                t.setImpactSound(getImpactSound());
+//                t.setImpactSound(getImpactSound());
+                t.setBlockCollision(hasBlockCollision());
+                t.setEntityCollision(hasEntityCollision());
                 t.setNoPhysics(isNoPhysics());
 
                 t = extraData(t);
@@ -523,4 +619,30 @@ public class AbstractPlantProjectile extends Projectile {
     }
 
     public <T extends AbstractPlantProjectile> T extraData(T type) { return type; }
+
+    public static class Properties {
+        private float drag = 0.99F;
+        private float gravity = 0.05F;
+        private double despawnDistance = 64;
+        private boolean despawnWhenFar = true;
+        private Function<AbstractPlantProjectile, ResourceKey<DamageType>> damageType = app -> FWDamageTypes.PLANT_NORMAL;
+        private Function<AbstractPlantProjectile, Supplier<SoundEvent>> impactSound = app -> FWSounds.GENERIC_SPLAT;
+
+        public float drag() { return drag; }
+        public float gravity() { return gravity; }
+        public double despawnDistance() { return despawnDistance; }
+        public boolean despawnWhenFar() { return despawnWhenFar; }
+        public ResourceKey<DamageType> damageType(AbstractPlantProjectile app) { return damageType.apply(app); }
+        public SoundEvent impactSound(AbstractPlantProjectile app) { return impactSound.apply(app).get(); }
+
+        public Properties setDrag(double d) { drag = (float) d; return this; }
+        public Properties setGravity(double d) { gravity = (float) d; return this; }
+        public Properties setDespawnDistance(double d) { despawnDistance = d; return this; }
+        public Properties setDespawnWhenFar(boolean b) { despawnWhenFar = b; return this; }
+        public Properties setDamageType(ResourceKey<DamageType> type) { return setDamageType(app -> type); }
+        public Properties setDamageType(Function<AbstractPlantProjectile, ResourceKey<DamageType>> function) { damageType = function; return this; }
+        public Properties setImpactSound(Supplier<SoundEvent> sound) { return setImpactSound(sound.get()); }
+        public Properties setImpactSound(SoundEvent sound) { return setImpactSound(app -> () -> sound); }
+        public Properties setImpactSound(Function<AbstractPlantProjectile, Supplier<SoundEvent>> function) { impactSound = function; return this; }
+    }
 }

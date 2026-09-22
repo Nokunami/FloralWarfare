@@ -38,6 +38,7 @@ public class FWItemPredicate {
 //        upgradePacket(FWItems.PlantSeedPackets.SPIKEROCK_SEED_PACKET);
 //        upgradePacket(FWItems.PlantSeedPackets.COB_CANNON_SEED_PACKET);
 
+        upgradePacket(FWItems.PlantSeedPackets.SCATTER_TAIL_SEED_PACKET);
         upgradePacket(FWItems.PlantSeedPackets.FROST_PEA_SEED_PACKET);
 
         upgradePacket(FWItems.PlantSeedPackets.COLD_SNAPDRAGON_SEED_PACKET);

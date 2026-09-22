@@ -12,9 +12,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.world.entity.Entity;
 import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
+import org.jetbrains.annotations.NotNull;
 
-public class WaterDropletModel<T extends WaterDroplet> extends EntityModel<T> {
+public class WaterDropletModel<T extends Entity> extends EntityModel<T> {
 	private final ModelPart bb_main;
 
 	public WaterDropletModel(ModelPart root) { bb_main = root.getChild("bb_main"); }
@@ -28,10 +30,10 @@ public class WaterDropletModel<T extends WaterDroplet> extends EntityModel<T> {
 		return LayerDefinition.create(meshdefinition, 16, 16);
 	}
 
-	@Override public void setupAnim(WaterDroplet entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) { }
+	@Override public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) { }
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+	public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
 	}
 }

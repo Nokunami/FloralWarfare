@@ -13,8 +13,6 @@ public abstract class AbstractLobbingPlant extends AbstractRangedPlant {
 
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
-//                .setHorizontalRange(getFollowRange() / 2)));
         targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
                 .setVerticalRange(getFollowRange() / 2)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));

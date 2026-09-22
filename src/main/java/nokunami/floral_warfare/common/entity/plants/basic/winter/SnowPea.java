@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.plants.basic.winter;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
@@ -15,8 +15,8 @@ public class SnowPea extends AbstractPeashooter {
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().snowPea)
                 .visuallyShake(false);
     }

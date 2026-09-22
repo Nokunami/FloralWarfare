@@ -11,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
+import nokunami.floral_warfare.common.gardenOps.rewrite.mobGroup.DefaultNewRaiderInstances;
 import nokunami.floral_warfare.common.registries.FWGardenRaiders;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,6 +33,8 @@ public class BrainFlagItem extends Item {
 
     public RaidGroup getGroup() { return group.get(); }
 
+    public nokunami.floral_warfare.common.gardenOps.rewrite.mobGroup.RaidGroup group() { return nokunami.floral_warfare.common.gardenOps.rewrite.mobGroup.RaidGroup.FALLBACK; }
+
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, Player player, @NotNull InteractionHand hand) {
         player.startUsingItem(hand);
@@ -45,13 +48,7 @@ public class BrainFlagItem extends Item {
         super.releaseUsing(stack, level, entity, timeCharged);
     }
 
-    @Override
-    public int getUseDuration(ItemStack pStack) {
-        return 72000;
-    }
+    @Override public int getUseDuration(@NotNull ItemStack stack) { return 72000; }
 
-    @Override
-    public UseAnim getUseAnimation(ItemStack pStack) {
-        return UseAnim.BOW;
-    }
+    @Override public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) { return UseAnim.BOW; }
 }

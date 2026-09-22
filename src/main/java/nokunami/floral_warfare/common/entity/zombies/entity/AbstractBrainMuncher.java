@@ -40,6 +40,7 @@ import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.zombies.*;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.zombies.ZombieInfo;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
 import nokunami.floral_warfare.common.item.GravePacketItem;
@@ -67,18 +68,17 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Integer> LIMB = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Integer> HEAD = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> ANIM_EVENT = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> ANIM_OVERRIDE = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Optional<BlockPos>> BEACON_POS = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    protected static final EntityDataAccessor<Integer> ANIM_EVENT = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> ANIM_OVERRIDE = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
+    protected static final EntityDataAccessor<Optional<BlockPos>> BEACON_POS = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
     protected static final EntityDataAccessor<Boolean> ACT = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.BOOLEAN);
     protected static final EntityDataAccessor<Float> ACT_TICK = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> REPEATS = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<ActionState> ACTION_STATE = SynchedEntityData.defineId(AbstractBrainMuncher.class, FWEntityDataSerializers.ACTION_STATE);
+    protected static final EntityDataAccessor<ActionState> ACTION_STATE = SynchedEntityData.defineId(AbstractBrainMuncher.class, FWEntityDataSerializers.ACTION_STATE);
+    protected static final EntityDataAccessor<Integer> ATTACK_STATE = SynchedEntityData.defineId(AbstractBrainMuncher.class, EntityDataSerializers.INT);
 
-    private boolean decayHealth = false;
     public GardenRaid raid;
-//    public TestGardenRaid testRaid;
-    private int wave, defaultActTick = 20;
+    private int wave;
     private boolean canJoinRaid = true;
     private int ticksOutsideRaid;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS = item -> !item.hasPickUpDelay() &&
@@ -88,6 +88,7 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     private UUID persistentAngerTarget;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
 
+    public final WalkAnimationState customWalkAnim = new WalkAnimationState();
     public AnimationState
             spawnAnim = new AnimationState(),
             idleAnim = new AnimationState(),
@@ -97,14 +98,133 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
             actionAnim3 = new AnimationState(),
             actionAnim4 = new AnimationState(),
             actionAnim5 = new AnimationState(),
+            startBiteAttackAnim = new AnimationState(),
+            leftBiteAttackAnim = new AnimationState(),
+            rightBiteAttackAnim = new AnimationState(),
+            biteAttackAnim = new AnimationState(),
+            stopBiteAttackAnim = new AnimationState(),
             mouthAnim = new AnimationState(),
             celebrateAnim = new AnimationState()
             ;
-    public int mouthTick;
+    public int mouthTick = random.nextIntBetweenInclusive(2, 40);
 
-    public AbstractBrainMuncher(EntityType<? extends AbstractBrainMuncher> pEntityType, Level pLevel) {
-        super(pEntityType, pLevel);
+    public AbstractBrainMuncher(EntityType<? extends AbstractBrainMuncher> type, Level level) { super(type, level); }
+
+    @Nullable
+    public SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficultyInstance, @NotNull MobSpawnType type, @Nullable SpawnGroupData groupData, @Nullable CompoundTag tag) {
+        patrolSpawn(level, type);
+        return super.finalizeSpawn(level, difficultyInstance, type, groupData, tag);
     }
+
+    // ------ [ DATA ]
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(PATROL_BLOCK_POS, BlockPos.ZERO);
+        entityData.define(PATROL_LEADER, false);
+        entityData.define(PATROLLING, false);
+        entityData.define(IS_CELEBRATING, false);
+        entityData.define(DECAY, false);
+        entityData.define(LIMB, 0);
+        entityData.define(HEAD, 0);
+        entityData.define(ANIM_EVENT, 0);
+        entityData.define(ANIM_OVERRIDE, false);
+        entityData.define(REMAINING_ANGER_TIME, 0);
+        entityData.define(BEACON_POS, Optional.empty());
+        entityData.define(ACT, true);
+        entityData.define(ACT_TICK, getDefaultActTick());
+        entityData.define(REPEATS, 0);
+        entityData.define(ACTION_STATE, ActionState.NONE);
+        entityData.define(ATTACK_STATE, 0);
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (getPatrolTarget() != null) {
+            tag.put("PatrolTarget", NbtUtils.writeBlockPos(getPatrolTarget()));
+        }
+        tag.putBoolean("PatrolLeader", isPatrolLeader());
+        tag.putBoolean("Patrolling", isPatrolling());
+        tag.putBoolean("IsDecaying", isDecaying());
+        tag.putInt("DetachedArm", getDetachArm());
+        tag.putInt("DetachedHead", getDetachHead());
+        getBeaconPos().ifPresent((pos) -> {
+            tag.putInt("BeaconX", pos.getX());
+            tag.putInt("BeaconY", pos.getY());
+            tag.putInt("BeaconZ", pos.getZ());
+        });
+        saveFWAction(tag);
+
+        addPersistentAngerSaveData(tag);
+        tag.putInt("AttackState", getAttackState());
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains("PatrolTarget")) {
+            setPatrolTarget(NbtUtils.readBlockPos(tag.getCompound("PatrolTarget")));
+        }
+        setPatrolLeader(tag.getBoolean("PatrolLeader"));
+        setPatrolling(tag.getBoolean("Patrolling"));
+        shouldDecay(tag.getBoolean("IsDecaying"));
+        setDetachArm(tag.getInt("DetachedArm"));
+        setDetachHead(tag.getInt("DetachedHead"));
+        if (tag.contains("BeaconX", 99) && tag.contains("BeaconY", 99) && tag.contains("BeaconZ", 99)) {
+            BlockPos blockpos = new BlockPos(tag.getInt("BeaconX"), tag.getInt("BeaconY"), tag.getInt("BeaconZ"));
+            setBeaconPos(blockpos);
+        }
+        loadFWAction(tag);
+
+        readPersistentAngerSaveData(level(), tag);
+        setAttackState(tag.getInt("AttackState"));
+    }
+
+    @Nullable public BlockPos getPatrolTarget() { return this.entityData.get(PATROL_BLOCK_POS); }
+    public void setPatrolTarget(BlockPos pos) { entityData.set(PATROL_BLOCK_POS, pos); setPatrolling(true); }
+    public boolean hasPatrolTarget() { return getPatrolTarget() != null; }
+
+    public boolean isPatrolLeader() { return this.entityData.get(PATROL_LEADER); }
+    public void setPatrolLeader(boolean leader) { entityData.set(PATROL_LEADER, leader); setPatrolling(true); }
+
+    public boolean isPatrolling() { return this.entityData.get(PATROLLING); }
+    public void setPatrolling(boolean patrolling) { this.entityData.set(PATROLLING, patrolling); }
+
+    public boolean isDecaying() { return entityData.get(DECAY); }
+    public void shouldDecay(boolean decayHealth) { entityData.set(DECAY, decayHealth); }
+
+    public boolean isArmDetached() { return getDetachArm() == 1; }
+    public int getDetachArm() { return entityData.get(LIMB); }
+    public void setDetachArm(int state) { entityData.set(LIMB, state); }
+
+    public boolean isHeadDetached() { return getDetachHead() == 1; }
+    public int getDetachHead() { return entityData.get(HEAD); }
+    public void setDetachHead(int state) { entityData.set(HEAD, state); }
+
+    public void setBeaconPos(BlockPos pos) { entityData.set(BEACON_POS, Optional.of(pos)); }
+    public Optional<BlockPos> getBeaconPos() { return entityData.get(BEACON_POS); }
+    public void clearBeaconPos() { entityData.set(BEACON_POS, Optional.empty()); }
+    public boolean hasBeaconPos() { return getBeaconPos().isPresent(); }
+
+    @Override public boolean isAct() { return entityData.get(ACT); }
+    @Override public void setAct(boolean b) { entityData.set(ACT, b); }
+
+    @Override public void setActTick(float tick) { entityData.set(ACT_TICK, tick); }
+    @Override public float getActTick() { return entityData.get(ACT_TICK); }
+    @Deprecated public float getDefaultActTick() { return 20; }
+
+    @Override public void setRepeats(int amount) { entityData.set(REPEATS, amount); }
+    @Override public int getRepeats() { return entityData.get(REPEATS); }
+
+    @Override public ActionState getActionState() { return entityData.get(ACTION_STATE); }
+    @Override public void setActionState(ActionState state) { entityData.set(ACTION_STATE, state); }
+
+    public int getAttackState() { return entityData.get(ATTACK_STATE); }
+    public void setAttackState(int i) { entityData.set(ATTACK_STATE, i); }
+
+    // ------ [ ENTITY LOGIC ]
 
     @Override
     protected void registerGoals() {
@@ -130,7 +250,7 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     public void attackingGoals() {
         goalSelector.addGoal(1, new ZombieAttackActionGoal<>(this));
         goalSelector.addGoal(1, new DamageAndDestroyBeacon<>(this));
-        goalSelector.addGoal(1, new CombatMovementGoal(this, defaultZombie(0)));
+        goalSelector.addGoal(1, new CombatMovementGoal<>(this, defaultZombie(0)));
     }
 
     public void raidGoals() {
@@ -151,77 +271,9 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
                 ;
     }
 
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(PATROL_BLOCK_POS, BlockPos.ZERO);
-        entityData.define(PATROL_LEADER, false);
-        entityData.define(PATROLLING, false);
-        entityData.define(IS_CELEBRATING, false);
-        entityData.define(DECAY, false);
-        entityData.define(LIMB, 0);
-        entityData.define(HEAD, 0);
-        entityData.define(ANIM_EVENT, 0);
-        entityData.define(ANIM_OVERRIDE, false);
-        entityData.define(REMAINING_ANGER_TIME, 0);
-        entityData.define(BEACON_POS, Optional.empty());
-        entityData.define(ACT, true);
-        entityData.define(ACT_TICK, getDefaultActTick());
-        entityData.define(REPEATS, 0);
-        entityData.define(ACTION_STATE, ActionState.NONE);
-    }
-
-    @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        if (getPatrolTarget() != null) {
-            tag.put("PatrolTarget", NbtUtils.writeBlockPos(getPatrolTarget()));
-        }
-        tag.putBoolean("PatrolLeader", isPatrolLeader());
-        tag.putBoolean("Patrolling", isPatrolling());
-        tag.putBoolean("IsDecaying", decayHealth);
-        tag.putBoolean("IsDecaying", decayHealth);
-        tag.putInt("DetachedArm", getDetachArm());
-        tag.putInt("DetachedHead", getDetachHead());
-        getBeaconPos().ifPresent((pos) -> {
-            tag.putInt("BeaconX", pos.getX());
-            tag.putInt("BeaconY", pos.getY());
-            tag.putInt("BeaconZ", pos.getZ());
-        });
-        saveFWAction(tag);
-
-        addPersistentAngerSaveData(tag);
-    }
-
-    @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("PatrolTarget")) {
-            setPatrolTarget(NbtUtils.readBlockPos(tag.getCompound("PatrolTarget")));
-        }
-        setPatrolLeader(tag.getBoolean("PatrolLeader"));
-        setPatrolling(tag.getBoolean("Patrolling"));
-        decayHealth = tag.getBoolean("IsDecaying");
-        setDetachArm(tag.getInt("DetachedArm"));
-        setDetachHead(tag.getInt("DetachedHead"));
-        if (tag.contains("BeaconX", 99) && tag.contains("BeaconY", 99) && tag.contains("BeaconZ", 99)) {
-            BlockPos blockpos = new BlockPos(tag.getInt("BeaconX"), tag.getInt("BeaconY"), tag.getInt("BeaconZ"));
-            setBeaconPos(blockpos);
-        }
-        loadFWAction(tag);
-
-        readPersistentAngerSaveData(level(), tag);
-    }
-
     public double getMyRidingOffset() { return -0.45D; }
 
     public boolean canBeFlagHolder() { return false; }
-
-    @Nullable
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficultyInstance, MobSpawnType type, @Nullable SpawnGroupData groupData, @Nullable CompoundTag tag) {
-        patrolSpawn(level, type);
-        return super.finalizeSpawn(level, difficultyInstance, type, groupData, tag);
-    }
 
     protected void patrolSpawn(ServerLevelAccessor level, MobSpawnType type) {
         if (type != MobSpawnType.PATROL && type != MobSpawnType.EVENT && type != MobSpawnType.STRUCTURE && level.getRandom().nextFloat() < 0.06F && this.canBeFlagHolder()) {
@@ -241,9 +293,6 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return getCurrentRaid() == null && (!isPatrolling() || distanceToClosestPlayer > 16384.0D);
     }
-
-    public boolean isDecaying() { return entityData.get(DECAY); }
-    public void shouldDecay(boolean decayHealth) { entityData.set(DECAY, decayHealth); }
     public float popArmHealth() { return (getMaxHealth() / 3) * 2; }
     public float popHeadHealth() { return getMaxHealth() / 3; }
 
@@ -261,24 +310,6 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
 
     @Override public void startPersistentAngerTimer() { setRemainingPersistentAngerTime(PERSISTENT_ANGER_TIME.sample(random)); }
 
-    public void setBeaconPos(BlockPos pos) { entityData.set(BEACON_POS, Optional.of(pos)); }
-    public Optional<BlockPos> getBeaconPos() { return entityData.get(BEACON_POS); }
-    public void clearBeaconPos() { entityData.set(BEACON_POS, Optional.empty()); }
-    public boolean hasBeaconPos() { return getBeaconPos().isPresent(); }
-
-    @Override public boolean isAct() { return entityData.get(ACT); }
-    @Override public void setAct(boolean b) { entityData.set(ACT, b); }
-
-    @Override public void setActTick(float tick) { entityData.set(ACT_TICK, tick); }
-    @Override public float getActTick() { return entityData.get(ACT_TICK); }
-    public float getDefaultActTick() { return 20; }
-
-    @Override public void setRepeats(int amount) { entityData.set(REPEATS, amount); }
-    @Override public int getRepeats() { return entityData.get(REPEATS); }
-
-    @Override public ActionState getActionState() { return entityData.get(ACTION_STATE); }
-    @Override public void setActionState(ActionState state) { entityData.set(ACTION_STATE, state); }
-
     public double getAttackDamage() { return Mth.clamp(getAttributeValue(Attributes.ATTACK_DAMAGE), 0.5, Double.MAX_VALUE); }
     public double getActionSpeed() { return Mth.clamp(getAttributeValue(Attributes.ATTACK_SPEED), 0.5, Double.MAX_VALUE); }
     public double getFollowRange() { return getAttributeValue(Attributes.FOLLOW_RANGE); }
@@ -290,10 +321,6 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
             setHealth(getHealth() - 1);
         }
         if (level().isClientSide) animationTick();
-    }
-
-    @Override
-    public void aiStep() {
         if (level() instanceof ServerLevel serverLevel && isAlive()) {
             GardenRaid raid = getCurrentRaid();
             if (canJoinRaid()) {
@@ -312,8 +339,6 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
                 }
             }
         }
-
-        super.aiStep();
     }
 
     @Override
@@ -356,14 +381,11 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
         return !isDecaying() && super.canAttack(target);
     }
 
-    @Override
-    public void heal(float pHealAmount) {
-        if (!isDecaying()) super.heal(pHealAmount);
-    }
+    @Override public void heal(float amount) { if (!isDecaying()) super.heal(amount); }
 
     @Override
-    public boolean canBeAffected(@NotNull MobEffectInstance effectInstance) {
-        return !isDecaying() && super.canBeAffected(effectInstance);
+    public boolean canBeAffected(@NotNull MobEffectInstance instance) {
+        return !isDecaying() && super.canBeAffected(instance);
     }
 
     @Override
@@ -392,33 +414,8 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     public void setWave(int pWave) { wave = pWave; }
     public int getWave() { return this.wave; }
 
-    @Nullable public BlockPos getPatrolTarget() { return this.entityData.get(PATROL_BLOCK_POS); }
-    public void setPatrolTarget(BlockPos pos) {
-        entityData.set(PATROL_BLOCK_POS, pos);
-        setPatrolling(true);
-    }
-
-    public boolean hasPatrolTarget() { return getPatrolTarget() != null; }
-
-    public boolean isPatrolLeader() { return this.entityData.get(PATROL_LEADER); }
-    public void setPatrolLeader(boolean leader) {
-        entityData.set(PATROL_LEADER, leader);
-        setPatrolling(true);
-    }
-
-    public boolean isPatrolling() { return this.entityData.get(PATROLLING); }
-    public void setPatrolling(boolean patrolling) { this.entityData.set(PATROLLING, patrolling); }
-
     public boolean isCelebrating() { return this.entityData.get(IS_CELEBRATING); }
     public void setCelebrating(boolean celebrating) { this.entityData.set(IS_CELEBRATING, celebrating); }
-
-    public boolean isArmDetached() { return getDetachArm() == 1; }
-    public int getDetachArm() { return entityData.get(LIMB); }
-    public void setDetachArm(int state) { entityData.set(LIMB, state); }
-
-    public boolean isHeadDetached() { return getDetachHead() == 1; }
-    public int getDetachHead() { return entityData.get(HEAD); }
-    public void setDetachHead(int state) { entityData.set(HEAD, state); }
 
     public boolean requiresCustomPersistence() { return super.requiresCustomPersistence() || getCurrentRaid() != null; }
 
@@ -456,28 +453,18 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
         else super.dropExperience();
     }
 
-    @Override
-    public boolean shouldDropExperience() {
-        return super.shouldDropExperience();
-    }
+    @Override public boolean shouldDropExperience() { return super.shouldDropExperience(); }
 
-    public boolean isFlagZombie() {
-        return false;
-    }
+    public boolean isFlagZombie() { return false; }
 
-    public void equipItems() {
-    }
+    public void equipItems() { }
 
-    public float getEquipmentChance(EquipmentSlot pSlot) {
-        return 0;
-    }
+    public float getEquipmentChance(EquipmentSlot pSlot) { return 0; }
 
     @Override
     protected void tickDeath() {
         ++deathTime;
-        if (deathTime >= 40 && !level().isClientSide() && !isRemoved()) {
-//            level().broadcastEntityEvent(this, (byte) 60);
-//            remove(Entity.RemovalReason.KILLED);
+        if (deathTime >= zombieInfo().deathTicks() && !level().isClientSide() && !isRemoved()) {
             super.tickDeath();
         }
     }
@@ -502,6 +489,10 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
                     }
                 }
 
+                if ((this.isAlwaysExperienceDropper() || lastHurtByPlayerTime > 0 && shouldDropExperience() && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT))) {
+                    int reward = ForgeEventFactory.getExperienceDrop(this, lastHurtByPlayer, getExperienceReward());
+                    raid.getBeacon().setStoredExp(reward);
+                }
                 raid.removeFromRaid(this, false);
             }
         }
@@ -510,19 +501,14 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
 
     public SoundEvent getCelebrateSound() { return SoundEvents.FIREWORK_ROCKET_BLAST; }
 
-    public void canPickupItem(ItemEntity item) {
-        pickUpItem(item);
-    }
+    public void canPickupItem(ItemEntity item) { pickUpItem(item); }
 
-    @Override
-    protected void pickUpItem(@NotNull ItemEntity item) {
-        super.pickUpItem(item);
-    }
+    @Override protected void pickUpItem(@NotNull ItemEntity item) { super.pickUpItem(item); }
 
     @Override
     public void handleEntityEvent(byte pId) {
         if (pId == 4) {
-            stopAllActionAnimation();
+            if (getAnimOverride()) stopAllActionAnimation();
             actionAnim(getAnimEvent()).start(tickCount);
         }
         super.handleEntityEvent(pId);
@@ -531,13 +517,6 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     @Override
     public ItemStack getPickedResult(HitResult target) {
         ItemStack result = self().getPickResult();
-//        if (result == null) {
-//            LegacyGravePacketItem packet = LegacyGravePacketItem.fromEntityType(self().getType());
-//            if (packet != null)
-//                result = new ItemStack(packet);
-//            else
-//                result = ItemStack.EMPTY;
-//        }
         if (result == null) {
             GravePacketItem packet = GravePacketItem.fromEntityType(this);
             if (packet != null)
@@ -546,6 +525,17 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
                 result = ItemStack.EMPTY;
         }
         return result;
+    }
+
+    public ZombieInfo zombieInfo() {
+        return new ZombieInfo();
+    }
+
+    @Override
+    protected void updateWalkAnimation(float partialTick) {
+        super.updateWalkAnimation(partialTick);
+        float f = Math.min(partialTick * 4, 1);
+        customWalkAnim.update(f, 0.4F);
     }
 
     // -------------------------------- [ CLIENT ] -------------------------------- //
@@ -557,7 +547,12 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     }
 
     public void animationTick() {
+        int i = getAttackState();
         dyingAnim.animateWhen(isDeadOrDying(), tickCount);
+        startBiteAttackAnim.animateWhen(i >= 1 && i <= 3, tickCount);
+        leftBiteAttackAnim.animateWhen(i == 2, tickCount);
+        rightBiteAttackAnim.animateWhen(i == 3, tickCount);
+        stopBiteAttackAnim.animateWhen(i == 4, tickCount);
     }
 
     public void broadcastAnimEvent(int type) { broadcastAnimEvent(type, true); }
@@ -579,30 +574,33 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
             case 6 -> mouthAnim;
             case 7 -> celebrateAnim;
             case 8 -> dyingAnim;
+            case 9 -> startBiteAttackAnim;
+            case 10 -> leftBiteAttackAnim;
+            case 11 -> rightBiteAttackAnim;
+            case 12 -> biteAttackAnim;
+            case 13 -> stopBiteAttackAnim;
             default -> actionAnim1;
         };
     }
 
     public void stopAllActionAnimation() {
-        if (getAnimOverride()) {
-            actionAnim1.stop();
-            actionAnim2.stop();
-            actionAnim3.stop();
-            actionAnim4.stop();
-            actionAnim5.stop();
-        }
+        actionAnim1.stop();
+        actionAnim2.stop();
+        actionAnim3.stop();
+        actionAnim4.stop();
+        actionAnim5.stop();
     }
 
     public void groan(int tick) {
         mouthTick = tick;
         playSound(getGroanSound());
-        broadcastAnimEvent(6, false);
+        if (!isAct()) broadcastAnimEvent(6, false);
     }
 
     public void sayBrains(int tick) {
         mouthTick = tick;
         playSound(getBrainsSound());
-        broadcastAnimEvent(6, false);
+        if (!isAct()) broadcastAnimEvent(6, false);
     }
 
     @Override
@@ -615,7 +613,7 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     public SoundEvent getGroanSound() { return FWSounds.ZOMBIE_GROAN.get(); }
     public SoundEvent getBrainsSound() { return FWSounds.ZOMBIE_BRAINS.get(); }
 
-    // -------------------------------- [ ACTION ] -------------------------------- //
+    // ------ [ ACTION ]
 
     @Override public ActionConfig actConfig() {
         return new ActionConfig()
@@ -630,12 +628,6 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
             broadcastAnimEvent(1, false);
             customHurt(getTarget(), damageSources().mobAttack(this), (float) damage);
         }
-    }
-
-    @Override public void postActionTick() { }
-
-    @Override public void resetAction() {
-//        setActTick(getDefaultDelay());
     }
 
     @Override

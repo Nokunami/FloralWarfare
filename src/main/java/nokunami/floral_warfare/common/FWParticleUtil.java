@@ -66,47 +66,13 @@ public class FWParticleUtil {
                 double x = dX == 0 ? randomSpeed.get().x() : 0;
                 double z = dZ == 0 ? randomSpeed.get().z() : 0;
                 double y = dY == 0 ? randomSpeed.get().y() : 0;
-                if (serverSide) ((ServerLevel) level).sendParticles(particleData, vX, vY, vZ, 0, x, y, z, 1);
+                if (serverSide && level instanceof ServerLevel serverLevel) serverLevel.sendParticles(particleData, vX, vY, vZ, 0, x, y, z, 1);
                 else level.addParticle(particleData, vX, vY, vZ, x, y, z);
-//                var util = particleUtil(level, particleData, new Vec3(vX, vY, vZ));
-//                if (serverSide) util.sendParticle(x, y, z);
-//                else util.addParticle(x, y, z);
             }
         }
     }
 
-//    public static void particleSpawner(Level level, Position pos, ParticleOptions particle, Entity entity, IntProvider intProvider) {
-//        particleSpawner(level, pos, particle, entity, intProvider, () -> getRandomSpeedRanges(level.random), 0.55, 1, 0.25, 1);
-//    }
-//    public static void particleSpawner(Level level, Position pos, ParticleOptions particle, Entity entity, IntProvider intProvider, double random) {
-//        particleSpawner(level, pos, particle, entity, intProvider, () -> getRandomSpeedRanges(level.random), random, 1, 0.25, 1);
-//    }
-//    public static void particleSpawner(Level level, Position pos, ParticleOptions particle, Entity entity, IntProvider intProvider, double random, double multi) {
-//        particleSpawner(level, pos, particle, entity, intProvider, () -> getRandomSpeedRanges(level.random), random, multi, multi, multi);
-//    }
-//    public static void particleSpawner(Level level, Position pos, ParticleOptions particle, Entity entity, IntProvider intProvider, Supplier<Vec3> randomSpeed, double random, double multiX, double multiY, double multiZ) {
-//        for(Direction direction : Direction.values()) spawnParticles(level, pos, particle, intProvider, direction, entity, randomSpeed, random, multiX, multiY, multiZ);
-//    }
-
-//    public static void spawnParticles(Level level, Position pos, ParticleOptions particle, IntProvider intProvider, Direction direction, Entity entity, Supplier<Vec3> speed, double random, double multiX, double multiY, double multiZ) {
-//        int i = intProvider.sample(level.random);
-//        for(int j = 0; j < i; ++j) randomParticleGen(level, pos, direction, entity, particle, speed.get(), random, multiX, multiY, multiZ);
-//    }
-
     private static Vec3 getRandomSpeedRanges(RandomSource pRandom) {
         return new Vec3(Mth.nextDouble(pRandom, -0.5D, 0.5D), Mth.nextDouble(pRandom, -0.5D, 0.5D), Mth.nextDouble(pRandom, -0.5D, 0.5D));
     }
-
-//    private static void randomParticleGen(Level level, Position blockPos, Direction direction, Entity entity, ParticleOptions particle, Vec3 vec3, double random, double multiX, double multiY, double multiZ) {
-//        int dX = direction.getStepX();
-//        int dY = direction.getStepY();
-//        int dZ = direction.getStepZ();
-//        double vX = blockPos.x() + (dX == 0 ? Mth.nextDouble(level.random, -entity.getBbWidth() * multiX, entity.getBbWidth() * 2) : (double)dX * random);
-//        double vY = blockPos.y() + (dY == 0 ? Mth.nextDouble(level.random, -entity.getBbHeight() * multiY, entity.getBbHeight()) : (double)dY * random);
-//        double vZ = blockPos.z() + (dZ == 0 ? Mth.nextDouble(level.random, -entity.getBbWidth() * multiZ, entity.getBbWidth() * 2) : (double)dZ * random);
-//        double x = dX == 0 ? vec3.x() : 0;
-//        double y = dY == 0 ? vec3.y() : 0;
-//        double z = dZ == 0 ? vec3.z() : 0;
-//        level.addParticle(particle, vX, vY, vZ, x, y, z);
-//    }
 }

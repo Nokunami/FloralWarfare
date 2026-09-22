@@ -7,12 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.zombies.BrowncoatZombieModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
+import nokunami.floral_warfare.client.render.entity.CustomZombieRenderer;
 import nokunami.floral_warfare.client.render.entity.layers.CustomArmorLayer;
 import nokunami.floral_warfare.client.render.entity.layers.FWCustomHeadLayer;
 import nokunami.floral_warfare.common.entity.zombies.entity.basic.Browncoat;
 import org.jetbrains.annotations.NotNull;
 
-public class BrowncoatRenderer<T extends Browncoat> extends MobRenderer<T, BrowncoatZombieModel<T>> {
+public class BrowncoatRenderer<T extends Browncoat> extends CustomZombieRenderer<T, BrowncoatZombieModel<T>> {
 
     public BrowncoatRenderer(EntityRendererProvider.Context context) {
         super(context, new BrowncoatZombieModel<>(context.bakeLayer(FWModelLayers.BROWNCOAT)), 0.5F);
@@ -24,9 +25,4 @@ public class BrowncoatRenderer<T extends Browncoat> extends MobRenderer<T, Brown
     }
 
     @Override public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return FWTextureUtils.BROWNCOAT; }
-
-    @Override
-    protected float getFlipDegrees(@NotNull T pLivingEntity) {
-        return 0;
-    }
 }

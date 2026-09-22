@@ -25,7 +25,7 @@ public class HideGoal<T extends BasePlant & IHidablePlant> extends Goal {
     }
 
     @Override public boolean canUse() {
-        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || MobUtil.isSeenAsEnemy(plant, e));
+        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || MobUtil.isSeenAsEnemyByPlant(plant, e));
         return !list.isEmpty() && plant.canPerformActions();
     }
 
@@ -34,12 +34,12 @@ public class HideGoal<T extends BasePlant & IHidablePlant> extends Goal {
 
     @Override public void stop() {
         plant.getHidingCap().shouldHide(false);
-        plant.setPlantPose(PlantPose.UNHIDE, plant.plantProperties().hideAnimDuration());
+        plant.setPlantPose(PlantPose.UNHIDE, plant.plantInfo().hideAnimDuration());
     }
 
     @Override
     public void tick() {
-        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || MobUtil.isSeenAsEnemy(plant, e));
+        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || MobUtil.isSeenAsEnemyByPlant(plant, e));
         var hiding = PlantHiding.instance(plant);
         if (!list.isEmpty() && !hiding.isHiding()) {
             hiding.shouldHide(true);

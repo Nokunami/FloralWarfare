@@ -8,15 +8,17 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.client.ParticleEffects;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.AbstractWallPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
+import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ExplodeONut extends WallNut {
@@ -32,28 +34,22 @@ public class ExplodeONut extends WallNut {
     @Override
     public void die(@NotNull DamageSource source) {
         if (!level().isClientSide) {
-            ParticleEffects.cherryBomb(this);
+//            ParticleEffects.cherryBomb(this);
+            particleUtil(level(), FWParticles.CHERRY_BOMB_EXPLOSION.get(), getEyePosition()).sendParticle();
             playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
-            List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.isSeenAsEnemy(this, c));
+            List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.isSeenAsEnemyByPlant(this, c));
             for (Mob target : list) {
-                MobUtil.customHurt(target, FWDamageTypes.BOMBARD, isTamed() ? 360 : 180);
+                MobUtil.customHurt(target, FWDamageTypes.PLANT_BLAST, isTamed() ? 360 : 180);
             }
         }
         super.die(source);
         discard();
     }
 
-//    @Override
-//    public void syncedActions(int id) {
-//        level().addParticle(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 0, 0, 0);
-//        super.syncedActions(id);
-//    }
-
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().explodeONut)
-//                .packet(PlantSunCost.explodeONut, PacketCooldown.explodeONut)
                 ;
     }
 }

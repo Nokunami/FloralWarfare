@@ -14,6 +14,7 @@ public class ChewingGoal<T extends BasePlant & IChomper> extends Goal {
     @Override public void stop() {
         chomper.setChompState(0);
         chomper.onChewingFinish();
+        chomper.setEatTarget(false);
     }
 
     @Override public boolean requiresUpdateEveryTick() { return chomper.getChewingTime() > 0; }

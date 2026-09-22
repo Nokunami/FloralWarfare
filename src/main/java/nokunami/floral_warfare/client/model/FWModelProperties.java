@@ -2,6 +2,7 @@ package nokunami.floral_warfare.client.model;
 
 import net.minecraft.world.entity.WalkAnimationState;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 public class FWModelProperties {
     float partialTick, ageInTicks;
@@ -23,6 +24,13 @@ public class FWModelProperties {
         setLeafSwings(plant.customWalkAnim, plant.isBaby());
         setBodyRotation(plant.bodyRotation);
         setFall(plant.fall(partialTick));
+    }
+    public FWModelProperties(AbstractBrainMuncher brainMuncher, float pTick, float ageTicks) {
+        ticks(pTick, ageTicks);
+        setLimbSwings(brainMuncher.walkAnimation, brainMuncher.isBaby());
+        setLeafSwings(brainMuncher.customWalkAnim, brainMuncher.isBaby());
+//        setBodyRotation(brainMuncher.bodyRotation);
+//        setFall(brainMuncher.fall(partialTick));
     }
 
     public FWModelProperties ticks(float pTick, float ageTicks) {

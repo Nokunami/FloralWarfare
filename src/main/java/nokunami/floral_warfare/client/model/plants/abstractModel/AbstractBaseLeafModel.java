@@ -6,6 +6,8 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
@@ -14,6 +16,8 @@ import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.FWModelUtils;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.joml.Vector3f;
+
+import java.util.function.Function;
 
 import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
 
@@ -26,7 +30,10 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
     protected final ModelPart leaf4;
 
     public AbstractBaseLeafModel(ModelPart root) {
-        super(root);
+        this(root, RenderType::entityCutoutNoCull);
+    }
+    public AbstractBaseLeafModel(ModelPart root, Function<ResourceLocation, RenderType> renderTypeFunction) {
+        super(root, renderTypeFunction);
         bone = root.getChild("bone");
         stemBase = bone.getChild("stemBase");
         leaf1 = stemBase.getChild("leaf1");

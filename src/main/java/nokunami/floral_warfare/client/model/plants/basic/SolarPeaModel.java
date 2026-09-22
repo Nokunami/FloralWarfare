@@ -77,8 +77,8 @@ public class SolarPeaModel<T extends SolarPea> extends AbstractPeashooterModel<T
 		animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
 		animate(entity.dyingAnim, SolarPeaAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, SolarPeaAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, entity.isLobbingMode() ? SolarPeaAnimation.lob : SolarPeaAnimation.shoot, ageInTicks, i);
-		animate(entity.actionAnim2, SolarPeaAnimation.hideHalos, ageInTicks);
-		animate(entity.actionAnim3, SolarPeaAnimation.showHalos, ageInTicks);
+		animate(entity.actionAnim, entity.isLobbingMode() ? SolarPeaAnimation.lob : SolarPeaAnimation.shoot, ageInTicks, i);
+		animate(entity.hideHalosAnim, SolarPeaAnimation.hideHalos, ageInTicks);
+		animate(entity.revealHalosAnim, SolarPeaAnimation.showHalos, ageInTicks);
 	}
 }

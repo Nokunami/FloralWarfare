@@ -84,11 +84,11 @@ public class PlantSunOrb extends AbstractSunOrb {
 
     @Override public boolean shouldGravitateTowardsPlants() { return true; }
 
-    @Override public BasePlant getNearestPlant(Entity entity, double dist) {
-        List<BasePlant> plantList = level().getEntitiesOfClass(BasePlant.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST));
-        BasePlant plant = null;
+    @Override public AbstractPlant getNearestPlant(Entity entity, double dist) {
+        List<AbstractPlant> plantList = level().getEntitiesOfClass(AbstractPlant.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST));
+        AbstractPlant plant = null;
         double d0 = -1;
-        for(BasePlant abstractPlant : plantList) {
+        for(AbstractPlant abstractPlant : plantList) {
             if (requesterPredicate.test(abstractPlant)) {
                 double d1 = abstractPlant.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
                 if ((dist < 0 || d1 < dist * dist) && (d0 == -1 || d1 < d0)) {

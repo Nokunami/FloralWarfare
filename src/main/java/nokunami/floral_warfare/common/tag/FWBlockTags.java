@@ -14,6 +14,8 @@ public class FWBlockTags {
     public static final TagKey<Block> LAND_PLANTABLE = FWBlock("plant_block_teleport_blacklist");
     public static final TagKey<Block> WATER_PLANTABLE = FWBlock("plant_block_teleport_blacklist");
 
+    public static final TagKey<Block> REPRODUCIBLE_POT = FWBlock("reproducible_pot");
+
     public static TagKey<Block> FWBlock(String path) { return baseBlockTag(FWID, path); }
 
     public static TagKey<Block> baseBlockTag(String id, String path) {

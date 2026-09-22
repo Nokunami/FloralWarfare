@@ -12,6 +12,7 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 import javax.annotation.Nullable;
 import java.util.EnumSet;
+import java.util.Iterator;
 import java.util.List;
 
 public class CustomHurtByGoal extends CustomTargetGoal {
@@ -22,8 +23,7 @@ public class CustomHurtByGoal extends CustomTargetGoal {
     private boolean alertSameType;
     private int timestamp;
     private final Class<?>[] toIgnoreDamage;
-    @Nullable
-    private Class<?>[] toIgnoreAlert;
+    @Nullable private Class<?>[] toIgnoreAlert;
 
     public CustomHurtByGoal(AbstractPlant abstractPlant, Class<?>... pToIgnoreDamage) {
         super(abstractPlant, true);
@@ -34,18 +34,19 @@ public class CustomHurtByGoal extends CustomTargetGoal {
 
     public boolean canUse() {
         int i = mob.getLastHurtByMobTimestamp();
-        LivingEntity livingentity = mob.getLastHurtByMob();
-        if (i != timestamp && livingentity != null) {
-            if (livingentity.getType() == EntityType.PLAYER && plant.level().getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+        LivingEntity lastHurtBy = mob.getLastHurtByMob();
+        if (!plant.canPerformActions()) return false;
+        if (i != timestamp && lastHurtBy != null) {
+            if (lastHurtBy.getType() == EntityType.PLAYER && plant.level().getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
                 return false;
             } else {
-                for(Class<?> oclass : toIgnoreDamage)
-                    if (oclass.isAssignableFrom(livingentity.getClass()))
+                for(Class<?> c : toIgnoreDamage)
+                    if (c.isAssignableFrom(lastHurtBy.getClass()))
                         return false;
 
-                return canAttack(livingentity, HURT_BY_TARGETING);
+                return canAttack(lastHurtBy, HURT_BY_TARGETING);
             }
-        } else return plant.canPerformActions();
+        } else return false;
     }
 
     public CustomHurtByGoal setAlertOthers(Class<?>... pReinforcementTypes) {
@@ -62,8 +63,7 @@ public class CustomHurtByGoal extends CustomTargetGoal {
         targetMob = plant.getTarget();
         timestamp = plant.getLastHurtByMobTimestamp();
         unseenMemoryTicks = 300;
-        if (alertSameType)
-            alertOthers();
+        if (alertSameType) alertOthers();
 
         super.start();
     }
@@ -71,57 +71,49 @@ public class CustomHurtByGoal extends CustomTargetGoal {
     protected void alertOthers() {
         double d0 = getFollowDistance();
         AABB aabb = AABB.unitCubeFromLowerCorner(plant.position()).inflate(d0, ALERT_RANGE_Y, d0);
-        List<? extends Mob> list = plant.level().getEntitiesOfClass(plant.getClass(), aabb, EntitySelector.NO_SPECTATORS);
-//        Iterator<? extends Mob> iterator = list.iterator();
+        List<? extends Mob> list = plant.level().getEntitiesOfClass(AbstractPlant.class, aabb, EntitySelector.NO_SPECTATORS);
+        Iterator<? extends Mob> iterator = list.iterator();
 
-//        while(true) {
-//            Mob mob;
-//            while(true) {
-//                if (!iterator.hasNext())
-//                    return;
-//
-//                mob = iterator.next();
-//                if (plant != mob && mob.getTarget() == null && plant.getLastHurtByMob() != null && !mob.isAlliedTo(plant.getLastHurtByMob())) {
-//                    if (this.toIgnoreAlert == null)
-//                        break;
-//
-//                    boolean flag = false;
-//
-//                    for(Class<?> oclass : this.toIgnoreAlert) {
-//                        if (mob.getClass() == oclass) {
-//                            flag = true;
-//                            break;
-//                        }
-//                    }
-//
-//                    if (!flag)
-//                        break;
-//                }
-//            }
-//
-//            alertOther(mob, plant.getLastHurtByMob());
-//        }
-        if (list.isEmpty()) return;
-        list.forEach(entity -> {
-            var lastHurtMob = plant.getLastHurtMob();
-            if (plant != entity && entity.getTarget() == null && lastHurtMob != null && !entity.isAlliedTo(lastHurtMob)) {
-                if (toIgnoreAlert == null)
-                    return;
+        while(true) {
+            Mob mob;
+            while(true) {
+                if (!iterator.hasNext()) return;
+                mob = iterator.next();
+                if (plant != mob && mob.getTarget() == null && plant.getLastHurtByMob() != null && !mob.isAlliedTo(plant.getLastHurtByMob())) {
+                    if (this.toIgnoreAlert == null) break;
 
-                boolean flag = false;
+                    boolean flag = false;
 
-                for(Class<?> oclass : toIgnoreAlert) {
-                    if (mob.getClass() == oclass) {
-                        flag = true;
-                        break;
+                    for(Class<?> oclass : this.toIgnoreAlert) {
+                        if (mob.getClass() == oclass) {
+                            flag = true;
+                            break;
+                        }
                     }
+                    if (!flag) break;
                 }
-
-                if (!flag)
-                    return;
             }
-            alertOther(entity, lastHurtMob);
-        });
+            alertOther(mob, plant.getLastHurtByMob());
+        }
+//        if (list.isEmpty()) return;
+//        list.forEach(entity -> {
+//            var lastHurtMob = plant.getLastHurtMob();
+//            if (plant != entity && entity.getTarget() == null && lastHurtMob != null && !entity.isAlliedTo(lastHurtMob)) {
+//                if (toIgnoreAlert == null) return;
+//
+//                boolean flag = false;
+//
+//                for(Class<?> oclass : toIgnoreAlert) {
+//                    if (mob.getClass() == oclass) {
+//                        flag = true;
+//                        break;
+//                    }
+//                }
+//
+//                if (!flag) return;
+//            }
+//            alertOther(entity, lastHurtMob);
+//        });
     }
 
     protected void alertOther(Mob mob, LivingEntity target) { mob.setTarget(target); }

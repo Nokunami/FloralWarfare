@@ -42,8 +42,10 @@ public abstract class AbstractSnapdragon extends AbstractRangedPlant {
     @Override
     public void brightnessTick() {
         super.brightnessTick();
-        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -0.1F;
-        setBrightness((float) Mth.clamp(getBrightness() + (f * 0.5F) * getActionSpeed(), 0, 1));
+        if (!level().isClientSide()) {
+            float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -0.1F;
+            setBrightness((float) Mth.clamp(getBrightness() + (f * 0.5F) * getActionSpeed(), 0, 1));
+        }
     }
 
     public Set<Entity> getTargets() {

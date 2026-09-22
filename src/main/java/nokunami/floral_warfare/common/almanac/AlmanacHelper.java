@@ -5,16 +5,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.registries.IForgeRegistry;
 import net.minecraftforge.registries.RegistryBuilder;
 import nokunami.floral_warfare.common.registries.FWAlmanacEntries;
+import nokunami.floral_warfare.common.registries.FWRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
 public class AlmanacHelper {
-    public static final Supplier<IForgeRegistry<AbstractAlmanacEntry>> REGISTRY = FWAlmanacEntries.ENTRIES.makeRegistry(() -> new RegistryBuilder<AbstractAlmanacEntry>().disableSaving().disableOverrides());
 
     @Nullable
     public static AbstractAlmanacEntry getEntry(ResourceLocation identifier) {
-        return REGISTRY.get().getValue(identifier);
+        return FWRegistries.almanacEntries().getValue(identifier);
     }
 
     public static void learned(Player player) {

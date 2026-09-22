@@ -97,11 +97,11 @@ public class BabyThreepeaterModel<T extends Threepeater> extends ThreepeaterMode
 		animate(entity.reviveAnim, BabyThreepeaterAnimation.reviveMid, ageInTicks);
 		animate(entity.reviveAnim, ThreepeaterAnimation.reviveLeft, ageInTicks);
 		animate(entity.reviveAnim, ThreepeaterAnimation.reviveRight, ageInTicks);
-		animate(entity.actionAnim1, ThreepeaterAnimation.parentShoot, ageInTicks, i);
+		animate(entity.actionAnim, ThreepeaterAnimation.parentShoot, ageInTicks, i);
 		if (leftHead != null)
-			animate(leftHead.actionAnim1, ThreepeaterAnimation.leftShoot, ageInTicks, i);
+			animate(leftHead.actionAnim, ThreepeaterAnimation.leftShoot, ageInTicks, i);
 		if (rightHead != null)
-			animate(rightHead.actionAnim1, ThreepeaterAnimation.rightShoot, ageInTicks, i);
+			animate(rightHead.actionAnim, ThreepeaterAnimation.rightShoot, ageInTicks, i);
 		if (leftHead == null)
 			applyStatic(ThreepeaterAnimation.leftNull);
 		if (rightHead == null)

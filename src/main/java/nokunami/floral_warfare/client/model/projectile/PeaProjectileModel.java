@@ -16,9 +16,7 @@ public class PeaProjectileModel<T extends PeaProjectile> extends EntityModel<T> 
 
 	public PeaProjectileModel(ModelPart root) { bone = root.getChild("bone"); }
 
-	public static LayerDefinition createBodyLayer() {
-		return LayerDefinition.create(createMesh(), 32, 32);
-	}
+	public static LayerDefinition createBodyLayer() { return LayerDefinition.create(createMesh(), 32, 32); }
 	public static MeshDefinition createMesh() {
 		MeshDefinition meshdefinition = new MeshDefinition();
 		PartDefinition partdefinition = meshdefinition.getRoot();

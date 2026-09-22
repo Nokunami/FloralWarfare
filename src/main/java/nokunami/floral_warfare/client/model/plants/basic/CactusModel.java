@@ -130,7 +130,7 @@ public class CactusModel<T extends Cactus> extends FWHierarchicalModel<T> {
 		animate(entity.unSitAnim, CactusAnimation.unsit, ageInTicks);
 //		animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
 //		animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, CactusAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim, CactusAnimation.shoot, ageInTicks, i);
 	}
 
 	@Override

@@ -6,6 +6,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
+import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaidData;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
@@ -32,9 +33,11 @@ public class ZSignalEffect extends MobEffect {
 //            if ((((FWServerLevelAccessor) serverlevel).FW$isGarden(entity.blockPosition()))) {
 //                ((FWServerLevelAccessor) serverlevel).FW$getGardenRaids().createOrExtendRaid(serverplayer);
 //            }
-            var raid = GRUtil(serverlevel);
+//            var raid = GRUtil(serverlevel);
+            var raid = FWRaidData.fwRaidInstance(serverlevel);
             if (raid.isGarden(entity.blockPosition())) {
-                raid.get().createOrExtendRaid(serverplayer);
+//                raid.get().createOrExtendRaid(serverplayer);
+                raid.createOrExtendRaid(serverplayer);
             }
         }
     }

@@ -3,7 +3,6 @@ package nokunami.floral_warfare.client.particles;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -14,7 +13,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import nokunami.floral_warfare.api.MathFunc;
+import nokunami.floral_warfare.api.Easing;
+import nokunami.floral_warfare.client.particles.abstractParticles.AbstractFWParticle;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -22,61 +22,68 @@ import org.joml.Vector3f;
 import java.util.function.Consumer;
 
 public class SpookShockwaveParticle extends AbstractFWParticle {
-    private final SpriteSet sprites;
     private static final Vector3f ROTATION_VECTOR = (new Vector3f(0.5F, 0.5F, 0.5F)).normalize();
-    private static final Vector3f TRANSFORM_VECTOR = new Vector3f(-1, -1, 0);
 
     public SpookShockwaveParticle(ClientLevel level, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, SpriteSet spriteSet) {
         super(level, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, spriteSet);
+        setRenderType(ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT);
+        fullBright();
+        addFadePoints(
+                new particleKeyframe(0, 0, Easing.easeInExpo),
+                new particleKeyframe(0.1, 1),
+                new particleKeyframe(0.65, 1, Easing.easeOutExpo),
+                new particleKeyframe(1, 0)
+        );
+        addScalePoints(
+                new particleKeyframe(0, 0, Easing.easeOutCirc),
+                new particleKeyframe(1, 1)
+        );
         lifetime = 20;
         xd += pXSpeed;
         yd += pYSpeed;
         zd += pZSpeed;
         quadSize = 3;
-        sprites = spriteSet;
-        setRenderType(ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT);
-        setShouldCull(false);
     }
 
-    @Override
-    public void positionTick() {
-        xo = x;
-        yo = y;
-        zo = z;
+//    @Override
+//    public void positionTick() {
+//        xo = x;
+//        yo = y;
+//        zo = z;
+//
+//        yd -= 0.04 * gravity;
+//        if (speedUpWhenYMotionIsBlocked && y == yo) {
+//            xd *= 1.1;
+//            zd *= 1.1;
+//        }
+//
+//        xd *= friction;
+//        yd *= friction;
+//        zd *= friction;
+//        if (onGround) {
+//            xd *= 0.7F;
+//            zd *= 0.7F;
+//        }
+//    }
 
-        yd -= 0.04D * gravity;
-        if (speedUpWhenYMotionIsBlocked && y == yo) {
-            xd *= 1.1D;
-            zd *= 1.1D;
-        }
+//    @Override
+//    public float getAlpha(float partialTick) {
+//        float s = (float) age / lifetime;
+//        float sO = (float) ageO / lifetime;
+//        float qs = Mth.lerp(partialTick, sO, s);
+//        qs = Easing.easeInExpo.apply(qs);
+//        return alpha *= 1 - qs;
+//    }
 
-        xd *= friction;
-        yd *= friction;
-        zd *= friction;
-        if (onGround) {
-            xd *= 0.7F;
-            zd *= 0.7F;
-        }
-    }
-
-    @Override
-    public float getAlpha(float partialTick) {
-        float s = (float) age / lifetime;
-        float sO = (float) ageO / lifetime;
-        float qs = Mth.lerp(partialTick, sO, s);
-        qs = MathFunc.Easing.easeInExpo.apply(qs);
-        return alpha *= 1 - qs;
-    }
-
-    @Override
-    public float getQuadSize(float partialTick) {
-        float s = (float) age / lifetime;
-        float sO = (float) ageO / lifetime;
-        float qs = Mth.lerp(partialTick, sO, s);
-        qs = MathFunc.Easing.easeOutExpo.apply(qs);
-//        if (invertShrink) qs -= 1;
-        return quadSize * qs;
-    }
+//    @Override
+//    public float getQuadSize(float partialTick) {
+//        float s = (float) age / lifetime;
+//        float sO = (float) ageO / lifetime;
+//        float qs = Mth.lerp(partialTick, sO, s);
+//        qs = Easing.easeOutExpo.apply(qs);
+////        if (invertShrink) qs -= 1;
+//        return quadSize * qs;
+//    }
 
     @Override
     public void render(@NotNull VertexConsumer consumer, @NotNull Camera camera, float partialTicks) {
@@ -85,11 +92,11 @@ public class SpookShockwaveParticle extends AbstractFWParticle {
     }
 
     @Override
-    public void renderParticle(VertexConsumer consumer, Camera camera, float partialTick, Consumer<Quaternionf> quaternion) {
+    protected void renderParticle(VertexConsumer consumer, Camera camera, float partialTick, Consumer<Quaternionf> quaternion) {
         Vec3 vec3 = camera.getPosition();
-        float f = (float)(Mth.lerp(partialTick, xo, x) - vec3.x());
-        float f1 = (float)(Mth.lerp(partialTick, yo, y) - vec3.y());
-        float f2 = (float)(Mth.lerp(partialTick, zo, z) - vec3.z());
+        float f = (float) (Mth.lerp(partialTick, xo, x) - vec3.x());
+        float f1 = (float) (Mth.lerp(partialTick, yo, y) - vec3.y());
+        float f2 = (float) (Mth.lerp(partialTick, zo, z) - vec3.z());
 //        Quaternionf quaternionf = camera.rotation();
 //        if (roll != 0) quaternionf.rotateZ(Mth.lerp(partialTicks, oRoll, roll));
         Quaternionf quaternionf = (new Quaternionf()).setAngleAxis(0, ROTATION_VECTOR.x(), ROTATION_VECTOR.y(), ROTATION_VECTOR.z());
@@ -117,16 +124,8 @@ public class SpookShockwaveParticle extends AbstractFWParticle {
         vertex(consumer, avector3f[3], f6, f5, alpha, light);
     }
 
-    @Override public boolean shouldCull() { return false; }
-
-    @Override protected int getLightColor(float partialTick) { return 15728880; }
-
     @OnlyIn(Dist.CLIENT)
-    public static class Provider implements ParticleProvider<SimpleParticleType> {
-        private final SpriteSet sprites;
-
-        public Provider(SpriteSet spriteSet) { sprites = spriteSet; }
-
+    public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
         public Particle createParticle(@NotNull SimpleParticleType type, @NotNull ClientLevel level, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
             return new SpookShockwaveParticle(level, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, sprites);
         }

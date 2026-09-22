@@ -64,17 +64,17 @@ public interface IFWAction {
     /**
      * Fires when the specified {@link IFWAction#getStartAnimDelay()} has been reached.
      */
-    void performAction(double damage);
+    default void performAction(double damage) { }
 
     /**
      * Ticks after {@link IFWAction#performAction(double)} fires. (won't work if post delay is 0)
      */
-    void postActionTick();
+    default void postActionTick() { }
 
     /**
      * Fires when at the end of a action cycle.
      */
-    void resetAction();
+    default void resetAction() { }
 
 //    default boolean shouldTickAction() { return actionManager().shouldTick(); }
 //    default boolean updatesEveryTick() { return actionManager().updatesEveryTick(); }

@@ -15,7 +15,7 @@ public abstract class AbstractAlmanacEntry {
     private Component description;
 
     public String getDescriptionId() {
-        var makeDescriptionId = RegistryManager.ACTIVE.getRegistry(FWRegistries.ALMANAC_ENTRY).getKey(this);
+        var makeDescriptionId = FWRegistries.almanacEntries().getKey(this);
         return descriptionId == null ? descriptionId = Util.makeDescriptionId("almanac_entry", makeDescriptionId) : descriptionId;
     }
 

@@ -14,7 +14,7 @@ import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
@@ -71,8 +71,8 @@ public class DarkFlower extends AbstractSunProducer {
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .packet(PlantSunCost.darkFlower, PacketCooldown.darkFlower);
     }
 

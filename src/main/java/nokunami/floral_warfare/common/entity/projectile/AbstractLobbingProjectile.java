@@ -1,18 +1,12 @@
 package nokunami.floral_warfare.common.entity.projectile;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import org.jetbrains.annotations.NotNull;
@@ -20,34 +14,20 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class AbstractLobbingProjectile extends AbstractPlantProjectile {
+public abstract class AbstractLobbingProjectile extends AbstractPlantProjectile {
     private boolean isSplash = false;
-    private double splashDamage = 1;
-    private double splashRadius = 1;
+//    private double splashDamage = 1;
+//    private double splashRadius = 1;
     private double friction = 0.99;
     private double weight = 0.05;
     private double minimumRangeToStraight = 3;
 
-    public AbstractLobbingProjectile(EntityType<? extends Projectile> type, Level level) {
-        super(type, level);
-    }
-
-    protected AbstractLobbingProjectile(EntityType<? extends Projectile> type, double pX, double pY, double pZ, Level level) {
-        this(type, level);
-        this.setPos(pX, pY, pZ);
-    }
-
-    public AbstractLobbingProjectile(EntityType<? extends Projectile> type, LivingEntity shooter, Level level) {
-        this(type, shooter.getX(), shooter.getEyeY() - (double)0.1F, shooter.getZ(), level);
-        this.setOwner(shooter);
-    }
+    public AbstractLobbingProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
     @Override
     protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("SplashProjectile", isSplash());
-        tag.putDouble("SplashDamage", getSplashDamage());
-        tag.putDouble("SplashRadius", getSplashRadius());
+//        tag.putBoolean("SplashProjectile", isSplash());
         tag.putDouble("Friction", getFriction());
         tag.putDouble("Weight", getWeight());
     }
@@ -55,9 +35,7 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
     @Override
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        shouldSplash(tag.getBoolean("SplashProjectile"));
-        setSplashDamage(tag.getDouble("SplashDamage"));
-        setSplashRadius(tag.getDouble("SplashRadius"));
+//        shouldSplash(tag.getBoolean("SplashProjectile"));
         setFriction(tag.getDouble("Friction"));
         setWeight(tag.getDouble("Weight"));
     }
@@ -66,86 +44,14 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
         return 0.13F;
     }
 
-//    public void lobProjectile(Entity shooter, float velocity, double damage, double distToShooter) {
-//        setBaseDamage(damage);
-//        Vec3 eyePos = shooter.getEyePosition();
-//        Vec3 target = eyePos.add(Vec3.directionFromRotation(shooter.getViewXRot(shooter.tickCount), shooter.getViewYRot(shooter.tickCount)).scale(1));
-//        Vec3 offsetToTarget = target.subtract(eyePos);
-//
-//        double scale = 0;
-//        double range = 1;
-//        double height = 0;
-//
-//        if (shooter instanceof BasePlant plant) {
-//            double f = plant.getFollowRange();
-//            range = distToShooter / (f / 2);
-//            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(2)) {
-//                scale = -1;
-//                setBlockCollision(false);
-//            }
-//            if (plant.getTarget() != null) {
-//                LivingEntity entity = plant.getTarget();
-//                setTargetPos(new Vec3(
-//                        entity.getX() + entity.getDeltaMovement().x,
-//                        entity.getY() + entity.getDeltaMovement().y,
-//                        entity.getZ() + entity.getDeltaMovement().z
-//                ));
-//                double tY = entity.getY() + entity.getDeltaMovement().y;
-//                height = tY - shooter.getY();
-//            }
-//        }
-//        velocity = (float) Mth.clamp(velocity * range, 1, 10);
-//
-//        Vec3 pos = eyePos.add(offsetToTarget.normalize().multiply(scale, 0, scale));
-//
-//        float pX = shooter.getViewXRot(shooter.tickCount);
-//        pX = (float) MinecraftPhysics.findAngle(distToShooter, height, velocity, getWeight(), 0);
-////        pX = Mth.clamp(pX, -90, 90);
-//        float pX1 = shooter.getViewXRot(shooter.tickCount);
-//        float pY = shooter.getViewYRot(shooter.tickCount);
-//        float pZ = 0;
-//        float f = -Mth.sin(pY * ((float) Math.PI / 180)) * Mth.cos(pX * ((float) Math.PI / 180));
-//        float f1 = -Mth.sin((pX + pZ) * ((float)Math.PI / 180));
-//        float f2 = Mth.cos(pY * ((float) Math.PI / 180)) * Mth.cos(pX * ((float) Math.PI / 180));
-////        shoot(f, f1, f2, velocity, 0);
-//        var v = MinecraftPhysics.test(shooter.getEyePosition(), target);
-//        shoot(v.x, v.y, v.z, 1, 0);
-//
-//        setPos(pos.x(), pos.add(0, 0.75, 0).y(), pos.z());
-//        setXRot(pX);
-//        setYRot(pY);
-//    }
+//    public boolean isSplash() { return isSplash; }
+//    public void shouldSplash(boolean splash) { isSplash = splash; }
 
-//    public void lobProjectile(Entity shooter, float velocity, double damage, double distToShooter) {
-//        setBaseDamage(damage);
-//        LivingEntity enemy;
-//        if (shooter instanceof Mob entity && entity.getTarget() != null) {
-//            enemy = entity.getTarget();
-//            // Aim a full-power arrow from a mob's eye at a player
-//            Vec3 eye = TrajectoryUtil.getEyePosition(shooter);
-//            Vec3 targetPos = enemy.position().add(0, enemy.getBbHeight() / 2, 0);
-//            Vec3 vel = TrajectoryUtil.aimArrow(eye, targetPos, 1.0f);
+//    public double getSplashDamage() { return splashDamage; }
+//    public void setSplashDamage(double damage) { splashDamage = damage; }
 //
-//            setPos(eye.x, eye.y, eye.z);
-//            setDeltaMovement(vel);
-//        }
-//    }
-
-//    public Vec3 getTargetPos() { return new Vec3(entityData.get(TARGET_POS_X), entityData.get(TARGET_POS_Y), entityData.get(TARGET_POS_Z)); }
-//    public void setTargetPos(Vec3 pos) {
-//        entityData.set(TARGET_POS_X, (float) pos.x);
-//        entityData.set(TARGET_POS_Y, (float) pos.y);
-//        entityData.set(TARGET_POS_Z, (float) pos.z);
-//    }
-
-    public boolean isSplash() { return isSplash; }
-    public void shouldSplash(boolean splash) { isSplash = splash; }
-
-    public double getSplashDamage() { return splashDamage; }
-    public void setSplashDamage(double damage) { splashDamage = damage; }
-
-    public double getSplashRadius() { return splashRadius; }
-    public void setSplashRadius(double radius) { this.splashRadius = radius; }
+//    public double getSplashRadius() { return splashRadius; }
+//    public void setSplashRadius(double radius) { this.splashRadius = radius; }
 
     public double getFriction() { return friction; }
     public void setFriction(double friction) { this.friction = friction; }
@@ -154,10 +60,11 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
     public void setWeight(double weight) { this.weight = weight; }
 
     public double getDirectShotRange() { return minimumRangeToStraight; }
-    public void getDirectShotRange(double range) { minimumRangeToStraight = range; }
+    public void setDirectShotRange(double range) { minimumRangeToStraight = range; }
 
 
-    /////////////////////////////[(coded with claude (had to use claude for this cuz im not good at math, i dont plan on using ai anymore))]/////////////////////////////
+    // ------ [ CLAUDE START ] (had to use claude for this cuz im not good at math, i dont plan on using ai anymore)
+
     // -----------------------------------------------------------------------
     // Arc tuning — peak height above the shooter's eye, in blocks
     // -----------------------------------------------------------------------
@@ -176,7 +83,7 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
      * Casts HEADROOM_SAMPLES short rays straight up at evenly-spaced points
      * along the shooter-to-target line and returns the minimum clearance found.
      */
-    protected double measureHeadroom(Level level, Vec3 from, Vec3 to) {
+    protected double measureHeadroom(Vec3 from, Vec3 to) {
         int headroomSamples = 6;
         int headroomCastMax = 25;
         double minHeadroom = headroomCastMax;
@@ -187,10 +94,8 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
                     Mth.lerp(t, from.y, to.y),
                     Mth.lerp(t, from.z, to.z)
             );
-            HitResult hit = level.clip(new ClipContext(base, base.add(0, headroomCastMax, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            double clearance = (hit.getType() == HitResult.Type.BLOCK)
-                    ? hit.getLocation().y - base.y
-                    : headroomCastMax;
+            HitResult hit = level().clip(new ClipContext(base, base.add(0, headroomCastMax, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            double clearance = (hit.getType() == HitResult.Type.BLOCK) ? hit.getLocation().y - base.y : headroomCastMax;
             if (clearance < minHeadroom) minHeadroom = clearance;
         }
         return minHeadroom;
@@ -280,12 +185,14 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
      * @param target       aim point (enemy body centre, already predicted)
      * @param maxTicks     flight-time search horizon
      * @param desiredPeakY desired world-Y of the arc apex
-     * @return             launch velocity, or {@code null} if hDist is zero
+     * @param velocity
+     * @return launch velocity, or {@code null} if hDist is zero
      */
+    //TODO: find out how to "de-claude" this code. (velocity is fixed)
     @Nullable
-    public Vec3 calculateLobVelocity(Vec3 origin, Vec3 target, int maxTicks, double desiredPeakY) {
-        double dx    = target.x - origin.x;
-        double dz    = target.z - origin.z;
+    public Vec3 calculateLobVelocity(Vec3 origin, Vec3 target, int maxTicks, double desiredPeakY, float velocity) {
+        double dx = target.x - origin.x;
+        double dz = target.z - origin.z;
         double hDist = Math.sqrt(dx * dx + dz * dz);
         if (hDist < 1e-9) return null;
 
@@ -293,15 +200,12 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
 
         // 1. Clamp peak so it's always above origin
         double clampedPeak = Math.max(desiredPeakY, origin.y + ARC_PEAK_MIN);
-
         // 2. Solve vy0 that reaches clampedPeak
         double vy0 = solveVy0ForPeak(origin.y, clampedPeak);
-
         // 3. Simulate vy0 forward to find landing tick T
         double vy = vy0, py = origin.y;
         int T = maxTicks;
         for (int t = 1; t <= maxTicks; t++) {
-//            vy = vy * DRAG - GRAVITY;
             vy = vy * getFriction() - getWeight();
             py += vy;
             if (py <= target.y && vy < 0) { T = t; break; }
@@ -309,8 +213,7 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
 
         // 4. Horizontal speed to cover hDist in T ticks under drag
         //    hFactor = drag * (1 - drag^T) / (1 - drag)
-//        double hFactor = DRAG * (1.0 - Math.pow(DRAG, T)) / (1.0 - DRAG);
-        double hFactor = getFriction() * (1.0 - Math.pow(getFriction(), T)) / (1.0 - getFriction());
+        double hFactor = getFriction() * (1 - Math.pow(getFriction(), T)) / (1 - getFriction());
         if (hFactor < 1e-9) return null;
         double vh = hDist / hFactor;
 
@@ -324,10 +227,8 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
      */
     private int estimateFlightTime(Vec3 origin, Vec3 vel, double targetY, int maxTicks) {
         double px = origin.x, py = origin.y, pz = origin.z;
-        double vx = vel.x,    vy = vel.y,    vz = vel.z;
+        double vx = vel.x, vy = vel.y, vz = vel.z;
         for (int t = 1; t <= maxTicks; t++) {
-//            vx *= DRAG; vy *= DRAG; vz *= DRAG;
-//            vy -= GRAVITY;
             vx *= getFriction(); vy *= getFriction(); vz *= getFriction();
             vy -= getWeight();
             px += vx; py += vy; pz += vz;
@@ -357,34 +258,31 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
      * the method returns the current body centre directly, skipping all passes
      * and avoiding any drift from scaling a near-zero vector.
      */
-    protected Vec3 predictTargetPosition(Vec3 spawnPos, LivingEntity enemy, double headroom, int maxTicks) {
-        Vec3   enemyVel  = enemy.getDeltaMovement();
-        Vec3   enemyFeet = enemy.position();
-        double bodyOffY  = enemy.getBbHeight() / 2.0;
-        Vec3   currentAim = enemyFeet.add(0, bodyOffY, 0);
-        if (enemy instanceof Mob mob && mob.isNoAi()) enemyVel = Vec3.ZERO;
+    protected Vec3 predictTargetPosition(Vec3 spawnPos, LivingEntity enemy, double headroom, int maxTicks, float velocity) {
+        if (enemy == null) return position();
+        var enemyVel = enemy.getDeltaMovement();
+        var enemyPos = enemy.position();
+        var bodyOffY = enemy.getBbHeight() / 2;
+        var currentAim = enemyPos.add(0, bodyOffY, 0);
 
-        // Only lead if the enemy has meaningful horizontal movement.
-        // Ignoring Y avoids the grounded-gravity-step contamination bug.
         double xzSpeedSq = enemyVel.x * enemyVel.x + enemyVel.z * enemyVel.z;
-        if (xzSpeedSq < 0.001) return currentAim;
+//        if (xzSpeedSq < 0.001/* || enemy instanceof Mob mob && mob.isNoAi()*/) return currentAim;
+        if (xzSpeedSq < Math.sqrt(0.0001)/* || enemy instanceof Mob mob && mob.isNoAi()*/) return currentAim;
 
         // Helper: solve arc + get flight time for a given aim point
         // (uses current hDist to compute peak, so peak scales with the
         //  actual launch distance after each prediction step)
         Vec3 aim = currentAim;
-        for (int pass = 0; pass < 3; pass++) {
-            double hDist = Math.sqrt(
-                    (aim.x - spawnPos.x) * (aim.x - spawnPos.x) +
-                            (aim.z - spawnPos.z) * (aim.z - spawnPos.z));
+        for (int pass = 0; pass < 20; pass++) {
+            double hDist = Math.sqrt((aim.x - spawnPos.x) * (aim.x - spawnPos.x) + (aim.z - spawnPos.z) * (aim.z - spawnPos.z));
             double peakY = computeDesiredPeakY(spawnPos.y, hDist, headroom);
-            Vec3 vel     = calculateLobVelocity(spawnPos, aim, maxTicks, peakY);
+            Vec3 vel = calculateLobVelocity(spawnPos, aim, maxTicks, peakY, velocity);
             if (vel == null) break;
 
             int T = estimateFlightTime(spawnPos, vel, aim.y, maxTicks);
 
             // Advance enemy horizontally only — keep Y at body-centre height
-            Vec3 nextFeet = enemyFeet.add(enemyVel.x * T, 0, enemyVel.z * T);
+            Vec3 nextFeet = enemyPos.add(enemyVel.x * T, 0, enemyVel.z * T);
             aim = nextFeet.add(0, bodyOffY, 0);
         }
         return aim;
@@ -413,169 +311,172 @@ public class AbstractLobbingProjectile extends AbstractPlantProjectile {
     public void lobProjectile(Entity shooter, float velocity, double damage, double distToShooter, LivingEntity enemy) {
         setSpawnPos(shooter.position());
         setBaseDamage(damage);
-        if (!(shooter instanceof Mob mob) || mob.getTarget() == null) return;
+//        if (!(shooter instanceof Mob mob) || mob.getTarget() == null) return;
 
-//        LivingEntity enemy = mob.getTarget();
-
-        // ── 1. Scale velocity (BasePlant-aware) ──────────────────────────
-        float scaledVelocity = velocity;
+        // 1. Scale velocity (BasePlant-aware)
         double spawnOffsetScale = 0;
+        int maxTicks = 200;
 
-        if (shooter instanceof BasePlant plant) {
-            double followRange = plant.getFollowRange();
-            double rangeRatio = Mth.clamp(distToShooter / (followRange / 2), 0.1, 3);
-            scaledVelocity = (float) Mth.clamp(velocity * rangeRatio, 1, 10);
-
+        if (shooter instanceof BasePlant plant && enemy != null) {
             if (plant.distanceToSqr(enemy) < Mth.square(2)) {
                 spawnOffsetScale = -1;
                 setBlockCollision(false);
             }
         }
 
-        // ── 2. Spawn position ────────────────────────────────────────────
-        Vec3 eye      = shooter.getEyePosition();
-        Vec3 lookDir  = Vec3.directionFromRotation(shooter.getXRot(), shooter.getYRot());
+        // 2. Spawn position
+        Vec3 eye = shooter.getEyePosition();
+        Vec3 lookDir = Vec3.directionFromRotation(shooter.getXRot(), shooter.getYRot());
         Vec3 spawnPos = eye.add(lookDir.multiply(spawnOffsetScale, 0, spawnOffsetScale)).add(0, 0.5, 0);
         setPos(spawnPos.x, spawnPos.y, spawnPos.z);
 
-        Vec3 enemyCentre = enemy.position().add(0, enemy.getBbHeight() / 2.0, 0);
+        Vec3 enemyCentre = enemy != null ? enemy.position().add(0, enemy.getBbHeight() / 2, 0) : position();
 
-        // ── 3. Direct shot for close targets ─────────────────────────────
+        // 3. Direct shot for close targets
         if (distToShooter <= getDirectShotRange()) {
             Vec3 dir = enemyCentre.subtract(spawnPos).normalize();
-            setDeltaMovement(dir.scale(scaledVelocity));
-//            setTargetPos(enemyCentre);
+            setDeltaMovement(dir.scale(velocity));
             setYRot((float)  Math.toDegrees(Math.atan2(-dir.x, dir.z)));
             setXRot((float) -Math.toDegrees(Math.atan2(dir.y, Math.sqrt(dir.x * dir.x + dir.z * dir.z))));
             return;
         }
 
-        // ── 4. Headroom scan ─────────────────────────────────────────────
-        double headroom = measureHeadroom(level(), spawnPos, enemyCentre);
-
-        // ── 5. Predict target position at impact ─────────────────────────
-        Vec3 predictedTarget = predictTargetPosition(spawnPos, enemy, headroom, 200);
-
-        // ── 6. Compute peak Y for the final aim point ─────────────────────
-        double hDist = Math.sqrt(
-                (predictedTarget.x - spawnPos.x) * (predictedTarget.x - spawnPos.x) +
-                        (predictedTarget.z - spawnPos.z) * (predictedTarget.z - spawnPos.z));
+        // 4. measure headroom
+        double headroom = measureHeadroom(spawnPos, enemyCentre);
+        // 5. Predict target position at impact
+        Vec3 predicted = predictTargetPosition(spawnPos, enemy, headroom, maxTicks, velocity);
+        // 6. Compute peak Y for the final aim point
+        double hDist = Math.sqrt((predicted.x - spawnPos.x) * (predicted.x - spawnPos.x) + (predicted.z - spawnPos.z) * (predicted.z - spawnPos.z));
         double peakY = computeDesiredPeakY(spawnPos.y, hDist, headroom);
+        // 7. Solve and fire the arc
+        Vec3 vel = calculateLobVelocity(spawnPos, predicted, maxTicks, peakY, velocity);
 
-        // ── 7. Solve and fire the arc ─────────────────────────────────────
-        Vec3 vel = calculateLobVelocity(spawnPos, predictedTarget, 200, peakY);
-
-        if (vel != null) {
+        if (vel != null && enemy != null) {
             setDeltaMovement(vel);
-            setYRot((float)  Math.toDegrees(Math.atan2(-vel.x, vel.z)));
+            setYRot((float) Math.toDegrees(Math.atan2(-vel.x, vel.z)));
             setXRot((float) -Math.toDegrees(Math.atan2(vel.y, Math.sqrt(vel.x * vel.x + vel.z * vel.z))));
         } else {
             // Fallback: direct shot (hDist was somehow zero after prediction)
-            Vec3 dir = predictedTarget.subtract(spawnPos).normalize();
-            setDeltaMovement(dir.scale(scaledVelocity));
+            float pX = shooter.getViewXRot(shooter.tickCount);
+            float pY = shooter.getViewYRot(shooter.tickCount);
+            float pZ = 0;
+            float f = -Mth.sin(pY * (Mth.DEG_TO_RAD)) * Mth.cos(pX * (Mth.DEG_TO_RAD));
+            float f1 = -Mth.sin((pX + pZ) * ((float)Math.PI / 180));
+            float f2 = Mth.cos(pY * (Mth.DEG_TO_RAD)) * Mth.cos(pX * (Mth.DEG_TO_RAD));
+            shoot(f, f1, f2, velocity, 1);
         }
     }
 
-    /////////////////////////////[(claude end)]/////////////////////////////
+    // ------ [ CLAUDE END ]
+
+    @Nullable
+    public Vec3 calculateLobVelocity1(Vec3 origin, Vec3 target/*, int maxTicks*/, double desiredPeakY, double vh) {
+        double dx = target.x - origin.x;
+        double dz = target.z - origin.z;
+        double hDist = Math.sqrt(dx * dx + dz * dz);
+        if (hDist < 1e-9) return null;
+
+        double yaw = Math.atan2(-dx, dz);
+
+        var H = hDist / vh;
+        var bracket = (1 - getFriction()) / getFriction();
+        var logArg = 1 - H * bracket;
+        if (logArg <= 0) return null;
+        var numerator = Math.log(logArg);
+        var denominator = Math.log(getFriction());
+        var T = numerator / denominator;
+
+        var roundT = Math.round(T);
+
+        double hFactor = getFriction() * (1 - Math.pow(getFriction(), roundT)) / (1 - getFriction());
+        if (hFactor < 1e-9) return null;
+        vh = hDist / hFactor;
+
+        double targetDy = target.y - origin.y;
+        double gravDy = 0;
+        double vyGrav = 0;
+        for (int t = 0; t < roundT; t++) {
+            vyGrav = vyGrav * getFriction() - getWeight();
+        }
+        gravDy += vyGrav;
+        var vy0 = (targetDy - gravDy) / hFactor;
+
+        return new Vec3(-Math.sin(yaw) * vh, vy0, Math.cos(yaw) * vh);
+    }
 
     public void setup(int i) {
     }
 
-    @Override
-    public void tick() {
-        BlockPos blockpos = blockPosition();
-        BlockState blockstate = level().getBlockState(blockpos);
-        if (!blockstate.isAir()) {
-            VoxelShape voxelshape = blockstate.getCollisionShape(level(), blockpos);
-            if (!voxelshape.isEmpty()) {
-                Vec3 vec31 = position();
+//    @Override
+//    public void tick() {
+//        super.tick();
+//    }
 
-                for(AABB aabb : voxelshape.toAabbs()) {
-                    if (aabb.move(blockpos).contains(vec31)) {
-                        inGround = true;
-                        break;
-                    }
-                }
-            }
-        }
+//    @Override
+//    public void gravityTick() {
+//        BlockPos blockpos = blockPosition();
+//        BlockState blockstate = level().getBlockState(blockpos);
+//        if (!blockstate.isAir()) {
+//            VoxelShape voxelshape = blockstate.getCollisionShape(level(), blockpos);
+//            if (!voxelshape.isEmpty()) {
+//                Vec3 vec31 = position();
+//                for(AABB aabb : voxelshape.toAabbs())
+//                    if (aabb.move(blockpos).contains(vec31)) {
+//                        inGround = true;
+//                        break;
+//                    }
+//            }
+//        }
+//
+//        if (isInWaterOrRain() || blockstate.is(Blocks.POWDER_SNOW) || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) {
+//            clearFire();
+//        }
+//
+//        if (inGround) {
+//            if (lastState != blockstate && shouldFall()) {
+//                startFalling();
+//            } else if (!level().isClientSide) {
+////                tickDespawn();
+//                setHitTrigger(true);
+//            }
+//
+//            ++inGroundTime;
+//        } else {
+//            inGroundTime = 0;
+//
+//            if (isRemoved())
+//                return;
+//
+//            Vec3 vec3 = getDeltaMovement();
+//            double d5 = vec3.x, d6 = vec3.y, d1 = vec3.z,
+//                    d7 = getX() + d5, d2 = getY() + d6, d3 = getZ() + d1;
+//
+//            var f = getFriction();
+//            if (isInWater()) {
+//                for(int j = 0; j < 4; ++j) {
+//                    float f2 = 0.25F;
+//                    level().addParticle(ParticleTypes.BUBBLE, d7 - d5 * f2, d2 - d6 * f2, d3 - d1 * f2, d5, d6, d1);
+//                }
+//                f = getWaterInertia();
+//            }
+//
+//            setDeltaMovement(vec3.scale(f));
+//            if (!isNoGravity() && !isNoPhysics()) {
+//                Vec3 vec4 = new Vec3(0, -getWeight(), 0);
+////                setDeltaMovement(getDeltaMovement().add(vec4.normalize().scale(0.05)));
+//                setDeltaMovement(getDeltaMovement().add(vec4));
+//            }
+////            else setPos(d7, d2, d3);
+////            setPos(d7, d2, d3);
+//            setPos(position().add(getDeltaMovement()));
+//            checkInsideBlocks();
+//        }
+//    }
 
-        if (isInWaterOrRain() || blockstate.is(Blocks.POWDER_SNOW) || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) {
-            clearFire();
-        }
-
-        if (inGround) {
-            if (lastState != blockstate && shouldFall()) {
-                startFalling();
-            } else if (!level().isClientSide) {
-                tickDespawn();
-            }
-
-            ++inGroundTime;
-        } else {
-            inGroundTime = 0;
-
-            if (isRemoved())
-                return;
-
-            Vec3 vec3 = getDeltaMovement();
-            double d5 = vec3.x, d6 = vec3.y, d1 = vec3.z,
-                    d7 = getX() + d5, d2 = getY() + d6, d3 = getZ() + d1;
-
-            float f = 0.99F;
-//            float f1 = 0.05F;
-            if (isInWater()) {
-                for(int j = 0; j < 4; ++j) {
-                    float f2 = 0.25F;
-                    level().addParticle(ParticleTypes.BUBBLE, d7 - d5 * f2, d2 - d6 * f2, d3 - d1 * f2, d5, d6, d1);
-                }
-                f = getWaterInertia();
-            }
-
-            setDeltaMovement(vec3.scale(f));
-            if (!isNoGravity() && !isNoPhysics()) {
-                Vec3 vec4 = new Vec3(0, -getWeight(), 0);
-                setDeltaMovement(getDeltaMovement().add(vec4.normalize().scale(0.05)));
-            }
-//            else setPos(d7, d2, d3);
-//            setPos(d7, d2, d3);
-            setPos(position().add(getDeltaMovement()));
-            checkInsideBlocks();
-        }
-
-        super.tick();
-    }
-
-    protected float getWaterInertia() { return 0.85F; }
-
-    @Override
-    protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
-        return ProjectileUtil.getEntityHitResult(level(), this, startVec
-                .add(getBoundingBox().deflate(0.25).getCenter()), endVec, getBoundingBox()
-                .inflate(0.75).expandTowards(getDeltaMovement()).inflate(1), this::canHitEntity);
-    }
-
-    @Override
-    protected void onHitEntity(@NotNull EntityHitResult result) {
-        if (!getHitTrigger()) {
-            Entity entity = result.getEntity();
-            if (isSplash()) {
-                List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(getSplashRadius()), c -> MobUtil.canHitTarget(this, c));
-                for (Mob mob : list)
-                    if (mob != entity)
-                        MobUtil.customHurt(mob, getDamageSource(), (float) getSplashDamage());
-            }
-            super.onHitEntity(result);
-        }
-    }
-
-    @Override
-    protected void onHitBlock(@NotNull BlockHitResult result) {
-        if (!getHitTrigger()) {
-            super.onHitBlock(result);
-            if (isSplash()) {
-                List<Mob> list = level().getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(getSplashRadius()), c -> MobUtil.canHitTarget(this, c));
-                for (Mob mob : list) MobUtil.customHurt(mob, getDamageSource(), (float) getSplashDamage());
-            }
-        }
-    }
+    //    @Override
+//    protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
+//        return ProjectileUtil.getEntityHitResult(level(), this, startVec
+//                .add(getBoundingBox().deflate(0.25).getCenter()), endVec, getBoundingBox()
+//                .inflate(0.75).expandTowards(getDeltaMovement()).inflate(1), this::canHitEntity);
+//    }
 }

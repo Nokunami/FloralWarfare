@@ -6,10 +6,10 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.ids.Jade;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -26,7 +26,7 @@ public enum PlantWellbeingProvider implements IEntityComponentProvider {
             if (plant instanceof BasePlant basePlant) {
                 final Personality personality = basePlant.getPersonality();
                 boolean hasPersonality = basePlant.isTamed();
-                if (iPluginConfig.get(FWIds.Jade.FW_PLANT_PERSONALITY_DEBUG)) {
+                if (iPluginConfig.get(Jade.FW_PLANT_PERSONALITY_DEBUG)) {
                     if (hasPersonality) {
                         if (pressedShiftKey) {
                             iTooltip.add(Component.translatableWithFallback("jade.floral_warfare.personality_shift", "%s | pId: %s", personality.getDescription(), basePlant.getPersonalityId()));
@@ -61,6 +61,6 @@ public enum PlantWellbeingProvider implements IEntityComponentProvider {
 
     @Override
     public ResourceLocation getUid() {
-        return FWIds.Jade.FW_PLANT_MORAL;
+        return Jade.FW_PLANT_MORAL;
     }
 }

@@ -23,11 +23,6 @@ public class AbstractGargantuar extends AbstractBrainMuncher {
     }
 
     @Override
-    public void applyRaidBuffs(int pWave, boolean pUnusedFalse) {
-
-    }
-
-    @Override
     public SoundEvent getCelebrateSound() {
         return null;
     }

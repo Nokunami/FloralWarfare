@@ -31,9 +31,8 @@ public class ActionConfig {
         }
         return new ActionRange(min, max);
     };
-
     private Consumer<Mob> goalTick;
-    private BiPredicate<Mob, AbstractActionGoal<?>> canUseGoal = (mob, goal) -> true;
+    private BiPredicate<Mob, AbstractActionGoal<?>> canUseGoal = (mob, goal) -> false;
     private BiPredicate<Mob, AbstractActionGoal<?>> updatesEveryTick = (mob, goal) -> mob instanceof IFWAction action && action.getActTick() <= action.getDefaultDelay();
     private BiPredicate<Mob, AbstractActionGoal<?>> decrementTickAct = (mob, goal) -> goal.defaultTickAction();
 

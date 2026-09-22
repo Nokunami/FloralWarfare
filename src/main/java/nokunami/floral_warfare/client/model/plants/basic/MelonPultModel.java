@@ -112,7 +112,7 @@ public class MelonPultModel<T extends MelonPult> extends AbstractBaseLeafModel<T
 		animate(entity.dyingAnim, MelonPultAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, MelonPultAnimation.revive, ageInTicks);
 		animate(entity.pottedAnim, MelonPultAnimation.potted, ageInTicks);
-		animate(entity.actionAnim1, MelonPultAnimation.pult, ageInTicks);
+		animate(entity.actionAnim, MelonPultAnimation.pult, ageInTicks);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return headBase; }

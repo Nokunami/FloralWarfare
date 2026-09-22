@@ -109,7 +109,7 @@ public class CabbagePultModel<T extends CabbagePult> extends AbstractBaseLeafMod
 		animate(entity.dyingAnim, CabbagePultAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, CabbagePultAnimation.revive, ageInTicks);
 		animate(entity.pottedAnim, CabbagePultAnimation.potted, ageInTicks);
-		animate(entity.actionAnim1, CabbagePultAnimation.pult, ageInTicks, i);
+		animate(entity.actionAnim, CabbagePultAnimation.pult, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return headBase; }

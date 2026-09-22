@@ -17,6 +17,8 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -24,11 +26,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Team;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.block.IAttackableBlock;
 import nokunami.floral_warfare.common.gardenOps.GardenRaid;
+import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaid;
 import nokunami.floral_warfare.common.inventory.menu.ZenBeaconMenu;
 import nokunami.floral_warfare.common.registries.FWBlockEntities;
+import nokunami.floral_warfare.ids.InteractionIds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,8 +40,9 @@ import java.util.UUID;
 import static nokunami.floral_warfare.common.block.ZenBeaconBlock.HALF;
 import static nokunami.floral_warfare.common.gardenOps.PoiSearcher.getNearbyActiveGardens;
 
-public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockEntity/*, IAlmanacHoverInfo*/, MenuProvider, IAttackableBlock {
+public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockEntity, MenuProvider, IAttackableBlock {
     protected final RandomSource random = RandomSource.create();
+    protected final ContainerData container = new SimpleContainerData(0);
 
     protected UUID uuid = Mth.createInsecureUUID(random);
     protected String stringUUID = this.uuid.toString();
@@ -53,6 +57,7 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
     private int beaconLevel = 1;
     private int taintAccumulation;
     private GardenRaid raidInstance;
+    private FWRaid raid;
 
     public AnimationState activatedAnim = new AnimationState();
     public AnimationState deactivatedAnim = new AnimationState();
@@ -100,6 +105,9 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
     public GardenRaid getRaidInstance() { return raidInstance; }
     public void setRaidInstance(GardenRaid raid) { raidInstance = raid; }
 
+    public FWRaid getRaid() { return raid; }
+    public void setRaid(FWRaid raid) { this.raid = raid; }
+
     public float getHealth() { return health; }
     public void setHealth(float hp) { health = hp; }
 
@@ -137,11 +145,11 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
                 setActive(active);
 
             if (!hasHealth)
-                player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.zenBeaconFailedHealth, "This Beacon needs to be repaired!"), true);
+                player.displayClientMessage(Component.translatableWithFallback(InteractionIds.zenBeaconFailedHealth, "This Beacon needs to be repaired!"), true);
             else if (isInRaid)
-                player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.zenBeaconDeactivated, "This Beacon is in a active raid!"), true);
+                player.displayClientMessage(Component.translatableWithFallback(InteractionIds.zenBeaconDeactivated, "This Beacon is in a active raid!"), true);
             else if (!isActive() && active)
-                player.displayClientMessage(Component.translatableWithFallback(FWIds.Interaction.zenBeaconActivated, "Theres a active Beacon nearby!"), true);
+                player.displayClientMessage(Component.translatableWithFallback(InteractionIds.zenBeaconActivated, "Theres a active Beacon nearby!"), true);
         }
     }
 
@@ -255,10 +263,10 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
 //        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.level", "Level: %s", getBeaconLevel())));
 //    }
 
-    @Override public @NotNull Component getDisplayName() { return Component.translatableWithFallback(FWIds.Inventory.zenBeacon, "Zen Beacon"); }
+    @Override public @NotNull Component getDisplayName() { return Component.translatableWithFallback(nokunami.floral_warfare.ids.Inventory.zenBeacon, "Zen Beacon"); }
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player pPlayer) {
-        return new ZenBeaconMenu(containerId, inventory, this);
+        return new ZenBeaconMenu(containerId, inventory, container, this);
     }
 }

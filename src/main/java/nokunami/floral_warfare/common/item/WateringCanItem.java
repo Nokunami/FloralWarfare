@@ -9,6 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -21,13 +22,11 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.ids.ItemDesc;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -36,13 +35,13 @@ import java.util.function.Consumer;
 
 import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 
-public class WateringCanItem extends Item implements IFluidHandlerItem {
+public class WateringCanItem extends Item {
     public final int waterLimit;
     static String WATER_LEVEL = "WaterLevel";
     static String LINGERING = "Lingering";
 
     public WateringCanItem(int maxWaterLimit) {
-        super(new Properties());
+        super(new Properties().stacksTo(1));
         waterLimit = maxWaterLimit;
     }
 
@@ -80,44 +79,22 @@ public class WateringCanItem extends Item implements IFluidHandlerItem {
 
     @Override
     public void onUseTick(@NotNull Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int remainingUseDuration) {
-        if (hasWater(stack)) {
+        boolean creative = playerInstaBuild(entity);
+        if (hasWater(stack) || creative) {
             if (!level.isClientSide) {
                 boolean b = level.getGameTime() % 5 == 0;
                 if (b) {
-//                    level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), FWSounds.WATERING_CAN_USE.get(), SoundSource.PLAYERS, 1, 1 / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
-                    MobUtil.levelPlaySound(level, entity.blockPosition(), FWSounds.WATERING_CAN_USE, SoundSource.PLAYERS, 1, 1 / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
+                    MobUtil.levelPlaySound(level, entity.blockPosition(), FWSounds.WATERING_CAN_USE, SoundSource.PLAYERS, 0.5F, 1 / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
                     WaterDroplet projectile = WaterDroplet.instance(level, entity);
                     projectile.setItem(stack);
                     projectile.setLingering(isLingering(stack));
                     level.addFreshEntity(projectile);
-//                    if (entity instanceof Player player && player.getAbilities().instabuild) subtractWater(stack);
-                    if (!playerInstaBuild(entity)) subtractWater(stack);
+                    if (!creative) subtractWater(stack);
                 }
             }
         }
         super.onUseTick(level, entity, stack, remainingUseDuration);
     }
-
-//    @Override
-//    public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity, int timeCharged) {
-//        if (hasWater(stack)) {
-//            if (entity instanceof Player player) {
-//                if (!level.isClientSide) {
-//                    WaterDroplet projectile = WaterDroplet.instance(level, entity);
-//                    projectile.setItem(stack);
-//                    projectile.setLingering(isLingering(stack));
-//                    level.addFreshEntity(projectile);
-//                }
-////                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARROW_SHOOT, SoundSource.PLAYERS, 1.0F, 1.0F / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
-////                level.playSound(null, player.getX(), player.getY(), player.getZ(), FWSounds.WATERING_CAN_USE.get(), SoundSource.PLAYERS, 1, 1 / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
-//                levelPLaySound(level, player.blockPosition(), FWSounds.WATERING_CAN_USE, SoundSource.PLAYERS, 1, 1 / (level.getRandom().nextFloat() * 0.4F + 1.2F) + 1 * 0.5F);
-//
-//                if (!player.getAbilities().instabuild) addWater(stack, -1);
-//                player.awardStat(Stats.ITEM_USED.get(this));
-//            }
-//        }
-//        super.releaseUsing(stack, level, entity, timeCharged);
-//    }
 
     @Override public int getUseDuration(@NotNull ItemStack stack) { return 72000; }
 
@@ -126,41 +103,59 @@ public class WateringCanItem extends Item implements IFluidHandlerItem {
     @Override
     public boolean overrideStackedOnOther(@NotNull ItemStack stack, Slot slot, @NotNull ClickAction action, @NotNull Player player) {
         ItemStack other = slot.getItem();
-        if (slot.allowModification(player) && other.getItem() instanceof PotionItem) {
-            if (PotionUtils.getPotion(other) != Potions.EMPTY) {
-                PotionUtils.setPotion(stack, PotionUtils.getPotion(other));
-                setWaterLevel(stack, waterLimit);
-                setLingering(stack, other.getItem() instanceof LingeringPotionItem);
-//                if (!player.getAbilities().instabuild) {
-                if (!playerInstaBuild(player)) {
-                    slot.getItem().shrink(1);
-                    var bottle = new ItemStack(Items.GLASS_BOTTLE);
-                    if (slot.getItem().isEmpty())
-                        slot.set(bottle);
-                    else player.getInventory().add(bottle);
-                }
-                player.playSound(SoundEvents.BOTTLE_FILL);
+        if (slot.allowModification(player)) {
+            if (match(stack, other) && !other.isEmpty() && action.equals(ClickAction.PRIMARY)) {
+                fillSlot(stack, other, player, slot);
                 return true;
             }
-
-//            if (player != null) {
-//                player.awardStat(Stats.ITEM_USED.get(this));
-//                if (!player.getAbilities().instabuild) {
-//                    other.shrink(1);
-//                }
-//            }
-//
-//            if (player == null || !player.getAbilities().instabuild) {
-//                if (other.isEmpty()) {
-//                    return new ItemStack(Items.GLASS_BOTTLE);
-//                }
-//
-//                if (player != null) {
-//                    player.getInventory().add(new ItemStack(Items.GLASS_BOTTLE));
-//                }
-//            }
         }
         return super.overrideStackedOnOther(stack, slot, action, player);
+    }
+
+    @Override
+    public boolean overrideOtherStackedOnMe(@NotNull ItemStack stack, @NotNull ItemStack other, @NotNull Slot slot, ClickAction action, @NotNull Player player, @NotNull SlotAccess access) {
+        if (action.equals(ClickAction.PRIMARY) && !other.isEmpty()) {
+            if (match(stack, other)) {
+                fillHover(stack, other, player, slot);
+                return true;
+            }
+        }
+        return super.overrideOtherStackedOnMe(stack, other, slot, action, player, access);
+    }
+
+    public boolean match(ItemStack can, ItemStack other) {
+        var potionCan = PotionUtils.getPotion(can);
+        var potionOther = PotionUtils.getPotion(other);
+        var water = getWaterLevel(can);
+        if (potionCan == potionOther) return water < getWaterLimit(can);
+        return potionOther != Potions.EMPTY;
+    }
+
+    public void fillSlot(ItemStack can, ItemStack other, Player player, Slot slot) {
+        PotionUtils.setPotion(can, PotionUtils.getPotion(other));
+        setWaterLevel(can, waterLimit);
+        setLingering(can, other.getItem() instanceof LingeringPotionItem);
+        if (!playerInstaBuild(player)) {
+            slot.getItem().shrink(1);
+            var bottle = new ItemStack(Items.GLASS_BOTTLE);
+            if (slot.getItem().isEmpty())
+                slot.set(bottle);
+            else player.getInventory().add(bottle);
+        }
+        player.playSound(SoundEvents.BOTTLE_FILL);
+    }
+
+    public void fillHover(ItemStack can, ItemStack other, Player player, Slot slot) {
+        PotionUtils.setPotion(can, PotionUtils.getPotion(other));
+        setWaterLevel(can, waterLimit);
+        setLingering(can, other.getItem() instanceof LingeringPotionItem);
+        if (!playerInstaBuild(player)) {
+//            slot.getItem().shrink(1);
+            other.shrink(1);
+            var bottle = new ItemStack(Items.GLASS_BOTTLE);
+            player.getInventory().add(bottle);
+        }
+        player.playSound(SoundEvents.BOTTLE_FILL);
     }
 
     @Override public int getBarColor(@NotNull ItemStack stack) { return 5592575; }
@@ -190,49 +185,8 @@ public class WateringCanItem extends Item implements IFluidHandlerItem {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level pLevel, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
-        if (getWaterLevel(stack) > 0) {
-            tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.wateringCanLevel, "Water Level: %s / %s", getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
-        }
-    }
-
-    @Override
-    public @NotNull ItemStack getContainer() {
-        return null;
-    }
-
-    @Override
-    public int getTanks() {
-        return 0;
-    }
-
-    @Override
-    public @NotNull FluidStack getFluidInTank(int tank) {
-        return null;
-    }
-
-    @Override
-    public int getTankCapacity(int tank) {
-        return 0;
-    }
-
-    @Override
-    public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
-        return false;
-    }
-
-    @Override
-    public int fill(FluidStack resource, FluidAction action) {
-        return 0;
-    }
-
-    @Override
-    public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
-        return null;
-    }
-
-    @Override
-    public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
-        return null;
+        if (getWaterLevel(stack) > 0)
+            tooltip.add(Component.translatableWithFallback(ItemDesc.wateringCanLevel, "Water Level: %s / %s", getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
+        tooltip.add(Component.translatableWithFallback(ItemDesc.wateringCanFill, "[Left Click] to fill.").withStyle(ChatFormatting.BLUE));
     }
 }
-

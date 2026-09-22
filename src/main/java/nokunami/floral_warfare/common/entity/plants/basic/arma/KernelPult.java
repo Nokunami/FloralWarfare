@@ -10,7 +10,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
 import org.jetbrains.annotations.NotNull;
@@ -52,7 +52,7 @@ public class KernelPult extends AbstractLobbingPlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
 //                .packet(PlantSunCost.kernelPult, PacketCooldown.kernelPult)
                 .setWithConfig(plantInfoConfig().kernelPult)
@@ -81,15 +81,14 @@ public class KernelPult extends AbstractLobbingPlant {
     @Override
     public void performAction(double damage) {
         broadcastSyncedActionsEvent();
-//        KernelProjectile kernel = new KernelProjectile(FWEntityTypes.KERNEL_PROJECTILE.get(), this, level());
-        KernelProjectile kernel = KernelProjectile.instance(this, level());
-        double distance = getTarget() != null ? distanceTo(getTarget()) : 10;
+//        KernelProjectile kernel = KernelProjectile.instance(this, level());
+//        double distance = getTarget() != null ? distanceTo(getTarget()) : 10;
 
-        kernel.setWeight(0.05);
-        kernel.setButterAmount(getButterAmount());
-        kernel.shouldDespawnWhenDistant(true, getFollowRange() * 2);
-        kernel.lobProjectile(this, 1, getButterAmount(), damage, distance);
-        level().addFreshEntity(kernel);
+//        kernel.setWeight(0.05);
+//        kernel.setButterAmount(getButterAmount());
+//        kernel.lobProjectile(this, 1, getButterAmount(), damage, distance);
+//        level().addFreshEntity(kernel);
+        KernelProjectile.defaultKernel(this, level(), damage);
         setButterAmount(0);
     }
 }

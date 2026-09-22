@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import java.util.List;
@@ -17,7 +17,7 @@ public class UmbrellaLeaf extends BasePlant {
     public UmbrellaLeaf(EntityType<? extends BasePlant> type, Level level) { super(type, level); }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
 //                .packet(PlantSunCost.umbrella, PacketCooldown.umbrella)
                 .setWithConfig(plantInfoConfig().umbrellaLeaf)
@@ -26,7 +26,6 @@ public class UmbrellaLeaf extends BasePlant {
 
     @Override
     public void tick() {
-        super.tick();
         List<Entity> list = level().getEntitiesOfClass(Entity.class, new AABB(blockPosition()).inflate(5));
         if (!list.isEmpty() && getActTick() <= 0) {
             for (Entity entity : list) {
@@ -36,5 +35,6 @@ public class UmbrellaLeaf extends BasePlant {
                 }
             }
         }
+        super.tick();
     }
 }

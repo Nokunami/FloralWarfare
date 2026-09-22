@@ -12,8 +12,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.ids.ItemDesc;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,10 +30,7 @@ public class SunPouchItem extends Item {
         ItemStack other = slot.getItem();
         if (slot.allowModification(player)) {
             if (other.is(FWItems.SUN.get()) && action.equals(ClickAction.PRIMARY)) {
-                int count = maxAmount - getSun(stack);
-                addSun(stack, Mth.clamp(other.getCount(), 0, count));
-                other.shrink(Mth.clamp(other.getCount(), 0, count));
-                return true;
+                return insertSun(stack, other);
             } else if (other.isEmpty() && action.equals(ClickAction.SECONDARY)) {
                 slot.set(new ItemStack(FWItems.SUN.get(), Mth.clamp(getSun(stack), 0, 64)));
                 removeSun(stack, Mth.clamp(getSun(stack), 0, 64));
@@ -45,19 +42,21 @@ public class SunPouchItem extends Item {
 
     @Override
     public boolean overrideOtherStackedOnMe(@NotNull ItemStack stack, @NotNull ItemStack other, @NotNull Slot slot, ClickAction action, @NotNull Player player, @NotNull SlotAccess access) {
-        if (action.equals(ClickAction.PRIMARY)) {
-            if (other.is(FWItems.SUN.get())) {
-                int count = maxAmount - getSun(stack);
-                addSun(stack, Mth.clamp(other.getCount(), 0, count));
-                other.shrink(Mth.clamp(other.getCount(), 0, count));
-                return true;
-            }
-        } else if (other.isEmpty()) {
+        if (other.is(FWItems.SUN.get()) && action.equals(ClickAction.PRIMARY)) {
+            return insertSun(stack, other);
+        } else if (other.isEmpty() && action.equals(ClickAction.SECONDARY)) {
             access.set(new ItemStack(FWItems.SUN.get(), Mth.clamp(getSun(stack), 0, 64)));
             removeSun(stack, Mth.clamp(getSun(stack), 0, 64));
             return true;
         }
         return super.overrideOtherStackedOnMe(stack, other, slot, action, player, access);
+    }
+
+    public boolean insertSun(ItemStack stack, ItemStack other) {
+        int count = maxAmount - getSun(stack);
+        addSun(stack, Mth.clamp(other.getCount(), 0, count));
+        other.shrink(Mth.clamp(other.getCount(), 0, count));
+        return true;
     }
 
     @Override
@@ -67,14 +66,12 @@ public class SunPouchItem extends Item {
 //            tooltip.add(Component.translatableWithFallback(FWIds.sunPouchCountDesc, "Sun: ").withStyle(ChatFormatting.GRAY)
 //                    .append(Component.translatableWithFallback(FWIds.sunPouchCountDesc_, "%s", getSun(stack), maxAmount).withStyle(ChatFormatting.BOLD).withStyle(ChatFormatting.GOLD))
 //                    .append(Component.translatableWithFallback(FWIds.sunPouchCountDesc_1, "/%s", maxAmount).withStyle(ChatFormatting.GOLD)));
-            tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.sunPouchCount, "Sun: %s / %s", getSun(stack), maxAmount).withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.sunPouchInsert, "[Left Click] to insert.").withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatableWithFallback(FWIds.ItemDescriptions.sunPouchTake, "[Right Click] to take out.").withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatableWithFallback(ItemDesc.sunPouchCount, "Sun: %s / %s", getSun(stack), maxAmount).withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatableWithFallback(ItemDesc.sunPouchInsert, "[Left Click] to insert.").withStyle(ChatFormatting.BLUE));
+        tooltip.add(Component.translatableWithFallback(ItemDesc.sunPouchTake, "[Right Click] to take out.").withStyle(ChatFormatting.BLUE));
     }
 
-    public static void addSun(ItemStack stack, int amount) {
-        setSun(stack, getSun(stack) + amount);
-    }
+    public static void addSun(ItemStack stack, int amount) { setSun(stack, getSun(stack) + amount); }
 
     public static void removeSun(ItemStack stack, int amount) {
         setSun(stack, Math.max(getSun(stack) - amount, 0));

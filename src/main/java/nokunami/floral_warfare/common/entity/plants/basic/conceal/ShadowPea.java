@@ -17,7 +17,7 @@ import nokunami.floral_warfare.api.common.IHidablePlant;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.HideGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
@@ -86,19 +86,11 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     public void setHideTickO(float tick) { entityData.set(HIDE_TICK_OLD, tick); }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().shadowPea)
                 .hideAnimDuration(15)
                 ;
-    }
-
-    @Override
-    public void tick() {
-        super.tick();
-        if (!level().isClientSide()) {
-            if (tickCount % 20 == 0) checkForMoonFlower(this);
-        }
     }
 
     @Override public boolean secondaryInteract(Player player, ItemStack stack) {
@@ -112,11 +104,11 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     @Override
     public void animationTick() {
         super.animationTick();
-        boolean shadow = isShadowVisible() || hasPlantPose(PlantPose.SPAWN) || hasPlantPose(PlantPose.HIDING);
-        actionAnim2.animateWhen(shadow, tickCount);
-        actionAnim3.animateWhen(!shadow, tickCount);
-        actionAnim4.animateWhen(shadow, tickCount);
-        actionAnim5.animateWhen(!shadow, tickCount);
+//        boolean shadow = isShadowVisible() || hasPlantPose(PlantPose.SPAWN) || hasPlantPose(PlantPose.HIDING);
+//        actionAnim2.animateWhen(shadow, tickCount);
+//        actionAnim3.animateWhen(!shadow, tickCount);
+//        actionAnim4.animateWhen(shadow, tickCount);
+//        actionAnim5.animateWhen(!shadow, tickCount);
 
         boolean hasShadow = isShadowVisible() || hasPlantPose(PlantPose.SPAWN) || hasPlantPose(PlantPose.HIDING);
         float i1 = onGround() && hasShadow && fallAnim <= 0 ? 1 : -1;
@@ -128,11 +120,13 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     @Override
     public void brightnessTick() {
         super.brightnessTick();
-        float f = isShadowVisible() ? 1 : -1;
-        setBrightness(Mth.clamp(getBrightness() + (f / 10), 0, 1));
-        float i = hasPlantPose(PlantPose.HIDING) ? 1 : -1;
-        setHideTickO(getHideTick());
-        setHideTick(Mth.clamp(getHideTick() + (i / 5), 0, 1));
+        if (!level().isClientSide()) {
+            float f = isShadowVisible() ? 1 : -1;
+            setBrightness(Mth.clamp(getBrightness() + (f / 10), 0, 1));
+            float i = hasPlantPose(PlantPose.HIDING) ? 1 : -1;
+            setHideTickO(getHideTick());
+            setHideTick(Mth.clamp(getHideTick() + (i / 5), 0, 1));
+        }
     }
 
     public float shadowFall(float partialTick) { return Mth.lerp(partialTick, shadowFallO, shadowFall); }

@@ -31,12 +31,11 @@ public class OpenAlmanacS2CPacket {
 //        buf.writeInt(entityId);
     }
 
-    public boolean handle(Supplier<NetworkEvent.Context> context) {
-        context.get().enqueueWork(this::openInventory);
-        return true;
+    public void handle(Supplier<NetworkEvent.Context> ctx) {
+        ctx.get().enqueueWork(this::openInventory);
+        ctx.get().setPacketHandled(true);
     }
 
-//    @OnlyIn(Dist.CLIENT)
     public void openInventory() {
         Player player = Minecraft.getInstance().player;
         if (player != null) {

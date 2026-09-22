@@ -32,34 +32,33 @@ public class KnockbackUtil {
         this.radius = radius;
     }
 
-    public static float getSeenPercent(Vec3 pExplosionVector, Entity pEntity) {
-        AABB aabb = pEntity.getBoundingBox();
-        double d0 = 1.0D / ((aabb.maxX - aabb.minX) * 2.0D + 1.0D);
-        double d1 = 1.0D / ((aabb.maxY - aabb.minY) * 2.0D + 1.0D);
-        double d2 = 1.0D / ((aabb.maxZ - aabb.minZ) * 2.0D + 1.0D);
-        double d3 = (1.0D - Math.floor(1.0D / d0) * d0) / 2.0D;
-        double d4 = (1.0D - Math.floor(1.0D / d2) * d2) / 2.0D;
-        if (!(d0 < 0.0D) && !(d1 < 0.0D) && !(d2 < 0.0D)) {
+    public static float getSeenPercent(Vec3 pExplosionVector, Entity entity) {
+        AABB aabb = entity.getBoundingBox();
+        double d0 = 1 / ((aabb.maxX - aabb.minX) * 2 + 1);
+        double d1 = 1 / ((aabb.maxY - aabb.minY) * 2 + 1);
+        double d2 = 1 / ((aabb.maxZ - aabb.minZ) * 2 + 1);
+        double d3 = (1 - Math.floor(1 / d0) * d0) / 2;
+        double d4 = (1 - Math.floor(1 / d2) * d2) / 2;
+        if (!(d0 < 0) && !(d1 < 0) && !(d2 < 0)) {
             int i = 0;
             int j = 0;
 
-            for(double d5 = 0.0D; d5 <= 1.0D; d5 += d0) {
-                for(double d6 = 0.0D; d6 <= 1.0D; d6 += d1) {
-                    for(double d7 = 0.0D; d7 <= 1.0D; d7 += d2) {
+            for(double d5 = 0; d5 <= 1; d5 += d0) {
+                for(double d6 = 0; d6 <= 1; d6 += d1) {
+                    for(double d7 = 0; d7 <= 1; d7 += d2) {
                         double d8 = Mth.lerp(d5, aabb.minX, aabb.maxX);
                         double d9 = Mth.lerp(d6, aabb.minY, aabb.maxY);
                         double d10 = Mth.lerp(d7, aabb.minZ, aabb.maxZ);
                         Vec3 vec3 = new Vec3(d8 + d3, d9, d10 + d4);
-                        if (pEntity.level().clip(new ClipContext(vec3, pExplosionVector, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pEntity)).getType() == HitResult.Type.MISS) {
+                        if (entity.level().clip(new ClipContext(vec3, pExplosionVector, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType() == HitResult.Type.MISS)
                             ++i;
-                        }
 
                         ++j;
                     }
                 }
             }
 
-            return (float)i / (float)j;
+            return (float) i / (float) j;
         } else {
             return 0.0F;
         }
@@ -107,43 +106,39 @@ public class KnockbackUtil {
         }
 
 //        this.toBlow.addAll(set);
-        float f2 = this.radius * 2.0F;
-        int k1 = Mth.floor(this.x - (double)f2 - 1);
-        int l1 = Mth.floor(this.x + (double)f2 + 1);
-        int i2 = Mth.floor(this.y - (double)f2 - 1);
-        int i1 = Mth.floor(this.y + (double)f2 + 1);
-        int j2 = Mth.floor(this.z - (double)f2 - 1);
-        int j1 = Mth.floor(this.z + (double)f2 + 1);
-        List<Entity> list = this.level.getEntities(this.source, new AABB(k1, i2, j2, l1, i1, j1));
+        float f2 = radius * 2;
+        int k1 = Mth.floor(x - (double) f2 - 1);
+        int l1 = Mth.floor(x + (double) f2 + 1);
+        int i2 = Mth.floor(y - (double) f2 - 1);
+        int i1 = Mth.floor(y + (double) f2 + 1);
+        int j2 = Mth.floor(z - (double) f2 - 1);
+        int j1 = Mth.floor(z + (double) f2 + 1);
+        List<Entity> list = level.getEntities(source, new AABB(k1, i2, j2, l1, i1, j1));
 //        net.minecraftforge.event.ForgeEventFactory.onExplosionDetonate(this.level, this, list, f2);
-        Vec3 vec3 = new Vec3(this.x, this.y, this.z);
+        Vec3 vec3 = new Vec3(x, y, z);
 
         for (Entity entity : list) {
             if (!entity.ignoreExplosion()) {
                 double d12 = Math.sqrt(entity.distanceToSqr(vec3)) / (double) f2;
                 if (d12 <= 1) {
-                    double d5 = entity.getX() - this.x;
-                    double d7 = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - this.y;
-                    double d9 = entity.getZ() - this.z;
-                    double d13 = Math.sqrt(d5 * d5 + d7 * d7 + d9 * d9);
+                    double dX = entity.getX() - x;
+//                    double dY = (entity instanceof PrimedTnt ? entity.getY() : entity.getEyeY()) - y;
+                    double dY = (entity instanceof PrimedTnt ? entity.getY() : entity.getBbHeight() / 2) - y;
+                    double dZ = entity.getZ() - z;
+                    double d13 = Math.sqrt(dX * dX + dY * dY + dZ * dZ);
                     if (d13 != 0) {
-                        d5 /= d13;
-                        d7 /= d13;
-                        d9 /= d13;
+                        dX /= d13;
+                        dY /= d13;
+                        dZ /= d13;
                         double d14 = getSeenPercent(vec3, entity);
                         double d10 = (1 - d12) * d14;
 //                        entity.hurt(this.getDamageSource(), (float) ((int) ((d10 * d10 + d10) / 2.0D * 7.0D * (double) f2 + 1.0D)));
-                        double d11;
-                        if (entity instanceof LivingEntity livingentity) {
-                            d11 = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingentity, d10);
-                        } else {
-                            d11 = d10;
-                        }
+                        double d11 = entity instanceof LivingEntity living ? ProtectionEnchantment.getExplosionKnockbackAfterDampener(living, d10) : d10;
 
-                        d5 *= d11;
-                        d7 *= d11;
-                        d9 *= d11;
-                        Vec3 vec31 = new Vec3(d5, d7, d9);
+                        dX *= d11;
+                        dY *= d11;
+                        dZ *= d11;
+                        Vec3 vec31 = new Vec3(dX, dY, dZ);
                         entity.setDeltaMovement(entity.getDeltaMovement().add(vec31));
 //                        if (entity instanceof Player player) {
 //                            if (!player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {

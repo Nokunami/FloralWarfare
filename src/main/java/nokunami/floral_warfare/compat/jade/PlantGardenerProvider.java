@@ -8,9 +8,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.UsernameCache;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.IGardenGrown;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.ids.Jade;
 import org.jetbrains.annotations.NotNull;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
@@ -41,7 +41,7 @@ public enum PlantGardenerProvider implements IEntityComponentProvider, IServerDa
         Player p = Minecraft.getInstance().player;
         boolean pressedShiftKey = p != null && p.isSecondaryUseActive();
         if (accessor.getEntity() instanceof AbstractPlant abstractPlant && !abstractPlant.isTamed() || pressedShiftKey)
-            tooltip.add(Component.translatable(FWIds.Jade.Tooltip.gardenerName, name));
+            tooltip.add(Component.translatable(Jade.Tooltip.gardenerName, name));
 //        if (accessor.getEntity() instanceof AbstractPlant abstractPlant) {
 //            if (abstractPlant.getGardenerUUID() != null && abstractPlant.getGardener() != null)
 //                tooltip.add(Component.translatable("jade.floral_warfare.gardenr", abstractPlant.getGardener().getName()));
@@ -64,5 +64,5 @@ public enum PlantGardenerProvider implements IEntityComponentProvider, IServerDa
     }
 
     @Override
-    public ResourceLocation getUid() { return FWIds.Jade.FW_PLANT_GARDENER; }
+    public ResourceLocation getUid() { return Jade.FW_PLANT_GARDENER; }
 }

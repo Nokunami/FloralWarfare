@@ -4,8 +4,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.ids.InteractionIds;
 
 public interface IUpgradePlant {
 
@@ -15,7 +15,7 @@ public interface IUpgradePlant {
 
     default void upgradeFailedMsg(Player player, int i) {
         player.displayClientMessage(Component.translatableWithFallback(
-                        FWIds.Interaction.upgradePlant,
+                        InteractionIds.upgradePlant,
                         "%s needs to be planted on %s",
                         getUpgradedPlant().getDescription(),
                         getPreUpgradePlant().getDescription()).withStyle(ChatFormatting.RED),

@@ -9,12 +9,15 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.api.util.FWProjectileUtil;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
@@ -24,25 +27,25 @@ import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
+import javax.annotation.Nullable;
+import java.util.function.Consumer;
+
+import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.common.registries.FWEntityTypes.Projectiles.FLAMED_PEA;
+import static nokunami.floral_warfare.common.registries.FWEntityTypes.Projectiles.FROZEN_PEA;
+
 public class PeaProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> PEA_TYPE = SynchedEntityData.defineId(PeaProjectile.class, EntityDataSerializers.INT);
 
-    public PeaProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
-
-    public static PeaProjectile instance(LivingEntity entity, Level level) {
-        PeaProjectile projectile = new PeaProjectile(FWEntityTypes.Projectiles.PEA.get(), level);
-        projectile.setPos(entity.getX(), entity.getEyeY() - 0.1, entity.getZ());
-        projectile.setOwner(entity);
-        return projectile;
+    public PeaProjectile(EntityType<? extends Projectile> type, Level level) {
+        super(type, level);
+        setNoGravity(true);
     }
 
     public static void defaultPea(AbstractPlant plant, Level level, double damage) {
-        defaultPea(plant, level, damage, plant instanceof AbstractPeashooter pea ? pea.getPeaType() : 0);
-    }
-
-    public static void defaultPea(AbstractPlant plant, Level level, double damage, int type) {
-        PeaProjectile pea = PeaProjectile.instance(plant, level);
-        pea.shootPea(plant, type, 1, damage);
+        var pea = new PeaProjectile(FWEntityTypes.Projectiles.PEA.get(), level);
+        pea.setup(plant, damage, plant.getEyePosition());
+        pea.shootStraightProjectile(plant, 1, 0);
         pea.addProjectileToLevel();
     }
 
@@ -61,45 +64,58 @@ public class PeaProjectile extends AbstractPlantProjectile {
     public int getPeaType() { return entityData.get(PEA_TYPE); }
     public void setPeaType(int type) { entityData.set(PEA_TYPE, type); }
 
-    public void shootPea(AbstractPlant pShooter, int type, float velocity, double damage) {
-        setType(type, damage, pShooter);
-        shootStraightProjectile(pShooter, velocity, -0.2);
-    }
-
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(PEA_TYPE, 0);
     }
 
-    public void setType(int type, double damage, Entity entity) {
-        setPeaType(getPeaType() + type);
+    public void setType(int type) {
+        var entity = getOwner();
+        int peaType = getPeaType();
+        setPeaType(peaType + type);
+        peaType = getPeaType();
         int bonus = 0;
 
-        setDamageSource(FWDamageTypes.APPEASE);
-        if (getPeaType() <= -1) {
-            bonus = Mth.clamp(entity.getTicksFrozen() / entity.getTicksRequiredToFreeze(), 0, 3);
-            setDamageSource(FWDamageTypes.WINTER);
-            setImpactSound(FWSounds.PEA_SPLAT_FREEZE);
-//            convertProjectile(FWEntityTypes.Projectiles.FROZEN_PEA.get());
-        } else if (getPeaType() >= 1) {
+        if (peaType <= -1) {
+            if (entity != null)
+                bonus = Mth.clamp(entity.getTicksFrozen() / entity.getTicksRequiredToFreeze(), 0, 3);
+        } else if (peaType >= 1) {
             bonus = type;
-            setDamageSource(FWDamageTypes.PEPPER);
-            setImpactSound(FWSounds.FIRE_PEA_IGNITE);
-//            convertProjectile(FWEntityTypes.Projectiles.FLAMED_PEA.get());
-        } else {
-            setImpactSound(FWSounds.PEA_SPLAT);
         }
         setBonusDamage(bonus);
-        setBaseDamage(damage);
+    }
+
+    @Override
+    public void setup(@Nullable Entity owner, double damage, @Nullable Vec3 spawnPos, Consumer<AbstractPlantProjectile> projectileConsumer) {
+        super.setup(owner, damage, spawnPos, projectileConsumer);
+        var type = owner instanceof AbstractPeashooter p ? p.getPeaType() : 0;
+        setType(type);
+    }
+
+    @Override
+    protected Properties properties() {
+        return new Properties()
+                .setDamageType(app -> {
+                    int type = getPeaType();
+                    if (type > 0) return FWDamageTypes.PLANT_BURN;
+                    if (type < 0) return FWDamageTypes.PLANT_FREEZE;
+                    return FWDamageTypes.PLANT_NORMAL;
+                })
+                .setImpactSound(app -> {
+                    int type = getPeaType();
+                    if (type > 0) return FWSounds.FIRE_PEA_IGNITE;
+                    if (type < 0) return FWSounds.PEA_SPLAT_FREEZE;
+                    return FWSounds.PEA_SPLAT;
+                })
+                ;
     }
 
     @Override
     public void tick() {
-        super.tick();
-
         Vec3 vec3 = getDeltaMovement();
         ParticleOptions trail = ParticleTypes.SNOWFLAKE;
+//        ParticleOptions trail = FWParticles.SNOW_PEA_;
         int peaType = getPeaType();
         if (peaType >= 1) trail = ParticleTypes.FLAME;
         double f = 8;
@@ -107,28 +123,35 @@ public class PeaProjectile extends AbstractPlantProjectile {
 
         if ((peaType != 0) && tickCount >= 3)
             level().addParticle(trail,
-                        getX() + vec3.x/f, getY() + vec3.y/f, getZ() + vec3.z/f,
-                        -vec3.x/f, -vec3.y/f, -vec3.z/f);
+                    getX() + vec3.x/f, getY() + vec3.y/f, getZ() + vec3.z/f,
+                    -vec3.x/f, -vec3.y/f, -vec3.z/f);
         convertPea();
 
         setPos(position().add(getDeltaMovement()));
+
+        super.tick();
     }
 
     protected void convertPea() {
-        if (isOnFire() || getPeaType() > 0) {
-            setType(getPeaType() + 1, getBaseDamage(), getBackupOwner());
-            convertProjectile(FWEntityTypes.Projectiles.FLAMED_PEA.get());
+        int type = getPeaType();
+        if (isOnFire()) {
+            setType(type + 1);
+            type = getPeaType();
         }
 
         BlockState state = level().getBlockState(blockPosition());
-        if ((isInWaterOrRain() || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) && getPeaType() > 0) {
-            setType(-1, getBaseDamage(), getBackupOwner());
+        if ((isInWaterOrRain() || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) && type > 0) {
+            setType(-1);
+            type = getPeaType();
         }
 
-        if (state.is(Blocks.POWDER_SNOW) || getPeaType() < 0) {
-            setType(-1, getBaseDamage(), getBackupOwner());
-            convertProjectile(FWEntityTypes.Projectiles.FROZEN_PEA.get());
+        if (state.is(Blocks.POWDER_SNOW)) {
+            setType(-1);
+            type = getPeaType();
         }
+
+        if (type > 0) convertProjectile(FLAMED_PEA.get());
+        if (type < 0) convertProjectile(FROZEN_PEA.get());
     }
 
     @Override
@@ -141,25 +164,31 @@ public class PeaProjectile extends AbstractPlantProjectile {
 
     @Override public boolean fireImmune() { return getPeaType() > 0; }
 
-    private ParticleOptions getParticle(boolean type) {
-        boolean isCold = getPeaType() <= -1;
-        boolean isHot = getPeaType() >= 1;
-        if (type) return isCold ? FWParticles.SNOW_PEA_IMPACT.get() : isHot ? FWParticles.FIRE_PEA_IMPACT.get() : FWParticles.PEA_IMPACT.get();
-        return isCold ? FWParticles.SNOW_PEA_BIG_SPLAT.get() : isHot ? ParticleTypes.FLAME : FWParticles.PEA_BIG_SPLAT.get();
-    }
-
     @Override
-    public void makeParticles() {
-        Vec3 vec3 = getDeltaMovement();
-        level().addParticle(getParticle(true), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0, 0, 0);
-        level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0, 0, 0);
+    protected ParticleOptions getImpactParticle() {
+        return getPeaType() <= -1 ? FWParticles.SNOW_PEA_IMPACT.get() : getPeaType() >= 1 ? FWParticles.FIRE_PEA_IMPACT.get() : FWParticles.PEA_IMPACT.get();
     }
 
     @Override
     public void handleDamageInvulnerability(Entity entity) {
         if (entity.isInvulnerableTo(getDamageSource())) {
-            setType(0, getBaseDamage(), getBackupOwner());
-            setDamageSource(FWDamageTypes.APPEASE);
+            setBonusDamage(0);
+            properties().setDamageType(FWDamageTypes.PLANT_NORMAL);
         }
     }
+
+//    @Override
+//    public boolean renderProjectile() {
+//        var owner = getOwner();
+//        if (owner != null) {
+////            AABB potionAabb = this.getBoundingBox().move(position().subtract(this.position()));
+////            AABB effectAabb = potionAabb.inflate(4.0, 2.0, 4.0);
+////            float margin = FWProjectileUtil.computeMargin(this);
+////            return !owner.getBoundingBox().intersects(getBoundingBox().expandTowards(getDeltaMovement()).inflate(0.75));
+////            double dist = owner.getBoundingBox().distanceToSqr(getBoundingBox().inflate(margin));
+//            double dist = MobUtil.distanceToSqr(owner, getBoundingBox().expandTowards(getDeltaMovement()));
+//            double d = Mth.length(0.025, 0.025);
+//            return dist > d;
+//        } else return true;
+//    }
 }

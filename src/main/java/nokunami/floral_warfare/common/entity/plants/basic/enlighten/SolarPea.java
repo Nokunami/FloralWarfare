@@ -7,11 +7,13 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,15 +22,19 @@ import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.PlantAttributeValues;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.special.SolarPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Comparator;
+
 import static nokunami.floral_warfare.api.common.SunSpawner.spawnSun;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class SolarPea extends AbstractPeashooter implements ISolarPower {
@@ -36,7 +42,9 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
     private final TargetingConditions targetConditions = TargetingConditions
             .forCombat()
             .range(getFollowRange())
-            .selector(e -> e != getTarget() && (isSeenAsEnemy(this, e) || isAngryAt(e)));
+            .selector(e -> e != getTarget() && (isSeenAsEnemyByPlant(this, e) || isAngryAt(e)));
+
+    public AnimationState hideHalosAnim = new AnimationState(), revealHalosAnim = new AnimationState();
 
     public SolarPea(EntityType<? extends SolarPea> type, Level level) { super(type, level); }
 
@@ -75,14 +83,21 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
     public void setLobbingMode(boolean lob) { entityData.set(LOBBING_MODE, lob); }
 
     @Override
+    public void targetingGoals() {
+        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+                .setVerticalRange(living -> isLobbingMode() ? getFollowRange() / 2 : 4)));
+        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+    }
+
+    @Override
     public void tamedAttributes(boolean tamed) {
         tamedHealthStat(this, PlantAttributeValues.normalTamedHealth);
         tamedStat(this, Attributes.ATTACK_DAMAGE, 7);
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().solarPea);
     }
 
@@ -97,8 +112,8 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
     @Override
     public void animationTick() {
         super.animationTick();
-        actionAnim2.animateWhen(!isLobbingMode() || !canPerformActions(), tickCount);
-        actionAnim3.animateWhen(isLobbingMode() && canPerformActions(), tickCount);
+        hideHalosAnim.animateWhen(!isLobbingMode() || !canPerformActions(), tickCount);
+        revealHalosAnim.animateWhen(isLobbingMode() && canPerformActions(), tickCount);
     }
 
     @Override
@@ -115,15 +130,18 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
 
     @Override
     public void performAction(double damage) {
-        double distance1 = getTarget() != null ? distanceTo(getTarget()) : 10;
-        SolarPeaProjectile.defaultPea(this, level(), damage, isLobbingMode(), distance1);
+//        double distance1 = getTarget() != null ? distanceTo(getTarget()) : 10;
+//        SolarPeaProjectile.defaultPea(this, level(), damage, isLobbingMode(), distance1);
+//        if (isLobbingMode()) {
+//            var list = level().getNearbyEntities(LivingEntity.class, targetConditions, this, getBoundingBox().inflate(getFollowRange(), 4, getFollowRange()));
+//            list.sort(Comparator.comparingDouble(e -> getFollowRange() - e.distanceTo(this)));
+//            for (int i = 0; i < list.size(); i++) if (i < 2) SolarPeaProjectile.defaultPea(this, level(), damage, isLobbingMode(), distance1, list.get(i));
+//        }
+        SolarPeaProjectile.defaultPea(this, level(), damage);
         if (isLobbingMode()) {
             var list = level().getNearbyEntities(LivingEntity.class, targetConditions, this, getBoundingBox().inflate(getFollowRange(), 4, getFollowRange()));
-            for (int i = 0; i < list.size(); i++)
-                if (i < 2) {
-                    var t = list.get(i);
-                    SolarPeaProjectile.defaultPea(this, level(), damage, isLobbingMode(), distance1, t);
-                }
+            list.sort(Comparator.comparingDouble(e -> getFollowRange() - e.distanceTo(this)));
+            for (int i = 0; i < list.size(); i++) if (i < 2) SolarPeaProjectile.defaultPea(this, level(), damage, list.get(i));
         }
     }
 

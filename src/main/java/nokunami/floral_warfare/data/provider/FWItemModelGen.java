@@ -4,6 +4,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ItemModelProvider;
 import net.minecraftforge.client.model.generators.ModelFile;
@@ -13,6 +14,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.item.FWItemPredicate;
+import nokunami.floral_warfare.common.registries.FWBlocks;
 import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.function.Supplier;
@@ -89,6 +91,14 @@ public class FWItemModelGen extends ItemModelProvider {
         generatedItem(FWItems.SILVER_COIN);
         generatedItem(FWItems.GOLD_COIN);
 
+        builtinModel(FWItems.ZEN_BEACON);
+        blockItem(FWBlocks.AGED_BRICKS);
+        blockItem(FWBlocks.AGED_BRICK_STAIRS);
+        blockItem(FWBlocks.AGED_BRICK_SLAB);
+
+        generatedItem(FWItems.MITO_FLORA);
+        generatedItem(FWItems.MITO_SEED);
+
         plantSeedPackets();
         zombieGravePackets();
     }
@@ -142,7 +152,7 @@ public class FWItemModelGen extends ItemModelProvider {
         upgradePacket(GATLING_PEA_SEED_PACKET);
         upgradePacket(TWIN_SUNFLOWER_SEED_PACKET);
         upgradePacket(GLOOM_SHROOM_SEED_PACKET);
-        upgradePacket(CATTAIL_SEED_PACKET);
+        seedPacket(CATTAIL_SEED_PACKET);
         upgradePacket(WINTER_MELON_SEED_PACKET);
 //        upgradePacket(GOLD_MAGNET_SEED_PACKET);
 //        upgradePacket(SPIKEROCK_SEED_PACKET);
@@ -153,7 +163,7 @@ public class FWItemModelGen extends ItemModelProvider {
         seedPacket(FIRE_PEA_SEED_PACKET);
         seedPacket(ELECTRO_PEA_SEED_PACKET);
 
-        seedPacket(SCATTER_TAIL_SEED_PACKET);
+        upgradePacket(SCATTER_TAIL_SEED_PACKET);
 
         seedPacket(CURENDULA_SEED_PACKET);
 
@@ -168,6 +178,7 @@ public class FWItemModelGen extends ItemModelProvider {
         seedPacket(SHADOW_PEA_SEED_PACKET);
         seedPacket(LIGHTNING_REED_SEED_PACKET);
         upgradePacket(COLD_SNAPDRAGON_SEED_PACKET);
+        seedPacket(MOONFLOWER_SEED_PACKET);
 
         builtinModel(FWItems.TEST_FLOWER_HEAD_COSMETIC);
         builtinModel(FWItems.GIFT_RIBBON_COSMETIC);
@@ -181,18 +192,27 @@ public class FWItemModelGen extends ItemModelProvider {
         gravePacket(FWItems.ZombiePackets.BUCKETHEAD_GRAVE_PACKET);
     }
 
-    public String name(Supplier<? extends Item> item) { return "item/" + justPath(item); }
-    public String justPath(Supplier<? extends Item> item) { return ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
-    public String name(Supplier<? extends Item> item, String loc) { return "item/" + loc + "/" + justPath(item); }
-    public String name(String item, String loc) { return "item/" + loc + "/" + item; }
+    public String itemPath(Supplier<? extends Item> item) { return ForgeRegistries.ITEMS.getKey(item.get()).getPath(); }
+    public String blockPath(Supplier<? extends Block> block) { return ForgeRegistries.BLOCKS.getKey(block.get()).getPath(); }
+
+    public String itemName(Supplier<? extends Item> item) { return "item/" + itemPath(item); }
+    public String itemName(Supplier<? extends Item> item, String loc) { return "item/" + loc + "/" + itemPath(item); }
+    public String itemName(String item, String loc) { return "item/" + loc + "/" + item; }
+
+    public String blockName(Supplier<? extends Block> block) { return "block/" + blockPath(block); }
+    public String blockName(Supplier<? extends Block> block, String loc) { return "block/" + loc + "/" + blockPath(block); }
+    public String blockName(String block, String loc) { return "block/" + loc + "/" + block; }
+
+    public ResourceLocation blockTexture(String name) { return blockTexture(name, ""); }
+    public ResourceLocation blockTexture(String name, String location) { return modLoc("block/" + (location.isEmpty() ? "" : location + "/") + name); }
 
     public void builtinModel(Supplier<? extends Item> item) {
-        getBuilder(name(item)).parent(new ModelFile.UncheckedModelFile("builtin/entity"));
+        getBuilder(itemName(item)).parent(new ModelFile.UncheckedModelFile("builtin/entity"));
     }
 
     public void plantMegaphone(Supplier<? extends Item> item) {
-        withExistingParent(name(item), FloralWarfare.fwId("plant_megaphone_model"))
-                .texture("layer0", name(item))
+        withExistingParent(itemName(item), FloralWarfare.fwId("plant_megaphone_model"))
+                .texture("layer0", itemName(item))
         /*        .override().predicate(FWItemPredicate.COMMAND, 1)
                 .model(withExistingParent(name(item) + "use", id("plant_megaphone_use"))
                         .texture("layer0", name(item)))
@@ -204,35 +224,35 @@ public class FWItemModelGen extends ItemModelProvider {
 //        getBuilder(name(item) + "watering")
 //                .parent(new ModelFile.UncheckedModelFile("builtin/entity"))
 //                .override();
-        withExistingParent(name(item) + "_watering", genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(withExistingParent(name(item) + "_watering_base", FloralWarfare.fwId("watering_can_watering_model")))
+        withExistingParent(itemName(item) + "_watering", genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(withExistingParent(itemName(item) + "_watering_base", FloralWarfare.fwId("watering_can_watering_model")))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
         ;
 
-        withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(withExistingParent(name(item) + "_in_hand", FloralWarfare.fwId("watering_can_in_hand_model")))
+        withExistingParent(itemName(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(withExistingParent(itemName(item) + "_in_hand", FloralWarfare.fwId("watering_can_in_hand_model")))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
                 .end()
                 .override().predicate(FWItemPredicate.WATERING, 1)
-                .model(getExistingFile(FloralWarfare.fwId(name(item) + "_watering")))
+                .model(getExistingFile(FloralWarfare.fwId(itemName(item) + "_watering")))
         ;
     }
 
     public void itemWithBuiltinModel(Supplier<? extends Item> item) {
         generatedItem(item, "_gui");
 
-        withExistingParent(name(item), "item/handheld").customLoader(SeparateTransformsModelBuilder::begin)
+        withExistingParent(itemName(item), "item/handheld").customLoader(SeparateTransformsModelBuilder::begin)
                 .base(nested().parent(new ModelFile.UncheckedModelFile("builtin/entity")))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
         ;
     }
 
@@ -243,13 +263,13 @@ public class FWItemModelGen extends ItemModelProvider {
     public void itemWithCustomModel(Supplier<Item> item, String customModel) {
         generatedItem(item, "_gui");
 
-        withExistingParent(name(item), "item/handheld").customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(withExistingParent(name(item) + "_handheld", customModel)
-                        .texture("layer0", modLoc(name(item) + "_handheld"))))
+        withExistingParent(itemName(item), "item/handheld").customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(withExistingParent(itemName(item) + "_handheld", customModel)
+                        .texture("layer0", modLoc(itemName(item) + "_handheld"))))
 
-                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GUI, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.GROUND, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.FIXED, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_gui"))))
         ;
 //        customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
 //        withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
@@ -269,21 +289,21 @@ public class FWItemModelGen extends ItemModelProvider {
         if (m3) {
             zombieArmorWhole(item, "", "", customModel)
                     .override().predicate(FWItemPredicate.DEGRADATION, stuff.firstModelP)
-                    .model(getExistingFile(modLoc(name(item) + "_1"))).end()
+                    .model(getExistingFile(modLoc(itemName(item) + "_1"))).end()
                     .override().predicate(FWItemPredicate.DEGRADATION, stuff.secondModelP)
-                    .model(getExistingFile(modLoc(name(item) + "_2"))).end()
+                    .model(getExistingFile(modLoc(itemName(item) + "_2"))).end()
                     .override().predicate(FWItemPredicate.DEGRADATION, stuff.thirdModelP)
-                    .model(getExistingFile(modLoc(name(item) + "_3"))).end();
+                    .model(getExistingFile(modLoc(itemName(item) + "_3"))).end();
         } else if (m2) {
             zombieArmorWhole(item, "", "", customModel)
                     .override().predicate(FWItemPredicate.DEGRADATION, stuff.firstModelP)
-                    .model(getExistingFile(modLoc(name(item) + "_1"))).end()
+                    .model(getExistingFile(modLoc(itemName(item) + "_1"))).end()
                     .override().predicate(FWItemPredicate.DEGRADATION, stuff.secondModelP)
-                    .model(getExistingFile(modLoc(name(item) + "_2"))).end();
+                    .model(getExistingFile(modLoc(itemName(item) + "_2"))).end();
         } else if (m1) {
             zombieArmorWhole(item, "", "", customModel)
                     .override().predicate(FWItemPredicate.DEGRADATION, stuff.firstModelP)
-                    .model(getExistingFile(modLoc(name(item) + "_1"))).end();
+                    .model(getExistingFile(modLoc(itemName(item) + "_1"))).end();
         }
     }
 
@@ -294,86 +314,95 @@ public class FWItemModelGen extends ItemModelProvider {
 //    }
 
     public ItemModelBuilder zombieArmorWhole(Supplier<Item> item, String suffix1, String suffix2, String customModel) {
-        withExistingParent(name(item) + suffix1 + "_head", customModel).texture("layer0", modLoc(name(item) + suffix1 + "_head"));
+        withExistingParent(itemName(item) + suffix1 + "_head", customModel).texture("layer0", modLoc(itemName(item) + suffix1 + "_head"));
 
-        return withExistingParent(name(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(withExistingParent(name(item) + "_gui", genModel)
-                        .texture("layer0", modLoc(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + suffix1 + "_head")))).end();
+        return withExistingParent(itemName(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(withExistingParent(itemName(item) + "_gui", genModel)
+                        .texture("layer0", modLoc(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + suffix1 + "_head")))).end();
     }
 
     public void zombieArmorHead(Supplier<Item> item, String suffix1, String suffix2, String customModel) {
-        withExistingParent(name(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(withExistingParent(name(item) + "_gui", genModel)
-                        .texture("layer0", modLoc(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_head"))));
+        withExistingParent(itemName(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(withExistingParent(itemName(item) + "_gui", genModel)
+                        .texture("layer0", modLoc(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_head"))));
     }
     public void zombieArmorGui(Supplier<Item> item, String suffix1, String suffix2, String customModel) {
-        withExistingParent(name(item) + suffix1, customModel).texture("layer0", modLoc(name(item) + suffix1));
+        withExistingParent(itemName(item) + suffix1, customModel).texture("layer0", modLoc(itemName(item) + suffix1));
     }
 
     public void zombieArmor(Supplier<Item> item, String suffix1, String suffix2, String customModel) {
-        withExistingParent(name(item) + suffix1 + "_head", customModel).texture("layer0", modLoc(name(item) + suffix1 + "_head"));
+        withExistingParent(itemName(item) + suffix1 + "_head", customModel).texture("layer0", modLoc(itemName(item) + suffix1 + "_head"));
 
-        withExistingParent(name(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(withExistingParent(name(item) + "_gui", genModel)
-                        .texture("layer0", modLoc(name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(name(item) + "_head"))));
+        withExistingParent(itemName(item) + suffix2, genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(withExistingParent(itemName(item) + "_gui", genModel)
+                        .texture("layer0", modLoc(itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(FloralWarfare.fwId(itemName(item) + "_head"))));
     }
 
     public void peaItem(Supplier<Item> item) {
         generatedItem(item, "_gui");
-        customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
-        withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(getExistingFile(fwId(FWID, name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(fwId(FWID, name(item) + "_model"))));
+        customModel(item, "_model", FWID + ":item/orb_cube_model", itemName(item) + "_model");
+        withExistingParent(itemName(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(getExistingFile(fwId(FWID, itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(fwId(FWID, itemName(item) + "_model"))));
     }
 
     public void sunItem(Supplier<Item> item) {
         generatedItem(item, "_gui");
-        customModel(item, "_model", FWID + ":item/orb_cube_model", name(item) + "_model");
-        withExistingParent(name(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
-                .base(nested().parent(getExistingFile(fwId(FWID, name(item) + "_gui"))))
-                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(fwId(FWID, name(item) + "_model")))).end()
+        customModel(item, "_model", FWID + ":item/orb_cube_model", itemName(item) + "_model");
+        withExistingParent(itemName(item), genModel).customLoader(SeparateTransformsModelBuilder::begin)
+                .base(nested().parent(getExistingFile(fwId(FWID, itemName(item) + "_gui"))))
+                .perspective(ItemDisplayContext.HEAD, nested().parent(getExistingFile(fwId(FWID, itemName(item) + "_model")))).end()
                 .customLoader(ItemLayerModelBuilder::begin).emissive(15, 15, 0);
     }
 
     public ItemModelBuilder generatedItem(Supplier<? extends Item> item, String suffix) {
-        return customModel(item, suffix, genModel, name(item) + suffix);
+        return customModel(item, suffix, genModel, itemName(item) + suffix);
     }
 
     public ItemModelBuilder generatedItem(Supplier<? extends Item> item) {
-        return customModel(item, "", genModel, name(item));
+        return customModel(item, "", genModel, itemName(item));
     }
 
     public ItemModelBuilder handheldItem(Supplier<? extends Item> item) {
-        return customModel(item, "", handheldModel, name(item));
+        return customModel(item, "", handheldModel, itemName(item));
     }
 
     public void seedPacket(Supplier<? extends Item> item) {
-        customModel(item, "", genModel, name(item, "packet/plants"));
+        customModel(item, "", genModel, itemName(item, "packet/plants"));
     }
 
     public void upgradePacket(Supplier<? extends Item> item) {
-        customModel(item, "_modified", genModel, name(item, "packet/plants"));
+        customModel(item, "_modified", genModel, itemName(item, "packet/plants"));
 
-        customModel(item, "", genModel, name(justPath(item).replace("seed_packet", "upgrade_packet"), "packet/plants"))
+        customModel(item, "", genModel, itemName(itemPath(item).replace("seed_packet", "upgrade_packet"), "packet/plants"))
                 .override().predicate(FloralWarfare.fwId("modified_packet"), 1)
-                .model(getExistingFile(FloralWarfare.fwId(name(item) + "_modified")));
+                .model(getExistingFile(FloralWarfare.fwId(itemName(item) + "_modified")));
     }
 
     public void gravePacket(Supplier<? extends Item> item) {
-        customModel(item, "", genModel, name(item, "packet/zombies"));
+        customModel(item, "", genModel, itemName(item, "packet/zombies"));
     }
 
     public ItemModelBuilder customModel(Supplier<? extends Item> item, String suffix, String modelLoc, String layer0) {
-        return withExistingParent(name(item) + suffix, modelLoc)
+        return withExistingParent(itemName(item) + suffix, modelLoc)
                 .texture("layer0", layer0);
     }
 
     public ItemModelBuilder customModel(Supplier<? extends Item> item, String modelLoc, String layer0) {
-        return withExistingParent(name(item), modelLoc)
+        return withExistingParent(itemName(item), modelLoc)
                 .texture("layer0", layer0);
+    }
+
+    // BlockItems
+    public void blockItem(Supplier<? extends Block> block) { blockItem(block, ""); }
+
+    public void blockItem(Supplier<? extends Block> block, String suffix) { withExistingParent(blockPath(block), blockTexture(blockPath(block) + suffix)); }
+
+    public void itemBlockGenerated(Supplier<? extends Item> item, String location) {
+        withExistingParent(itemPath(item), mcLoc("item/generated")).texture("layer0", modLoc("block/" + location + "/" + itemPath(item)));
     }
 
     public static class zombieArmor {

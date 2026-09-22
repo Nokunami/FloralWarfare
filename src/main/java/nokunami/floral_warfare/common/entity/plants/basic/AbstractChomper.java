@@ -24,6 +24,7 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
     protected static final EntityDataAccessor<Float> CHEWING_TIME = SynchedEntityData.defineId(AbstractChomper.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Float> DEFAULT_CHEWING_TIME = SynchedEntityData.defineId(AbstractChomper.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> CHOMP_STATE = SynchedEntityData.defineId(AbstractChomper.class, EntityDataSerializers.INT);
+    protected static final EntityDataAccessor<Boolean> EAT = SynchedEntityData.defineId(AbstractChomper.class, EntityDataSerializers.BOOLEAN);
 
     public AbstractChomper(EntityType<? extends AbstractChomper> type, Level level) { super(type, level); }
 
@@ -35,22 +36,18 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
 
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
-//                .setPriority(TargetPriority.CLOSEST_ANY)));
         targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
                 .setPriority(TargetPriority.CLOSEST_ANY)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
-    protected void chomperGoals() {
-        goalSelector.addGoal(1, new ChewingGoal<>(this));
-    }
+    protected void chomperGoals() { goalSelector.addGoal(1, new ChewingGoal<>(this)); }
 
     @Override
     public void movementGoals() {
         super.movementGoals();
-        goalSelector.addGoal(1, new CombatMovementGoal(this, defaultPlant()
-                .goalProperties(mob -> getChewingTime() <= 0)
+        goalSelector.addGoal(1, new CombatMovementGoal<>(this, defaultPlant()
+                .goalProperties(defaultPlant().getCanUseGoal().and(mob -> getChewingTime() <= 0))
                 .setStrafe(0)));
     }
 
@@ -60,6 +57,7 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
         entityData.define(CHEWING_TIME, 0F);
         entityData.define(DEFAULT_CHEWING_TIME, 200F);
         entityData.define(CHOMP_STATE, 0);
+        entityData.define(EAT, false);
     }
 
     @Override
@@ -68,6 +66,7 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
         tag.putFloat("ChewingTime", getChewingTime());
         tag.putFloat("DefaultChewingTime", getChewingTime());
         tag.putInt("ChompState", getChompState());
+        tag.putBoolean("AteTarget", ateTarget());
     }
 
     @Override
@@ -76,25 +75,24 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
         setChewingTime(tag.getFloat("ChewingTime"));
         setChewingTime(tag.getFloat("DefaultChewingTime"));
         setChompState(tag.getInt("ChompState"));
+        setEatTarget(tag.getBoolean("AteTarget"));
     }
 
-    public float getChewingTime() { return entityData.get(CHEWING_TIME); }
-    public void setChewingTime(float chewingTime) { entityData.set(CHEWING_TIME, chewingTime); }
+    @Override public float getChewingTime() { return entityData.get(CHEWING_TIME); }
+    @Override public void setChewingTime(float chewingTime) { entityData.set(CHEWING_TIME, chewingTime); }
 
-    public float getDefaultChewingTime() { return entityData.get(DEFAULT_CHEWING_TIME); }
-    public void setDefaultChewingTime(float chewingTime) { entityData.set(DEFAULT_CHEWING_TIME, chewingTime); }
+    @Override public float getDefaultChewingTime() { return entityData.get(DEFAULT_CHEWING_TIME); }
+    @Override public void setDefaultChewingTime(float chewingTime) { entityData.set(DEFAULT_CHEWING_TIME, chewingTime); }
 
     @Override public int getChompState() { return entityData.get(CHOMP_STATE); }
     @Override public void setChompState(int state) { entityData.set(CHOMP_STATE, state); }
 
+    @Override public boolean ateTarget() { return entityData.get(EAT); }
+    @Override public void setEatTarget(boolean state) { entityData.set(EAT, state); }
+
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-//                .predicate(plant -> getTarget() != null && getTarget().isAlive() && canPerformActions() && getChompState() < 2)
-//                .goalStop(entity -> {
-//                    if (getChewingTime() > 0) setChompState(2);
-//                    else setChompState(0);
-//                })
                 .actionPredicate(DefaultActionPredicates.chomper)
                 ;
     }
@@ -102,12 +100,10 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
     @Override public void resetAction() {
         if (getChewingTime() > 0) setChompState(2);
         else setChompState(0);
-//        setActTick(getDefaultDelay());
     }
 
-    @Override public void startAction() {
-//        setActTick(getDefaultDelay());
-    }
+//    @Override public void startAction() {
+//    }
 
     @Override public void stopAction() {
         if (getChewingTime() > 0) setChompState(3);

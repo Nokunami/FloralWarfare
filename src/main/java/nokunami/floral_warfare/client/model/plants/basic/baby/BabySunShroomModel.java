@@ -52,9 +52,7 @@ public class BabySunShroomModel<T extends SunShroom> extends SunShroomModel<T> {
 		animate(entity.idleAnim, SunShroomAnimation.idle, ageInTicks, (entity.getGrowthStage() == -1 ? 1.67F : 1) * i);
 		animate(entity.dyingAnim, BabySunShroomAnimation.deadOrDown, ageInTicks, i);
 		animate(entity.reviveAnim, BabySunShroomAnimation.revive, ageInTicks, i);
-		animate(entity.actionAnim1, SunShroomAnimation.produceSun, ageInTicks, i);
-//		animate(entity.actionAnim2, SunShroomAnimation.small, ageInTicks, i);
-//		animate(entity.actionAnim3, SunShroomAnimation.growUp, ageInTicks, i);
+		animate(entity.actionAnim, SunShroomAnimation.produceSun, ageInTicks, i);
 		animate(entity.sleepStartAnim, SunShroomAnimation.sleepStart, ageInTicks, i);
 		animate(entity.sleepStopAnim, SunShroomAnimation.sleepStop, ageInTicks, i);
 		animate(entity.sleepIdleAnim, SunShroomAnimation.sleepIdle, ageInTicks, i);

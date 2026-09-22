@@ -5,7 +5,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Mth;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -13,16 +13,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -36,12 +35,14 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.fml.common.Mod;
+import nokunami.floral_warfare.client.debugRenderers.RaidAreaCollisionRenderer;
 import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.capability.infiNutProtection.InfiNutProtection;
+import nokunami.floral_warfare.common.capability.knockbackChecker.KnockbackSuppressor;
+import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
 import nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData;
-import nokunami.floral_warfare.common.capability.temperatureStatus.TemperatureStatus;
 import nokunami.floral_warfare.common.command.BuffStatusCommand;
 import nokunami.floral_warfare.common.entity.ai.MoraleValue;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
@@ -51,9 +52,11 @@ import nokunami.floral_warfare.common.entity.plants.basic.pepper.GhostPepper;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
+import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaidData;
 import nokunami.floral_warfare.common.item.WateringCanItem;
 import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.network.client.BuffStatusSyncS2CPacket;
+import nokunami.floral_warfare.common.network.client.SyncConcealMintS2CPacket;
 import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -65,6 +68,7 @@ import nokunami.floral_warfare.data.sprout.SproutPoolLoader;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
+import static nokunami.floral_warfare.api.util.BuffUtil.hasBuff;
 import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.EXTRINSIC;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.INTRINSIC;
@@ -87,68 +91,14 @@ public class ForgeEvents {
             float ageInTicks = getBob(entity, partialTick);
 
             if (model instanceof FWHierarchicalModel<T> fwModel) {
-//                fwModel.resetPosRot(partialTick, (T) entity);
                 fwModel.blink((T) entity, partialTick);
                 if (entity instanceof AbstractPlant plant) {
-                    float leafSwing = plant.customWalkAnim.position(partialTick), leafSwingAmount = plant.customWalkAnim.speed(partialTick);
-                    if (entity.isBaby()) leafSwing *= 3;
-                    float fall = Mth.lerp(partialTick, plant.fallAnimO, plant.fallAnim);
-
-                    float bodyRot = plant.bodyRotation.position(partialTick);
-                    float bodyRotAmount = plant.bodyRotation.speed(partialTick);
-
-//                    fwModel.extraAnim((T) plant, new FWModelProperties()
-//                            .setLimbSwings(limbSwing, limbSwingAmount)
-//                            .setLeafSwings(leafSwing, leafSwingAmount)
-//                            .setBodyRotation(bodyRot, bodyRotAmount)
-//                            .setFall(fall)
-//                            .ticks(partialTick, ageInTicks));
                     fwModel.extraAnim((T) plant, new FWModelProperties(plant, partialTick, ageInTicks), false);
                 }
                 if (entity instanceof AbstractBrainMuncher zombie) {
-//                    float fall = Mth.lerp(partialTick, zombie.fallAnimO, zombie.fallAnim);
-                    float fall = 0;
-
-//                    float bodyRot = zombie.bodyRotation.position(partialTick);
-//                    float bodyRotAmount = zombie.bodyRotation.speed(partialTick);
-                    float bodyRot = 0;
-                    float bodyRotAmount = 0;
-
-                    fwModel.extraAnim((T) zombie, new FWModelProperties()
-                            .setLimbSwings(limbSwing, limbSwingAmount)
-                            .ticks(partialTick, ageInTicks), false);
+                    fwModel.extraAnim((T) zombie, new FWModelProperties(zombie, partialTick, ageInTicks), false);
                 }
             }
-        }
-
-        @SubscribeEvent
-        public static <T extends LivingEntity, M extends EntityModel<T>> void renderEventPost(RenderLivingEvent.Post<T, M> event) {
-            EntityModel<T> model = event.getRenderer().getModel();
-            LivingEntity entity = event.getEntity();
-            float partialTicks = event.getPartialTick();
-            model.riding = entity.isPassenger() && (entity.getVehicle() != null && entity.getVehicle().shouldRiderSit());
-
-//            if (entity instanceof BasePlant plant) {
-//                if (model instanceof FWHierarchicalModel fwModel) {
-//                    float limbSwing = entity.walkAnimation.position(partialTicks);
-//                    float limbSwingAmount = entity.walkAnimation.speed(partialTicks);
-//                    if (entity.isBaby()) limbSwing *= 3.0F;
-//                    float fall = Mth.lerp(partialTicks, plant.fallAnimO, plant.fallAnim);
-//                    float ageInTicks = getBob(plant, partialTicks);
-//
-//                    float bodyRot = plant.bodyRotation.position(partialTicks);
-//                    float bodyRotAmount = plant.bodyRotation.speed(partialTicks);
-//
-//                    fwModel.extraAnim(plant, limbSwing, limbSwingAmount, bodyRot, bodyRotAmount, fall, partialTicks, ageInTicks);
-//                }
-//                if (model instanceof MultiHeadedModel headed) {
-//                    headed.extraHeadAnimations(plant, partialTicks, shouldSit);
-//                }
-//            }
-//            if (entity instanceof IHaveCooldown cooldown) {
-//
-//                event.getRenderer().addLayer(new CooldownIndicatorLayer<T, M>());
-//            }
         }
 
         protected static float getBob(Entity entity, float pPartialTick) {
@@ -178,6 +128,26 @@ public class ForgeEvents {
             }
 //            event.getCamera().isDetached()
         }
+
+        public static void renderLevelStageEvent(RenderLevelStageEvent event) {
+            var mc = Minecraft.getInstance();
+            if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+                var renderer = new RaidAreaCollisionRenderer(mc);
+                var poseStack = event.getPoseStack();
+
+//                renderer.render();
+            }
+        }
+
+//        @SubscribeEvent
+//        public static void onGatherTooltipEvent(GatherAlmanacTooltipsEvent event) {
+//            var entity = event.getEntity();
+//            AlmanacTooltips.defaultPlantTooltips(event);
+//
+//            if (entity instanceof AbstractPlant plant) {
+//
+//            }
+//        }
     }
 
     @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -190,13 +160,18 @@ public class ForgeEvents {
             var amount = event.getAmount();
             var infiNutProt = InfiNutProtection.instance(target);
             var buffStatus = statusData(target);
+            var knockbackSuppressor = KnockbackSuppressor.instance(target);
+
+            knockbackSuppressor.setSuppressKnockback(source.getEntity() instanceof AbstractPlant && source.is(DamageTypeTags.NO_IMPACT));
 
             if (infiNutProt.getProtectorUUID() != null)
                 infiNutProt.divertDamageToProtector(event);
 
             if (source.getDirectEntity() instanceof AbstractPlantProjectile plantProjectile) {
                 plantProjectile.doPostHurtEffects(target);
-                if (source.is(FWDamageTypes.WINTER)) if (!target.hasEffect(FWEffects.CHILLED_EFFECT.get())) target.playSound(FWSounds.FROZEN.get());
+                if (source.is(FWDamageTypes.PLANT_FREEZE))
+                    if (!hasBuff(target, FWBuffStatuses.CHILLED))
+                        target.playSound(FWSounds.FROZEN.get());
             }
 
             if (buffStatus.hasBuff(FWBuffStatuses.SPOOKED) && !(source.getEntity() instanceof GhostPepper)) {
@@ -220,26 +195,20 @@ public class ForgeEvents {
 
             if (ModCheck.sculkhorde) FWSculkHordeCompat.damageEvent(event);
 
-            if (source.is(FWDamageTypes.CONCEAL)) {
+            if (source.is(FWDamageTypes.PLANT_SHADOW)) {
 //            if (entity.level().getLightEmission(entity.blockPosition()) < 7) {
 //                event.setAmount(event.getAmount() * 1.25F);
 //            }
                 int lightSky = entity.level().getBrightness(LightLayer.SKY, entity.blockPosition());
                 int lightBlock = entity.level().getBrightness(LightLayer.BLOCK, entity.blockPosition());
-                if (lightSky < 7 || lightBlock < 7) {
-                    event.setAmount(event.getAmount() * 1.25F);
-                }
+                int light = Math.max(lightSky, lightBlock);
+                float damageMultiplier = (((float) 15 / Math.max(light, 1)) * 0.5F);
+//                if (light < 7) {
+//                    event.setAmount(event.getAmount() * 1.25F);
+//                }
+                event.setAmount(event.getAmount() * Math.max(damageMultiplier, 1));
             }
         }
-
-//        @SubscribeEvent
-//        public static void onWorldJoinEvent(EntityJoinLevelEvent event) {
-//            if(event.getEntity() instanceof BasePlant plant) {
-//                if (ModCheck.SculkHorde) {
-//                    plant.goalSelector.removeAllGoals(g -> g instanceof AvoidEntityGoal<?>);
-//                }
-//            }
-//        }
 
         @SubscribeEvent
         public static void plantHurtMoralEvent(LivingHurtEvent event) {
@@ -329,31 +298,25 @@ public class ForgeEvents {
 
         @SubscribeEvent
         public static void onLivingTick(LivingEvent.LivingTickEvent event) {
-            var tempStatus = TemperatureStatus.instance(event.getEntity());
-//        if (tempStatus != null) {
-//            tempStatus.tickTempStatus(event.getEntity().level());
-//        }
             BuffStatusData.tick(event);
+            ConcealMintPowered.tick(event);
         }
 
         @SubscribeEvent
         public static void serverTick(TickEvent.ServerTickEvent event) {
             GardenRaidSavedData raids;
+            FWRaidData raidData;
             if (event.side == LogicalSide.SERVER) {
-//            GardenRaids.manage(event.getServer());
                 MinecraftServer server = event.getServer();
 
-//            raids = server.overworld().getDataStorage().computeIfAbsent(
-//                    tag -> GardenRaidSavedData.load(server.overworld(), tag),
-//                    () -> new GardenRaidSavedData(server.overworld()),
-//                    GardenRaidSavedData.getFileId(server.overworld().dimensionTypeRegistration()));
-//            raids = GardenRaidSavedData.manage(server.overworld().getDataStorage(), server.overworld(), server.overworld().dimensionTypeRegistration());
                 raids = GRUtil(server.overworld()).get();
-
                 event.getServer().getProfiler().popPush("garden_raid");
                 raids.tick();
+//                raids.setDirty();
 
-                raids.setDirty();
+                raidData = FWRaidData.fwRaidInstance(server.overworld());
+                event.getServer().getProfiler().popPush("floral_warfare_event");
+                raidData.tick();
             }
         }
 
@@ -384,6 +347,9 @@ public class ForgeEvents {
             CompoundTag tag = new CompoundTag();
             data.save(tag);
             FWNet.sentToTrackingEntityAndPlayer(entity, new BuffStatusSyncS2CPacket(entity.getId(), tag));
+            var concealMint = ConcealMintPowered.instance(entity);
+            if (concealMint != null)
+                FWNet.sentToTrackingEntity(entity, new SyncConcealMintS2CPacket(concealMint));
         }
 
         @SubscribeEvent
@@ -427,7 +393,7 @@ public class ForgeEvents {
                 for (BlockPos pos : resolver.getToPush()) {
                     resetOccupiedIfPot(level, pos);
                 }
-            } else { // RETRACT
+            } else {
                 boolean isSticky = level.getBlockState(event.getPos()).getBlock() == Blocks.STICKY_PISTON;
                 if (!isSticky) return;
 
@@ -451,16 +417,25 @@ public class ForgeEvents {
         }
 
 //        @SubscribeEvent
-//        public static void pistonEventPost(PistonEvent.Post event) {
-//            var level = event.getLevel();
-//            if (level != null) {
-//                var state = level.getBlockState(event.getFaceOffsetPos());
-////                var occupied = state.getValue(BlockStateProperties.OCCUPIED);
-//                if (state.getBlock() instanceof AbstractPotBlock && state.hasProperty(BlockStateProperties.OCCUPIED)/* && occupied*/) {
-////                    state.getValue(BlockStateProperties.OCCUPIED);
-//                    state.setValue(BlockStateProperties.OCCUPIED, Boolean.FALSE);
-//                }
+//        public static void plantKillTarget(LivingDeathEvent event) {
+//            var dyingEntity = event.getEntity();
+//            var source = event.getSource();
+//            var sourceEntity = source.getEntity();
+//            var sourceDirectEntity = source.getDirectEntity();
+//            var level = dyingEntity.level();
+//
+//            if (sourceEntity instanceof AbstractPlant plant) {
+//                plant.gainExp();
 //            }
 //        }
+
+        @SubscribeEvent
+        public static void onKnockbackEvent(LivingKnockBackEvent event) {
+            var knockbackVictim = event.getEntity();
+//            var source = knockbackVictim.getLastDamageSource();
+            var suppressor = KnockbackSuppressor.instance(knockbackVictim);
+
+            event.setCanceled(suppressor.suppressKnockback());
+        }
     }
 }

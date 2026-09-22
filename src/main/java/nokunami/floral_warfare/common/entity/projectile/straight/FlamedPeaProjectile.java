@@ -21,21 +21,11 @@ public class FlamedPeaProjectile extends PeaProjectile {
         return projectile;
     }
 
-    public static void defaultPea(AbstractPeashooter plant, Level level, double damage) {
-        defaultPea(plant, level, damage, plant.getPeaType());
-    }
-
-    public static void defaultPea(AbstractPeashooter plant, Level level, double damage, int type) {
-        FlamedPeaProjectile pea = FlamedPeaProjectile.instance(plant, level);
-        pea.shootPea(plant, type, 1, damage);
-        pea.addProjectileToLevel();
-    }
-
     @Override
     protected void convertPea() {
         BlockState state = level().getBlockState(blockPosition());
         if ((isInWaterOrRain() || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) || state.is(Blocks.POWDER_SNOW)) {
-            setType(-1, getBaseDamage(), getBackupOwner());
+            setType(-1);
             if (getPeaType() <= 0)
                 convertProjectile(FWEntityTypes.Projectiles.PEA.get());
         }

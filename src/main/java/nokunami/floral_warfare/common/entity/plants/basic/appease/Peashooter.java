@@ -6,8 +6,11 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
+import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,8 +21,7 @@ import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Peashooter extends AbstractPeashooter {
     /** Stores the UUID of the most recent lightning bolt to strike */
-    @Nullable
-    private UUID lastLightningBoltUUID;
+    @Nullable private UUID lastLightningBoltUUID;
 
     public Peashooter(EntityType<? extends Peashooter> type, Level level) { super(type, level); }
 
@@ -43,9 +45,17 @@ public class Peashooter extends AbstractPeashooter {
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().peashooter)
                 ;
+    }
+
+    @Override
+    public <T extends AbstractPlant> T extraData(T transformingInto) {
+        if (transformingInto instanceof ElectroPea p) {
+            p.setPlantPose(PlantPose.TRANSFORMED, 10);
+        }
+        return super.extraData(transformingInto);
     }
 }

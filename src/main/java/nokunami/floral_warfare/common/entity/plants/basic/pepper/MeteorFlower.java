@@ -2,7 +2,7 @@ package nokunami.floral_warfare.common.entity.plants.basic.pepper;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 public class MeteorFlower extends BasePlant {
@@ -12,7 +12,7 @@ public class MeteorFlower extends BasePlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo();
     }
 }

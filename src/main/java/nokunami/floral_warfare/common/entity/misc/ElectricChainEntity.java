@@ -21,8 +21,8 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.client.particles.ElectricChainParticleOption;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
+import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -30,7 +30,6 @@ import java.util.*;
 import java.util.function.Predicate;
 
 import static nokunami.floral_warfare.api.util.MobUtil.canHitTarget;
-import static nokunami.floral_warfare.api.util.MobUtil.positionWithEyeOffset;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class ElectricChainEntity extends Entity implements TraceableEntity {
@@ -51,25 +50,10 @@ public class ElectricChainEntity extends Entity implements TraceableEntity {
     @Nullable private Entity cachedOwner;
     private LivingEntity firstTarget;
     private final Set<LivingEntity> excluded = new HashSet<>();
-    private DamageSource damageSource = damageSources().source(FWDamageTypes.APPEASE, getOwner());
+    private DamageSource damageSource = damageSources().source(FWDamageTypes.PLANT_ELECTRIC, getOwner());
     private Predicate<Entity> filterPredicate = e -> canHitTarget(getOwner(), e);
 
     public ElectricChainEntity(EntityType<?> type, Level level) { super(type, level); }
-
-    public ElectricChainEntity(Level level, Entity excludedEntity) {
-        this(FWEntityTypes.Misc.ELECTRIC_CHAIN.get(), level);
-        if (excludedEntity instanceof LivingEntity entity) excluded.add(entity);
-    }
-
-    public ElectricChainEntity(Level level) {
-        this(FWEntityTypes.Misc.ELECTRIC_CHAIN.get(), level);
-    }
-
-    public static ElectricChainEntity chain(Entity owner, Level level, Vec3 pos) {
-        var chain = new ElectricChainEntity(FWEntityTypes.Misc.ELECTRIC_CHAIN.get(), level);
-        chain.setPos(pos);
-        return chain;
-    }
 
     @Override
     protected void defineSynchedData() {
@@ -193,12 +177,13 @@ public class ElectricChainEntity extends Entity implements TraceableEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level() instanceof ServerLevel level) {
-            if (getAge() >= getLifetime()) {
+        if (getAge() >= getLifetime()) {
+            playSound(FWSounds.ZAP.get(), 1, (random.nextFloat() - random.nextFloat()) * 0.25F + 1);
+            if (level() instanceof ServerLevel level) {
+                setAge(getAge() + 1);
                 chainLightning(firstTarget, 0, getRadius(), 3);
                 discard();
             }
-            setAge(getAge() + 1);
         }
     }
 
@@ -213,16 +198,17 @@ public class ElectricChainEntity extends Entity implements TraceableEntity {
         excluded.addAll(targets);
 
         for (LivingEntity target : targets) {
+            var pos = target.getEyePosition();
 
             MobUtil.customHurt(target, getDamageSource(), getDamage());
-            var chainParticle = new ElectricChainParticleOption(getColor(), positionWithEyeOffset(target), random.nextInt(), 2, random.nextIntBetweenInclusive(5, 15));
+            var chainParticle = new ElectricChainParticleOption(getColor(), pos, random.nextInt(), 2, random.nextIntBetweenInclusive(5, 15));
             particleUtil(level(), chainParticle, particlePos).sendParticle();
             particleUtil(level(), FWParticles.ELECTRIC_SPARK.get(), particlePos).sendParticle();
 
             double nextRange = range * 0.75;
             int nextBranchFactor = Math.max(0, branchFactor - 1);
 
-            particlePos = positionWithEyeOffset(target);
+            particlePos = pos;
 
             chainLightning(target, depth + 1, nextRange, nextBranchFactor);
         }

@@ -51,6 +51,6 @@ public class BabyCherryBombModel<T extends CherryBomb> extends CherryBombModel<T
 		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, BabyCherryBombAnimation.spawn, ageInTicks);
 		animate(entity.idleAnim, CherryBombAnimation.idle, ageInTicks, i);
-		animate(entity.actionAnim1, CherryBombAnimation.explode, ageInTicks, i);
+		animate(entity.actionAnim, CherryBombAnimation.explode, ageInTicks, i);
 	}
 }

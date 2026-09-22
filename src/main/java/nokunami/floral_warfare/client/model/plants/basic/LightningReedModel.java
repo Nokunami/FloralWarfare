@@ -85,7 +85,7 @@ public class LightningReedModel<T extends LightningReed> extends FWHierarchicalM
 		animate(entity.unSitAnim, entity.isBaby() ? BabyLightningReedAnimation.unsit : LightningReedAnimation.unsit, ageInTicks);
 		animate(entity.dyingAnim, entity.isBaby() ? BabyLightningReedAnimation.deadOrDown : LightningReedAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, entity.isBaby() ? BabyLightningReedAnimation.revive : LightningReedAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, LightningReedAnimation.zap, ageInTicks, i);
+		animate(entity.actionAnim, LightningReedAnimation.zap, ageInTicks, i);
 	}
 
 	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }

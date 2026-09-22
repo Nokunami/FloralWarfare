@@ -1,28 +1,30 @@
 package nokunami.floral_warfare.common.entity.plants.sprout;
 
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.item.SproutItem;
+import nokunami.floral_warfare.common.registries.FWItems;
+import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -38,6 +40,8 @@ public abstract class AbstractSprout extends AbstractPlant {
     public static final int AGE_LIMIT_0 = 3600;
     public static final int AGE_LIMIT_1 = 2400;
     public static final int AGE_LIMIT_2 = 1200;
+
+    public AnimationState growAnim = new AnimationState(), sproutPetalsAnim = new AnimationState(), swallowAnim = new AnimationState();
 
     public AbstractSprout(EntityType<? extends AbstractSprout> type, Level level) {
         super(type, level);
@@ -89,12 +93,19 @@ public abstract class AbstractSprout extends AbstractPlant {
 
     public @Nullable EntityType<?> getEmbeddedPlant() {
         var s = ResourceLocation.parse(getPlantTypeId());
-        return ForgeRegistries.ENTITY_TYPES.getValue(s);
+        var type = ForgeRegistries.ENTITY_TYPES.getValue(s);
+        if (type != null) {
+            var entity = type.create(level());
+            if (entity instanceof AbstractPlant) return type;
+        }
+        return null;
     }
 
-    @Override public PlantInfo plantProperties() {
+    @Override public PlantInfo plantInfo() {
         return new PlantInfo()
-                .defaultMaxAge(AGE_LIMIT_0);
+                .defaultMaxAge(AGE_LIMIT_0)
+                .finalGrowthStage(3)
+                ;
     }
 
     @Override
@@ -136,6 +147,15 @@ public abstract class AbstractSprout extends AbstractPlant {
     }
 
     @Override
+    public void swoonTick() {
+        if (!isPlantAlive()) {
+            super.setRawHealth(0);
+        }
+    }
+
+    // ----- [ ENTITY LOGIC / AGE ]
+
+    @Override
     public void ageTick() {
         if (!level().isClientSide) {
             if (getAge() == 0 && getGrowthStage() == 3) convertGrowth();
@@ -144,19 +164,29 @@ public abstract class AbstractSprout extends AbstractPlant {
     }
 
     @Override
-    public void swoonTick() {
-        if (!isPlantAlive()) {
-            super.setRawHealth(0);
-        }
+    public int getAgeLimit(int offset) {
+        return switch (getGrowthStage() + offset) {
+            case 1 -> AGE_LIMIT_2;
+            case 0 -> AGE_LIMIT_1;
+            default -> 0;
+        };
     }
 
     @Override
-    public int getAgeLimit(int offset) {
-        return switch (getGrowthStage() + offset) {
-            case 0 -> AGE_LIMIT_1;
-            case 1 -> AGE_LIMIT_2;
-            default -> 0;
+    public ParticleOptions getGrowthNotificationParticle() {
+        return switch (getGrowthStage()) {
+            case 2 -> FWParticles.FERTILIZER.get();
+            case 1 -> FWParticles.BONE_MEAL.get();
+            default -> FWParticles.WATER_DROPLET.get();
         };
+    }
+
+    public boolean getFoodForStage(ItemStack stack) {
+        return switch (getGrowthStage()) {
+            case 2 -> stack.is(FWItems.FERTILIZER.get());
+            case 1 -> stack.is(Items.BONE_MEAL);
+            default -> stack.is(Items.BARRIER);
+        } && getAge() == getAgeLimit(0);
     }
 
     @Override public boolean canPerformActions() { return true; }
@@ -185,13 +215,15 @@ public abstract class AbstractSprout extends AbstractPlant {
         return InteractionResult.SUCCESS;
     }
 
+    @Override public boolean canPerformMitosis() { return false; }
+
     abstract Optional<EntityType<?>> getRandomPlant();
 
     public void animationTick() {
         idleAnim.animateWhen(true, tickCount);
-        actionAnim1.animateWhen(getGrowthStage() < 1, tickCount);
-        actionAnim2.animateWhen(getGrowthStage() > 0, tickCount);
-        actionAnim3.animateWhen(getGrowthStage() > 1, tickCount);
+        actionAnim.animateWhen(getGrowthStage() < 1, tickCount);
+        growAnim.animateWhen(getGrowthStage() > 0, tickCount);
+        sproutPetalsAnim.animateWhen(getGrowthStage() > 1, tickCount);
     }
 
     @Override
@@ -204,7 +236,6 @@ public abstract class AbstractSprout extends AbstractPlant {
 
     @Override
     public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
-//        super.saveToPacketTag(stack, tag, isTamed, isBaby);
         tag.putBoolean("ModifiedPacket", true);
         if (hasCustomName()) stack.setHoverName(getCustomName());
         if (getEmbeddedPlantData() != null)
@@ -214,10 +245,6 @@ public abstract class AbstractSprout extends AbstractPlant {
     @Override
     public void loadFromPacketTag(CompoundTag tag) {
         super.loadFromPacketTag(tag);
-//        var data = tag.get("EmbeddedPlantData");
-//        if (data != null)
-//            setEmbeddedPlantData((CompoundTag) data);
-
         var data = (CompoundTag) tag.get("EmbeddedPlantData");
         if (data != null) {
             var plantId = data.getString("PlantId");

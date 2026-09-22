@@ -102,7 +102,7 @@ public class PlantFollowOwnerGoal extends Goal {
     protected void moveToOwner() {
 //        if (plant.plantProperties().isAbleToSprint() && plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2))
 //            plant.setSprinting(true);
-        if (plant.plantProperties().isAbleToSprint()) {
+        if (plant.plantInfo().isAbleToSprint()) {
             boolean dist = plant.distanceToSqr(owner) >= Mth.square(TELEPORT_DISTANCE / 2);
             plant.setSprinting(dist || owner.isSprinting());
 //            sprintJumping(plant, true);

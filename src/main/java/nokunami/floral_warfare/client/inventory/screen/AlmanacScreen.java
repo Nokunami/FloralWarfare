@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
-import nokunami.floral_warfare.api.MathFunc;
+import nokunami.floral_warfare.api.Easing;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.FloralWarfare.fwId;
@@ -40,7 +40,7 @@ public class AlmanacScreen extends Screen {
         showTicksO = showTicks;
         showTicks++;
 
-        float slide = MathFunc.Easing.easeOutExpo.apply(getShowTicks(partialTick, 25));
+        float slide = Easing.easeOutExpo.apply(getShowTicks(partialTick, 25));
 
         poseStack.pushPose();
 //        poseStack.translate(0, (60 - (slide * 60)), 0);
@@ -57,7 +57,7 @@ public class AlmanacScreen extends Screen {
     }
 
     private void frontCover(GuiGraphics guiG, PoseStack poseStack, int x, int y, float partialTick) {
-        float slide = MathFunc.Easing.easeOutExpo.apply(getShowTicks(partialTick, 200, 30));
+        float slide = Easing.easeOutExpo.apply(getShowTicks(partialTick, 200, 30));
         int width = 152;
         poseStack.pushPose();
         poseStack.translate(width - (slide * width), 0, 0);
@@ -72,7 +72,7 @@ public class AlmanacScreen extends Screen {
         int x = ((width / 2) - (128 / 2));
         int y = ((height / 2) - (166 / 2));
 
-        float slide = MathFunc.Easing.easeOutExpo.apply(getShowTicks(partialTick, 50));
+        float slide = Easing.easeOutExpo.apply(getShowTicks(partialTick, 50));
 
         poseStack.pushPose();
         poseStack.translate(0, ((slide * 60) - 60), 0);

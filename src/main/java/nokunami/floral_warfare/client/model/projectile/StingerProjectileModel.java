@@ -12,10 +12,10 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.common.entity.projectile.straight.StingerProjectile;
+import nokunami.floral_warfare.common.entity.projectile.straight.NeedleProjectile;
 import org.jetbrains.annotations.NotNull;
 
-public class StingerProjectileModel<T extends StingerProjectile> extends EntityModel<T> {
+public class StingerProjectileModel<T extends NeedleProjectile> extends EntityModel<T> {
 	private final ModelPart bone;
 
 	public StingerProjectileModel(ModelPart root) {

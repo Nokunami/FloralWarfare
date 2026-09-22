@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
 public class HypnotizedMobCap implements ICapabilityProvider, ICapabilitySerializable<CompoundTag> {
     public static ResourceLocation ID = FloralWarfare.fwId("hypnotized_cap");
     public static Capability<HypnotizedMob> CAP = CapabilityManager.get(new CapabilityToken<>() { });
-    private HypnotizedMob hypnotizedMob = null;
+    private HypnotizedMob hypnotized = null;
     private final LazyOptional<HypnotizedMob> opt = LazyOptional.of(this::create);
 //    private final LivingEntity livingEntity;
 
@@ -23,9 +23,7 @@ public class HypnotizedMobCap implements ICapabilityProvider, ICapabilitySeriali
 //        livingEntity = living;
 //    }
 
-    private HypnotizedMob create() {
-        return hypnotizedMob == null ? hypnotizedMob = new HypnotizedMob() : hypnotizedMob;
-    }
+    private HypnotizedMob create() { return hypnotized == null ? hypnotized = new HypnotizedMob() : hypnotized; }
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap) {

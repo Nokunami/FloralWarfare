@@ -21,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static nokunami.floral_warfare.common.registries.FWRegistries.Keys.PLANT_FAMILY;
 
@@ -34,7 +35,7 @@ public class PlantFamily {
     private String descriptionId;
     @Nullable
     private Component description;
-    private PathFinding pathFinding;
+    private Consumer<AbstractPlant> pathFinding;
     private ThunderHit thunderHit;
     private boolean shouldDefaultToThunderHit = true;
     private BiomeTick biomeTick;
@@ -54,7 +55,7 @@ public class PlantFamily {
     public TagKey<DamageType> damageWeakToTag() { return damageWeak; }
     public TagKey<DamageType> damageResistanceTag() { return damageResist; }
     public TagKey<DamageType> damageImmunityTag() { return damageImmune; }
-    public PathFinding pathFinding() { return pathFinding; }
+    public Consumer<AbstractPlant> pathFinding() { return pathFinding; }
     public void thunderHit(AbstractPlant plant, ServerLevel level, LightningBolt lightningBolt) {
         if (thunderHit != null)
             thunderHit.thunderHit(plant, level, lightningBolt);
@@ -62,7 +63,7 @@ public class PlantFamily {
     public boolean shouldDefaultToThunderHit() { return shouldDefaultToThunderHit; }
     public void biomeTick(AbstractPlant plant, Holder<Biome> biome) { if (biomeTick != null) biomeTick.tick(plant, biome); }
 
-    public PlantFamily setPathfindingMalus(PathFinding finding) {
+    public PlantFamily setPathfindingMalus(Consumer<AbstractPlant> finding) {
         pathFinding = finding;
         return this;
     }
@@ -150,7 +151,13 @@ public class PlantFamily {
         return list.stream().findAny().isPresent();
     }
 
+    public static void setPathfinding(AbstractPlant plant) {
+        plant.getPlantFamily().forEach(family -> {
+            if (family.pathFinding() != null)
+                family.pathFinding().accept(plant);
+        });
+    }
+
     public interface ThunderHit { void thunderHit(AbstractPlant plant, ServerLevel level, LightningBolt lightningBolt); }
-    public interface PathFinding { void setPathfindingMalus(AbstractPlant plant); }
     public interface BiomeTick { void tick(AbstractPlant plant, Holder<Biome> biome); }
 }

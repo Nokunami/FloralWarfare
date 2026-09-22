@@ -9,7 +9,7 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DistractEnemyGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractShroom;
 import nokunami.floral_warfare.common.registries.FWEffects;
@@ -35,7 +35,7 @@ public class HypnoShroom extends AbstractShroom {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .packet(PlantSunCost.hypnoShroom, PacketCooldown.hypnoShroom);
     }

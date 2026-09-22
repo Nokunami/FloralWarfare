@@ -68,7 +68,7 @@ public class CherryBombModel<T extends CherryBomb> extends FWHierarchicalModel<T
 		float i = (float) entity.getActionSpeed();
 		animate(entity.spawnAnim, CherryBombAnimation.spawn, ageInTicks);
 		animate(entity.idleAnim, CherryBombAnimation.idle, ageInTicks, i);
-		animate(entity.actionAnim1, CherryBombAnimation.explode, ageInTicks, i);
+		animate(entity.actionAnim, CherryBombAnimation.explode, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return stem; }

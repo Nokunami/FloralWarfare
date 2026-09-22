@@ -12,9 +12,9 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
+import nokunami.floral_warfare.common.entity.projectile.BombkinProjectile;
 
-public class ScatterPumpkinProjectileModel<T extends ScatterPumpkinBombProjectile> extends EntityModel<T> {
+public class ScatterPumpkinProjectileModel<T extends BombkinProjectile> extends EntityModel<T> {
 	private final ModelPart bone;
 
 	public ScatterPumpkinProjectileModel(ModelPart root) {

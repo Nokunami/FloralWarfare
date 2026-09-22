@@ -9,8 +9,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.FloralWarfare;
+import nokunami.floral_warfare.ids.ItemDesc;
 import org.apache.commons.compress.utils.Lists;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -49,8 +49,8 @@ public class PlantCosmeticItem extends Item implements Equipable {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltips, @NotNull TooltipFlag isAdvanced) {
-//        tooltips.add(Component.translatableWithFallback(FWIds.ItemDescriptions.plantCosmetic, "Cosmetic Type: %s", getTypes().getDescription()));
-        getTypes().forEach(typeSup -> tooltips.add(Component.translatableWithFallback(FWIds.ItemDescriptions.plantCosmetic, "Cosmetic Type: %s", typeSup.get().getDescription())));
+//        tooltips.add(Component.translatableWithFallback(FWIds.ItemDesc.plantCosmetic, "Cosmetic Type: %s", getTypes().getDescription()));
+        getTypes().forEach(typeSup -> tooltips.add(Component.translatableWithFallback(ItemDesc.plantCosmetic, "Cosmetic Type: %s", typeSup.get().getDescription())));
         super.appendHoverText(stack, level, tooltips, isAdvanced);
     }
 

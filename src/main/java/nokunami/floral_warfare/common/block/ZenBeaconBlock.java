@@ -170,9 +170,10 @@ public class ZenBeaconBlock extends BaseEntityBlock {
                     zen.healBlock(2);
                     level.playSound(null, pos, SoundEvents.IRON_GOLEM_REPAIR, SoundSource.BLOCKS);
                 } else {
-                    openMenu(level, pos, player);
-//                    zen.attemptActivation(player, !zen.isActive());
-//                    level.playSound(null, pos, zen.isActive() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
+                    if (player.isSecondaryUseActive()) {
+                        zen.attemptActivation(player, !zen.isActive());
+                        level.playSound(null, pos, zen.isActive() ? SoundEvents.BEACON_ACTIVATE : SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS);
+                    } else openMenu(level, pos, player);
                 }
             }
             return InteractionResult.CONSUME;

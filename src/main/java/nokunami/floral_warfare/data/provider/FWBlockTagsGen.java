@@ -6,6 +6,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
+import nokunami.floral_warfare.common.registries.FWBlocks;
 import nokunami.floral_warfare.common.tag.FWBlockTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,6 +27,9 @@ public class FWBlockTagsGen extends BlockTagsProvider {
                 .addTag(BlockTags.DIRT)
                 .addTag(BlockTags.SAND)
                 .addTag(BlockTags.BASE_STONE_OVERWORLD)
+        ;
+        tag(FWBlockTags.REPRODUCIBLE_POT)
+                .add(FWBlocks.GARDEN_POT.get(), FWBlocks.DIRT_GARDEN_POT.get(), FWBlocks.WATER_GARDEN_POT.get())
         ;
     }
 }

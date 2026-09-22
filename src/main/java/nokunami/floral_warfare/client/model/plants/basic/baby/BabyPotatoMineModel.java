@@ -51,7 +51,7 @@ public class BabyPotatoMineModel<T extends PotatoMine> extends PotatoMineModel<T
 	@Override
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.idleAnim, BabyPotatoMineAnimation.idle, ageInTicks);
-		if (entity.isPrimed()) animate(entity.actionAnim1, BabyPotatoMineAnimation.primed, ageInTicks);
+		if (entity.isPrimed()) animate(entity.actionAnim, BabyPotatoMineAnimation.primed, ageInTicks);
 		else applyStatic(BabyPotatoMineAnimation.priming);
 		animate(entity.spawnAnim, BabyPotatoMineAnimation.spawnAlt, ageInTicks);
 	}

@@ -1,8 +1,8 @@
 package nokunami.floral_warfare.compat.jade;
 
 import net.minecraft.world.entity.LivingEntity;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.ids.Jade;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
@@ -29,10 +29,10 @@ public class JadePlugin implements IWailaPlugin {
         registration.registerEntityComponent(SunProducerProvider.INSTANCE, AbstractPlant.class);
         registration.registerEntityComponent(BuffStatusProvider.INSTANCE, LivingEntity.class);
 
-        registration.addConfig(FWIds.Jade.FW_PLANT_PERSONALITY_DEBUG, false);
+        registration.addConfig(Jade.FW_PLANT_PERSONALITY_DEBUG, false);
 //        registration.markAsClientFeature(FWJadeIdentifier.FW_PLANT_GARDENER);
-        registration.markAsClientFeature(FWIds.Jade.FW_PLANT_MORAL);
-        registration.markAsClientFeature(FWIds.Jade.FW_PLANT_INFO);
-        registration.markAsClientFeature(FWIds.Jade.FW_PLANT_FAMILY);
+        registration.markAsClientFeature(Jade.FW_PLANT_MORAL);
+        registration.markAsClientFeature(Jade.FW_PLANT_INFO);
+        registration.markAsClientFeature(Jade.FW_PLANT_FAMILY);
     }
 }

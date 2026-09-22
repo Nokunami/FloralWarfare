@@ -69,19 +69,21 @@ public class ZappySunBombProjectile extends AbstractSunBombProjectile {
         for (int j = 0; j < 6; j++) {
             SunSpawner.spawnSun(getOwner(), level(), position(), 2)
                     .deductSolarBank(false)
+                    .particlePos(position())
                     .setSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB)
                     .spawnSun(orb -> {
                         if (orb instanceof PlantHealingSunOrb healOrb)
                             healOrb.shouldHealOnSunCost(true);
                         orb.setMergeWithOther(false);
                     });
-            SunSpawner.spawnSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB, getOwner(), position(), 2)
-                    .deductSolarBank(false)
-                    .spawnSun(orb -> {
-                        if (orb instanceof PlantHealingSunOrb healOrb)
-                            healOrb.shouldHealOnSunCost(true);
-                        orb.setMergeWithOther(false);
-                    });
+//            SunSpawner.spawnSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB, getOwner(), position(), 2)
+//                    .deductSolarBank(false)
+//                    .particlePos(position())
+//                    .spawnSun(orb -> {
+//                        if (orb instanceof PlantHealingSunOrb healOrb)
+//                            healOrb.shouldHealOnSunCost(true);
+//                        orb.setMergeWithOther(false);
+//                    });
         }
         for(Entity entity : entityList) {
             if (entity instanceof AbstractPlant plant) {

@@ -224,15 +224,12 @@ public class RaidWaveManager {
         raid.bossBar.setWave(getWaveCount());
         setTotalWaveHealth(getHealthOfLivingRaiders());
         setWaveHealth(getHealthOfLivingRaiders());
-//        raid.updateEventBar();
         raid.setDirty();
     }
 
     private int getBudget(GardenRaid raid, int baseBudget) {
         double raidBudgetMultiplier = getRaidGroup().getRaidBudgetMultiplier();
         int raidWaveMultiplier = (int) (raidBudgetMultiplier + ((double) getWaveCount() / getTotalWaves()) * (raidBudgetMultiplier * raid.getZSignalLevel()));
-//        double difficulty = raid.getZSignalLevel() * getRaidGroup().getBudgetRaidLevelMultiplier();
-//        int budget = (int) (getRaidGroup().getStartingBudget() + (((double) getWaveCount() / getTotalWaves()) * (getRaidGroup().getBudgetRaidLevelMultiplier() * raid.getZSignalLevel())));
         return (baseBudget * raidWaveMultiplier);
     }
 
@@ -274,10 +271,10 @@ public class RaidWaveManager {
             zombie.setTicksOutsideRaid(0);
             if (!isRecruited && pos != null) {
                 zombie.setPos((double)pos.getX() + 0.5D, (double)pos.getY() + 1.0D, (double)pos.getZ() + 0.5D);
-                zombie.finalizeSpawn((ServerLevelAccessor) level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
+                zombie.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.EVENT, null, null);
                 zombie.applyRaidBuffs(wave, false);
                 zombie.setOnGround(true);
-                ((ServerLevelAccessor) level).addFreshEntityWithPassengers(zombie);
+                level.addFreshEntityWithPassengers(zombie);
             }
         }
     }

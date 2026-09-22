@@ -110,7 +110,7 @@ public class MarigoldModel<T extends Marigold> extends AbstractBaseLeafModel<T> 
 		animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
 		animate(entity.dyingAnim, MarigoldAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, MarigoldAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, MarigoldAnimation.produceCoin, ageInTicks, i);
+		animate(entity.actionAnim, MarigoldAnimation.produceCoin, ageInTicks, i);
 //		animate(entity.sleepStartAnim, SunflowerAnimation.sleepStart, ageInTicks, i);
 //		animate(entity.sleepStopAnim, SunflowerAnimation.sleepStop, ageInTicks, i);
 //		animate(entity.sleepIdleAnim, SunflowerAnimation.sleepIdle, ageInTicks);

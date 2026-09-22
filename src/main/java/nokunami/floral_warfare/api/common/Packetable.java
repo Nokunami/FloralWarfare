@@ -18,9 +18,9 @@ public interface Packetable {
 
     void loadFromPacketTag(CompoundTag tag);
 
-    default SoundEvent getPickupSound() {
-        return FWSounds.SHOVELING.get();
-    }
+//    default SoundEvent getPickupSound() {
+//        return FWSounds.SHOVELING.get();
+//    }
 
     int getSunCost();
     int getPacketCooldown();
@@ -74,6 +74,7 @@ public interface Packetable {
             tag.putInt("SwoonTime", plant.getSwoonTime());
             tag.putBoolean("IsPlantAlive", false);
         }
+        if (plant.getMitosisCooldown() > 0) tag.putInt("MitosisCooldown", plant.getMitosisCooldown());
     }
 
     static void loadDefaultDataFromBucketTag(AbstractPlant plant, CompoundTag tag) {
@@ -113,6 +114,7 @@ public interface Packetable {
         if (tag.contains("SwoonTime")) plant.setSwoonTime(tag.getInt("SwoonTime"));
         if (tag.contains("IsPlantAlive")) plant.setPlantAlive(tag.getBoolean("IsPlantAlive"));
         if (tag.contains("ExpPoints")) plant.setExp(tag.getInt("ExpPoints"));
+        if (tag.contains("MitosisCooldown")) plant.setMitosisCooldown(tag.getInt("MitosisCooldown"));
     }
 
 //    static <T extends BasePlant & Packetable> Optional<InteractionResult> packetPlantPickup(Player player, InteractionHand hand, T plant) {

@@ -52,7 +52,9 @@ public class GhostPepperScareModel<T extends GhostPepper> extends GhostPepperMod
 		PartDefinition stemLeaf4 = stemLeaves.addOrReplaceChild("stemLeaf4", CubeListBuilder.create().texOffs(42, 51).addBox(-2, -1, -2, 4, 1, 3), PartPose.offsetAndRotation(-1.5F, -1, 1.5F, -0.2182F, 2.3562F, 0));
 		stemLeaf4.addOrReplaceChild("stemLeaf41", CubeListBuilder.create().texOffs(47, 55).addBox(-1.5F, 0, -3, 3, 0, 3), PartPose.offsetAndRotation(0, 0, -2, 0.3927F, 0, 0));
 
-		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -11, -4, 8, 11, 8), PartPose.ZERO);
+//		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -11, -4, 8, 11, 8), PartPose.ZERO);
+		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+		head.addOrReplaceChild("headPart", CubeListBuilder.create().texOffs(0, 0).addBox(-4, -11, -4, 8, 11, 8), PartPose.ZERO);
 		head.addOrReplaceChild("headBlink", CubeListBuilder.create(), PartPose.ZERO);
 		head.addOrReplaceChild("headOutline", CubeListBuilder.create().texOffs(32, 0).addBox(-4, -11, -4, 8, 11, 8, new CubeDeformation(0.125F)), PartPose.ZERO);
 
@@ -60,7 +62,9 @@ public class GhostPepperScareModel<T extends GhostPepper> extends GhostPepperMod
 		eyes.addOrReplaceChild("leftEye", CubeListBuilder.create().texOffs(32, 28).addBox(-1, -1.5F, -1, 3, 3, 3, new CubeDeformation(-0.25F)), PartPose.offset(-4, 0, 0));
 		eyes.addOrReplaceChild("rightEye", CubeListBuilder.create().texOffs(44, 28).addBox(-2, -1.5F, -1, 3, 3, 3, new CubeDeformation(-0.25F)), PartPose.offset(4, 0, 0));
 
-		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 28).addBox(-4, -12, -4, 8, 15, 8, new CubeDeformation(0.25F)), PartPose.offset(0, 1, 0));
+//		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 28).addBox(-4, -12, -4, 8, 15, 8, new CubeDeformation(0.25F)), PartPose.offset(0, 1, 0));
+		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
+		cloth.addOrReplaceChild("clothPart", CubeListBuilder.create().texOffs(0, 28).addBox(-4, -12, -4, 8, 15, 8, new CubeDeformation(0.25F)), PartPose.ZERO);
 		cloth.addOrReplaceChild("clothBlink", CubeListBuilder.create(), PartPose.ZERO);
 
 		PartDefinition tail = stemBase.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(0, 19).addBox(-2.5F, -1, -2.5F, 5, 4, 5), PartPose.offsetAndRotation(0, -7, 0, 0.2618F, 0, 0));

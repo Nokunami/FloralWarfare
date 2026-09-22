@@ -2,9 +2,9 @@ package nokunami.floral_warfare.compat.jade;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.ResourceLocation;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.PlantFamily;
+import nokunami.floral_warfare.ids.Jade;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -25,5 +25,5 @@ public enum PlantFamilyProvider implements IEntityComponentProvider {
                 .withStyle(family.getTextColor()));
     }
 
-    @Override public ResourceLocation getUid() { return FWIds.Jade.FW_PLANT_FAMILY; }
+    @Override public ResourceLocation getUid() { return Jade.FW_PLANT_FAMILY; }
 }

@@ -7,7 +7,7 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -20,7 +20,6 @@ public class Jalapeno extends AbstractExplodingPlant {
 
     @Override
     public void tick() {
-        super.tick();
 //        if (this.getTarget() != null || this.getFuseTime() > 0) this.setFuseTime(Math.max(this.getFuseTime() + 1, 0));
 //        if (this.getFuseTime() == 1) {
 //            this.level().broadcastEntityEvent(this, (byte) 4);
@@ -28,6 +27,7 @@ public class Jalapeno extends AbstractExplodingPlant {
 //            this.setPrimed(true);
 //        }
 //        if (this.isPrimed()) explode();
+        super.tick();
     }
 
     @Override
@@ -37,7 +37,7 @@ public class Jalapeno extends AbstractExplodingPlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .packet(PlantSunCost.jalapeno, PacketCooldown.jalapeno);
     }
@@ -58,7 +58,7 @@ public class Jalapeno extends AbstractExplodingPlant {
                 List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.canHitTarget(this, getTarget()));
                 for (Mob target : list) {
                     if (MobUtil.canHitTarget(this, target)) {
-                        MobUtil.customHurt(target, FWDamageTypes.PEPPER, this, 180);
+                        MobUtil.customHurt(target, FWDamageTypes.PLANT_BURN, this, 180);
                         hasExploded = true;
                     }
                 }

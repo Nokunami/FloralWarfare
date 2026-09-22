@@ -17,10 +17,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.PuffShroom;
+import nokunami.floral_warfare.common.entity.projectile.straight.SporeProjectile;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
-
-import static nokunami.floral_warfare.common.entity.projectile.straight.PuffSporeProjectile.defaultSpore;
 
 public abstract class AbstractRangedShroom extends AbstractRangedPlant {
     private static final EntityDataAccessor<Integer> SPORE_TYPE = SynchedEntityData.defineId(AbstractRangedShroom.class, EntityDataSerializers.INT);
@@ -76,7 +75,7 @@ public abstract class AbstractRangedShroom extends AbstractRangedPlant {
     @Override
     public void performAction(double damage) {
         super.performAction(damage);
-        defaultSpore(this, level(), damage, true, -0.25);
+        SporeProjectile.defaultSpore(this, level(), damage);
     }
 
     @Override

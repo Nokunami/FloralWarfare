@@ -22,12 +22,12 @@ import org.jetbrains.annotations.NotNull;
 import static nokunami.floral_warfare.client.render.FWRenderType.noShading;
 
 public class ElectricPeaProjectileRenderer<T extends ElectricPeaProjectile> extends PlantProjectileRenderer<T, ElectricPeaProjectileModel<T>> {
-    public ElectricPeaProjectileModel<T> model;
+//    public ElectricPeaProjectileModel<T> model;
 
     public ElectricPeaProjectileRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, new ElectricPeaProjectileModel<>(context.bakeLayer(FWModelLayers.ELECTRO_PEA_PROJECTILE)));
         addLayer(new ElectricArcLayer<>(this));
-        model = new ElectricPeaProjectileModel<>(context.bakeLayer(FWModelLayers.ELECTRO_PEA_PROJECTILE));
+//        model = ;
     }
 
     @Override

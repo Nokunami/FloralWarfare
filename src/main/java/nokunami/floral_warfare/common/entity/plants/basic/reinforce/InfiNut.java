@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IProtector;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 
 public class InfiNut extends AbstractWallPlant implements IProtector {
@@ -47,7 +47,7 @@ public class InfiNut extends AbstractWallPlant implements IProtector {
     public void setForceFieldHealth(float hp) { entityData.set(FORCE_FIELD_HP, hp); }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo();
     }
 

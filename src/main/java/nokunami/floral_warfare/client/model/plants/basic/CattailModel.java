@@ -129,7 +129,7 @@ public class CattailModel<T extends Cattail> extends AbstractBaseLeafModel<T> {
 		animate(entity.dyingAnim, CattailAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, CattailAnimation.revive, ageInTicks);
 		animate(entity.pottedAnim, CattailAnimation.potted, ageInTicks);
-		animate(entity.actionAnim1, CattailAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim, CattailAnimation.shoot, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return neckBase; }

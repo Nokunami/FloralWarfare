@@ -6,33 +6,32 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.CabbagePult;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-public class CabbageProjectile extends AbstractLobbingProjectile {
+import javax.annotation.Nullable;
+import java.util.function.Consumer;
+
+public class CabbageProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> CABBAGE_TYPE = SynchedEntityData.defineId(CabbageProjectile.class, EntityDataSerializers.INT);
 
     public CabbageProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    public static CabbageProjectile instance(LivingEntity pShooter, Level level) {
-        CabbageProjectile projectile = new CabbageProjectile(FWEntityTypes.Projectiles.CABBAGE_PROJECTILE.get(), level);
-        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - (double)0.1F, pShooter.getZ());
-        projectile.setOwner(pShooter);
-        return projectile;
-    }
-
-    public void lobProjectile(Mob shooter, float velocity, int cabbageType, double damage, double distanceToShooter) {
-        super.lobProjectile(shooter, velocity, damage, distanceToShooter);
-        setup(cabbageType);
+    public static void defaultCabbage(AbstractPlant plant, Level level, double damage) {
+        var projectile = new CabbageProjectile(FWEntityTypes.Projectiles.CABBAGE_PROJECTILE.get(), level);
+        projectile.setup(plant, damage, plant.getEyePosition());
+        projectile.lobProjectile(plant, 1, plant.getTarget());
+        projectile.addProjectileToLevel();
     }
 
     @Override
@@ -41,17 +40,43 @@ public class CabbageProjectile extends AbstractLobbingProjectile {
         entityData.define(CABBAGE_TYPE, 0);
     }
 
-    public void setup(int type) {
-        setSplashRadius(0.25);
-        setCabbageType(type);
-        setDamageSource(FWDamageTypes.ARMA);
-        if (type <= -1) setDamageSource(FWDamageTypes.WINTER);
-        if (type >= 1) setDamageSource(FWDamageTypes.PEPPER);
-        setBaseDamage(getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1));
+    @Override
+    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("CabbageType", getCabbageType());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setCabbageType(tag.getInt("CabbageType"));
     }
 
     public int getCabbageType() { return entityData.get(CABBAGE_TYPE); }
     public void setCabbageType(int type) { entityData.set(CABBAGE_TYPE, type); }
+
+    @Override
+    public void setup(@Nullable Entity owner, double damage, @Nullable Vec3 spawnPos, Consumer<AbstractPlantProjectile> projectileConsumer) {
+        super.setup(owner, damage, spawnPos, projectileConsumer);
+        var type = 0;
+        if (owner instanceof CabbagePult pult) type = pult.getCabbageType();
+        setSplashRadius(0.25);
+        setCabbageType(type);
+        var baseDamage = getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1);
+        setBaseDamage(baseDamage);
+    }
+
+    @Override
+    protected Properties properties() {
+        return new Properties()
+                .setDamageType(app -> {
+                    var type = getCabbageType();
+                    if (type <= -1) return FWDamageTypes.PLANT_FREEZE;
+                    if (type >= 1) return FWDamageTypes.PLANT_BURN;
+                    return FWDamageTypes.PLANT_NORMAL;
+                })
+                ;
+    }
 
     @Override
     public void tick() {
@@ -70,35 +95,8 @@ public class CabbageProjectile extends AbstractLobbingProjectile {
         super.tick();
     }
 
-    private ParticleOptions getParticle(boolean type) {
-        boolean isCold = getCabbageType() <= -1;
-        boolean isHot = getCabbageType() >= 1;
-        if (type) return isCold ? FWParticles.SNOW_PEA_IMPACT.get() : isHot ? FWParticles.FIRE_PEA_IMPACT.get() : FWParticles.PEA_IMPACT.get();
-        return isCold ? FWParticles.SNOW_PEA_BIG_SPLAT.get() : isHot ? ParticleTypes.FLAME : FWParticles.PEA_BIG_SPLAT.get();
-    }
-
     @Override
-    public void makeParticles() {
-        Vec3 vec3 = getDeltaMovement();
-        level().addParticle(getParticle(true), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
-        level().addParticle(getParticle(false), getX() + vec3.x, getY() + vec3.y, getZ() + vec3.z, 0.0D, 0.0D, 0.0D);
-    }
-
-//    @Override
-//    protected void onHitEntity(@NotNull EntityHitResult result) {
-//        setBaseDamage(getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1));
-//        super.onHitEntity(result);
-//    }
-
-    @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("CabbageType", getCabbageType());
-    }
-
-    @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        setCabbageType(tag.getInt("CabbageType"));
+    protected ParticleOptions getImpactParticle() {
+        return getCabbageType() <= -1 ? FWParticles.SNOW_PEA_IMPACT.get() : getCabbageType() >= 1 ? FWParticles.FIRE_PEA_IMPACT.get() : FWParticles.PEA_IMPACT.get();
     }
 }

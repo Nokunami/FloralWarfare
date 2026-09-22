@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.client.IArcInfo;
+import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.client.render.entity.layers.ElectricArcLayer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
@@ -27,7 +28,10 @@ import static nokunami.floral_warfare.common.entity.misc.ChainInstance.chainLigh
 public class ElectricPeaProjectile extends AbstractPlantProjectile implements IArcInfo {
     private static final EntityDataAccessor<Integer> POWER = SynchedEntityData.defineId(ElectricPeaProjectile.class, EntityDataSerializers.INT);
 
-    public ElectricPeaProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
+    public ElectricPeaProjectile(EntityType<? extends Projectile> type, Level level) {
+        super(type, level);
+        setNoGravity(true);
+    }
 
     public static ElectricPeaProjectile instance(LivingEntity pShooter, Level level) {
         ElectricPeaProjectile projectile = new ElectricPeaProjectile(FWEntityTypes.Projectiles.ELECTRIC_PEA_PROJECTILE.get(), level);
@@ -39,14 +43,13 @@ public class ElectricPeaProjectile extends AbstractPlantProjectile implements IA
     public static void defaultPea(AbstractPlant plant, Level level, double damage, int type) {
         ElectricPeaProjectile pea = ElectricPeaProjectile.instance(plant, level);
         pea.setKnockback(0);
-        pea.setPierceLevel((byte) 0);
         pea.shootPea(plant, type, 1, damage);
         pea.addProjectileToLevel();
     }
 
     public void shootPea(AbstractPlant pShooter, int type, float velocity, double damage) {
         setBaseDamage(damage);
-        setup(type);
+//        setup(type);
         setBlockCollision(false);
         setPierceLevel(10);
         shootStraightProjectile(pShooter, velocity, -0.2);
@@ -58,13 +61,20 @@ public class ElectricPeaProjectile extends AbstractPlantProjectile implements IA
         entityData.define(POWER, 0);
     }
 
-    public void setup(int type) {
-        setElectricPower(type);
-        setDamageSource(FWDamageTypes.FILA);
-    }
+//    public void setup(int type) {
+//        setElectricPower(type);
+//        setDamageType(FWDamageTypes.PLANT_ELECTRIC);
+//    }
 
     public int getElectricPower() { return entityData.get(POWER); }
     public void setElectricPower(int type) { entityData.set(POWER, type); }
+
+    @Override
+    protected Properties properties() {
+        return new Properties()
+                .setDamageType(FWDamageTypes.PLANT_ELECTRIC)
+                ;
+    }
 
     @Override
     public void tick() {
@@ -87,6 +97,7 @@ public class ElectricPeaProjectile extends AbstractPlantProjectile implements IA
                     .setChainLimit(6)
                     .setBranchLimit(6)
                     .setDamageSourceRaw(getDamageSource())
+                    .setFilter(e -> MobUtil.isSeenAsEnemyByPlant(getOwner(), e))
                     .spawn();
         }
 //        if (tickCount % 6 == 0) {
@@ -105,34 +116,23 @@ public class ElectricPeaProjectile extends AbstractPlantProjectile implements IA
         setPos(position().add(getDeltaMovement()));
     }
 
-    private void sendElectricSpark(Vec3 target) {
-        var source = position();
-        Vec3 direction = target.subtract(source);
-        double distance = direction.length();
-        Vec3 unitVector = direction.normalize();
-
-        for (double i = 0; i <= distance; i++) {
-            Vec3 pos1 = source.add(unitVector.scale(i));
-            // Use addParticle or addAlwaysVisibleParticle if you want it seen from far away
-            level().addAlwaysVisibleParticle(getParticle(), pos1.x, pos1.y, pos1.z, 0.0, 0.0, 0.0);
-        }
-    }
-
-    private ParticleOptions getParticle() {
-        return ParticleTypes.ELECTRIC_SPARK;
-    }
-
-    @Override
-    public void makeParticles() {
-
-        for(int i = 0; i < 8; ++i) {
-            level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
-        }
-//        level().addParticle(getParticle(true), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
-        level().addParticle(getParticle(), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
-    }
+//    private ParticleOptions getParticle() {
+//        return ParticleTypes.ELECTRIC_SPARK;
+//    }
 
 //    @Override
+//    public void makeParticles() {
+//
+//        for(int i = 0; i < 8; ++i) {
+//            level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+//        }
+////        level().addParticle(getParticle(true), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+//        level().addParticle(getParticle(), getX(), getY(), getZ(), 0.0D, 0.0D, 0.0D);
+//    }
+
+    @Override protected ParticleOptions getImpactParticle() { return ParticleTypes.ELECTRIC_SPARK; }
+
+    //    @Override
 //    protected void onHitEntity(@NotNull EntityHitResult result) {
 //        super.onHitEntity(result);
 //        Entity entity = result.getEntity();

@@ -13,7 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
@@ -23,29 +23,9 @@ import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 public class WallNut extends AbstractWallPlant {
     private static final EntityDataAccessor<Boolean> IS_BEING_PUSHED = SynchedEntityData.defineId(WallNut.class, EntityDataSerializers.BOOLEAN);
 
-    public WallNut(EntityType<? extends AbstractWallPlant> type, Level level) {
-        super(type, level);
+    public WallNut(EntityType<? extends AbstractWallPlant> type, Level level) { super(type, level); }
 
-        // copied form crops and corpses WallNut
-        lookControl = new LookControl(this) {
-            @Override
-            public void tick() {
-                if (resetXRotOnTick()) mob.setXRot(0);
-
-                if (lookAtCooldown > 0) {
-                    lookAtCooldown--;
-                    getYRotD().ifPresent(p_287447_ -> mob.yHeadRot = rotateTowards(mob.yHeadRot, p_287447_, yMaxRotSpeed));
-                    getXRotD().ifPresent(p_352768_ -> mob.setXRot(rotateTowards(mob.getXRot(), p_352768_, xMaxRotAngle)));
-                }
-            }
-
-            @Override protected boolean resetXRotOnTick() { return false; }
-        };
-    }
-
-//    @Override public @NotNull EntityDimensions getDimensions(@NotNull Pose pose) {
-//        return isBaby() ? EntityDimensions.scalable(0.5F, 0.625F) : super.getDimensions(pose);
-//    }
+    @Override protected LookControl createLookControl() { return new WallLookControl(this); }
 
     @Override
     protected @NotNull BodyRotationControl createBodyControl() {
@@ -108,12 +88,12 @@ public class WallNut extends AbstractWallPlant {
 //    }
 
     @Override
-    public void degradationStage(DamageSource source, float amount) {
-        Crackiness irongolem$crackiness = getCrackiness();
-        boolean flag = hurt(source, amount);
-        if (flag && getCrackiness() != irongolem$crackiness) {
+    public void degradationStage(boolean hurt, DamageSource source, float amount) {
+        Crackiness crackiness = getCrackiness();
+//        boolean flag = hurt(source, amount);
+        if (hurt && getCrackiness() != crackiness) {
 //            FWParticleUtil.particleSpawner(level(), position(), FWParticles.NUT_CHIP.get(), this, UniformInt.of(2, 4));
-            particleUtil(level(), FWParticles.NUT_CHIP.get(), position()).spread(false, this, UniformInt.of(2, 4));
+            particleUtil(level(), FWParticles.NUT_CHIP.get(), position()).spread(true, this, UniformInt.of(2, 4));
             playSound(SoundEvents.IRON_GOLEM_DAMAGE, 1.0F, 1.0F);
         }
     }
@@ -133,22 +113,21 @@ public class WallNut extends AbstractWallPlant {
 //        setDegradationStage(getCrackiness().ordinal());
 //    }
 
-    @Override
-    protected void tickDeath() {
-        ++deathTime;
-        if (deathTime >= 20 && !isRemoved()) {
-            broadcastSyncedActionsEvent();
-            if (!level().isClientSide) {
-                level().broadcastEntityEvent(this, (byte)60);
-                remove(Entity.RemovalReason.KILLED);
-            }
-        }
-    }
+//    @Override
+//    protected void tickDeath() {
+//        ++deathTime;
+//        if (deathTime >= 20 && !isRemoved()) {
+//            broadcastSyncedActionsEvent();
+//            if (!level().isClientSide) {
+//                level().broadcastEntityEvent(this, (byte)60);
+//                remove(Entity.RemovalReason.KILLED);
+//            }
+//        }
+//    }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
-//                .packet(PlantSunCost.wallNut, PacketCooldown.wallNut)
                 .setWithConfig(plantInfoConfig().wallNut)
                 .babyBb(EntityDimensions.scalable(0.5F, 0.625F))
                 ;

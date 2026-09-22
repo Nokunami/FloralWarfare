@@ -3,7 +3,7 @@ package nokunami.floral_warfare.common.entity.plants.basic.winter;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.projectile.straight.FrozenPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
@@ -17,16 +17,10 @@ public class FrostPea extends SnowPea implements IUpgradePlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().frostPea)
                 ;
-    }
-
-    @Override
-    public void performAction(double damage) {
-        broadcastSyncedActionsEvent();
-        FrozenPeaProjectile.defaultPea(this, level(), damage);
     }
 
     @Override public EntityType<?> getPreUpgradePlant() { return FWEntityTypes.Plants.SNOW_PEA.get(); }

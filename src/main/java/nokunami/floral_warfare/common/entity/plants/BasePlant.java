@@ -44,11 +44,9 @@ import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardene
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.*;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
-import nokunami.floral_warfare.common.registries.FWEffects;
-import nokunami.floral_warfare.common.registries.FWParticles;
-import nokunami.floral_warfare.common.registries.FWPersonalities;
-import nokunami.floral_warfare.common.registries.FWSounds;
+import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -56,6 +54,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
+import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
 import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
@@ -162,24 +161,10 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     @Override public float getTempMorale() { return entityData.get(TEMP_MORALE); }
     @Override public void setTempMorale(float morale) { entityData.set(TEMP_MORALE, morale); }
 
-//    public float getAllMorale() { return getMorale() + getTempMorale(); }
-
     public void addMorale(float set, MoraleEventType type) { setMorale(getMorale() + EmotionUtils.calculateMorale1(this, set, type)); }
-
-//    public boolean getMood(PlantMood mood) {
-//        return switch (mood) {
-//            case IS_VERY_HAPPY -> getAllMorale() >= 50;
-//            case IS_HAPPY -> getAllMorale() >= 20;
-//            case IS_MOOD -> getAllMorale() >= 0 && getAllMorale() < 20;
-//            case IS_SAD -> getAllMorale() < 0;
-//            case IS_DEPRESSED -> getAllMorale() <= -15;
-//        };
-//    }
 
     public void setPersonalityId(String id) { entityData.set(PERSONALITY, id); }
     public String getPersonalityId() { return entityData.get(PERSONALITY); }
-//    public Personality getPersonality() { return Personality.getPersonality(this); }
-//    public boolean isPersonality(Personality personality) { return Personality.getPersonality(this) == personality; }
 
     public void setWet(boolean override) { entityData.set(WET, override); }
     public boolean isWet() { return entityData.get(WET); }
@@ -190,7 +175,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     @Override
     public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
         super.saveToPacketTag(stack, tag, isTamed, isBaby);
-//        CompoundTag tag = tag.getOrCreateTag();
         if (isCaffeinated()) tag.putBoolean("Caffeinated", isCaffeinated());
         if (isTamed) {
             tag.putFloat("Morale", getMorale());
@@ -213,7 +197,7 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         if (getType().is(FWEntityTypeTags.WINTER_MINT)) {
             if (onGround()) {
                 BlockState blockstate = Blocks.FROSTED_ICE.defaultBlockState();
-                int i = Math.min(16, 2 + plantProperties().frostWalker());
+                int i = Math.min(16, 2 + plantInfo().frostWalker());
                 BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();
 
                 for (BlockPos blockpos : BlockPos.betweenClosed(pos.offset(-i, -1, -i), pos.offset(i, -1, i))) {
@@ -251,16 +235,16 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     }
 
     public void hurtingGoals() {
-        targetSelector.addGoal(1, (new HurtByTargetGoal(this) {
-            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
-        }).setAlertOthers());
+//        targetSelector.addGoal(1, (new HurtByTargetGoal(this) {
+//            @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
+//        }).setAlertOthers());
+        targetSelector.addGoal(1, new CustomHurtByGoal(this).setAlertOthers(getClass()));
         targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
         targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
         targetSelector.addGoal(3, new DefendGardenerGoal(this));
     }
 
     public void targetingGoals() {
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
         targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
@@ -274,35 +258,27 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
 
     @Override
     public void tick() {
-        super.tick();
-        if (!level().isClientSide) {
+        if (!level().isClientSide())
             updatePersistentAnger((ServerLevel)level(), true);
-        }
-
-//        if (getTarget() != null) {
-//            getTarget().addEffect(new MobEffectInstance(MobEffects.GLOWING, 10));
-//        }
 
         if (shouldDecrementTempMorale()) setTempMorale(Math.max(getTempMorale() - 1, 0));
         wetTick();
         thawTick();
+        super.tick();
     }
 
     protected void wetTick() {
-        if (isOnFire() && getWetTick() > 0) {
-            setWetTick(0);
-            setWet(false);
-            playDehydrateSound();
-        }
-        if (isInWaterOrRain()) {
+        if (isInWaterRainOrBubble()) setWetTick(60);
+        if (getWetTick() > 0) {
             if (!isWet()) {
                 setWet(true);
                 playHydrateSound();
             }
-            setWetTick(60);
-        } else {
+            if (getRemainingFireTicks() > 0)
+                setRemainingFireTicks(0);
             setWetTick(Math.max(getWetTick() - 1, 0));
-            if (getWetTick() <= 0 && isWet()) {
+        } else {
+            if (isWet()) {
                 setWet(false);
                 playDehydrateSound();
             }
@@ -316,19 +292,15 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
                 for (Mob target : list)
                     if (target.getTarget() != this && getTarget() != target) {
                         target.setTicksFrozen(target.getTicksFrozen() - 80);
-//                        FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(3, 5));
-                        particleUtil(level(), ParticleTypes.FLAME, position()).spread(false, this, UniformInt.of(3, 5));
-                        effectUtil(target, FWEffects.CHILLED_EFFECT).decrement();
-                        effectUtil(target, FWEffects.FREEZE_EFFECT).clear();
+                        particleUtil(level(), ParticleTypes.FLAME, position()).spread(true, this, UniformInt.of(3, 5));
+//                        effectUtil(target, FWEffects.CHILLED_EFFECT).decrement();
+//                        effectUtil(target, FWEffects.FREEZE_EFFECT).clear();
+                        buffUtil(target, FWBuffStatuses.CHILLED).decrement();
+                        buffUtil(target, FWBuffStatuses.FROZEN).clear();
                     }
             }
         }
     }
-
-//    @Override
-//    public void aiStep() {
-//        super.aiStep();
-//    }
 
     @Override
     public void tickPoseStates() {
@@ -354,7 +326,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         super.tame(player);
         spawnWithPersonality();
         addMorale(MoraleValue.ABSOLUTE_CINEMA.value(), MoraleEventType.EXTRINSIC);
-//        playSound(FWSounds.COLLECT_SUN_OLD.get());
         playSound(FWSounds.COLLECT_SUN.get());
     }
 
@@ -455,13 +426,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
 //    }
 
     @Override
-    public boolean isReadyToBeWatered() {
-        return super.isReadyToBeWatered();
-    }
-    @Override
     public void watered() {
         super.watered();
-        setWet(true);
         setWetTick(60);
     }
 
@@ -471,26 +437,26 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     public void playHydrateSound() {}
     public void playDehydrateSound() {}
 
-    public boolean playIdleAnim() { return !hasPlantPose(PlantPose.SPAWN) && isPlantAlive() && !isPlantSleeping(); }
-    public boolean playIdleLeafAnim() { return isPlantAlive() && !isPlantSleeping(); }
+//    public boolean playIdleAnim() { return !hasPlantPose(PlantPose.SPAWN) && isPlantAlive() && !isPlantSleeping(); }
+//    public boolean playIdleLeafAnim() { return isPlantAlive() && !isPlantSleeping(); }
 //    public boolean playSleepIdleAnim() { return isPlantAlive() && isPlantSleeping() && getAnimDelay() <= 0; }
 
-    public void animationTick() {
-        idleAnim.animateWhen(playIdleAnim(), tickCount);
-        leafAnim.animateWhen(playIdleLeafAnim(), tickCount);
-        sitAnim.animateWhen(hasPlantPose(PlantPose.SIT), tickCount);
-        unSitAnim.animateWhen(hasPlantPose(PlantPose.UN_SIT), tickCount);
-        dyingAnim.animateWhen(hasPlantPose(PlantPose.DYING), tickCount);
-        reviveAnim.animateWhen(hasPlantPose(PlantPose.REVIVED), tickCount);
-        pottedAnim.animateWhen(isPotted(), tickCount);
-        hidingAnim.animateWhen(hasPlantPose(PlantPose.HIDING), tickCount);
-        unhideAnim.animateWhen(hasPlantPose(PlantPose.UNHIDE), tickCount);
-        sleepStartAnim.animateWhen(hasPlantPose(PlantPose.SLEEPING), tickCount);
-        sleepStopAnim.animateWhen(hasPlantPose(PlantPose.WAKING_UP), tickCount);
-        sleepIdleAnim.animateWhen(hasPlantPose(PlantPose.SLEEP), tickCount);
-        transforming.animateWhen(hasPlantPose(PlantPose.TRANSFORMING), tickCount);
-        transformed.animateWhen(hasPlantPose(PlantPose.TRANSFORMED), tickCount);
-    }
+//    public void animationTick() {
+//        idleAnim.animateWhen(playIdleAnim(), tickCount);
+//        leafAnim.animateWhen(playIdleLeafAnim(), tickCount);
+//        sitAnim.animateWhen(hasPlantPose(PlantPose.SIT), tickCount);
+//        unSitAnim.animateWhen(hasPlantPose(PlantPose.UN_SIT), tickCount);
+//        dyingAnim.animateWhen(hasPlantPose(PlantPose.DYING), tickCount);
+//        reviveAnim.animateWhen(hasPlantPose(PlantPose.REVIVED), tickCount);
+//        pottedAnim.animateWhen(isPotted(), tickCount);
+//        hidingAnim.animateWhen(hasPlantPose(PlantPose.HIDING), tickCount);
+//        unhideAnim.animateWhen(hasPlantPose(PlantPose.UNHIDE), tickCount);
+//        sleepStartAnim.animateWhen(hasPlantPose(PlantPose.SLEEPING), tickCount);
+//        sleepStopAnim.animateWhen(hasPlantPose(PlantPose.WAKING_UP), tickCount);
+//        sleepIdleAnim.animateWhen(hasPlantPose(PlantPose.SLEEP), tickCount);
+//        transforming.animateWhen(hasPlantPose(PlantPose.TRANSFORMING), tickCount);
+//        transformed.animateWhen(hasPlantPose(PlantPose.TRANSFORMED), tickCount);
+//    }
 
     public void blinkTick() {
         super.blinkTick();

@@ -14,11 +14,10 @@ public interface IChomper extends IFWAction {
     int getFinishedChewingTime();
 
     int getChompState();
-
     void setChompState(int state);
 
-    @Deprecated
-    default void chomp(Entity entity) { };
+    boolean ateTarget();
+    void setEatTarget(boolean state);
 
     default void onChewingFinish() { }
 }

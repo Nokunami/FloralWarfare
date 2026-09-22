@@ -61,7 +61,7 @@ public class BabyScaredyShroomModel<T extends ScaredyShroom> extends ScaredyShro
 		animate(entity.idleAnim, BabyScaredyShroomAnimation.idle, ageInTicks, i);
 		animate(entity.dyingAnim, BabyScaredyShroomAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyScaredyShroomAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, BabyScaredyShroomAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim, BabyScaredyShroomAnimation.shoot, ageInTicks, i);
 		animate(entity.hidingAnim, BabyScaredyShroomAnimation.hideStart, ageInTicks);
 		animate(entity.unhideAnim, BabyScaredyShroomAnimation.hideStop, ageInTicks);
 		animate(entity.sleepStartAnim, BabyScaredyShroomAnimation.sleepStart, ageInTicks);

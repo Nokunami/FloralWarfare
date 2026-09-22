@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IVinePlant;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,24 +22,9 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
     protected static final EntityDataAccessor<Optional<UUID>> VINED_PLANT_UUID = SynchedEntityData.defineId(Pumpkin.class, EntityDataSerializers.OPTIONAL_UUID);
     protected static final EntityDataAccessor<Boolean> IS_PLANTABLE = SynchedEntityData.defineId(Pumpkin.class, EntityDataSerializers.BOOLEAN);
 
-    public Pumpkin(EntityType<? extends AbstractWallPlant> type, Level level) {
-        super(type, level);
+    public Pumpkin(EntityType<? extends AbstractWallPlant> type, Level level) { super(type, level); }
 
-        // copied form crops and corpses WallNut
-        lookControl = new LookControl(this) {
-            @Override
-            public void tick() {
-                if (resetXRotOnTick()) {
-                    mob.setXRot(0);
-                }
-            }
-
-            @Override
-            protected boolean resetXRotOnTick() {
-                return false;
-            }
-        };
-    }
+    @Override protected LookControl createLookControl() { return new WallLookControl(this); }
 
     @Override
     protected void defineSynchedData() {
@@ -89,7 +74,7 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
 //                .packet(PlantSunCost.pumpkin, PacketCooldown.pumpkin)
                 .setWithConfig(plantInfoConfig().pumpkin)

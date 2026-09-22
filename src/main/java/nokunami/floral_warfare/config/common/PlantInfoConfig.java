@@ -11,78 +11,81 @@ public class PlantInfoConfig extends Config {
 
     public PlantInfoConfig() { super(FloralWarfare.fwId("plant_properties")); }
 
-    public PlantInfoWalkable peashooter = new PlantInfoWalkable(16, fastRecharge, 100, true);
-    public PlantInfoWalkable sunflower = new PlantInfoWalkable(6, fastRecharge, 100, true);
-    public PlantInfoWalkable cherryBomb = new PlantInfoWalkable(36, verySlowRecharge, 0, false);
-    public PlantInfoWalkable wallNut = new PlantInfoWalkable(12, slowRecharge, 0, false);
-    public PlantInfoWalkable potatoMine = new PlantInfoWalkable(4, slowRecharge, 0, false);
-    public PlantInfoWalkable snowPea = new PlantInfoWalkable(20, fastRecharge, 100, true, 2);
-    public PlantInfoWalkable chomper = new PlantInfoWalkable(20, fastRecharge, 100, true);
-    public PlantInfoWalkable repeater = new PlantInfoWalkable(30, fastRecharge, 100, true);
+    public PlantInfoConfigSet peashooter = new PlantInfoConfigSet(16, fastRecharge, 100, true);
+    public PlantInfoConfigSet sunflower = new PlantInfoConfigSet(6, fastRecharge, 100, true);
+    public PlantInfoConfigSet cherryBomb = new PlantInfoConfigSet(36, verySlowRecharge, 0, false);
+    public PlantInfoConfigSet wallNut = new PlantInfoConfigSet(12, slowRecharge, 0, false);
+    public PlantInfoConfigSet potatoMine = new PlantInfoConfigSet(4, slowRecharge, 0, false);
+    public PlantInfoConfigSet snowPea = new PlantInfoConfigSet(20, fastRecharge, 100, true, 2);
+    public PlantInfoConfigSet chomper = new PlantInfoConfigSet(20, fastRecharge, 100, true);
+    public PlantInfoConfigSet repeater = new PlantInfoConfigSet(30, fastRecharge, 100, true);
 
-    public PlantInfoWalkable puffShroom = new PlantInfoWalkable(0, fastRecharge, 100, true);
-    public PlantInfoWalkable sunShroom = new PlantInfoWalkable(3, fastRecharge, 100, true);
-    public PlantInfoWalkable fumeShroom = new PlantInfoWalkable(14, fastRecharge, 100, true);
-    public PlantInfoWalkable graveBuster = new PlantInfoWalkable(8, slowRecharge, 100, false);
-    public PlantInfoWalkable hypnoShroom = new PlantInfoWalkable(16, slowRecharge, 0, true);
-    public PlantInfoWalkable scaredyShroom = new PlantInfoWalkable(10, fastRecharge, 0, true);
-    public PlantInfoWalkable iceShroom = new PlantInfoWalkable(24, verySlowRecharge, 0, true);
-    public PlantInfoWalkable doomShroom = new PlantInfoWalkable(50, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet puffShroom = new PlantInfoConfigSet(0, fastRecharge, 100, true);
+    public PlantInfoConfigSet sunShroom = new PlantInfoConfigSet(3, fastRecharge, 100, true);
+    public PlantInfoConfigSet fumeShroom = new PlantInfoConfigSet(14, fastRecharge, 100, true);
+    public PlantInfoConfigSet graveBuster = new PlantInfoConfigSet(8, slowRecharge, 100, false);
+    public PlantInfoConfigSet hypnoShroom = new PlantInfoConfigSet(16, slowRecharge, 0, true);
+    public PlantInfoConfigSet scaredyShroom = new PlantInfoConfigSet(10, fastRecharge, 0, true);
+    public PlantInfoConfigSet iceShroom = new PlantInfoConfigSet(24, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet doomShroom = new PlantInfoConfigSet(50, verySlowRecharge, 0, true);
 
-    public PlantInfoWalkable lilyPad = new PlantInfoWalkable(3, fastRecharge, 100, true, true);
-    public PlantInfoWalkable squash = new PlantInfoWalkable(6, slowRecharge, 0, false);
-    public PlantInfoWalkable threepeater = new PlantInfoWalkable(50, fastRecharge, 0, true);
-    public PlantInfoWalkable tangleKelp = new PlantInfoWalkable(3, slowRecharge, 0, false);
-    public PlantInfoWalkable jalapeno = new PlantInfoWalkable(28, verySlowRecharge, 0, false);
-    public PlantInfoWalkable spikeweed = new PlantInfoWalkable(12, fastRecharge, 0, false);
-    public PlantInfoWalkable torchwood = new PlantInfoWalkable(20, fastRecharge, 0, false);
-    public PlantInfoWalkable tallNut = new PlantInfoWalkable(24, slowRecharge, 0, false);
+    public PlantInfoConfigSet lilyPad = new PlantInfoConfigSet(3, fastRecharge, 100, true, true);
+    public PlantInfoConfigSet squash = new PlantInfoConfigSet(6, slowRecharge, 0, false);
+    public PlantInfoConfigSet threepeater = new PlantInfoConfigSet(50, fastRecharge, 0, true);
+    public PlantInfoConfigSet tangleKelp = new PlantInfoConfigSet(3, slowRecharge, 0, false);
+    public PlantInfoConfigSet jalapeno = new PlantInfoConfigSet(28, verySlowRecharge, 0, false);
+    public PlantInfoConfigSet spikeweed = new PlantInfoConfigSet(12, fastRecharge, 0, false);
+    public PlantInfoConfigSet torchwood = new PlantInfoConfigSet(20, fastRecharge, 0, false);
+    public PlantInfoConfigSet tallNut = new PlantInfoConfigSet(24, slowRecharge, 0, false);
 
-    public PlantInfoWalkable seaShroom = new PlantInfoWalkable(0, slowRecharge, 0, true);
-    public PlantInfoWalkable plantern = new PlantInfoWalkable(4, slowRecharge, 0, false);
-    public PlantInfoWalkable cactus = new PlantInfoWalkable(18, fastRecharge, 0, true);
-    public PlantInfoWalkable blover = new PlantInfoWalkable(12, fastRecharge, 0, false);
-    public PlantInfoWalkable splitPea = new PlantInfoWalkable(20, fastRecharge, 0, true);
-    public PlantInfoWalkable starfruit = new PlantInfoWalkable(36, fastRecharge, 0, false);
-    public PlantInfoWalkable pumpkin = new PlantInfoWalkable(16, slowRecharge, 0, false);
-    public PlantInfoWalkable magnetShroom = new PlantInfoWalkable(16, fastRecharge, 0, false);
+    public PlantInfoConfigSet seaShroom = new PlantInfoConfigSet(0, slowRecharge, 0, true);
+    public PlantInfoConfigSet plantern = new PlantInfoConfigSet(4, slowRecharge, 0, false);
+    public PlantInfoConfigSet cactus = new PlantInfoConfigSet(18, fastRecharge, 0, true);
+    public PlantInfoConfigSet blover = new PlantInfoConfigSet(12, fastRecharge, 0, false);
+    public PlantInfoConfigSet splitPea = new PlantInfoConfigSet(20, fastRecharge, 0, true);
+    public PlantInfoConfigSet starfruit = new PlantInfoConfigSet(36, fastRecharge, 0, false);
+    public PlantInfoConfigSet pumpkin = new PlantInfoConfigSet(16, slowRecharge, 0, false);
+    public PlantInfoConfigSet magnetShroom = new PlantInfoConfigSet(16, fastRecharge, 0, false);
 
-    public PlantInfoWalkable cabbagePult = new PlantInfoWalkable(18, fastRecharge, 100, true);
-    public PlantInfoWalkable flowerPot = new PlantInfoWalkable(2, fastRecharge, 0, false);
-    public PlantInfoWalkable kernelPult = new PlantInfoWalkable(18, fastRecharge, 100, true);
-    public PlantInfoWalkable coffeeBean = new PlantInfoWalkable(3, fastRecharge, 0, false);
-    public PlantInfoWalkable garlic = new PlantInfoWalkable(2, fastRecharge, 0, false);
-    public PlantInfoWalkable umbrellaLeaf = new PlantInfoWalkable(4, fastRecharge, 0, false);
-    public PlantInfoWalkable marigold = new PlantInfoWalkable(2, slowRecharge, 100, true);
-    public PlantInfoWalkable melonPult = new PlantInfoWalkable(48, fastRecharge, 100, true);
+    public PlantInfoConfigSet cabbagePult = new PlantInfoConfigSet(18, fastRecharge, 100, true);
+    public PlantInfoConfigSet flowerPot = new PlantInfoConfigSet(2, fastRecharge, 0, false);
+    public PlantInfoConfigSet kernelPult = new PlantInfoConfigSet(18, fastRecharge, 100, true);
+    public PlantInfoConfigSet coffeeBean = new PlantInfoConfigSet(3, fastRecharge, 0, false);
+    public PlantInfoConfigSet garlic = new PlantInfoConfigSet(2, fastRecharge, 0, false);
+    public PlantInfoConfigSet umbrellaLeaf = new PlantInfoConfigSet(4, fastRecharge, 0, false);
+    public PlantInfoConfigSet marigold = new PlantInfoConfigSet(2, slowRecharge, 100, true);
+    public PlantInfoConfigSet melonPult = new PlantInfoConfigSet(48, fastRecharge, 100, true);
 
-    public PlantInfoWalkable gatlingPea = new PlantInfoWalkable(58, verySlowRecharge, 0, true);
-    public PlantInfoWalkable twinSunflower = new PlantInfoWalkable(18, verySlowRecharge, 0, true);
-    public PlantInfoWalkable gloomShroom = new PlantInfoWalkable(30, verySlowRecharge, 0, true);
-    public PlantInfoWalkable cattail = new PlantInfoWalkable(26, verySlowRecharge, 0, true);
-    public PlantInfoWalkable winterMelon = new PlantInfoWalkable(28, veryFastRecharge, 0, true, 4);
-    public PlantInfoWalkable goldMagnet = new PlantInfoWalkable(6, verySlowRecharge, 0, true);
-    public PlantInfoWalkable spikerock = new PlantInfoWalkable(20, verySlowRecharge, 0, false);
-    public PlantInfoWalkable cobCannon = new PlantInfoWalkable(80, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet gatlingPea = new PlantInfoConfigSet(58, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet twinSunflower = new PlantInfoConfigSet(18, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet gloomShroom = new PlantInfoConfigSet(30, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet cattail = new PlantInfoConfigSet(26, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet winterMelon = new PlantInfoConfigSet(28, veryFastRecharge, 0, true, 4);
+    public PlantInfoConfigSet goldMagnet = new PlantInfoConfigSet(6, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet spikerock = new PlantInfoConfigSet(20, verySlowRecharge, 0, false);
+    public PlantInfoConfigSet cobCannon = new PlantInfoConfigSet(80, verySlowRecharge, 0, true);
 
-    public PlantInfoWalkable explodeONut = new PlantInfoWalkable(15, verySlowRecharge, 0, false);
-    public PlantInfoWalkable firePea = new PlantInfoWalkable(34, fastRecharge, 0, true);
-    public PlantInfoWalkable electroPea = new PlantInfoWalkable(36, fastRecharge, 0, true);
+    public PlantInfoConfigSet explodeONut = new PlantInfoConfigSet(15, verySlowRecharge, 0, false);
+    public PlantInfoConfigSet firePea = new PlantInfoConfigSet(34, fastRecharge, 0, true);
+    public PlantInfoConfigSet electroPea = new PlantInfoConfigSet(36, fastRecharge, 0, true);
 
-    public PlantInfoWalkable ghostPepper = new PlantInfoWalkable(20, fastRecharge, 0, true, false);
-    public PlantInfoWalkable snapdragon = new PlantInfoWalkable(30, fastRecharge, 100, true);
-    public PlantInfoWalkable shadowPea = new PlantInfoWalkable(20, fastRecharge, 0, true);
+    public PlantInfoConfigSet ghostPepper = new PlantInfoConfigSet(20, fastRecharge, 0, true, false);
+    public PlantInfoConfigSet snapdragon = new PlantInfoConfigSet(30, fastRecharge, 100, true);
+    public PlantInfoConfigSet shadowPea = new PlantInfoConfigSet(20, fastRecharge, 0, true);
 
-    public PlantInfoWalkable scatterTail = new PlantInfoWalkable(38, fastRecharge, 0, true);
-    public PlantInfoWalkable frostPea = new PlantInfoWalkable(37, verySlowRecharge, 0, true, 5);
-    public PlantInfoWalkable curendula = new PlantInfoWalkable(26, slowRecharge, 0, true);
+    public PlantInfoConfigSet scatterTail = new PlantInfoConfigSet(38, fastRecharge, 0, true);
+    public PlantInfoConfigSet frostPea = new PlantInfoConfigSet(37, verySlowRecharge, 0, true, 5);
+    public PlantInfoConfigSet curendula = new PlantInfoConfigSet(26, slowRecharge, 0, true);
 
-    public PlantInfoWalkable ampliflower = new PlantInfoWalkable(32, slowRecharge, 0, true);
+    public PlantInfoConfigSet ampliflower = new PlantInfoConfigSet(32, slowRecharge, 0, true);
 
-    public PlantInfoWalkable solarPea = new PlantInfoWalkable(30, fastRecharge, 0, true);
+    public PlantInfoConfigSet solarPea = new PlantInfoConfigSet(30, fastRecharge, 0, true);
 
-    public PlantInfoWalkable darkFlower = new PlantInfoWalkable(34, fastRecharge, 0, true);
+    public PlantInfoConfigSet darkFlower = new PlantInfoConfigSet(34, fastRecharge, 0, true);
 
-    public PlantInfoWalkable lightningReed = new PlantInfoWalkable(10, fastRecharge, 0, false);
-    public PlantInfoWalkable coldSnapdragon = new PlantInfoWalkable(30, verySlowRecharge, 0, true);
+    public PlantInfoConfigSet lightningReed = new PlantInfoConfigSet(10, fastRecharge, 0, false);
+    public PlantInfoConfigSet coldSnapdragon = new PlantInfoConfigSet(30, verySlowRecharge, 0, true);
+
+    public PlantInfoConfigSet moonflower = new PlantInfoConfigSet(6, fastRecharge, 100, true);
+    public PlantInfoConfigSet missileToe = new PlantInfoConfigSet(50, slowRecharge, 0, true, 5);
 }

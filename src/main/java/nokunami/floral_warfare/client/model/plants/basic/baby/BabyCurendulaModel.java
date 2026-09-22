@@ -95,6 +95,6 @@ public class BabyCurendulaModel<T extends Curendula> extends CurendulaModel<T> {
 		animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
 		animate(entity.dyingAnim, BabyCurendulaAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyCurendulaAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, CurendulaAnimation.heal, ageInTicks, i);
+		animate(entity.actionAnim, CurendulaAnimation.heal, ageInTicks, i);
 	}
 }

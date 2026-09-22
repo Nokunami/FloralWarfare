@@ -13,6 +13,8 @@ import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class ChainInstance {
     Level level;
@@ -34,6 +36,7 @@ public class ChainInstance {
     private DamageSource damageSource;
 
     int lifetime = 0;
+    Predicate<Entity> filter;
 
     public static ChainInstance chainLightning(Entity owner, Level level, Vec3 pos) {
         return new ChainInstance(level, owner, pos);
@@ -43,7 +46,7 @@ public class ChainInstance {
         this.level = level;
         this.owner = owner;
         this.pos = pos;
-        damageSource = level.damageSources().source(FWDamageTypes.FILA, owner);
+        damageSource = level.damageSources().source(FWDamageTypes.PLANT_ELECTRIC, owner);
     }
 
     public void spawn() {
@@ -59,6 +62,8 @@ public class ChainInstance {
         if (!excludedList.isEmpty()) excludedList.forEach(chain::addExcluded);
         chain.setDamageSourceRaw(damageSource);
         chain.setLifetime(lifetime);
+        if (filter != null)
+            chain.setFilterPredicate(filter);
         level.addFreshEntity(chain);
     }
 
@@ -82,4 +87,5 @@ public class ChainInstance {
     }
     public ChainInstance setDamageSourceRaw(DamageSource source) { damageSource = source; return this; }
     public ChainInstance setDelay(int delay) { lifetime = delay; return this; }
+    public ChainInstance setFilter(Predicate<Entity> predicate) { filter = predicate; return this; }
 }

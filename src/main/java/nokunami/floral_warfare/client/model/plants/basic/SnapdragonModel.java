@@ -234,7 +234,7 @@ public class SnapdragonModel<T extends Snapdragon> extends FWHierarchicalModel<T
 		animate(entity.unSitAnim, SnapdragonAnimation.unsit, ageInTicks);
 		animate(entity.dyingAnim, SnapdragonAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, SnapdragonAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, SnapdragonAnimation.breath, ageInTicks, i);
+		animate(entity.actionAnim, SnapdragonAnimation.breath, ageInTicks, i);
 	}
 
 	@Override

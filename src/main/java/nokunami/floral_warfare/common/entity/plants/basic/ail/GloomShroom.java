@@ -9,16 +9,17 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
+import nokunami.floral_warfare.api.util.FWEntityGetter;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
-import static nokunami.floral_warfare.api.util.MobUtil.getTargetsInCone;
+import static nokunami.floral_warfare.api.util.FWEntityGetter.getEntitiesInSphere;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
@@ -44,7 +45,7 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
     @Override public EntityType<?> getUpgradedPlant() { return FWEntityTypes.Plants.GLOOM_SHROOM.get(); }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().gloomShroom)
                 ;
@@ -64,9 +65,9 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
 
     @Override
     public void performAction(double damage) {
-        for(Entity hitTarget : getTargetsInCone(this, 7, 360))
+        for(Entity hitTarget : FWEntityGetter.getEntitiesInSphere(this, Entity.class, 7, e -> MobUtil.canHitTarget(this, e)))
             if (hitTarget instanceof LivingEntity living)
-                MobUtil.customHurt(living, FWDamageTypes.FUME, this, (float) damage);
+                MobUtil.customHurt(living, FWDamageTypes.PLANT_FUME, this, (float) damage);
         broadcastSyncedActionsEvent();
     }
 
@@ -96,7 +97,7 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
             var randomStartPos = eyePosition.add(spreadVector.scale(0.25));
             correctedDirection = correctedDirection.add(spreadVector).normalize();
 
-            particleUtil(level(), FWParticles.SPORE_TRAIL.get(), randomStartPos).sendParticle(correctedDirection);
+            particleUtil(level(), FWParticles.SPORE.get(), randomStartPos).sendParticle(correctedDirection);
         }
     }
 }

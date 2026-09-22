@@ -56,8 +56,8 @@ public class AbstractPeaHead extends PlantPartEntity {
     @Override
     public void playAttackSound() {
         SoundEvent shoot = FWSounds.THROW.get();
-        if (getPeaType() >= 1) shoot = FWSounds.SHOOT_FIRE_PEA.get();
-        if (getPeaType() <= -1) shoot = FWSounds.SHOOT_SNOW_PEA.get();
+        if (getPeaType() >= 1) shoot = FWSounds.FIRE_PEA_SHOOT.get();
+        if (getPeaType() <= -1) shoot = FWSounds.SNOW_PEA_SHOOT.get();
         playSound(shoot, 2.0F, (getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + 1.0F);
     }
 }

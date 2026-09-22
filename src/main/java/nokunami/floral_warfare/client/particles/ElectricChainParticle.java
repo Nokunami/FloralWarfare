@@ -97,19 +97,19 @@ public class ElectricChainParticle extends TextureSheetParticle {
         float outlineWidth = coreWidth * 1.8f;
         float outlineWidth1 = coreWidth * 2.4f;
 
-        int fade = (int) (lifetime * timeToFade);
-        float baseAlpha = 1 - ((float) Math.max(0, age - fade) / Math.max(0, lifetime - fade));
+        float fade = lifetime * timeToFade;
+        float baseAlpha = 1 - (Math.max(0, age - fade) / Math.max(0, lifetime - fade));
 
         setRGBA(1, 1, 1, 1);
-        this.alpha = baseAlpha;
+        alpha = baseAlpha;
         arc(consumer, poseStack, partialTick, coreWidth);
 
         setRGBA(red, green, blue, 0.5F);
-        this.alpha = baseAlpha * 0.5f;
+        alpha = baseAlpha * 0.5f;
         arc(consumer, poseStack, partialTick, outlineWidth);
 
         setRGBA(red, green, blue, 0.25F);
-        this.alpha = baseAlpha * 0.25f;
+        alpha = baseAlpha * 0.25f;
         arc(consumer, poseStack, partialTick, outlineWidth1);
 
         poseStack.popPose();

@@ -7,13 +7,12 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
@@ -24,10 +23,6 @@ import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
 import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
@@ -36,16 +31,12 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     private static final EntityDataAccessor<Integer> SOLAR_BANK = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ACCUMULATE_TICK = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SUPPORT = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.BOOLEAN);
-    public int particleType = 0;
-    public int defaultHealTick = 120;
-    protected List<LivingEntity> supportList = new ArrayList<>();
+//    public int particleType = 0;
+//    public int defaultHealTick = 120;
+//    protected List<LivingEntity> supportList = new ArrayList<>();
 //    @Nullable public LivingEntity supportTarget;
 
-    public AbstractSupportPlant(EntityType<? extends AbstractSupportPlant> type, Level level) {
-        super(type, level);
-//        setActTick(getDefaultDelay());
-//        setSupportState(true);
-    }
+    public AbstractSupportPlant(EntityType<? extends AbstractSupportPlant> type, Level level) { super(type, level); }
 
     @Override
     protected void registerGoals() {
@@ -58,7 +49,6 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     // ----- [ SUPPORT LOGIC ]
 
     public void supportGoals() {
-//        goalSelector.addGoal(2, new PlantSupportActionGoal<>(this));
         goalSelector.addGoal(0, new PlantActionGoal<>(this));
         goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
     }
@@ -67,25 +57,16 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
 
     @Override public SolarBank getBank() { return SolarBank.instance(this); }
 
-//    @Override public boolean requestForSun() { return getSupportTarget() != null; }
     @Override public boolean requestForSun() { return getAllyTarget() != null; }
 
-//    @Override public boolean isAbleToSupport() { return getSupportState() && getSolarBank() > 0; }
     @Override public boolean isAbleToSupport() { return getSupportState() && getBank().hasSun(); }
 
     @Override public boolean shouldPathToTarget() { return false; }
 
-//    @Override public @Nullable LivingEntity getSupportTarget() { return supportTarget; }
-//    @Override public void setSupportTarget(@Nullable LivingEntity target) { supportTarget = target; }
-
     @Override public ActionConfig actConfig() {
         return new ActionConfig()
-                .onGoalTick(mob -> {
-                    if (getAllyTarget() != null)
-                        getLookControl().setLookAt(getAllyTarget());
-                })
+                .onGoalTick(LookAction::targetAlly)
                 .actionPredicate(DefaultActionPredicates.supportPlant)
-//                .actStatus(getSupportState() || getSupportTarget() != null)
                 .actStatus(getSupportState() || getAllyTarget() != null)
                 ;
     }
@@ -93,11 +74,8 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     @Override public void preAction() { }
     @Override public void performAction(double damage) {
         broadcastSyncedActionsEvent();
-        broadcastAnimEvent(1);
+        broadcastActionAnim();
     }
-    @Override public void postActionTick() { }
-
-    @Override public void resetAction() { }
 
     // ----- [ DATA ]
 
@@ -136,32 +114,15 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
         SolarBank.loadFromPacket(this, tag);
     }
 
-//    @Override
-//    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
-//        super.displayInfo(player, almanacTexts);
-//        if (getSupportTarget() != null)
-//            almanacTexts.add(AlmanacText.component(getSupportTarget().getName())
-//                    .setAdminOnly(true));
-//    }
-
     // ----- [ ENTITY LOGIC ]
-
-    @Override
-    public void tick() {
-        super.tick();
-
-//        float f = getActTick() < getStartAnimDelay() && getSupportTarget() != null ? 1 : -1;
-//        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
-//        brightnessLayerO = brightnessLayer;
-//        brightnessLayer = Mth.clamp(brightnessLayer + (f / (this.getStartAnimDelay())), 0, 1);
-//        brightnessLayer = (float) Mth.clamp(brightnessLayer + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1);
-    }
 
     @Override
     public void brightnessTick() {
         super.brightnessTick();
-        float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
-        setBrightness((float) Mth.clamp(getBrightness() + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1));
+        if (!level().isClientSide()) {
+            float f = (getActTick() > getPostAnimDelay() && getActTick() <= getStartAnimDelay() && !isPlantSleeping()) && isAct() ? 1 : -1;
+            setBrightness((float) Mth.clamp(getBrightness() + (f / getPreAnimDelay()) * getActionSpeed(), 0, 1));
+        }
     }
 
     @Override
@@ -177,25 +138,6 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
 
     // ----- [ INTERACTION ]
 
-//    @Override
-//    public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-//        ItemStack itemStack = player.getItemInHand(hand);
-//        if (player.isSecondaryUseActive()) {
-//            setSupportState(!getSupportState());
-//            return InteractionResult.SUCCESS;
-//        }
-//        if ((itemStack.is(FWItems.SUN.get()) || itemStack.is(FWItems.SUN_POUCH.get())) && getHealth() >= getMaxHealth() && getBank().lessThan(64)) {
-//            playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
-//            getBank().addSolarBank(1);
-//            if (!playerInstaBuild(player)) {
-//                if (itemStack.is(FWItems.SUN_POUCH.get())) SunPouchItem.removeSun(itemStack, 1);
-//                else itemStack.shrink(1);
-//            }
-//            return InteractionResult.SUCCESS;
-//        }
-//        return super.mobInteract(player, hand);
-//    }
-
     @Override
     public boolean secondaryInteract(Player player, ItemStack stack) {
         return hasSunInHand(stack) ? !getBank().capReached() && !isEntityHurt(this) : player.isSecondaryUseActive();
@@ -206,7 +148,6 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
         if (!hasSunInHand(stack)) {
             setSupportState(!getSupportState());
         } else {
-//            playSound(FWSounds.COLLECT_SUN_OLD.get(), 1, 0.9F);
             playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
             getBank().addSolarBank(1);
             if (!playerInstaBuild(player)) {

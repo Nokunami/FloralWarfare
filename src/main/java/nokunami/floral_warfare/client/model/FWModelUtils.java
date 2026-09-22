@@ -179,8 +179,6 @@ public class FWModelUtils {
     }
 
     public static float setValue(float oValue, float value, boolean invert) {
-//        if (invert) oValue -= value;
-//        else oValue
         return invert ? oValue - value : oValue + value;
     }
 }

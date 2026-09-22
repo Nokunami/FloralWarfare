@@ -205,9 +205,9 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterMod
         animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
         animate(entity.dyingAnim, GatlingPeaAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, GatlingPeaAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks, i);
-        animate(entity.actionAnim2, GatlingPeaAnimation.activateGatling, ageInTicks);
-        animate(entity.actionAnim3, GatlingPeaAnimation.deactivateGatling, ageInTicks);
+        animate(entity.actionAnim, entity.isGatlingMode() ? GatlingPeaAnimation.shootGatling : GatlingPeaAnimation.shoot, ageInTicks, (!entity.isGatlingMode() && entity.getRepeats() > 1 ? 2 : 1) * i);
+        animate(entity.gatlingOn, GatlingPeaAnimation.activateGatling, ageInTicks);
+        animate(entity.gatlingOff, GatlingPeaAnimation.deactivateGatling, ageInTicks);
         animate(entity.transformed, GatlingPeaAnimation.transformed, ageInTicks);
     }
 

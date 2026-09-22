@@ -2,6 +2,7 @@ package nokunami.floral_warfare;
 
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.particle.HeartParticle;
+import net.minecraft.client.particle.HugeExplosionParticle;
 import net.minecraft.client.particle.SoulParticle;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
@@ -17,6 +18,7 @@ import nokunami.floral_warfare.client.FWClientItemExtensions;
 import nokunami.floral_warfare.client.events.ClientGardenRaidInfo;
 import nokunami.floral_warfare.client.events.RaidBarEvents;
 import nokunami.floral_warfare.client.gui.screens.AlmanacTooltipOverlay;
+import nokunami.floral_warfare.client.gui.screens.SunCountOverlay;
 import nokunami.floral_warfare.client.gui.screens.inventory.tooltip.ClientSeedPacketTooltip;
 import nokunami.floral_warfare.client.inventory.screen.ZenBeaconScreen;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
@@ -24,35 +26,38 @@ import nokunami.floral_warfare.client.particles.*;
 import nokunami.floral_warfare.client.render.SunOrbRenderer;
 import nokunami.floral_warfare.client.render.blockEntity.ZenBeaconRenderer;
 import nokunami.floral_warfare.client.render.entity.EntityNoModelRenderer;
-import nokunami.floral_warfare.client.render.plants.*;
-import nokunami.floral_warfare.client.render.plants.ampliflower.AmpliflowerRenderer;
-import nokunami.floral_warfare.client.render.plants.cactus.CactusRenderer;
-import nokunami.floral_warfare.client.render.plants.coldSnapdragon.ColdSnapdragonRenderer;
-import nokunami.floral_warfare.client.render.plants.curendula.CurendulaRenderer;
-import nokunami.floral_warfare.client.render.plants.doomShroom.DoomShroomRenderer;
-import nokunami.floral_warfare.client.render.plants.electroPea.ElectroPeaRenderer;
-import nokunami.floral_warfare.client.render.plants.explodeONut.ExplodeONutRenderer;
-import nokunami.floral_warfare.client.render.plants.firePea.FirePeaRenderer;
-import nokunami.floral_warfare.client.render.plants.gatlingPea.GatlingPeaRenderer;
-import nokunami.floral_warfare.client.render.plants.ghostPepper.GhostPepperRenderer;
-import nokunami.floral_warfare.client.render.plants.lightningReed.LightningReedRenderer;
-import nokunami.floral_warfare.client.render.plants.marigold.MarigoldRenderer;
-import nokunami.floral_warfare.client.render.plants.plantern.PlanternRenderer;
-import nokunami.floral_warfare.client.render.plants.potatoMine.PotatoMineRenderer;
-import nokunami.floral_warfare.client.render.plants.pumpkin.PumpkinRenderer;
-import nokunami.floral_warfare.client.render.plants.shadowPea.ShadowPeaRenderer;
-import nokunami.floral_warfare.client.render.plants.snapdragon.SnapdragonRenderer;
-import nokunami.floral_warfare.client.render.plants.solarPea.SolarPeaRenderer;
-import nokunami.floral_warfare.client.render.plants.special.ScatterTailRenderer;
-import nokunami.floral_warfare.client.render.plants.splitPea.SplitPeaHeadRenderer;
-import nokunami.floral_warfare.client.render.plants.splitPea.SplitPeaRenderer;
-import nokunami.floral_warfare.client.render.plants.sprout.ShroomSproutRenderer;
-import nokunami.floral_warfare.client.render.plants.sprout.SproutRenderer;
-import nokunami.floral_warfare.client.render.plants.sunShroom.SunShroomRenderer;
-import nokunami.floral_warfare.client.render.plants.sunflower.SunflowerRenderer;
-import nokunami.floral_warfare.client.render.plants.threepeater.ThreepeaterRenderer;
-import nokunami.floral_warfare.client.render.plants.twinSunflower.TwinSunflowerRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.ampliflower.AmpliflowerRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.*;
+import nokunami.floral_warfare.client.render.plants.basic.cactus.CactusRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.coldSnapdragon.ColdSnapdragonRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.curendula.CurendulaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.doomShroom.DoomShroomRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.electroPea.ElectroPeaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.explodeONut.ExplodeONutRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.firePea.FirePeaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.gatlingPea.GatlingPeaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.ghostPepper.GhostPepperRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.lightningReed.LightningReedRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.marigold.MarigoldRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.moonflower.MoonflowerRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.plantern.PlanternRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.potatoMine.PotatoMineRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.pumpkin.PumpkinRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.shadowPea.ShadowPeaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.snapdragon.SnapdragonRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.solarPea.SolarPeaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.special.ScatterTailRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.splitPea.SplitPeaHeadRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.splitPea.SplitPeaRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.sprout.ShroomSproutRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.sprout.SproutRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.sunShroom.SunShroomRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.sunflower.SunflowerRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.threepeater.ThreepeaterRenderer;
+import nokunami.floral_warfare.client.render.plants.basic.twinSunflower.TwinSunflowerRenderer;
+import nokunami.floral_warfare.client.render.plants.warfare.warfareSunflower.WarfareSunflowerRenderer;
 import nokunami.floral_warfare.client.render.projectile.*;
+import nokunami.floral_warfare.client.render.zombies.BrowncoatPeashooterRenderer;
 import nokunami.floral_warfare.client.render.zombies.BrowncoatRenderer;
 import nokunami.floral_warfare.client.render.zombies.ImpRenderer;
 import nokunami.floral_warfare.common.inventory.tooltip.SeedPacketTooltip;
@@ -112,13 +117,13 @@ public class FWClientProxy extends FWCommonProxy {
         event.registerEntityRenderer(FWEntityTypes.Projectiles.CABBAGE_PROJECTILE.get(), CabbageProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Projectiles.KERNEL_PROJECTILE.get(), KernelProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Projectiles.MELON_PROJECTILE.get(), MelonProjectileRenderer::new);
-        event.registerEntityRenderer(FWEntityTypes.Misc.POTATO_MINE_EXPLOSION.get(), PotatoMineExplosionRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Projectiles.ELECTRIC_PEA_PROJECTILE.get(), ElectricPeaProjectileRenderer::new);
-        event.registerEntityRenderer(FWEntityTypes.Projectiles.STINGER.get(), StingerProjectileRenderer::new);
-        event.registerEntityRenderer(FWEntityTypes.Projectiles.SCATTER_PUMPKIN_BOMB.get(), ScatterPumpkinProjectileRenderer::new);
-        event.registerEntityRenderer(FWEntityTypes.Projectiles.SCATTER_PUMPKAT_SEED.get(), ScatterPumpkinSeedProjectileRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.Projectiles.NEEDLE.get(), NeedleProjectileRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.Projectiles.BOMBKIN.get(), BombkinProjectileRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.Projectiles.BOMBKIN_SEED.get(), BombkinSeedProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Projectiles.SOLAR_PEA_PROJECTILE.get(), SolarPeaOrbRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Misc.WATER_DROPLET.get(), WaterDropletRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.Misc.TESTP.get(), TestProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Misc.FW_ITEM.get(), ItemEntityRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Misc.ELECTRIC_CHAIN.get(), EntityNoModelRenderer::new);
 
@@ -210,6 +215,7 @@ public class FWClientProxy extends FWCommonProxy {
         event.registerEntityRenderer(SHADOW_PEA.get(), ShadowPeaRenderer::new);
         event.registerEntityRenderer(LIGHTNING_REED.get(), LightningReedRenderer::new);
         event.registerEntityRenderer(COLD_SNAPDRAGON.get(), ColdSnapdragonRenderer::new);
+        event.registerEntityRenderer(MOONFLOWER.get(), MoonflowerRenderer::new);
 
         // [ SPECIAL ]
         event.registerEntityRenderer(CURENDULA.get(), CurendulaRenderer::new);
@@ -224,57 +230,36 @@ public class FWClientProxy extends FWCommonProxy {
         // [ REFLOURISHED ]
         event.registerEntityRenderer(SOLAR_PEA.get(), SolarPeaRenderer::new);
 
+        // [ EVOLVED | WARFARE ]
+        event.registerEntityRenderer(WARFARE_SUNFLOWER.get(), WarfareSunflowerRenderer::new);
+
 
         // [ ZOMBIES ]
         event.registerEntityRenderer(FWEntityTypes.Zombies.BROWN_COAT.get(), BrowncoatRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Zombies.IMP.get(), ImpRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.Zombies.BROWN_COAT_PEASHOOTER.get(), BrowncoatPeashooterRenderer::new);
     }
 
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(FWParticles.SPORE_TRAIL_0.get(), SporeFumeParticle.SmallSporeProvider::new);
-        event.registerSpriteSet(FWParticles.SPORE_TRAIL_1.get(), SporeFumeParticle.SmallSporeProvider::new);
-        event.registerSpriteSet(FWParticles.SPORE_FUME.get(), SporeFumeParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.PEA_BIG_SPLAT.get(), PeaSplatParticle.BigSplatProvider::new);
-        event.registerSpriteSet(FWParticles.PEA_SMALL_SPLAT0.get(), PeaSplatParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.PEA_SMALL_SPLAT1.get(), PeaSplatParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.SNOW_PEA_BIG_SPLAT.get(), PeaSplatParticle.BigSplatProvider::new);
-        event.registerSpriteSet(FWParticles.SNOW_PEA_SMALL_SPLAT0.get(), PeaSplatParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.SNOW_PEA_SMALL_SPLAT1.get(), PeaSplatParticle.Provider::new);
-//        event.registerSpriteSet(FWParticles.FIRE_PEA_BIG_SPLAT.get(), PeaSplatParticle.Provider::new);
-//        event.registerSpriteSet(FWParticles.FIRE_PEA_SMALL_SPLAT0.get(), PeaSplatParticle.Provider::new);
-//        event.registerSpriteSet(FWParticles.FIRE_PEA_SMALL_SPLAT1.get(), PeaSplatParticle.Provider::new);
         event.registerSpriteSet(FWParticles.SOLAR_SPARK.get(), SolarSparkParticle.Provider::new);
-
-        event.registerSpecial(FWParticles.PEA_IMPACT.get(), new ImpactParticle.PeaProvider());
-        event.registerSpecial(FWParticles.SNOW_PEA_IMPACT.get(), new ImpactParticle.SnowPeaProvider());
-        event.registerSpecial(FWParticles.FIRE_PEA_IMPACT.get(), new ImpactParticle.FirePeaProvider());
-        event.registerSpecial(FWParticles.DOOM_CLOUD1.get(), new TestDoomShroomCloudParticle.Provider());
-        event.registerSpecial(FWParticles.DOOM_SHROOM_EXPLOSION.get(), new DoomShroomExplosionParticle.Provider());
-
         event.registerSpriteSet(FWParticles.NUT_CHUNK_BIG.get(), NutChipParticle.BigChunkProvider::new);
         event.registerSpriteSet(FWParticles.NUT_CHUNK.get(), NutChipParticle.ChunkProvider::new);
         event.registerSpriteSet(FWParticles.NUT_CHIP.get(), NutChipParticle.ChipProvider::new);
-        event.registerSpecial(FWParticles.NUT_SHELL_PARTICLE.get(), new ImpactParticle.NutChippingProvider());
-
 
         //SpriteSet
         event.registerSpriteSet(FWParticles.SLEEPING.get(), SleepingParticle.Provider::new);
         event.registerSpriteSet(FWParticles.ACCUMULATE_SUN.get(), AccumulateSunParticle.ProviderShrink::new);
         event.registerSpriteSet(FWParticles.PRODUCE_SUN.get(), AccumulateSunParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.PEA_SPLAT_BIG.get(), PeaSplatParticle.BigSplatProvider::new);
-        event.registerSpriteSet(FWParticles.PEA_SPLAT_SMALL.get(), PeaSplatParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.SNOW_PEA_SPLAT_BIG.get(), PeaSplatParticle.BigSplatProvider::new);
-        event.registerSpriteSet(FWParticles.SNOW_PEA_SPLAT_SMALL.get(), PeaSplatParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.SPORE_TRAIL.get(), SporeTrailParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.SPORE.get(), SporeParticle.Provider::new);
 
         event.registerSpriteSet(FWParticles.WATER_DROPLET.get(), HeartParticle.AngryVillagerProvider::new);
         event.registerSpriteSet(FWParticles.FERTILIZER.get(), HeartParticle.AngryVillagerProvider::new);
         event.registerSpriteSet(FWParticles.BONE_MEAL.get(), HeartParticle.AngryVillagerProvider::new);
 
-        event.registerSpriteSet(FWParticles.CHERRY_BOMB_SMOKE.get(), ExplosionSmokeParticle.Provider::new);
-        event.registerSpriteSet(FWParticles.CHERRY_BOMB_SMOKE_DARK.get(), ExplosionSmokeParticle.Dark::new);
-        event.registerSpriteSet(FWParticles.CHERRY_BOMB_SMOKE_LIGHT.get(), ExplosionSmokeParticle.Light::new);
+        event.registerSpriteSet(FWParticles.CHERRY_BOMB_SMOKE.get(), LegacyExplosionSmokeParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.CHERRY_BOMB_SMOKE_DARK.get(), LegacyExplosionSmokeParticle.Dark::new);
+        event.registerSpriteSet(FWParticles.CHERRY_BOMB_SMOKE_LIGHT.get(), LegacyExplosionSmokeParticle.Light::new);
 
         event.registerSpriteSet(FWParticles.DOOM_CLOUD.get(), DoomCloudParticle.Provider::new);
         event.registerSpriteSet(FWParticles.DOOM_CLOUD_RING.get(), DoomCloudRingParticle.Provider::new);
@@ -286,14 +271,34 @@ public class FWClientProxy extends FWCommonProxy {
         event.registerSpriteSet(FWParticles.ELECTRIC_SPARK.get(), ElectricSparkParticle.Provider::new);
         event.registerSpriteSet(FWParticles.SPOOK_SPIRIT.get(), SoulParticle.Provider::new);
         event.registerSpriteSet(FWParticles.SPOOK_SHOCKWAVE.get(), SpookShockwaveParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.BOMBKIN.get(), HugeExplosionParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.BOMBKIN_SEED_EXPLOSION.get(), HugeExplosionParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.PEA_BIT.get(), PeaBitParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.PEA_SPLAT.get(), PeaSplatParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.SNOW_PEA_BIT.get(), PeaBitParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.SNOW_PEA_SPLAT.get(), PeaSplatParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.SNOW_TRAIL.get(), PeaSplatParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.ICE_PEA_BIT.get(), PeaBitParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.ICE_PEA_SPLAT.get(), PeaSplatParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.FIRE_PEA_SPLAT.get(), FirePeaSplatParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.CHERRY_BOMB_EXPLOSION_BIG.get(), ExplosionSmokeParticle.BigProvider::new);
+        event.registerSpriteSet(FWParticles.CHERRY_BOMB_EXPLOSION_SMALL.get(), ExplosionSmokeParticle.SmallProvider::new);
+        event.registerSpriteSet(FWParticles.MELON_CHUNK.get(), MelonChunkParticle.Provider::new);
+        event.registerSpriteSet(FWParticles.WINTER_MELON_CHUNK.get(), MelonChunkParticle.Provider::new);
 
         //Special
-        event.registerSpecial(FWParticles.PEA_SPLAT.get(), new ImpactParticle.PeaProvider());
-        event.registerSpecial(FWParticles.SNOW_PEA_SPLAT.get(), new ImpactParticle.PeaProvider());
-        event.registerSpecial(FWParticles.SPORE_IMPACT.get(), new ImpactParticle.SporeImpact());
-        event.registerSpecial(FWParticles.SPUDOW.get(), new SpudowTextParticle.SpudowParticle.Provider());
-        event.registerSpecial(FWParticles.CHERRY_BOMB_SMOKE_EMITTER.get(), new ExplosionSmokeParticle.Emitter());
+        event.registerSpecial(FWParticles.PEA_IMPACT.get(), new ImpactParticle.PeaProvider());
+        event.registerSpecial(FWParticles.SNOW_PEA_IMPACT.get(), new ImpactParticle.SnowPeaProvider());
+        event.registerSpecial(FWParticles.ICE_PEA_IMPACT.get(), new ImpactParticle.IcePeaProvider());
+        event.registerSpecial(FWParticles.FIRE_PEA_IMPACT.get(), new ImpactParticle.FirePeaProvider());
+        event.registerSpecial(FWParticles.NUT_SHELL_PARTICLE.get(), new ImpactParticle.NutChippingProvider());
+        event.registerSpecial(FWParticles.SPORE_IMPACT.get(), new ImpactParticle.SporeImpactProvider());
+        event.registerSpecial(FWParticles.MELON_IMPACT.get(), new ImpactParticle.MelonImpactProvider());
+        event.registerSpecial(FWParticles.WINTER_MELON_IMPACT.get(), new ImpactParticle.WinterMelonImpactProvider());
+        event.registerSpecial(FWParticles.SPUDOW.get(), new TextParticle.SpudowProvider());
+        event.registerSpecial(FWParticles.CHERRY_BOMB_SMOKE_EMITTER.get(), new LegacyExplosionSmokeParticle.Emitter());
         event.registerSpecial(FWParticles.DOOM_SHROOM_CLOUD.get(), new DoomShroomCloudParticle.Provider());
+        event.registerSpecial(FWParticles.CHERRY_BOMB_EXPLOSION.get(), new CherryBombExplosionParticle.Provider());
     }
 
     //    @SubscribeEvent
@@ -310,6 +315,7 @@ public class FWClientProxy extends FWCommonProxy {
     @SubscribeEvent
     public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "almanac_gui", new AlmanacTooltipOverlay());
+        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "sun_count_overlay", new SunCountOverlay());
     }
 
     @SubscribeEvent

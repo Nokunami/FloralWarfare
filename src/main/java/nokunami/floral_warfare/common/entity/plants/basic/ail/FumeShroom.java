@@ -9,13 +9,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -38,7 +37,7 @@ public class FumeShroom extends AbstractRangedShroom {
         goalSelector.addGoal(0, new RangeAttackActionGoal<>(this, info(9, getFollowRange())));
     }
 
-    @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.4F; }
+//    @Override protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) { return dim.height * 0.4F; }
 
     public void sleepParticles() {
         if (tickCount % random.nextIntBetweenInclusive(20, 30) == 0) {
@@ -66,7 +65,7 @@ public class FumeShroom extends AbstractRangedShroom {
         }
         hitSet.remove(this);
 
-        for(Entity hitTarget : hitSet) if (hitTarget instanceof LivingEntity living) MobUtil.customHurt(living, FWDamageTypes.FUME, this, (float) damage);
+        for(Entity hitTarget : hitSet) if (hitTarget instanceof LivingEntity living) MobUtil.customHurt(living, FWDamageTypes.PLANT_FUME, this, (float) damage);
     }
 
     @Override
@@ -86,10 +85,11 @@ public class FumeShroom extends AbstractRangedShroom {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().fumeShroom)
                 .babyBb(EntityDimensions.scalable(0.6F, 0.7F))
+                .eyeHeight(0.4)
                 ;
     }
 
@@ -126,6 +126,6 @@ public class FumeShroom extends AbstractRangedShroom {
 //        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
 //        FWParticleUtil.particle(level(), FWParticles.SPORE_TRAIL.get(), eyePosition, correctedDirection);
         for (int i = 0; i < 3; i++)
-            particleUtil(level(), FWParticles.SPORE_TRAIL.get(), eyePosition).addParticle(correctedDirection);
+            particleUtil(level(), FWParticles.SPORE.get(), eyePosition).addParticle(correctedDirection);
     }
 }

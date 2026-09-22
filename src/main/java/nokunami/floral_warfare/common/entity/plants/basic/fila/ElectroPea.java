@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.straight.ElectricPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
@@ -41,9 +41,8 @@ public class ElectroPea extends AbstractPeashooter {
     }
 
     @Override
-    public PlantInfo plantProperties() {
-        return super.plantProperties()
-//                .packet(PlantSunCost.electroPea, PacketCooldown.electroPea)
+    public PlantInfo plantInfo() {
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().electroPea)
                 ;
     }
@@ -75,7 +74,6 @@ public class ElectroPea extends AbstractPeashooter {
     public void performAction(double damage) {
         ElectricPeaProjectile pea = ElectricPeaProjectile.instance(this, level());
         pea.setKnockback(0);
-        pea.setPierceLevel((byte) 0);
         pea.shootPea(this, 0, 0.3F, damage);
         level().addFreshEntity(pea);
     }

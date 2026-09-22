@@ -23,6 +23,7 @@ import org.apache.commons.compress.utils.Lists;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -41,7 +42,7 @@ public class PlantTileType {
         if (blockState.is(Blocks.WATER) || blockState.is(FWBlocks.WATER_GARDEN_POT.get())) return ParticleTypes.BUBBLE;
         return new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState());
     });
-    private PlantFamily.PathFinding pathFinding;
+    private Consumer<AbstractPlant> pathFinding;
 
     public PlantTileType(Plantable plantingRules) { this(plantingRules, null); }
     public PlantTileType(Plantable plantingRules, TagKey<EntityType<?>> typeTag) {
@@ -93,8 +94,8 @@ public class PlantTileType {
     public boolean isFloatsInLiquid() { return floatsInLiquid; }
     public PlantTileType setFloatsInLiquid(boolean floats) { floatsInLiquid = floats; return this; }
 
-    public PlantFamily.PathFinding pathFinding() { return pathFinding; }
-    public PlantTileType setPathfinding(PlantFamily.PathFinding finding) { pathFinding = finding; return this; }
+    public Consumer<AbstractPlant> pathFinding() { return pathFinding; }
+    public PlantTileType setPathfinding(Consumer<AbstractPlant> finding) { pathFinding = finding; return this; }
 
     public ResourceLocation get() { return RegistryManager.ACTIVE.getRegistry(TILE_TYPE).getKey(this); }
 
@@ -152,4 +153,11 @@ public class PlantTileType {
 //        plant.getTileTypes().forEach(tileType -> { if (tileType.isPlantableOn(level, spawnPos, blockState, shape, plant)) list.add(tileType); });
 //        return !list.isEmpty();
 //    }
+
+    public static void setPathfinding(AbstractPlant plant) {
+        plant.getTileTypes().forEach(tileType -> {
+            if (tileType.pathFinding() != null)
+                tileType.pathFinding().accept(plant);
+        });
+    }
 }

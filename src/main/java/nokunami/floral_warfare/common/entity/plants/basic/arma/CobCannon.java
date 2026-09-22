@@ -5,14 +5,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.api.common.plantTypes.ISpecialUpgrade;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
+import nokunami.floral_warfare.ids.InteractionIds;
 
 public class CobCannon extends BasePlant implements ISpecialUpgrade {
 
@@ -33,7 +33,7 @@ public class CobCannon extends BasePlant implements ISpecialUpgrade {
     public void upgradeFailedMsg(Player player, int i) {
         if (i > 1) {
             player.displayClientMessage(Component.translatableWithFallback(
-                            FWIds.Interaction.cobCannonFailedUpgrade,
+                            InteractionIds.cobCannonFailedUpgrade,
                             "%s needs to be planted on 2 %s",
                             getUpgradedPlant().getDescription(),
                             getPreUpgradePlant().getDescription()).withStyle(ChatFormatting.RED),
@@ -52,7 +52,7 @@ public class CobCannon extends BasePlant implements ISpecialUpgrade {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .packet(PlantSunCost.cobCannon, PacketCooldown.cobCannon);
     }

@@ -138,7 +138,7 @@ public class KernelPultModel<T extends KernelPult> extends AbstractBaseLeafModel
 		animate(entity.unSitAnim, KernelPultAnimation.unSit, ageInTicks);
 		animate(entity.dyingAnim, KernelPultAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, KernelPultAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, entity.getButterAmount() > 0 ? KernelPultAnimation.pultButter : KernelPultAnimation.pult, ageInTicks, i);
+		animate(entity.actionAnim, entity.getButterAmount() > 0 ? KernelPultAnimation.pultButter : KernelPultAnimation.pult, ageInTicks, i);
 	}
 
 	@Override public @NotNull ModelPart getHead() { return headBase; }

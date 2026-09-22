@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
-import nokunami.floral_warfare.FWIds;
 import nokunami.floral_warfare.common.statusBuff.BuffStatusInstance;
+import nokunami.floral_warfare.ids.Jade;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -92,5 +92,5 @@ public enum BuffStatusProvider implements IEntityComponentProvider, IServerDataP
         }
     }
 
-    @Override public ResourceLocation getUid() { return FWIds.Jade.FW_STATUS_BUFFS; }
+    @Override public ResourceLocation getUid() { return Jade.FW_STATUS_BUFFS; }
 }

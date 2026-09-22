@@ -17,7 +17,10 @@ public abstract class PlantProjectileRenderer<T extends AbstractPlantProjectile,
     protected M model;
     protected final List<RenderLayer<T, M>> layers = Lists.newArrayList();
 
-    public PlantProjectileRenderer(EntityRendererProvider.Context context) { super(context); }
+    public PlantProjectileRenderer(EntityRendererProvider.Context context, M model) {
+        super(context);
+        this.model = model;
+    }
 
     public boolean renderProjectile(T entity) { return entity.renderProjectile(); }
 

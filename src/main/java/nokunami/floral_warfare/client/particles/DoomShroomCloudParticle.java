@@ -80,13 +80,9 @@ public class DoomShroomCloudParticle extends NoRenderParticle {
 
     @Override public boolean shouldCull() { return false; }
 
-    public void particle(ParticleOptions particle) {
-        particle(particle, new Vec3(0, 0, 0));
-    }
+    public void particle(ParticleOptions particle) { particle(particle, Vec3.ZERO); }
 
-    public void particle(ParticleOptions particle, Vec3 speed) {
-        particle(particle, new Vec3(x, y, z), speed);
-    }
+    public void particle(ParticleOptions particle, Vec3 speed) { particle(particle, new Vec3(x, y, z), speed); }
 
     public void particle(ParticleOptions particle, Vec3 pos, Vec3 speed) {
         level.addParticle(particle, pos.x, pos.y, pos.z, speed.x, speed.y, speed.z);

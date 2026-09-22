@@ -36,17 +36,11 @@ public class BuffUtil {
         return statusData(getEntity());
     }
 
-    public void add() {
-        add(0, 0);
-    }
+    public void add() { add(0, 0); }
 
-    public void add(int duration, int level) {
-        add(duration, level, false, true);
-    }
+    public void add(int duration, int level) { add(duration, level, false, true); }
 
-    public void add(int duration, int level, boolean visible) {
-        add(duration, level, visible, visible);
-    }
+    public void add(int duration, int level, boolean visible) { add(duration, level, visible, visible); }
 
     public void add(int duration, int level, boolean visible, boolean showIcon) {
         if (getEntity() != null) {
@@ -115,5 +109,16 @@ public class BuffUtil {
             if (inst != null) return inst.getAmplifier();
         }
         return 0;
+    }
+
+    public static boolean hasBuff(Entity entity, Supplier<? extends BuffStatus> buff) {
+        return hasBuff(entity, buff.get());
+    }
+    public static boolean hasBuff(Entity entity, BuffStatus buff) {
+        if (entity instanceof LivingEntity living) {
+            var data = BuffStatusData.statusData(living);
+            return data.hasBuff(buff);
+        }
+        return false;
     }
 }

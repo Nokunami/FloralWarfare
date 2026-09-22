@@ -69,12 +69,18 @@ public class TallNutModel<T extends TallNut> extends FWHierarchicalModel<T> {
 		rightPupil.setPos(Mth.clamp((float) (2 / lookTarget.z * lookTarget.x + rightEyeOrigin.x), -5, -2), eyeY, 0);
 	}
 
-	@Override public @Nullable List<ModelPart> blinkParts() { return ImmutableList.of(faceBlink); }
+	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(faceBlink); }
 
 	@Override
 	public void blink(T entity, float partialTick) {
-		super.blink(entity, partialTick);
-		face.visible = !entity.isBlinking();
-		pupils.visible = !entity.isBlinking();
+		if (entity.isPlantSleeping()) {
+			face.visible = false;
+			pupils.visible = false;
+			blinkParts().forEach(part -> part.visible = true);
+		} else {
+			super.blink(entity, partialTick);
+			face.visible = !entity.isBlinking();
+			pupils.visible = !entity.isBlinking();
+		}
 	}
 }

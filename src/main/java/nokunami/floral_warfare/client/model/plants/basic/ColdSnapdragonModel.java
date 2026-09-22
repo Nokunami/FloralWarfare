@@ -200,7 +200,7 @@ public class ColdSnapdragonModel<T extends ColdSnapdragon> extends FWHierarchica
 		animate(entity.unSitAnim, ColdSnapdragonAnimation.unsit, ageInTicks);
 		animate(entity.dyingAnim, ColdSnapdragonAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, ColdSnapdragonAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, ColdSnapdragonAnimation.iceBreath, ageInTicks, i);
+		animate(entity.actionAnim, ColdSnapdragonAnimation.iceBreath, ageInTicks, i);
 	}
 
 	@Override

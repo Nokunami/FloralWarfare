@@ -8,49 +8,32 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.projectile.AbstractLobbingProjectile;
+import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.api.common.ai.IFWAction;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.basic.arma.KernelPult;
+import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWBuffStatuses;
-import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
-import nokunami.floral_warfare.common.statusBuff.BuffStatusInstance;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
+import javax.annotation.Nullable;
+import java.util.function.Consumer;
 
-public class KernelProjectile extends AbstractLobbingProjectile {
+import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
+
+public class KernelProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LANCER = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.BOOLEAN);
 
     public KernelProjectile(EntityType<? extends Projectile> type, Level level) { super(type, level); }
 
-    public static KernelProjectile instance(LivingEntity pShooter, Level level) {
-        KernelProjectile projectile = new KernelProjectile(FWEntityTypes.Projectiles.KERNEL_PROJECTILE.get(), level);
-        projectile.setPos(pShooter.getX(), pShooter.getEyeY() - 0.1, pShooter.getZ());
-        projectile.setOwner(pShooter);
-        return projectile;
-    }
-
-    public void lobProjectile(Mob shooter, float velocity, int type, double damage, double distanceToShooter) {
-        super.lobProjectile(shooter, velocity, damage, distanceToShooter);
-        projectileSetup(type);
-    }
-
-    @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(BUTTER_AMOUNT, 0);
-    }
-
-    @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("ButterAmount", this.getButterAmount());
-    }
-
-    @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        this.setButterAmount(tag.getInt("ButterAmount"));
+    public static void defaultKernel(AbstractPlant plant, Level level, double damage) {
+        var projectile = new KernelProjectile(FWEntityTypes.Projectiles.KERNEL_PROJECTILE.get(), level);
+        projectile.setup(plant, damage, plant.getEyePosition());
+        projectile.lobProjectile(plant, 1, plant.getTarget());
+        projectile.addProjectileToLevel();
     }
 
     @Override
@@ -59,49 +42,63 @@ public class KernelProjectile extends AbstractLobbingProjectile {
         return EntityDimensions.scalable(size, size);
     }
 
-    public void projectileSetup(int type) {
-        setButterAmount(type);
-        shouldSplash(false);
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(BUTTER_AMOUNT, 0);
+        entityData.define(LANCER, false);
+    }
 
-        setImpactSound(FWSounds.KERNEL_IMPACT.get());
-        setDamageSource(FWDamageTypes.ARMA);
-        setSplashRadius(0.25 * getButterAmount());
-        if (getButterAmount() > 0) {
-            shouldSplash(true);
-            if (Mth.randomBetweenInclusive(random, 0, 10) == 10) setImpactSound(FWSounds.LANCER_IMPACT.get());
-            else setImpactSound(FWSounds.BUTTER_IMPACT.get());
-        }
-        setBonusDamage(getButterAmount());
-        setBaseDamage(getBaseDamage()/* + getButterAmount()*/);
+    @Override
+    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("ButterAmount", getButterAmount());
+        tag.putBoolean("LancerSplat", isLancerSplat());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        setButterAmount(tag.getInt("ButterAmount"));
+        setLancerSplat(tag.getBoolean("LancerSplat"));
     }
 
     public int getButterAmount() { return this.entityData.get(BUTTER_AMOUNT); }
     public void setButterAmount(int type) { this.entityData.set(BUTTER_AMOUNT, type); }
 
+    public boolean isLancerSplat() { return this.entityData.get(LANCER); }
+    public void setLancerSplat(boolean lancer) { this.entityData.set(LANCER, lancer); }
+
+    @Override
+    public void setup(@Nullable Entity owner, double damage, @Nullable Vec3 spawnPos, Consumer<AbstractPlantProjectile> projectileConsumer) {
+        super.setup(owner, damage, spawnPos, projectileConsumer);
+        int type = owner instanceof KernelPult pult ? pult.getButterAmount() : 0;
+        setButterAmount(type);
+
+        setSplashRadius(0.25 * getButterAmount());
+        if (getButterAmount() > 0) {
+            setLancerSplat(Mth.randomBetweenInclusive(random, 0, 10) == 10);
+        }
+        setBonusDamage(getButterAmount());
+    }
+
+    @Override
+    protected Properties properties() {
+        return new Properties()
+                .setDespawnDistance(getOwner() instanceof IFWAction action ? action.getFollowRange() * 2 : 64)
+                .setImpactSound(app -> {
+                    int type = getButterAmount();
+                    if (type > 0) if (isLancerSplat()) return FWSounds.LANCER_IMPACT; else return FWSounds.BUTTER_IMPACT;
+                    return FWSounds.PEA_SPLAT;
+                })
+                ;
+    }
+
     @Override
     public void doPostHurtEffects(LivingEntity target) {
-        if (getButterAmount() > 0) {
-//            MobEffectInstance effect = target.getEffect(FWEffects.BUTTERED.get());
-//            int i = 1;
-//            int d = 100;
-//            if (effect != null) {
-//                i += effect.getAmplifier();
-//                d += effect.getDuration();
-//                target.removeEffectNoUpdate(FWEffects.BUTTERED.get());
-//            } else {
-//                --i;
-//                --d;
-//            }
-//
-//            MobEffectInstance effectinstance = new MobEffectInstance(FWEffects.BUTTERED.get(), d, i, true, false, true);
-//            target.addEffect(effectinstance);
-
-//            if (!statusData(target).hasBuff(FWBuffStatuses.BUTTERED))
-//                buffUtil(target, FWBuffStatuses.BUTTERED).add(100, 1, true, false, true);
-//            else buffUtil(target, FWBuffStatuses.BUTTERED).increment();
-//            buffUtil(target, FWBuffStatuses.BUTTERED).stackBuff();
-            statusData(target).stackBuff(new BuffStatusInstance(FWBuffStatuses.BUTTERED, 100, 1, false, true));
-        }
+        if (getButterAmount() > 0)
+//            statusData(target).stackBuff(new BuffStatusInstance(FWBuffStatuses.BUTTERED, 100, 1, false, true));
+            buffUtil(target, FWBuffStatuses.BUTTERED).increment();
         super.doPostHurtEffects(target);
     }
 }

@@ -7,8 +7,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IHaveDegradationStages;
 import nokunami.floral_warfare.api.util.MobUtil;
@@ -36,20 +38,7 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
 
     @Override
     protected void registerGoals() {
-//        if (isPlantAlive()) {
-//            if (!isSleeping()) {
-//                goalSelector.addGoal(1, new FloatGoal(this));
-//            }
-//            targetSelector.addGoal(8, new ResetUniversalAngerTargetGoal<>(this, true));
-//        }
-////        goalSelector.addGoal(0, new PlantSleepGoal(this, false));
-//        goalSelector.addGoal(1, new PlantSitGoal(this));
-////        goalSelector.addGoal(2, new PlantFollowOwnerGoal(this, 1, 4, 3, false));
-//        goalSelector.addGoal(5, new PlantLookAtPlayerGoal(this, 5));
-////        goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
         super.registerGoals();
-//        targetingGoals();
-//        personalityGoals();
         wallGoals();
     }
 
@@ -90,8 +79,9 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
 
     @Override
     public boolean hurt(@NotNull DamageSource source, float amount) {
-//        degradationStage(source, amount);
-        return super.hurt(source, amount);
+        var flag = super.hurt(source, amount);
+        degradationStage(flag, source, amount);
+        return flag;
     }
 
 //    @Override
@@ -100,10 +90,17 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
 //        return super.getHealth();
 //    }
 
-    public void degradationStage(DamageSource source, float amount) {
+    public void degradationStage(boolean hurt, DamageSource source, float amount) {
     }
 
-    public Crackiness getCrackiness() { return Crackiness.byFraction(getHealth() / getMaxHealth()); }
+//    public Crackiness getCrackiness() { return Crackiness.byFraction(getHealth() / getMaxHealth()); }
+    public Crackiness getCrackiness() {
+        float fraction = getHealth() / getMaxHealth();
+        for (Crackiness crackiness : Crackiness.BY_DAMAGE)
+            if (fraction < crackiness.fraction) return crackiness;
+
+        return Crackiness.NONE;
+    }
 
     public enum Crackiness {
         NONE(1.0F),
@@ -114,9 +111,7 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
                 crackiness -> crackiness.fraction)).collect(ImmutableList.toImmutableList());
         private final float fraction;
 
-        Crackiness(float fraction) {
-            this.fraction = fraction;
-        }
+        Crackiness(float fraction) { this.fraction = fraction; }
 
         public static Crackiness byFraction(float pFraction) {
             for(Crackiness crackiness : BY_DAMAGE) {
@@ -127,5 +122,33 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
 
             return NONE;
         }
+//        public static IronGolem.Crackiness byFraction(float pFraction) {
+//            for(IronGolem.Crackiness irongolem$crackiness : BY_DAMAGE) {
+//                if (pFraction < irongolem$crackiness.fraction) {
+//                    return irongolem$crackiness;
+//                }
+//            }
+//
+//            return NONE;
+//        }
+    }
+
+    // copied form crops and corpses WallNut
+    public static class WallLookControl extends LookControl {
+
+        public WallLookControl(Mob mob) { super(mob); }
+
+        @Override
+        public void tick() {
+            if (resetXRotOnTick()) mob.setXRot(0);
+
+            if (lookAtCooldown > 0) {
+                lookAtCooldown--;
+                getYRotD().ifPresent(f -> mob.yHeadRot = rotateTowards(mob.yHeadRot, f, yMaxRotSpeed));
+                getXRotD().ifPresent(f -> mob.setXRot(rotateTowards(mob.getXRot(), f, xMaxRotAngle)));
+            }
+        }
+
+        @Override protected boolean resetXRotOnTick() { return false; }
     }
 }

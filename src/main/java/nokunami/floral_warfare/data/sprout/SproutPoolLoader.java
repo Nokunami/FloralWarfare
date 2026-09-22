@@ -41,11 +41,9 @@ public class SproutPoolLoader extends SimpleJsonResourceReloadListener {
         ENTRIES = List.copyOf(combined);
     }
 
-    public static List<SproutPool> getPools() {
-        return ENTRIES;
-    }
+    public static List<SproutPool> getPools() { return ENTRIES; }
 
-    public static Optional<SproutPool> getPool(ResourceLocation id) {
-        return ENTRIES.stream().filter(p -> p.getId().equals(id)).findFirst();
-    }
+//    public static Optional<SproutPool> getPool(ResourceLocation id) {
+//        return ENTRIES.stream().filter(p -> p.getId().equals(id)).findFirst();
+//    }
 }

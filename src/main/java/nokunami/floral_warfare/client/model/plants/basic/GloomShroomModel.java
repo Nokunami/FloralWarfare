@@ -97,7 +97,7 @@ public class GloomShroomModel<T extends GloomShroom> extends AbstractShroomModel
 		animate(entity.idleAnim, GloomShroomAnimation.idle, ageInTicks, i);
 		animate(entity.dyingAnim, GloomShroomAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, GloomShroomAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, GloomShroomAnimation.shoot, ageInTicks, i);
+		animate(entity.actionAnim, GloomShroomAnimation.shoot, ageInTicks, i);
 		animate(entity.sleepStartAnim, GloomShroomAnimation.sleepStart, ageInTicks);
 		animate(entity.sleepStopAnim, GloomShroomAnimation.sleepStop, ageInTicks);
 		animate(entity.sleepIdleAnim, GloomShroomAnimation.sleepIdle, ageInTicks);

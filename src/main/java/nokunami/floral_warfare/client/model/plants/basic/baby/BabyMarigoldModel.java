@@ -66,6 +66,6 @@ public class BabyMarigoldModel<T extends Marigold> extends MarigoldModel<T> {
 		animate(entity.unSitAnim, BaseLeafAnimation.plantUnsit, ageInTicks);
 		animate(entity.dyingAnim, BabyMarigoldAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyMarigoldAnimation.revive, ageInTicks);
-		animate(entity.actionAnim1, BabyMarigoldAnimation.produceCoin, ageInTicks, i);
+		animate(entity.actionAnim, BabyMarigoldAnimation.produceCoin, ageInTicks, i);
 	}
 }

@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -24,8 +25,7 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractCandleBlock;
-import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import nokunami.floral_warfare.client.particles.DropletEffectParticleOption;
@@ -45,9 +45,7 @@ public class WaterDroplet extends ThrowableItemProjectile {
     public Potion cachePotion = Potions.EMPTY;
     public static final Predicate<LivingEntity> WATER_SENSITIVE_OR_ON_FIRE = entity -> entity.isSensitiveToWater() || entity.isOnFire();
 
-    public WaterDroplet(EntityType<? extends ThrowableItemProjectile> type, Level level) {
-        super(type, level);
-    }
+    public WaterDroplet(EntityType<? extends ThrowableItemProjectile> type, Level level) { super(type, level); }
 
     public static WaterDroplet instance(Level level, LivingEntity shooter) {
         WaterDroplet projectile = new WaterDroplet(FWEntityTypes.Misc.WATER_DROPLET.get(), level);
@@ -214,6 +212,14 @@ public class WaterDroplet extends ThrowableItemProjectile {
             CampfireBlock.dowse(getOwner(), level(), pos, blockstate);
             level().setBlockAndUpdate(pos, blockstate.setValue(CampfireBlock.LIT, false));
         }
+        if (blockstate.is(Blocks.FARMLAND))
+            level().setBlockAndUpdate(pos, blockstate.setValue(FarmBlock.MOISTURE, 7));
+        if (blockstate.getBlock() instanceof CropBlock cropBlock) {
+            int max = cropBlock.getMaxAge();
+            int current = cropBlock.getAge(blockstate);
+            if (random.nextIntBetweenInclusive(max - current, (int) (max * 1.5)) == max)
+                level().setBlockAndUpdate(pos, blockstate.setValue(CropBlock.AGE, Mth.clamp(current + 1, 0, max)));
+        }
     }
 
     protected void splashEffects(int color, boolean alt) {
@@ -258,6 +264,6 @@ public class WaterDroplet extends ThrowableItemProjectile {
             }
         }
 
-        level().playSound(null, blockPosition(), FWSounds.WATER_DROPLET_SPLASH.get(), SoundSource.NEUTRAL, 1, random.nextFloat() * 0.1F + 0.9F);
+        level().playSound(null, blockPosition(), FWSounds.WATER_DROPLET_SPLASH.get(), SoundSource.NEUTRAL, 0.25F, random.nextFloat() * 0.1F + 0.9F);
     }
 }

@@ -40,7 +40,6 @@ public class FWItemEntity extends ItemEntity {
                 float f5 = player.getRandom().nextFloat() * ((float)Math.PI * 2F);
                 float f6 = 0.02F * player.getRandom().nextFloat();
                 item.setDeltaMovement((double)(-f3 * f2 * 0.3F) + Math.cos(f5) * (double)f6, -f8 * 0.3F + 0.1F + (player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.1F, (double)(f4 * f2 * 0.3F) + Math.sin((double)f5) * (double)f6);
-
             }
         }
         return item;

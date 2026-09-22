@@ -65,8 +65,7 @@ public class DoomShroomModel<T extends DoomShroom> extends AbstractShroomModel<T
         animate(entity.idleAnim, DoomShroomAnimation.idle, ageInTicks, i);
         animate(entity.dyingAnim, DoomShroomAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, DoomShroomAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, DoomShroomAnimation.explode, ageInTicks, i);
-        animate(entity.actionAnim2, DoomShroomAnimation.attack, ageInTicks, i);
+        animate(entity.actionAnim, DoomShroomAnimation.explode, ageInTicks, i);
         animate(entity.sleepStartAnim, DoomShroomAnimation.sleepStart, ageInTicks);
         animate(entity.sleepStopAnim, DoomShroomAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, DoomShroomAnimation.sleepIdle, ageInTicks);

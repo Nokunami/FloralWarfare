@@ -77,14 +77,15 @@ public class PotatoMineModel<T extends PotatoMine> extends FWHierarchicalModel<T
 
 	@Override
 	public void mathAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, boolean invert) {
-		super.mathAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, invert);
 //        detectorRed.visible = entity.detectorTick > 0.5F;
+		body.xRot += headPitch * ((float)Math.PI / 180F);
+		body.yRot += netHeadYaw * ((float)Math.PI / 180F);
 	}
 
 	@Override
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.idleAnim, PotatoMineAnimation.idle, ageInTicks);
-		if (entity.isPrimed()) animate(entity.actionAnim1, PotatoMineAnimation.primed, ageInTicks);
+		if (entity.isPrimed()) animate(entity.actionAnim, PotatoMineAnimation.primed, ageInTicks);
 		else applyStatic(PotatoMineAnimation.priming);
 		animate(entity.spawnAnim, PotatoMineAnimation.spawnAlt, ageInTicks);
 	}

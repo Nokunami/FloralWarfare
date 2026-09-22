@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import nokunami.floral_warfare.common.block.PotInteraction;
+import nokunami.floral_warfare.common.entity.zombies.ZombieHolder;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
 import nokunami.floral_warfare.common.item.GravePacketItem;
 import nokunami.floral_warfare.common.network.FWNet;
@@ -22,9 +23,12 @@ import org.apache.logging.log4j.Logger;
 
 import static nokunami.floral_warfare.common.entity.Personality.PERSONALITIES;
 import static nokunami.floral_warfare.common.entity.Personality.PERSONALITY_MAP;
+import static nokunami.floral_warfare.common.entity.zombies.VariantHolder.ZOMBIE_VARIANTS;
+import static nokunami.floral_warfare.common.entity.zombies.VariantHolder.ZOMBIE_VARIANT_HOLDERS;
+import static nokunami.floral_warfare.common.entity.zombies.ZombieHolder.ZOMBIES;
+import static nokunami.floral_warfare.common.entity.zombies.ZombieHolder.ZOMBIE_HOLDERS;
+import static nokunami.floral_warfare.common.item.GravePacketItem.GRAVE_PACKET;
 import static nokunami.floral_warfare.common.item.GravePacketItem.ZOMBIE_MAP;
-import static nokunami.floral_warfare.common.item.LegacyGravePacketItem.GRAVE_PACKET;
-import static nokunami.floral_warfare.common.item.LegacyGravePacketItem.ZOMBIE_TYPE_MAP;
 import static nokunami.floral_warfare.common.item.SeedPacketItem.PLANT_TYPE_MAP;
 import static nokunami.floral_warfare.common.item.SeedPacketItem.SEED_PACKET;
 
@@ -67,6 +71,8 @@ public class FloralWarfare {
         FWPlantTileTypes.register(modEventBus);
         FWBuffStatuses.register(modEventBus);
         FWMenus.register(modEventBus);
+        FWRaidObjectives.register(modEventBus);
+        FWPlantCommands.register(modEventBus);
 
         modEventBus.addListener(PotInteraction::bootstrap);
 
@@ -81,8 +87,9 @@ public class FloralWarfare {
     private void commonSetup(final FMLCommonSetupEvent event) {
         FWCriteriaTriggers.register();
         SEED_PACKET.forEach(seedPacket -> PLANT_TYPE_MAP.put(seedPacket.defaultType.get(), seedPacket));
-        GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_TYPE_MAP.put(gravePacket.defaultType.get(), gravePacket));
-        GravePacketItem.GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_MAP.put(gravePacket.defaultType, gravePacket));
+        GRAVE_PACKET.forEach(gravePacket -> ZOMBIE_MAP.put(gravePacket.defaultType, gravePacket));
+        ZOMBIE_HOLDERS.forEach(holder -> ZOMBIES.put(holder.getZombie(), holder));
+        ZOMBIE_VARIANT_HOLDERS.forEach(holder -> ZOMBIE_VARIANTS.put(holder, holder.getItemSup()));
         PERSONALITIES.forEach(personality -> PERSONALITY_MAP.put(personality.getId(), personality));
 
         FWGameRules.init();

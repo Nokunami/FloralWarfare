@@ -50,7 +50,6 @@ public class SplitPeaHead extends AbstractPeaHead {
 
     @Override
     public void tick() {
-        super.tick();
         if (getParent() != null && getParent() instanceof SplitPea pea) {
             if (!level().isClientSide()) {
 //                double x = -0.3;
@@ -63,6 +62,7 @@ public class SplitPeaHead extends AbstractPeaHead {
                 offsetPos(offset.x, offset.y, offset.z);
             }
         }
+        super.tick();
     }
 
     @Override public int getMaxHeadYRot() { return 25; }

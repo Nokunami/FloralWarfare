@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "floral_warfare:block/aged_brick_slab"
+    },
+    "type=double": {
+      "model": "floral_warfare:block/aged_bricks"
+    },
+    "type=top": {
+      "model": "floral_warfare:block/aged_brick_slab_top"
+    }
+  }
+}

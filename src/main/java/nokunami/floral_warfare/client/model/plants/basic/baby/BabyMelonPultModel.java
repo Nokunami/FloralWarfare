@@ -71,6 +71,6 @@ public class BabyMelonPultModel<T extends MelonPult> extends MelonPultModel<T> {
 		animate(entity.dyingAnim, BabyMelonPultAnimation.deadOrDown, ageInTicks);
 		animate(entity.reviveAnim, BabyMelonPultAnimation.revive, ageInTicks);
 		animate(entity.pottedAnim, BabyMelonPultAnimation.potted, ageInTicks);
-		animate(entity.actionAnim1, BabyMelonPultAnimation.pult, ageInTicks, i);
+		animate(entity.actionAnim, BabyMelonPultAnimation.pult, ageInTicks, i);
 	}
 }

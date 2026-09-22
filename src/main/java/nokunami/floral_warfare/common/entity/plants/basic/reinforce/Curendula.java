@@ -26,7 +26,7 @@ import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWAttributes;
@@ -134,7 +134,7 @@ public class Curendula extends AbstractSupportPlant {
                 })
                 .setInvalidatePredicate(target -> canPerformActions()
                         && validEffectTarget(target, MobEffectCategory.HARMFUL)
-                        && target.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get()) || isSeenAsEnemy(this, target))
+                        && target.hasEffect(FWEffects.CURENDULAS_BLESSINGS.get()) || isSeenAsEnemyByPlant(this, target))
         ));
     }
 
@@ -165,7 +165,7 @@ public class Curendula extends AbstractSupportPlant {
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .packet(PlantSunCost.curendula, PacketCooldown.curendula);
     }

@@ -26,9 +26,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.ai.action.LookAction;
+import nokunami.floral_warfare.api.util.FWEntityGetter;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.PlantInfo;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
@@ -57,6 +58,8 @@ public class GhostPepper extends AbstractExplodingPlant {
     protected static final EntityDataAccessor<Integer> SCARE_STATE = SynchedEntityData.defineId(GhostPepper.class, EntityDataSerializers.INT);
     protected static final EntityDataAccessor<Boolean> TIRED = SynchedEntityData.defineId(GhostPepper.class, EntityDataSerializers.BOOLEAN);
 
+    public AnimationState spookIdleAnim = new AnimationState(), stopSpookAnim = new AnimationState();
+
     public GhostPepper(EntityType<? extends AbstractExplodingPlant> type, Level level) { super(type, level); }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -68,8 +71,6 @@ public class GhostPepper extends AbstractExplodingPlant {
                 .add(Attributes.FLYING_SPEED, 0.25)
                 ;
     }
-
-    @Override protected float getStandingEyeHeight(@NotNull Pose pose, EntityDimensions dimensions) { return dimensions.height * 0.65F; }
 
     @Override protected @NotNull MoveControl createMoveControl() { return new FlyingMoveControl(this, 20, true); }
 
@@ -108,7 +109,7 @@ public class GhostPepper extends AbstractExplodingPlant {
     public void addAdditionalSaveData(@NotNull CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("HauntTimeLeft", getLifetime());
-        tag.putInt("ScareMode", getScareState());
+        tag.putInt("ScareState", getScareState());
         tag.putBoolean("IsTired", isTired());
     }
 
@@ -116,7 +117,7 @@ public class GhostPepper extends AbstractExplodingPlant {
     public void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setLifetime(tag.getInt("HauntTimeLeft"));
-        setScareState(tag.getInt("ScareMode"));
+        setScareState(tag.getInt("ScareState"));
         setTired(tag.getBoolean("IsTired"));
     }
 
@@ -137,10 +138,6 @@ public class GhostPepper extends AbstractExplodingPlant {
 
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
-//                .setSelectorPredicate(defaultAttackPlant(this).getSelectorPredicate().and(e -> !isTired()))
-//                .setInvalidatePredicate(defaultAttackPlant(this).getValidateTargetPredicate().or(e -> isTired()))
-//        ));
         targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
                 .setSelectorPredicate(newdefaultAttackPlant(this).getSelectorPredicate().and(e -> !isTired()))
                 .setInvalidatePredicate(newdefaultAttackPlant(this).getValidateTargetPredicate().or(e -> isTired()))
@@ -173,10 +170,9 @@ public class GhostPepper extends AbstractExplodingPlant {
 
     @Override
     public void tick() {
-        super.tick();
-        if (!level().isClientSide()) {
+        if (!level().isClientSide())
             handleExpire();
-        }
+        super.tick();
     }
 
     protected void handleExpire() {
@@ -186,7 +182,7 @@ public class GhostPepper extends AbstractExplodingPlant {
                 setTired(true);
                 setPrimed(false);
             } else {
-                die(damageSources().source(FWDamageTypes.ENCHANT));
+                die(damageSources().source(FWDamageTypes.PLANT_MAGIC));
             }
         }
         if (isTamed()) {
@@ -206,10 +202,10 @@ public class GhostPepper extends AbstractExplodingPlant {
         super.die(source);
     }
 
-    @Override
-    protected void tickDeath() {
-        super.tickDeath();
-    }
+//    @Override
+//    protected void tickDeath() {
+//        super.tickDeath();
+//    }
 
     @Override
     protected void cooldownTick() {
@@ -243,16 +239,17 @@ public class GhostPepper extends AbstractExplodingPlant {
     public void animationTick() {
         super.animationTick();
         int i = getScareState();
-        actionAnim1.animateWhen(i >= 1 && i <= 2, tickCount);
-        actionAnim2.animateWhen(i == 2, tickCount);
-        actionAnim3.animateWhen(i == 3, tickCount);
+        actionAnim.animateWhen(i >= 1 && i <= 2, tickCount);
+        spookIdleAnim.animateWhen(i == 2, tickCount);
+        stopSpookAnim.animateWhen(i == 3, tickCount);
     }
 
     @Override
-    public PlantInfo plantProperties() {
+    public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().ghostPepper)
                 .babyBb(EntityDimensions.scalable(0.375F, 0.9375F))
+                .eyeHeight(0.65)
                 ;
     }
 
@@ -286,13 +283,13 @@ public class GhostPepper extends AbstractExplodingPlant {
         var target = getTarget();
         boolean validScareNOT = target == null || target.distanceTo(this) > 5 || isTired();
         if (!validScareNOT) {
-            for (Entity hitTarget : getTargetsInCone(this, 8, 360))
+            for (Entity hitTarget : FWEntityGetter.getEntitiesInSphere(this, Entity.class, 8, e -> MobUtil.canHitTarget(this, e)))
                 if (hitTarget instanceof LivingEntity living) {
-                    MobUtil.customHurt(living, FWDamageTypes.ENCHANT, this, (float) damage);
+                    MobUtil.customHurt(living, FWDamageTypes.PLANT_MAGIC, this, (float) damage);
                     buffUtil(living, FWBuffStatuses.SPOOKED).add(100, 1, false, false);
                 }
             particleUtil(level(), FWParticles.SPOOK_SPIRIT, position()).spread(true, this, UniformInt.of(2, 5));
-            particleUtil(level(), FWParticles.SPOOK_SHOCKWAVE, positionWithEyeOffset(this)).sendParticle();
+            particleUtil(level(), FWParticles.SPOOK_SHOCKWAVE, getEyePosition()).sendParticle();
             setScareState(2);
         }
         if (validScareNOT) setScareState(3);

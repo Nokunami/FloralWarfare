@@ -6,7 +6,8 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
+@Deprecated
 public interface ISeedPacketInfo {
 
-    void seedPacketList(Player player, List<Component> textList, ItemStack stack);
+    default void seedPacketList(Player player, List<Component> textList, ItemStack stack) { }
 }

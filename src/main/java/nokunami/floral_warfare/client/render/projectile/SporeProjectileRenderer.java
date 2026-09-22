@@ -11,11 +11,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import nokunami.floral_warfare.common.entity.projectile.straight.PuffSporeProjectile;
+import nokunami.floral_warfare.common.entity.projectile.straight.SporeProjectile;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 
-public class SporeProjectileRenderer<T extends PuffSporeProjectile> extends EntityRenderer<T> {
+public class SporeProjectileRenderer<T extends SporeProjectile> extends EntityRenderer<T> {
     private final ItemRenderer itemRenderer;
 
     public SporeProjectileRenderer(EntityRendererProvider.Context context) {

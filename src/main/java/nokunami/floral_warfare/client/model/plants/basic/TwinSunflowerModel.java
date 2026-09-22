@@ -300,7 +300,7 @@ public class TwinSunflowerModel<T extends TwinSunflower> extends AbstractBaseLea
 		animate(entity.idleAnim, TwinSunflowerAnimation.idleRight, ageInTicks, i * 0.8F);
 		animate(entity.idleAnim, BaseLeafAnimation.leafIdle, ageInTicks, i);
 		animate(entity.dyingAnim, TwinSunflowerAnimation.deadOrDown, ageInTicks);
-		if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim1, TwinSunflowerAnimation.produceSun, ageInTicks, i);
+		if (!entity.getMood(IS_DEPRESSED)) animate(entity.actionAnim, TwinSunflowerAnimation.produceSun, ageInTicks, i);
 		animate(entity.sleepStartAnim, TwinSunflowerAnimation.sleepStart, ageInTicks, i);
 		animate(entity.sleepStopAnim, TwinSunflowerAnimation.sleepStop, ageInTicks, i);
 		animate(entity.sleepIdleAnim, TwinSunflowerAnimation.sleepIdle, ageInTicks);

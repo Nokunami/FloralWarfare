@@ -12,7 +12,7 @@ import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 
 public class SunGetter {
 
-    public static boolean getSunFrom1(Player player, int cost) {
+    public static boolean enoughSunToPlant(Player player, int cost) {
         boolean instaBuild = playerInstaBuild(player);
         int sunFromPouch = getSunFromPouches(player);
         int sunFromInv = getSunFromInv(player);
@@ -26,6 +26,11 @@ public class SunGetter {
             return toBeDeducted <= 0;
         }
         return instaBuild;
+    }
+    public static int getSunFromPlayer(Player player) {
+        int sunFromPouch = getSunFromPouches(player);
+        int sunFromInv = getSunFromInv(player);
+        return sunFromPouch + sunFromInv;
     }
     public static int getSunFromPouches(Player player) {
         List<ItemStack> pouches = new ArrayList<>();

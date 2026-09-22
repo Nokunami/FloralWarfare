@@ -98,15 +98,19 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
         }
         if (entity.isPlantAlive()) {
             if (invert) {
-                head.xRot += headPitch * ((float)Math.PI / 180F) * 0.75F;
-                head.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.75F;
-                stem.xRot += headPitch * ((float)Math.PI / 180F) * 0.25F;
-                stem.yRot -= netHeadYaw * ((float)Math.PI / 180F) * 0.25F;
+                head.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.75F;
+                head.yRot -= (netHeadYaw * Mth.DEG_TO_RAD) * 0.75F;
+                stem.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.25F;
+                stem.yRot -= (netHeadYaw * Mth.DEG_TO_RAD) * 0.25F;
             } else {
-                head.yRot += (netHeadYaw * Mth.DEG_TO_RAD * 0.75F);
-                head.xRot += headPitch * (Mth.DEG_TO_RAD * 0.75F);
-                stem.yRot += (netHeadYaw * Mth.DEG_TO_RAD * 0.25F);
-                stem.xRot += headPitch * (Mth.DEG_TO_RAD * 0.25F);
+//                head.yRot += (netHeadYaw * Mth.DEG_TO_RAD * 0.75F);
+//                head.xRot += headPitch * (Mth.DEG_TO_RAD * 0.75F);
+//                stem.yRot += (netHeadYaw * Mth.DEG_TO_RAD * 0.25F);
+//                stem.xRot += headPitch * (Mth.DEG_TO_RAD * 0.25F);
+                head.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.75F;
+                head.yRot += (netHeadYaw * Mth.DEG_TO_RAD) * 0.75F;
+                stem.xRot += (headPitch * Mth.DEG_TO_RAD) * 0.25F;
+                stem.yRot += (netHeadYaw * Mth.DEG_TO_RAD) * 0.25F;
             }
 
 
@@ -138,7 +142,10 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
         animate(entity.unSitAnim, AbstractPeashooterAnimation.unSit, ageInTicks);
         animate(entity.dyingAnim, AbstractPeashooterAnimation.deadOrDown, ageInTicks);
         animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
-        animate(entity.actionAnim1, AbstractPeashooterAnimation.shoot, ageInTicks, i);
+        animate(entity.sleepStartAnim, AbstractPeashooterAnimation.sleepStart, ageInTicks);
+        animate(entity.sleepStopAnim, AbstractPeashooterAnimation.sleepStop, ageInTicks);
+        animate(entity.sleepIdleAnim, AbstractPeashooterAnimation.sleepIdle, ageInTicks);
+        animate(entity.actionAnim, AbstractPeashooterAnimation.shoot, ageInTicks, i);
     }
 
     @Override
@@ -158,6 +165,12 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
     @Override public @NotNull ModelPart getHead() { return head; }
 
     @Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink); }
+
+    @Override
+    public void blink(T entity, float partialTick) {
+        if (entity.isPlantSleeping()) blinkParts().forEach(part -> part.visible = true);
+        else super.blink(entity, partialTick);
+    }
 
     public static class PeaPart {
         PartDefinition definition;

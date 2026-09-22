@@ -24,6 +24,7 @@ import nokunami.floral_warfare.common.entity.plants.basic.bombard.CherryBomb;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.DoomShroom;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.ExplodeONut;
 import nokunami.floral_warfare.common.entity.plants.basic.bombard.PotatoMine;
+import nokunami.floral_warfare.common.entity.plants.basic.conceal.Moonflower;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.ShadowPea;
 import nokunami.floral_warfare.common.entity.plants.basic.contain.LilyPad;
 import nokunami.floral_warfare.common.entity.plants.basic.enforce.Chomper;
@@ -37,12 +38,10 @@ import nokunami.floral_warfare.common.entity.plants.basic.reinforce.*;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cactus;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.*;
+import nokunami.floral_warfare.common.entity.plants.evolvedPlants.WarfareSunflower;
 import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
 import nokunami.floral_warfare.common.entity.plants.sprout.*;
-import nokunami.floral_warfare.common.entity.projectile.PotatoMineExplosion;
-import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinBombProjectile;
-import nokunami.floral_warfare.common.entity.projectile.ScatterPumpkinSeedProjectile;
-import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
+import nokunami.floral_warfare.common.entity.projectile.*;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.CabbageProjectile;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
@@ -56,6 +55,7 @@ import nokunami.floral_warfare.common.entity.sunOrb.PlantSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.VioletSunOrb;
 import nokunami.floral_warfare.common.entity.zombies.entity.basic.Browncoat;
+import nokunami.floral_warfare.common.entity.zombies.entity.basic.BrowncoatPeashooter;
 import nokunami.floral_warfare.common.entity.zombies.entity.lightweight.Imp;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
@@ -93,15 +93,19 @@ public class FWEntityTypes {
         public static final RegistryObject<EntityType<VioletSunOrb>> VIOLET_SUN_ORB = MISC_ENTITIES.register("violet_sun",
                 () -> EntityType.Builder.of(VioletSunOrb::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20).build("violet_sun"));
 
-        public static final RegistryObject<EntityType<PotatoMineExplosion>> POTATO_MINE_EXPLOSION = MISC_ENTITIES.register("spudow",
-                () -> EntityType.Builder.of(PotatoMineExplosion::new, MobCategory.MISC).sized(0.2F, 0.2F).build("spudow"));
-
         public static final RegistryObject<EntityType<WaterDroplet>> WATER_DROPLET = MISC_ENTITIES.register("water_droplet",
                 () -> EntityType.Builder.of(WaterDroplet::new, MobCategory.MISC)
                         .sized(0.3F, 0.3F)
                         .clientTrackingRange(6)
                         .updateInterval(20)
                         .build("water_droplet"));
+
+        public static final RegistryObject<EntityType<TestProjectile>> TESTP = MISC_ENTITIES.register("test_projectile",
+                () -> EntityType.Builder.of(TestProjectile::new, MobCategory.MISC)
+                        .sized(0.3F, 0.3F)
+                        .clientTrackingRange(6)
+                        .updateInterval(20)
+                        .build("test_projectile"));
 
         public static final RegistryObject<EntityType<FWItemEntity>> FW_ITEM = MISC_ENTITIES.register("fw_item",
                 () -> EntityType.Builder.<FWItemEntity>of(FWItemEntity::new, MobCategory.MISC).sized(0.25F, 0.25F)
@@ -138,8 +142,8 @@ public class FWEntityTypes {
                         .updateInterval(20)
                         .build("flamed_pea"));
 
-        public static final RegistryObject<EntityType<PuffSporeProjectile>> SPORE = PROJECTILES.register("spore",
-                () -> EntityType.Builder.of(PuffSporeProjectile::new, MobCategory.MISC)
+        public static final RegistryObject<EntityType<SporeProjectile>> SPORE = PROJECTILES.register("spore",
+                () -> EntityType.Builder.of(SporeProjectile::new, MobCategory.MISC)
                         .sized(0.3F, 0.3F)
                         .clientTrackingRange(4)
                         .updateInterval(20)
@@ -156,12 +160,12 @@ public class FWEntityTypes {
                         .clientTrackingRange(4)
                         .updateInterval(20)
                         .build("electro_pea_projectile"));
-        public static final RegistryObject<EntityType<StingerProjectile>> STINGER = PROJECTILES.register("stinger",
-                () -> EntityType.Builder.of(StingerProjectile::new, MobCategory.MISC)
+        public static final RegistryObject<EntityType<NeedleProjectile>> NEEDLE = PROJECTILES.register("needle",
+                () -> EntityType.Builder.of(NeedleProjectile::new, MobCategory.MISC)
                         .sized(0.3F, 0.3F)
                         .clientTrackingRange(4)
                         .updateInterval(20)
-                        .build("stinger"));
+                        .build("needle"));
         public static final RegistryObject<EntityType<SolarPeaProjectile>> SOLAR_PEA_PROJECTILE = PROJECTILES.register("solar_pea_projectile",
                 () -> EntityType.Builder.of(SolarPeaProjectile::new, MobCategory.MISC)
                         .sized(0.3F, 0.3F)
@@ -188,18 +192,18 @@ public class FWEntityTypes {
                         .updateInterval(20)
                         .build("melon_projectile"));
 
-        public static final RegistryObject<EntityType<ScatterPumpkinBombProjectile>> SCATTER_PUMPKIN_BOMB = PROJECTILES.register("scatter_pumpkin_bomb",
-                () -> EntityType.Builder.of(ScatterPumpkinBombProjectile::new, MobCategory.MISC)
+        public static final RegistryObject<EntityType<BombkinProjectile>> BOMBKIN = PROJECTILES.register("bombkin",
+                () -> EntityType.Builder.of(BombkinProjectile::new, MobCategory.MISC)
                         .sized(0.5F, 0.5F)
                         .clientTrackingRange(4)
                         .updateInterval(20)
-                        .build("scatter_pumpkin_bomb"));
-        public static final RegistryObject<EntityType<ScatterPumpkinSeedProjectile>> SCATTER_PUMPKAT_SEED = PROJECTILES.register("scatter_pumpkin_seed",
-                () -> EntityType.Builder.of(ScatterPumpkinSeedProjectile::new, MobCategory.MISC)
+                        .build("bombkin"));
+        public static final RegistryObject<EntityType<BombkinSeedProjectile>> BOMBKIN_SEED = PROJECTILES.register("bombkin_seed",
+                () -> EntityType.Builder.of(BombkinSeedProjectile::new, MobCategory.MISC)
                         .sized(0.25F, 0.25F)
                         .clientTrackingRange(4)
                         .updateInterval(20)
-                        .build("scatter_pumpkin_seed"));
+                        .build("bombkin_seed"));
 
         public static final RegistryObject<EntityType<SunBombProjectile>> SUN_BOMB = PROJECTILES.register("sun_bomb",
                 () -> EntityType.Builder.of(SunBombProjectile::new, MobCategory.MISC)
@@ -411,7 +415,8 @@ public class FWEntityTypes {
 
         public static final RegistryObject<EntityType<GatlingPea>> GATLING_PEA = PLANTS.register("gatling_pea",
                 () -> EntityType.Builder.of(GatlingPea::new, PLANT)
-                        .sized(0.75F, 1.2F)
+//                        .sized(0.75F, 1.2F)
+                        .sized(AbstractPeashooter.bbWidth, AbstractPeashooter.bbHeight)
                         .clientTrackingRange(10)
                         .build("gatling_pea"));
         public static final RegistryObject<EntityType<TwinSunflower>> TWIN_SUNFLOWER = PLANTS.register("twin_sunflower",
@@ -459,7 +464,7 @@ public class FWEntityTypes {
                         .build("electro_pea"));
         public static final RegistryObject<EntityType<ScatterTail>> SCATTER_TAIL = PLANTS.register("scatter_tail",
                 () -> EntityType.Builder.of(ScatterTail::new, PLANT)
-                        .sized(0.75F, 0.6F)
+                        .sized(0.6F, 0.75F)
                         .clientTrackingRange(10)
                         .build("scatter_tail"));
         public static final RegistryObject<EntityType<Curendula>> CURENDULA = PLANTS.register("curendula",
@@ -510,6 +515,18 @@ public class FWEntityTypes {
                         .sized(0.85F, 1.45F)
                         .clientTrackingRange(10)
                         .build("cold_snapdragon"));
+
+        public static final RegistryObject<EntityType<Moonflower>> MOONFLOWER = PLANTS.register("moonflower",
+                () -> EntityType.Builder.of(Moonflower::new, PLANT)
+                        .sized(0.75F, 1.1875F)
+                        .clientTrackingRange(10)
+                        .build("moonflower"));
+
+        public static final RegistryObject<EntityType<WarfareSunflower>> WARFARE_SUNFLOWER = PLANTS.register("warfare_sunflower",
+                () -> EntityType.Builder.of(WarfareSunflower::new, PLANT)
+                        .sized(0.625F, 1.5F)
+                        .clientTrackingRange(10)
+                        .build("warfare_sunflower"));
     }
 
     public static class Zombies {
@@ -523,6 +540,9 @@ public class FWEntityTypes {
 
         //    public static final RegistryObject<EntityType<Gargantuar>> GARGANTUAR = ENTITY.register("gargantuar",
 //            () -> EntityType.Builder.of(Gargantuar::new, MobCategory.MISC).sized(2F, 3F).build("gargantuar"));
+
+        public static final RegistryObject<EntityType<BrowncoatPeashooter>> BROWN_COAT_PEASHOOTER = ZOMBIES.register("brown_coat_peashooter",
+                () -> EntityType.Builder.of(BrowncoatPeashooter::new, MobCategory.MISC).sized(0.6F, 1.8F).clientTrackingRange(8).build("brown_coat_peashooter"));
     }
 
     public static void register(IEventBus eventBus) {

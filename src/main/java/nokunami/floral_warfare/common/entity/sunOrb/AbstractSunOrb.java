@@ -206,7 +206,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
             double d0 = vec3.lengthSqr();
             if (d0 < 64.0D) {
                 double d1 = 1.0D - Math.sqrt(d0) / MAX_FOLLOW_DIST;
-                setDeltaMovement(getDeltaMovement().add(vec3.normalize().scale(d1 * d1 * 0.1D)));
+                setDeltaMovement(getDeltaMovement().add(vec3.normalize().scale(d1 * d1 * 0.01D)));
             }
         }
 
@@ -234,7 +234,7 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
 
     protected @NotNull BlockPos getBlockPosBelowThatAffectsMyMovement() { return getOnPos(0.999999F /*0.5F*/); }
 
-    public BasePlant getNearestPlant(Entity entity, double dist) {
+    public AbstractPlant getNearestPlant(Entity entity, double dist) {
         List<BasePlant> plantList = level().getEntitiesOfClass(BasePlant.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST));
         BasePlant plant = null;
         double d0 = -1.0D;

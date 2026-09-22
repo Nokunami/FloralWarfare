@@ -13,15 +13,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.Event;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 
-public abstract class FWMobRenderer<T extends AbstractPlant, M extends EntityModel<T>> extends MobRenderer<T, M> {
+public abstract class FWMobRenderer<T extends Mob, M extends EntityModel<T>> extends MobRenderer<T, M> {
 
     public FWMobRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) { super(context, model, shadowRadius); }
 

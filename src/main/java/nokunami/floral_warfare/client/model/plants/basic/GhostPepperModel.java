@@ -35,9 +35,11 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 	protected final ModelPart stemLeaf4;
 	protected final ModelPart stemLeaf41;
 	protected final ModelPart head;
+	protected final ModelPart headPart;
 	protected final ModelPart headBlink;
 	protected final ModelPart headOutline;
 	protected final ModelPart cloth;
+	protected final ModelPart clothPart;
 	protected final ModelPart clothBlink;
 	protected final ModelPart tail;
 	protected final ModelPart tailOutline;
@@ -47,7 +49,7 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 	protected final ModelPart tailSegTipOutline;
 
 	public GhostPepperModel(ModelPart root) {
-		super(RenderType::entityTranslucent, root);
+		super(root, RenderType::entityTranslucent);
 		bone = root.getChild("bone");
 		stemBase = bone.getChild("stemBase");
 		headBase = stemBase.getChild("headBase");
@@ -64,9 +66,11 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 		stemLeaf4 = stemLeaves.getChild("stemLeaf4");
 		stemLeaf41 = stemLeaf4.getChild("stemLeaf41");
 		head = headBase.getChild("head");
+		headPart = head.getChild("headPart");
 		headBlink = head.getChild("headBlink");
 		headOutline = head.getChild("headOutline");
 		cloth = headBase.getChild("cloth");
+		clothPart = cloth.getChild("clothPart");
 		clothBlink = cloth.getChild("clothBlink");
 		tail = stemBase.getChild("tail");
 		tailOutline = tail.getChild("tailOutline");
@@ -102,11 +106,15 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 		PartDefinition stemLeaf4 = stemLeaves.addOrReplaceChild("stemLeaf4", CubeListBuilder.create().texOffs(42, 52).addBox(-2, -1, -2, 4, 1, 3), PartPose.offsetAndRotation(-1.5F, -0.5F, 1.5F, -0.1745F, 2.3562F, 0));
 		stemLeaf4.addOrReplaceChild("stemLeaf41", CubeListBuilder.create().texOffs(47, 56).addBox(-1.5F, 0, -3, 3, 0, 3), PartPose.offsetAndRotation(0, 0, -2, 0.3927F, 0, 0));
 
-		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -9, -3.5F, 7, 9, 7), PartPose.ZERO);
+//		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -9, -3.5F, 7, 9, 7), PartPose.ZERO);
+		PartDefinition head = headBase.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.ZERO);
+		head.addOrReplaceChild("headPart", CubeListBuilder.create().texOffs(0, 0).addBox(-3.5F, -9, -3.5F, 7, 9, 7), PartPose.ZERO);
 		head.addOrReplaceChild("headBlink", CubeListBuilder.create().texOffs(0, 16).addBox(-3.5F, -9, -3.5F, 7, 9, 7), PartPose.ZERO);
 		head.addOrReplaceChild("headOutline", CubeListBuilder.create().texOffs(28, 0).addBox(-3.5F, -9, -3.5F, 7, 9, 7, new CubeDeformation(0.125F)), PartPose.ZERO);
 
-		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 34).addBox(-3.5F, -10, -3.5F, 7, 11, 7, new CubeDeformation(0.25F)), PartPose.offset(0, 1, 0));
+//		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create().texOffs(0, 34).addBox(-3.5F, -10, -3.5F, 7, 11, 7, new CubeDeformation(0.25F)), PartPose.offset(0, 1, 0));
+		PartDefinition cloth = headBase.addOrReplaceChild("cloth", CubeListBuilder.create(), PartPose.offset(0, 1, 0));
+		cloth.addOrReplaceChild("clothPart", CubeListBuilder.create().texOffs(0, 34).addBox(-3.5F, -10, -3.5F, 7, 11, 7, new CubeDeformation(0.25F)), PartPose.ZERO);
 		cloth.addOrReplaceChild("clothBlink", CubeListBuilder.create().texOffs(28, 34).addBox(-3.5F, -10, -3.5F, 7, 11, 7, new CubeDeformation(0.25F)), PartPose.ZERO);
 
 		PartDefinition tail = stemBase.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(28, 16).addBox(-2.5F, -1, -2.5F, 5, 4, 5), PartPose.offsetAndRotation(0, -7, 0, 0.2618F, 0, 0));
@@ -139,9 +147,9 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 	@Override
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		animate(entity.spawnAnim, GhostPepperAnimation.spawn, ageInTicks);
-		animate(entity.actionAnim1, GhostPepperAnimation.initateSpook, ageInTicks);
-		animate(entity.actionAnim2, GhostPepperAnimation.spookIdle, ageInTicks);
-		animate(entity.actionAnim3, GhostPepperAnimation.stopSpook, ageInTicks);
+		animate(entity.actionAnim, GhostPepperAnimation.initateSpook, ageInTicks);
+		animate(entity.spookIdleAnim, GhostPepperAnimation.spookIdle, ageInTicks);
+		animate(entity.stopSpookAnim, GhostPepperAnimation.stopSpook, ageInTicks);
 		animate(entity.sitAnim, GhostPepperAnimation.sit, ageInTicks);
 		animate(entity.unSitAnim, GhostPepperAnimation.unsit, ageInTicks);
 	}
@@ -194,4 +202,11 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 	}
 
 	@Override public List<ModelPart> blinkParts() { return ImmutableList.of(headBlink, clothBlink); }
+
+	@Override
+	public void blink(T entity, float partialTick) {
+		super.blink(entity, partialTick);
+		headPart.visible = !headBlink.visible || entity.getScareState() == 2;
+		clothPart.visible = !clothBlink.visible || entity.getScareState() == 2;
+	}
 }

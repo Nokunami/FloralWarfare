@@ -52,13 +52,14 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addTag(FWEntityTypeTags.THAWING_PLANTS);
 
         tag(FWEntityTypeTags.IS_NOT_TAMABLE)
-                .add(Plants.SPROUT.get(), Plants.PEA_SPROUT.get(), Plants.SUN_SPROUT.get(), Plants.LATENT_SPROUT.get(), Plants.SHROOM_SPROUT.get())
+                .add(SPROUT.get(), PEA_SPROUT.get(), SUN_SPROUT.get(), LATENT_SPROUT.get(), SHROOM_SPROUT.get())
 //                .add(CHERRY_BOMB.get())
 //                .add(FWEntityTypes.POTATO_MINE.get())
 //                .add(FWEntityTypes.EXPLODE_O_NUT.get())
         ;
         tag(FWEntityTypeTags.CHEER_UP_OTHERS)
-                .add(Plants.SUNFLOWER.get(), Plants.CURENDULA.get());
+                .add(SUNFLOWER.get(), CURENDULA.get());
+        tag(FWEntityTypeTags.CONCEAL_MINT_EMPOWERER).add(MOONFLOWER.get());
 
         friendlyFire();
 
@@ -67,50 +68,65 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .addOptional(Projectiles.ELECTRIC_PEA_PROJECTILE.getId())
         ;
 
-        tag(FWEntityTypeTags.SOLAR_SLEEPER).add(Plants.SUNFLOWER.get());
+        tag(FWEntityTypeTags.SOLAR_SLEEPER).add(SUNFLOWER.get());
 
         tag(EntityTypeTags.FALL_DAMAGE_IMMUNE)
-                .add(Plants.PEASHOOTER.get(), Plants.SUNFLOWER.get(), Plants.CHERRY_BOMB.get(), Plants.WALL_NUT.get(), Plants.POTATO_MINE.get(), Plants.SNOW_PEA.get(), Plants.CHOMPER.get(), Plants.REPEATER.get())
-                .add(Plants.PUFF_SHROOM.get(), SUN_SHROOM.get(), Plants.FUME_SHROOM.get(), /*GRAVE_BUTSTER.get(), HYPNO_SHROOM.get(),*/ Plants.SCAREDY_SHROOM.get(), Plants.ICE_SHROOM.get(), Plants.DOOM_SHROOM.get())
-                .add(/*LILY_PAD.get(), SQUASH.get(),*/ Plants.THREEPEATER.get(), Plants.THREEPEATER_HEAD.get()/*, TANGLE_KELP.get(), JALAPENO.get(), SPIKEWEED.get(), TORCHWOOD.get(), TALL_NUT.get()*/)
-                .add(/*SEA_SHROOM.get(), PLANTERN.get(), CACTUS.get(), BLOVER.get(),*/ Plants.SPLIT_PEA.get(), Plants.SPLIT_PEA_HEAD.get()/*, STARFRUIT.get(), PUMPKIN.get(), MAGNET_SHROOM.get()*/)
-                .add(Plants.GATLING_PEA.get(), Plants.TWIN_SUNFLOWER.get()/*, Plants.GLOOM_SHROOM.get()*/, Plants.CATTAIL.get(), Plants.WINTER_MELON.get()/*, Plants.GOLD_MAGNET.get(), Plants.SPIKEROCK.get(), Plants.COB_CANNON.get()*/)
-                .add(Plants.EXPLODE_O_NUT.get(), Plants.FIRE_PEA.get(), Plants.ELECTRO_PEA.get(), Plants.SCATTER_TAIL.get(), Plants.CURENDULA.get(), Plants.FROST_PEA.get())
-                .add(Plants.AMPLIFLOWER.get())
-                .add(Plants.SOLAR_PEA.get())
-                .add(Plants.SNAPDRAGON.get())
-                .add(Plants.GHOST_PEPPER.get())
-                .add(Plants.SHADOW_PEA.get())
-                .add(Plants.LIGHTNING_REED.get())
-                .add(Plants.COLD_SNAPDRAGON.get())
+                .add(PEASHOOTER.get(), SUNFLOWER.get(), CHERRY_BOMB.get(), WALL_NUT.get(), POTATO_MINE.get(), SNOW_PEA.get(), CHOMPER.get(), REPEATER.get())
+                .add(PUFF_SHROOM.get(), SUN_SHROOM.get(), FUME_SHROOM.get(), /*GRAVE_BUTSTER.get(), HYPNO_SHROOM.get(),*/ SCAREDY_SHROOM.get(), ICE_SHROOM.get(), DOOM_SHROOM.get())
+                .add(/*LILY_PAD.get(), SQUASH.get(),*/ THREEPEATER.get(), THREEPEATER_HEAD.get()/*, TANGLE_KELP.get(), JALAPENO.get(), SPIKEWEED.get(), TORCHWOOD.get(), TALL_NUT.get()*/)
+                .add(/*SEA_SHROOM.get(), PLANTERN.get(), CACTUS.get(), BLOVER.get(),*/ SPLIT_PEA.get(), SPLIT_PEA_HEAD.get()/*, STARFRUIT.get(), PUMPKIN.get(), MAGNET_SHROOM.get()*/)
+                .add(GATLING_PEA.get(), TWIN_SUNFLOWER.get(), GLOOM_SHROOM.get(), CATTAIL.get(), WINTER_MELON.get()/*, GOLD_MAGNET.get(), SPIKEROCK.get(), COB_CANNON.get()*/)
+                .add(EXPLODE_O_NUT.get(), FIRE_PEA.get(), ELECTRO_PEA.get(), SCATTER_TAIL.get(), CURENDULA.get(), FROST_PEA.get())
+                .add(AMPLIFLOWER.get())
+                .add(SOLAR_PEA.get())
+                .add(SNAPDRAGON.get())
+                .add(GHOST_PEPPER.get())
+                .add(SHADOW_PEA.get())
+                .add(LIGHTNING_REED.get())
+                .add(COLD_SNAPDRAGON.get())
         ;
 
-//        sproutPoolTags();
+        tag(FWEntityTypeTags.UPGRADE_PLANTS)
+                .add(GATLING_PEA.get(),
+                        TWIN_SUNFLOWER.get(),
+                        GLOOM_SHROOM.get(),
+//                        CATTAIL.get(),
+                        WINTER_MELON.get(),
+//                        GOLD_MAGNET.get(),
+//                        SPIKEROCK.get(),
+//                        COB_CANNON.get(),
+                        SCATTER_TAIL.get(),
+                        FROST_PEA.get(),
+                        COLD_SNAPDRAGON.get()
+                );
+
+        tag(FWEntityTypeTags.MITOSIS_BLACKLIST)
+                .addTag(FWEntityTypeTags.UPGRADE_PLANTS);
     }
 
     private void seedPacketInteractionTags() {
         tag(FWEntityTypeTags.CANT_PLANT_ON)
-                .add(Plants.LILY_PAD.get())
+                .add(LILY_PAD.get())
         ;
         tag(FWEntityTypeTags.CANT_PLANT_AROUND)
-                .add(Plants.PUMPKIN.get())
+                .add(PUMPKIN.get())
         ;
     }
     private void wallNutPriority() {
         tag(FWEntityTypeTags.WALL_NUT_PRIORITY_0)
-                .add(Plants.EXPLODE_O_NUT.get())
+                .add(EXPLODE_O_NUT.get())
         ;
         tag(FWEntityTypeTags.WALL_NUT_PRIORITY_1)
-                .add(Plants.WALL_NUT.get(), Plants.TALL_NUT.get())
+                .add(WALL_NUT.get(), TALL_NUT.get())
         ;
     }
     private void thawingPlants() {
         tag(FWEntityTypeTags.THAWING_PLANTS)
-//                .add(Plants.TORCHWOOD.get())
+//                .add(TORCHWOOD.get())
 //                .add(FWEntityTypes.SNAP_DRAGON.get())
 //                .add(FWEntityTypes.HOT_POTATO.get())
 //                .add(FWEntityTypes.PEPPER_PULT.get())
-                .add(Plants.FIRE_PEA.get())
+                .add(FIRE_PEA.get())
 //                .add(FWEntityTypes.LAVA_GUAVA.get())
 //                .add(FWEntityTypes.JACK_O_LANTERN.get())
 //                .add(FWEntityTypes.WASABI_WHIP.get())
@@ -124,25 +140,25 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     }
     private void solidEntity() {
         tag(FWEntityTypeTags.SOLID_ENTITY)
-                .add(Plants.WALL_NUT.get(),
-                        Plants.LILY_PAD.get(),
-                        Plants.TALL_NUT.get(),
-                        Plants.PUMPKIN.get(),
+                .add(WALL_NUT.get(),
+                        LILY_PAD.get(),
+                        TALL_NUT.get(),
+                        PUMPKIN.get(),
 //                        FWEntityType.FLOWER_POT.get(),
-                        Plants.EXPLODE_O_NUT.get());
+                        EXPLODE_O_NUT.get());
     }
     private void plantTileTypes() {
         tag(FWEntityTypeTags.AQUATIC_PLANT)
-                .add(Plants.LILY_PAD.get()
+                .add(LILY_PAD.get()
 //                        ,
 //                        FWEntityTypes.TANGLE_KELP.get(),
 //                        FWEntityTypes.SEA_SHROOM.get(),
-//                        Plants.CATTAIL.get(),
-//                        Plants.SCATTER_TAIL.get()
+//                        CATTAIL.get(),
+//                        SCATTER_TAIL.get()
                 );
         tag(FWEntityTypeTags.AQUATIC_TAMED_LAND_PLANT)
-                .add(Plants.CATTAIL.get(),
-                        Plants.SCATTER_TAIL.get()
+                .add(CATTAIL.get(),
+                        SCATTER_TAIL.get()
                 );
     }
     private void chompTag() {
@@ -167,7 +183,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
 //                .add(FWEntityTypes.TOADSTOOL.get())
         ;
         tag(FWEntityTypeTags.SLEEPS_DURING_NIGHT)
-                .add(Plants.SUNFLOWER.get(), Plants.TWIN_SUNFLOWER.get())
+                .add(SUNFLOWER.get(), TWIN_SUNFLOWER.get())
         ;
     }
 
@@ -202,17 +218,19 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     }
     private void bombardMintPlants() {
         tag(FWEntityTypeTags.BOMBARD_MINT)
-                .add(Plants.CHERRY_BOMB.get())
-                .add(Plants.POTATO_MINE.get())
-                .add(Plants.DOOM_SHROOM.get())
-                .add(Plants.EXPLODE_O_NUT.get())
+                .add(CHERRY_BOMB.get())
+                .add(POTATO_MINE.get())
+                .add(DOOM_SHROOM.get())
+                .add(EXPLODE_O_NUT.get())
 //                .add(FWEntityTypes.EXPLODE_O_VINE.get())
 //                .add(FWEntityTypes.ESCAPE_ROOT.get())
+
+                .add(SCATTER_TAIL.get())
         ;
     }
     private void armaMintPlants() {
         tag(FWEntityTypeTags.ARMA_MINT)
-                .add(Plants.CABBAGE_PULT.get(), Plants.KERNEL_PULT.get(), Plants.MELON_PULT.get())
+                .add(CABBAGE_PULT.get(), KERNEL_PULT.get(), MELON_PULT.get())
 //                .add(FWEntityTypes.COB_CANNON.get())
 //                .add(FWEntityTypes.COCONUT_CANNON.get())
 //                .add(FWEntityTypes.APPLE_MORTAR.get())
@@ -235,7 +253,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
         tag(FWEntityTypeTags.SPEAR_MINT)
 //                .add(FWEntityTypes.SPIKEWEED.get())
 //                .add(FWEntityTypes.CACTUS.get())
-                .add(Plants.CATTAIL.get())
+                .add(CATTAIL.get())
 //                .add(FWEntityTypes.SPIKEROCK.get())
 //                .add(FWEntityTypes.BLOOMERANG.get())
 //                .add(FWEntityTypes.LAZER_BEAN.get())
@@ -246,10 +264,10 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     private void pepperMintPlants() {
         tag(FWEntityTypeTags.PEPPER_MINT)
 //                .add(FWEntityTypes.JALAPENO.get())
-                .add(Plants.FIRE_PEA.get())
-                .add(Plants.SNAPDRAGON.get())
-                .add(Plants.COLD_SNAPDRAGON.get())
-                .add(Plants.GHOST_PEPPER.get())
+                .add(FIRE_PEA.get())
+                .add(SNAPDRAGON.get())
+                .add(COLD_SNAPDRAGON.get())
+                .add(GHOST_PEPPER.get())
 //                .add(FWEntityTypes.PEPPER_PULT.get())
 //                .add(FWEntityTypes.LAVA_GUAVA.get())
 //                .add(FWEntityTypes.HOT_DATE.get())
@@ -272,9 +290,9 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     }
     private void winterMintPlants() {
         tag(FWEntityTypeTags.WINTER_MINT)
-                .add(Plants.SNOW_PEA.get(), Plants.ICE_SHROOM.get(), Plants.WINTER_MELON.get(), Plants.FROST_PEA.get())
+                .add(SNOW_PEA.get(), ICE_SHROOM.get(), WINTER_MELON.get(), FROST_PEA.get())
 //                .add(FWEntityTypes.BOINGSETTA.get())
-                .add(Plants.COLD_SNAPDRAGON.get())
+                .add(COLD_SNAPDRAGON.get())
 //                .add(FWEntityTypes.ICE_LETTUCE.get())
 //                .add(FWEntityTypes.MISSILE_TOE.get())
 //                .add(FWEntityTypes.FROST_BONNET.get())
@@ -282,28 +300,29 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     }
     private void appeaseMintPlants() {
         tag(FWEntityTypeTags.APPEASE_MINT)
-                .add(Plants.PEASHOOTER.get())
-                .add(Plants.REPEATER.get())
-                .add(Plants.THREEPEATER.get())
-//                .add(Plants.TORCHWOOD.get())
-                .add(Plants.SPLIT_PEA.get())
+                .add(PEASHOOTER.get())
+                .add(SNOW_PEA.get())
+                .add(REPEATER.get())
+                .add(THREEPEATER.get())
+//                .add(TORCHWOOD.get())
+                .add(SPLIT_PEA.get())
 //                .add(FWEntityTypes.STARFRUIT.get())
-                .add(Plants.GATLING_PEA.get())
+                .add(GATLING_PEA.get())
 //                .add(FWEntityTypes.PEA_POD.get())
 //                .add(FWEntityTypes.RED_STINGER.get())
 //                .add(FWEntityTypes.ROTOBAGA.get())
 //                .add(FWEntityTypes.SEA_SHOOTER.get())
-                .add(Plants.FIRE_PEA.get())
-                .add(Plants.ELECTRO_PEA.get())
-                .add(Plants.FROST_PEA.get())
-                .add(Plants.SOLAR_PEA.get())
+                .add(FIRE_PEA.get())
+                .add(ELECTRO_PEA.get())
+                .add(FROST_PEA.get())
+                .add(SOLAR_PEA.get())
         ;
     }
     private void ailMintPlants() {
         tag(FWEntityTypeTags.AIL_MINT)
-                .add(Plants.PUFF_SHROOM.get())
-                .add(Plants.FUME_SHROOM.get())
-                .add(Plants.SCAREDY_SHROOM.get())
+                .add(PUFF_SHROOM.get())
+                .add(FUME_SHROOM.get())
+                .add(SCAREDY_SHROOM.get())
 //                .add(SEA_SHROOM.get())
 //                .add(COFFEE_BEAN.get())
 //                .add(GARLIC.get())
@@ -315,7 +334,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     }
     private void enforceMintPlants() {
         tag(FWEntityTypeTags.ENFORCE_MINT)
-                .add(Plants.CHOMPER.get())
+                .add(CHOMPER.get())
 //                .add(FWEntityTypes.SQUASH.get())
 //                .add(FWEntityTypes.TANGLE_KELP.get())
 //                .add(FWEntityTypes.BONK_CHOY.get())
@@ -327,16 +346,22 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
         ;
     }
     private void concealMintPlants() {
-        tag(FWEntityTypeTags.CONCEAL_MINT);
+        tag(FWEntityTypeTags.CONCEAL_MINT)
+                .add(SHADOW_PEA.get())
+                .add(MOONFLOWER.get())
+        ;
     }
     private void enlightenMintPlants() {
         tag(FWEntityTypeTags.ENLIGHTEN_MINT)
-                .add(Plants.SUNFLOWER.get(), SUN_SHROOM.get(), Plants.PLANTERN.get(), Plants.TWIN_SUNFLOWER.get())
-//                .add(Plants.CURENDULA.get())
+                .add(SUNFLOWER.get())
+                .add(SUN_SHROOM.get())
+                .add(PLANTERN.get())
+                .add(TWIN_SUNFLOWER.get())
+//                .add(CURENDULA.get())
 //                .add(FWEntityTypes.TOADSTOOL.get())
 //                .add(FWEntityTypes.SOLAR_SAGE.get())
 //                .add(FWEntityTypes.SHINE_VINE.get())
-                .add(Plants.SOLAR_PEA.get())
+                .add(SOLAR_PEA.get())
         ;
     }
 
@@ -354,16 +379,4 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(SOLAR_PEA.get())
         ;
     }
-
-//    void sproutPoolTags() {
-//        tag(FWEntityTypeTags.NORMAL_SPROUT_POOL)
-//                .add(Plants.PEASHOOTER.get(), Plants.SUNFLOWER.get(), Plants.CHERRY_BOMB.get(), Plants.WALL_NUT.get(), Plants.POTATO_MINE.get(), Plants.SNOW_PEA.get(), Plants.CHOMPER.get(), Plants.REPEATER.get())
-//        ;
-//        tag(FWEntityTypeTags.PEA_SPROUT_POOL)
-//                .add(Plants.PEASHOOTER.get(), Plants.SNOW_PEA.get(), Plants.REPEATER.get())
-//        ;
-//        tag(FWEntityTypeTags.SHROOM_SPROUT_POOL)
-//                .add(Plants.PUFF_SHROOM.get(), SUN_SHROOM.get(), Plants.FUME_SHROOM.get(), Plants.SCAREDY_SHROOM.get(), Plants.ICE_SHROOM.get(), Plants.DOOM_SHROOM.get())
-//        ;
-//    }
 }
