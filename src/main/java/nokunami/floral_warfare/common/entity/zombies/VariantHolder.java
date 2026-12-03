@@ -7,7 +7,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 
 import javax.annotation.Nullable;
@@ -15,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 public class VariantHolder implements IZombieSpawner {
     public static final List<ZombieHolder> ZOMBIE_VARIANT_HOLDERS = new ArrayList<>();

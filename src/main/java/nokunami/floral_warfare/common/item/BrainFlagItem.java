@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
-import nokunami.floral_warfare.common.gardenOps.rewrite.mobGroup.DefaultNewRaiderInstances;
 import nokunami.floral_warfare.common.registries.FWGardenRaiders;
 import org.jetbrains.annotations.NotNull;
 

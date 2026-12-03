@@ -15,7 +15,6 @@ import nokunami.floral_warfare.common.tag.FWDamageTags;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 
 public class FWPlantFamilies {
 

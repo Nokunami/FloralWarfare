@@ -5,17 +5,19 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.model.Model;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.MinecraftForge;
-import nokunami.floral_warfare.api.event.GatherAlmanacTooltipsEvent;
+import nokunami.floral_warfare.api.client.ICosmeticModelExtension;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -112,4 +114,21 @@ public class FWClientHooks {
         }
         return font.split(text, maxWidth).stream().map(ClientTooltipComponent::create);
     }
+
+    public static Model getModel(LivingEntity entityLiving, ItemStack itemStack, EquipmentSlot slot, FWHierarchicalModel<?> _default) {
+        return ICosmeticModelExtension.of(itemStack).getGenericCosmeticModel(entityLiving, itemStack, slot, _default);
+    }
+
+    public static <T extends LivingEntity> void copyFWModelProperties(FWHierarchicalModel<T> original, FWHierarchicalModel<?> replacement) {
+        original.copyPropertiesTo((FWHierarchicalModel<T>) replacement);
+//        if (replacement instanceof FWHierarchicalModel<?> fwR)
+//            fwR.copyTo(original);
+        replacement.copyTo(original);
+    }
+
+//    @SuppressWarnings("unchecked")
+//    public static <T extends AbstractPlant> void copyFWModelProperties(FWHierarchicalModel<T> original, FWHierarchicalModel<?> replacement) {
+//        // this function does not make use of the <T> generic, so the unchecked cast should be safe
+//        original.copyPropertiesTo((EntityModel<T>)replacement);
+//    }
 }

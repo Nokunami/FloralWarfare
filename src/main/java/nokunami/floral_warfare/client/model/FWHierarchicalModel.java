@@ -5,7 +5,7 @@ import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.client.IFloralWarfareModel;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 import java.util.function.Function;
 
-public abstract class FWHierarchicalModel<T extends Entity> extends HierarchicalModel<T> implements IFloralWarfareModel<T> {
+public class FWHierarchicalModel<T extends LivingEntity> extends HierarchicalModel<T> implements IFloralWarfareModel<T> {
     private final ModelPart root;
 
     public FWHierarchicalModel(ModelPart rootPart) { this(rootPart, RenderType::entityCutoutNoCull); }
@@ -62,4 +62,6 @@ public abstract class FWHierarchicalModel<T extends Entity> extends Hierarchical
             blinkParts().forEach(p -> p.visible = plant.isBlinking() || !plant.isPlantAlive() || plant.isPlantSleeping());
         }
     }
+
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) { root.visible = model.root().visible; }
 }

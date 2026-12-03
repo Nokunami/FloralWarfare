@@ -8,8 +8,6 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.misc.LegNode;
 import nokunami.floral_warfare.common.entity.plants.PlantInfo;
-import nokunami.floral_warfare.common.gardenOps.rewrite.FWPos;
-import nokunami.floral_warfare.common.registries.FWAttributes;
 
 public class WarfareSunflower extends EvolvedPlant {
     public LegNode leg1 = new LegNode(Vec3.ZERO);

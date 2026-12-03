@@ -31,5 +31,10 @@ public class FWBlockTagsGen extends BlockTagsProvider {
         tag(FWBlockTags.REPRODUCIBLE_POT)
                 .add(FWBlocks.GARDEN_POT.get(), FWBlocks.DIRT_GARDEN_POT.get(), FWBlocks.WATER_GARDEN_POT.get())
         ;
+        tag(FWBlockTags.POTS)
+                .add(FWBlocks.GARDEN_POT.get(), FWBlocks.DIRT_GARDEN_POT.get(), FWBlocks.WATER_GARDEN_POT.get())
+                .add(FWBlocks.SENTRY_POT.get(), FWBlocks.DIRT_SENTRY_POT.get(), FWBlocks.WATER_SENTRY_POT.get())
+        ;
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).addTag(FWBlockTags.POTS);
     }
 }

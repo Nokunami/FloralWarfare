@@ -9,16 +9,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import static nokunami.floral_warfare.api.common.SunSpawner.produceSun;
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class SunShroom extends AbstractSunProducer {
@@ -80,7 +79,7 @@ public class SunShroom extends AbstractSunProducer {
 
     @Override
     public void growthInteraction(ItemStack stack) {
-        if (getGrowthStage() <= 2) super.growthInteraction(stack);
+        if (getGrowthStage() <= finalGrowthStage()) super.growthInteraction(stack);
         else {
             setGrowthStage(-1);
             setAge(-2400);

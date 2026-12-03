@@ -19,8 +19,8 @@ import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.common.block.PotInteraction;
 import nokunami.floral_warfare.common.registries.FWBlocks;
 import nokunami.floral_warfare.common.registries.FWSounds;
-import org.apache.commons.compress.utils.Lists;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -31,7 +31,7 @@ import static nokunami.floral_warfare.common.registries.FWRegistries.Keys.TILE_T
 
 public class PlantTileType {
 //    private final Map<Item, PotInteraction> potType;
-    private final List<Pottable> potTypeList = Lists.newArrayList();
+    private final List<Pottable> potTypeList = new ArrayList<>();
     private final Plantable plantable;
     private final TagKey<EntityType<?>> tagKey;
     private boolean plantingParticle = true;
@@ -61,7 +61,7 @@ public class PlantTileType {
     public boolean isPottableOn(Map<Item, PotInteraction> map, AbstractPlant plant) {
 //        return potType.equals(map);
 //        return potTypeList.contains(map);
-        List<PlantTileType> list = Lists.newArrayList();
+        List<PlantTileType> list = new ArrayList<>();
         potTypeList.forEach(pottable -> {
             if (pottable.getPotInteraction().equals(map) && pottable.getPlantingCondition().test(plant))
                 list.add(this);
@@ -99,7 +99,7 @@ public class PlantTileType {
 
     public ResourceLocation get() { return RegistryManager.ACTIVE.getRegistry(TILE_TYPE).getKey(this); }
 
-//    public static PlantTileType getTileTypeForTag(Entity entity) {
+//    public static PlantTileType getTileTypeForTag(EntityInteractIds entity) {
 //        var entries = RegistryManager.ACTIVE.getRegistry(TILE_TYPE_KEY).getEntries().stream().filter(e -> e.getValue().matchTag(entity)).findAny();
 //        return entries.isPresent() ? entries.get().getValue() : FALL_BACK_TILE_TYPE;
 //    }
@@ -123,7 +123,7 @@ public class PlantTileType {
     // ------ [ UTILITY ]
 
     public static List<PlantTileType> getTileTypeForTag(Entity entity) {
-        List<PlantTileType> list = Lists.newArrayList();
+        List<PlantTileType> list = new ArrayList<>();
         var entries = RegistryManager.ACTIVE.getRegistry(TILE_TYPE).getEntries().stream().filter(e -> e.getValue().matchTag(entity));
         entries.forEach(p -> list.add(p.getValue()));
         if (list.isEmpty()) list.add(FALL_BACK_TILE_TYPE);
@@ -131,28 +131,22 @@ public class PlantTileType {
     }
 
     public static boolean plantableOn(Level level, BlockPos spawnPos, BlockState blockState, VoxelShape shape, AbstractPlant plant) {
-        List<PlantTileType> list = Lists.newArrayList();
+        List<PlantTileType> list = new ArrayList<>();
         plant.getTileTypes().forEach(tileType -> { if (tileType.isPlantableOn(level, spawnPos, blockState, shape, plant)) list.add(tileType); });
         return !list.isEmpty();
     }
 
     public static boolean pottableOn(Map<Item, PotInteraction> map, AbstractPlant plant) {
-        List<PlantTileType> list = Lists.newArrayList();
+        List<PlantTileType> list = new ArrayList<>();
         plant.getTileTypes().forEach(tileType -> { if (tileType.isPottableOn(map, plant)) list.add(tileType); });
         return !list.isEmpty();
     }
 
     public static boolean floatsInLiquid(AbstractPlant plant) {
-        List<PlantTileType> list = Lists.newArrayList();
+        List<PlantTileType> list = new ArrayList<>();
         plant.getTileTypes().forEach(tileType -> { if (tileType.isFloatsInLiquid()) list.add(tileType); });
         return !list.isEmpty();
     }
-
-//    public static ParticleOptions plantingParticle(BlockPos spawnPos, AbstractPlant plant) {
-//        List<PlantTileType> list = Lists.newArrayList();
-//        plant.getTileTypes().forEach(tileType -> { if (tileType.isPlantableOn(level, spawnPos, blockState, shape, plant)) list.add(tileType); });
-//        return !list.isEmpty();
-//    }
 
     public static void setPathfinding(AbstractPlant plant) {
         plant.getTileTypes().forEach(tileType -> {

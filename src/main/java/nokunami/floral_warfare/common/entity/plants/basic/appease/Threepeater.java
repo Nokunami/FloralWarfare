@@ -1,14 +1,12 @@
 package nokunami.floral_warfare.common.entity.plants.basic.appease;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,23 +20,17 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.util.ITeleporter;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.Personality;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantInfo;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.FollowOwnerVehicleGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.api.util.TargetUtil.isSeenAsEnemyByPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntity {
@@ -54,29 +46,50 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 
     @Override protected LookControl createLookControl() { return new ThreepeaterLookControl(this); }
 
-    @Override
-    public void movementGoals() {
-        goalSelector.addGoal(2, new FollowOwnerVehicleGoal(this));
-        goalSelector.addGoal(3, new PlantFollowOwnerGoal(this, 1, 4, 3));
-        goalSelector.addGoal(1, new CombatMovementGoal<>(this, defaultPlant(8)
-                .goalProperties(mob -> {
-                    boolean partTarget = false;
-                    if (mob instanceof IMultiHeadedEntity multi) {
-                        for (PlantPartEntity head : multi.getAllHeads())
-                            partTarget = head != null && head.getTarget() != null;
-                    }
-                    return (partTarget && (!(mob.isRooted() || mob.isOrderedToSit() || !mob.isAbleToMove()) && mob.canPerformActions()));
-                })
-                .targetFunction(mob -> {
-                    if (mob instanceof IMultiHeadedEntity multi) {
-                        if (getTarget() == null)
-                            for (PlantPartEntity head : multi.getAllHeads())
-                                if (head != null && head.getTarget() != null) return head.getTarget();
-                    }
-                    return getTarget();
-                })
-        ));
-    }
+//    @Override
+//    public void movementGoals() {
+//        goalSelector.addGoal(1, new AbstractMovementGoal<>(this, defaultPlant(8)
+//                .canUseGoal((goal, mob) -> {
+//                    boolean partTarget = false;
+//                    if (mob instanceof IMultiHeadedEntity multi) {
+//                        for (PlantPartEntity head : multi.getAllHeads())
+//                            partTarget = head != null && head.getTarget() != null;
+//                    }
+//                    return (partTarget && (!(mob.isRooted() || mob.isOrderedToSit() || !mob.isAbleToMove()) && mob.canPerformActions())) && !tooFarFromOwner(this);
+//                })
+//                .targetFunction(mob -> {
+//                    if (mob instanceof IMultiHeadedEntity multi) {
+//                        if (getTarget() == null)
+//                            for (PlantPartEntity head : multi.getAllHeads())
+//                                if (head != null && head.getTarget() != null) return head.getTarget();
+//                    }
+//                    return getTarget();
+//                })
+//        ));
+//        goalSelector.addGoal(2, new FollowOwnerVehicleGoal(this));
+//        goalSelector.addGoal(3, new PlantFollowOwnerGoal(this, 1, 4, 3));
+
+//        goalSelector.addGoal(1, new PlantMovementGoal<>(this, 4, 3, defaultPlant(8)
+//                .canUseGoal((goal, mob) -> {
+//                    boolean partTarget = false;
+//                    if (mob instanceof IMultiHeadedEntity multi) {
+//                        for (PlantPartEntity head : multi.getAllHeads())
+//                            partTarget = head != null && head.getTarget() != null;
+//                    }
+////                    return (partTarget && (!(mob.isRooted() || mob.isOrderedToSit() || !mob.isAbleToMove()) && mob.canPerformActions()));
+//                    return (partTarget && defaultCanUseGoal(goal, mob));
+//                })
+//                .targetFunction(mob -> {
+//                    if (mob instanceof IMultiHeadedEntity multi) {
+//                        if (getTarget() == null)
+//                            for (PlantPartEntity head : multi.getAllHeads())
+//                                if (head != null && head.getTarget() != null) return head.getTarget();
+//                    }
+//                    return getTarget();
+//                })
+//        ));
+//        goalSelector.addGoal(2, new FollowOwnerVehicleGoal(this));
+//    }
 
     @Override
     public void targetingGoals() {
@@ -89,8 +102,8 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 //                    }
 //                    return (shouldTarget || e.distanceTo(this) < 5) && (isSeenAsEnemy(this, e) || isAngryAt(e));
 //                })));
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
-                .setSelectorPredicate(e -> {
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+                .setSelector(e -> {
                     boolean shouldTarget = true;
                     for (PlantPartEntity head : getAllHeads()) {
                         if (head != null)
@@ -100,6 +113,31 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
                 })));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
+
+//    @Override
+//    protected PlantMoveGoalProperties movementProperties() {
+//        return super.movementProperties()
+//                .setGoalProperties(
+//                        defaultPlant(8)
+//                                .canUseGoal((goal, mob) -> {
+//                                    boolean partTarget = false;
+//                                    if (mob instanceof IMultiHeadedEntity multi) {
+//                                        for (PlantPartEntity head : multi.getAllHeads())
+//                                            partTarget = head != null && head.getTarget() != null;
+//                                    }
+////                    return (partTarget && (!(mob.isRooted() || mob.isOrderedToSit() || !mob.isAbleToMove()) && mob.canPerformActions()));
+//                                    return (partTarget && defaultCanUseGoal(goal, mob));
+//                                })
+//                                .targetFunction(mob -> {
+//                                    if (mob instanceof IMultiHeadedEntity multi) {
+//                                        if (getTarget() == null)
+//                                            for (PlantPartEntity head : multi.getAllHeads())
+//                                                if (head != null && head.getTarget() != null) return head.getTarget();
+//                                    }
+//                                    return getTarget();
+//                                })
+//                );
+//    }
 
     @Override
     protected void defineSynchedData() {
@@ -132,6 +170,26 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
     public PlantInfo plantInfo() {
         return super.plantInfo()
                 .setWithConfig(plantInfoConfig().threepeater)
+//                .modifyMoveGoalProperties(pmgp -> pmgp.setGoalProperties(
+//                        defaultPlant(8)
+//                                .canUseGoal((goal, mob) -> {
+//                                    boolean partTarget = false;
+//                                    if (mob instanceof IMultiHeadedEntity multi) {
+//                                        for (PlantPartEntity head : multi.getAllHeads())
+//                                            partTarget = head != null && head.getTarget() != null;
+//                                    }
+////                    return (partTarget && (!(mob.isRooted() || mob.isOrderedToSit() || !mob.isAbleToMove()) && mob.canPerformActions()));
+//                                    return (partTarget && defaultCanUseGoal(goal, mob));
+//                                })
+//                                .targetFunction(mob -> {
+//                                    if (mob instanceof IMultiHeadedEntity multi) {
+//                                        if (getTarget() == null)
+//                                            for (PlantPartEntity head : multi.getAllHeads())
+//                                                if (head != null && head.getTarget() != null) return head.getTarget();
+//                                    }
+//                                    return getTarget();
+//                                })
+//                ))
                 ;
     }
 
@@ -213,10 +271,10 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 //            if (portalinfo == null) {
 //                return null;
 //            } else {
-//                Entity transportedEntity = teleporter.placeEntity(this, (ServerLevel) level(), destination, getYRot(), spawnPortal -> { //Forge: Start vanilla logic
+//                EntityInteractIds transportedEntity = teleporter.placeEntity(this, (ServerLevel) level(), destination, getYRot(), spawnPortal -> { //Forge: Start vanilla logic
 //                    level().getProfiler().popPush("reloading");
-//                    Entity parent = getType().create(destination);
-//                    Entity[] parts = new Entity[] {null, null};
+//                    EntityInteractIds parent = getType().create(destination);
+//                    EntityInteractIds[] parts = new EntityInteractIds[] {null, null};
 //                    for (PlantPartEntity head : getAllHeads()) {
 //                        if (head != null)
 //                            parts[head.getHeadId()] = head.getType().create(destination);
@@ -251,7 +309,7 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
 //        } else {
 //            return null;
 //        }
-        return changeDimensionsMultiHeadEntity(this, level(), destination, teleporter);
+        return changeDimensionsMultiHeadEntity(level(), destination, teleporter);
     }
 
     @Override
@@ -259,6 +317,8 @@ public class Threepeater extends AbstractPeashooter implements IMultiHeadedEntit
         removeAfterChangingDimHeads();
         super.removeAfterChangingDimensions();
     }
+
+    @Override public InteractionResult switchAttackState(Player player) { return switchHeadsAggroState(player); }
 
     @Override public PlantPartEntity[] getAllHeads() { return heads; }
 

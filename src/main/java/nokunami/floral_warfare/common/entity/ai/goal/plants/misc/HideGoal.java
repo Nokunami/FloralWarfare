@@ -5,7 +5,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.common.IHidablePlant;
-import nokunami.floral_warfare.api.util.MobUtil;
+import nokunami.floral_warfare.api.util.TargetUtil;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
@@ -25,7 +25,7 @@ public class HideGoal<T extends BasePlant & IHidablePlant> extends Goal {
     }
 
     @Override public boolean canUse() {
-        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || MobUtil.isSeenAsEnemyByPlant(plant, e));
+        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || TargetUtil.isSeenAsEnemyByPlant(plant, e));
         return !list.isEmpty() && plant.canPerformActions();
     }
 
@@ -39,7 +39,7 @@ public class HideGoal<T extends BasePlant & IHidablePlant> extends Goal {
 
     @Override
     public void tick() {
-        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || MobUtil.isSeenAsEnemyByPlant(plant, e));
+        List<LivingEntity> list = plant.level().getEntitiesOfClass(LivingEntity.class, new AABB(plant.blockPosition()).inflate(dist), e -> e instanceof Enemy || TargetUtil.isSeenAsEnemyByPlant(plant, e));
         var hiding = PlantHiding.instance(plant);
         if (!list.isEmpty() && !hiding.isHiding()) {
             hiding.shouldHide(true);

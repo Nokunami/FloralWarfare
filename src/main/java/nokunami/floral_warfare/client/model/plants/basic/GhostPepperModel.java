@@ -209,4 +209,39 @@ public class GhostPepperModel<T extends GhostPepper> extends FWHierarchicalModel
 		headPart.visible = !headBlink.visible || entity.getScareState() == 2;
 		clothPart.visible = !clothBlink.visible || entity.getScareState() == 2;
 	}
+
+	@Override
+	public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+		super.copyTo(model);
+		if (model instanceof GhostPepperModel<?> ghostPepperModel) {
+			bone.visible = ghostPepperModel.bone.visible;
+			stemBase.visible = ghostPepperModel.stemBase.visible;
+			headBase.visible = ghostPepperModel.headBase.visible;
+			stemBaseLeave.visible = ghostPepperModel.stemBaseLeave.visible;
+			stem.visible = ghostPepperModel.stem.visible;
+			stemTip.visible = ghostPepperModel.stemTip.visible;
+			stemLeaves.visible = ghostPepperModel.stemLeaves.visible;
+			stemLeaf1.visible = ghostPepperModel.stemLeaf1.visible;
+			stemLeaf11.visible = ghostPepperModel.stemLeaf11.visible;
+			stemLeaf2.visible = ghostPepperModel.stemLeaf2.visible;
+			stemLeaf21.visible = ghostPepperModel.stemLeaf21.visible;
+			stemLeaf3.visible = ghostPepperModel.stemLeaf3.visible;
+			stemLeaf31.visible = ghostPepperModel.stemLeaf31.visible;
+			stemLeaf4.visible = ghostPepperModel.stemLeaf4.visible;
+			stemLeaf41.visible = ghostPepperModel.stemLeaf41.visible;
+			head.visible = ghostPepperModel.head.visible;
+			headPart.visible = ghostPepperModel.headPart.visible;
+			headBlink.visible = ghostPepperModel.headBlink.visible;
+			headOutline.visible = ghostPepperModel.headOutline.visible;
+			cloth.visible = ghostPepperModel.cloth.visible;
+			clothPart.visible = ghostPepperModel.clothPart.visible;
+			clothBlink.visible = ghostPepperModel.clothBlink.visible;
+			tail.visible = ghostPepperModel.tail.visible;
+			tailOutline.visible = ghostPepperModel.tailOutline.visible;
+			tailSeg.visible = ghostPepperModel.tailSeg.visible;
+			tailSegOutline.visible = ghostPepperModel.tailSegOutline.visible;
+			tailSegTip.visible = ghostPepperModel.tailSegTip.visible;
+			tailSegTipOutline.visible = ghostPepperModel.tailSegTipOutline.visible;
+		}
+	}
 }

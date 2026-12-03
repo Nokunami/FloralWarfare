@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.SunSpawner;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
-import nokunami.floral_warfare.common.registries.FWEffects;
+import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
@@ -40,25 +40,15 @@ public class IcySunBombProjectile extends AbstractSunBombProjectile {
         level.addFreshEntity(projectile);
     }
 
-    public static void instance(LivingEntity pShooter, Level level, ItemStack stack) {
-//        return projectile;
-    }
-
     public void handleEntityEvent(byte pId) {
         if (pId == 3) {
-            for(int i = 0; i < 8; ++i) {
-//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(1, 2), random.nextDouble());
-//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 9), random.nextDouble());
-//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.SNOWFLAKE, this, UniformInt.of(6, 7), random.nextDouble());
+            for(int i = 0; i < 8; ++i)
                 particleUtil(level(), ParticleTypes.SNOWFLAKE, position()).spread(false, this, UniformInt.of(9, 18));
-            }
         }
 
     }
 
-    @Override protected @NotNull Item getDefaultItem() {
-        return FWItems.ICY_SUN_BOMB.get();
-    }
+    @Override protected @NotNull Item getDefaultItem() { return FWItems.ICY_SUN_BOMB.get(); }
 
     @Override
     public void splash(List<Entity> entityList) {
@@ -87,8 +77,8 @@ public class IcySunBombProjectile extends AbstractSunBombProjectile {
             }
         }
         for(Entity entity : entityList) {
-            if (entity instanceof LivingEntity livingEntity && !(entity instanceof AbstractPlant) && entity != getOwner()) {
-                livingEntity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 1200, 1));
+            if (entity instanceof LivingEntity livingEntity && getOwner() != null && !livingEntity.isAlliedTo(getOwner())) {
+                buffUtil(livingEntity, FWBuffStatuses.CHILLED).add(1200, 1);
             }
         }
         FWSporeCompat.flashFreeze(blockPosition(), level(), 0.025F, 8);

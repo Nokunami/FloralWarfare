@@ -7,8 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
-
 public class SolarBank {
     private final Entity entity;
     private int solarBank;
@@ -82,7 +80,7 @@ public class SolarBank {
         setAccumulateTick(tag.getInt("AccumulationTime"));
     }
 
-//    public static void saveToPacket(Entity entity, ItemStack stack) {
+//    public static void saveToPacket(EntityInteractIds entity, ItemStack stack) {
 //        saveToPacket(entity, stack.getOrCreateTag());
 //    }
     public static void saveToPacket(Entity entity, CompoundTag tag, boolean isTamed, boolean isBaby) {

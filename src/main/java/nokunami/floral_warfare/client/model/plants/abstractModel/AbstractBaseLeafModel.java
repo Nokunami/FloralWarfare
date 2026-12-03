@@ -29,9 +29,7 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
     protected final ModelPart leaf3;
     protected final ModelPart leaf4;
 
-    public AbstractBaseLeafModel(ModelPart root) {
-        this(root, RenderType::entityCutoutNoCull);
-    }
+    public AbstractBaseLeafModel(ModelPart root) { this(root, RenderType::entityCutoutNoCull); }
     public AbstractBaseLeafModel(ModelPart root, Function<ResourceLocation, RenderType> renderTypeFunction) {
         super(root, renderTypeFunction);
         bone = root.getChild("bone");
@@ -179,5 +177,18 @@ public abstract class AbstractBaseLeafModel<T extends AbstractPlant> extends FWH
         FWModelUtils.baseLeafPhysicsAnim(leaf2, entity, properties);
         FWModelUtils.baseLeafPhysicsAnim(leaf3, entity, properties);
         FWModelUtils.baseLeafPhysicsAnim(leaf4, entity, properties);
+    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof AbstractBaseLeafModel<?> leafModel) {
+            bone.visible = leafModel.bone.visible;
+            stemBase.visible = leafModel.stemBase.visible;
+            leaf1.visible = leafModel.leaf1.visible;
+            leaf2.visible = leafModel.leaf2.visible;
+            leaf3.visible = leafModel.leaf3.visible;
+            leaf4.visible = leafModel.leaf4.visible;
+        }
     }
 }

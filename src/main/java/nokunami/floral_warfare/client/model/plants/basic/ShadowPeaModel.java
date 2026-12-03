@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.ShadowPeaAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
@@ -100,5 +101,14 @@ public class ShadowPeaModel<T extends ShadowPea> extends AbstractPeashooterModel
 
 		float bodyRot = Mth.rotLerp(properties.partialTick(), entity.yBodyRotO, entity.yBodyRot);
 		shadow.yRot = -bodyRot * Mth.DEG_TO_RAD;
+	}
+
+	@Override
+	public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+		super.copyTo(model);
+		if (model instanceof ShadowPeaModel<?> peaModel) {
+			shadowLeaf.visible = peaModel.shadowLeaf.visible;
+			shadow.visible = peaModel.shadow.visible;
+		}
 	}
 }

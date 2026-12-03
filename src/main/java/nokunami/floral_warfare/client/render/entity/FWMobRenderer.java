@@ -15,11 +15,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.client.event.RenderNameTagEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.Event;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.common.NeoForge;
 
 public abstract class FWMobRenderer<T extends Mob, M extends EntityModel<T>> extends MobRenderer<T, M> {
 
@@ -28,7 +26,7 @@ public abstract class FWMobRenderer<T extends Mob, M extends EntityModel<T>> ext
     @Override
     public void render(@NotNull T entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
 //        super.render(pEntity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-        if (MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Pre<>(entity, this, partialTicks, poseStack, buffer, packedLight))) return;
+        if (NeoForge.EVENT_BUS.post(new RenderLivingEvent.Pre<>(entity, this, partialTicks, poseStack, buffer, packedLight))) return;
         poseStack.pushPose();
         model.attackTime = getAttackAnim(entity, partialTicks);
 

@@ -15,8 +15,6 @@ import org.joml.Vector3f;
 
 import java.util.function.Consumer;
 
-import static java.lang.Math.max;
-import static java.lang.Math.min;
 import static net.minecraft.client.particle.ParticleRenderType.PARTICLE_SHEET_OPAQUE;
 
 //TODO set up a base particle class to extend off of...

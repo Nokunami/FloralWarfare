@@ -13,17 +13,17 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.projectile.BombkinProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ScatterTail extends AbstractRangedPlant implements IUpgradePlant {
@@ -33,7 +33,7 @@ public class ScatterTail extends AbstractRangedPlant implements IUpgradePlant {
     public ScatterTail(EntityType<? extends ScatterTail> type, Level level) { super(type, level); }
 
     @Override public void targetingGoals() {
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
                 .setVerticalRange(24))
         );
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));

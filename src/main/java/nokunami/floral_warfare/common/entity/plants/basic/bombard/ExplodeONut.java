@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.client.ParticleEffects;
+import nokunami.floral_warfare.api.util.TargetUtil;
 import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.AbstractWallPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.WallNut;
@@ -18,7 +18,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ExplodeONut extends WallNut {
@@ -37,7 +36,7 @@ public class ExplodeONut extends WallNut {
 //            ParticleEffects.cherryBomb(this);
             particleUtil(level(), FWParticles.CHERRY_BOMB_EXPLOSION.get(), getEyePosition()).sendParticle();
             playSound(FWSounds.CHERRY_BOMB_EXPLOSION.get(), 5, 1);
-            List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> MobUtil.isSeenAsEnemyByPlant(this, c));
+            List<Mob> list = level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(6), c -> TargetUtil.isSeenAsEnemyByPlant(this, c));
             for (Mob target : list) {
                 MobUtil.customHurt(target, FWDamageTypes.PLANT_BLAST, isTamed() ? 360 : 180);
             }

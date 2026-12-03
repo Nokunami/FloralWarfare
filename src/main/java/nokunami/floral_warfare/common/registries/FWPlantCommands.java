@@ -3,8 +3,6 @@ package nokunami.floral_warfare.common.registries;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.almanac.AbstractAlmanacEntry;
-import nokunami.floral_warfare.common.almanac.TestAlmanacEntry;
 import nokunami.floral_warfare.common.plantCommands.PlantCommand;
 import nokunami.floral_warfare.common.plantCommands.PlantSitCommand;
 

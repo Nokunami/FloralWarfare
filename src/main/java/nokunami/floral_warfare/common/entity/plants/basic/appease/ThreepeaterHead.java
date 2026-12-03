@@ -12,7 +12,7 @@ import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
@@ -22,8 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import static java.lang.Math.atan2;
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlantPart;
+import static nokunami.floral_warfare.api.util.TargetUtil.isSeenAsEnemyByPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlantPart;
 
 public class ThreepeaterHead extends AbstractPeaHead {
 
@@ -63,8 +63,8 @@ public class ThreepeaterHead extends AbstractPeaHead {
 ////
 ////                        })
 //                )));
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlantPart(this)
-                .setSelectorPredicate(e -> {
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlantPart(this)
+                .setSelector(e -> {
                     var parent = getParent();
                     boolean shouldTarget = true;
                     if (parent instanceof Mob mob && parent instanceof IMultiHeadedEntity heads) {
@@ -77,7 +77,7 @@ public class ThreepeaterHead extends AbstractPeaHead {
                     boolean reachable = !(parent instanceof LivingEntity livingParent) || canFaceTarget(e, livingParent);
                     return reachable && (shouldTarget || e.distanceTo(parent) < 5) && (isSeenAsEnemyByPlant(this, e) || isAngryAt(e));
                 })
-                .setInvalidatePredicate(newdefaultAttackPlantPart(this).getValidateTargetPredicate())));
+                .setInvalidateTarget(defaultAttackPlantPart(this).getValidateTargetPredicate())));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -189,7 +189,7 @@ public class ThreepeaterHead extends AbstractPeaHead {
 //            super(mob);
 //        }
 //
-//        public Entity getParent() { return ((PlantPartEntity) plant).getParent(); }
+//        public EntityInteractIds getParent() { return ((PlantPartEntity) plant).getParent(); }
 //
 //        @Override
 //        public void clientTick() {

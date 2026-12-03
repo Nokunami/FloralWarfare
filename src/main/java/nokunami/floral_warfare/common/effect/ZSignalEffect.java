@@ -9,8 +9,6 @@ import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaidData;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.gardenOps.GardenRaidUtil.GRUtil;
-
 public class ZSignalEffect extends MobEffect {
 
     public ZSignalEffect() {

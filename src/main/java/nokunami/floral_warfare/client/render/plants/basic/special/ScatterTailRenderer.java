@@ -4,7 +4,6 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.ScatterTailModel;
-import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.client.render.entity.PlantRenderer;
 import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
 import org.jetbrains.annotations.NotNull;

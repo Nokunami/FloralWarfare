@@ -7,8 +7,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChompActionGoal;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
 import nokunami.floral_warfare.common.entity.sunOrb.SunOrb;
 
@@ -43,7 +43,7 @@ public class Toadstool extends AbstractChomper {
     }
 
     @Override public PlantInfo plantInfo() {
-        return new PlantInfo()
+        return super.plantInfo()
                 .deathTicks(38);
     }
 

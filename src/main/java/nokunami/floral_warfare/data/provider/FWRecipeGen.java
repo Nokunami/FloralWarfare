@@ -1,7 +1,10 @@
 package nokunami.floral_warfare.data.provider;
 
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.recipes.*;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
@@ -41,6 +44,15 @@ public class FWRecipeGen extends RecipeProvider {
                 .pattern("I#I")
                 .unlockedBy("icy_sun_bomb", has(FWItems.SUN_BOMB.get()))
                 .save(recipe);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.ZAPPY_SUN_BOMB.get())
+                .define('B', Items.GLASS_BOTTLE)
+                .define('#', FWItems.RADIANT_SUN.get())
+                .define('I', Items.COPPER_BLOCK)
+                .pattern("#B#")
+                .pattern("###")
+                .pattern("I#I")
+                .unlockedBy("zappy_sun_bomb", has(FWItems.SUN_BOMB.get()))
+                .save(recipe);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, FWItems.GARDEN_POT.get())
                 .define('B', Items.BRICK)
                 .define('#', FWItems.SUN.get())
@@ -68,5 +80,10 @@ public class FWRecipeGen extends RecipeProvider {
                 .requires(Items.BOOK, 1)
                 .unlockedBy("book", has(Items.BOOK))
                 .save(recipe);
+
+//        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, FWItems.WATERING_CAN.get())
+//                .requires(Items.DIAMOND_BLOCK, 1)
+//                .unlockedBy("watering_can", has(Items.DIAMOND))
+//                .save(recipe);
     }
 }

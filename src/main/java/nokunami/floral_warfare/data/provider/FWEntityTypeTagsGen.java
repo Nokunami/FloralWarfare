@@ -4,15 +4,15 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.common.data.ExistingFileHelper;
-import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Projectiles;
 
@@ -86,6 +86,8 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(COLD_SNAPDRAGON.get())
         ;
 
+        PLANTS.getEntries().forEach(entityTypeRegistryObject -> tag(FWEntityTypeTags.PLANTS).add(entityTypeRegistryObject.get()));
+
         tag(FWEntityTypeTags.UPGRADE_PLANTS)
                 .add(GATLING_PEA.get(),
                         TWIN_SUNFLOWER.get(),
@@ -102,6 +104,49 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
 
         tag(FWEntityTypeTags.MITOSIS_BLACKLIST)
                 .addTag(FWEntityTypeTags.UPGRADE_PLANTS);
+
+        tag(FWEntityTypeTags.INSTANT_PLANT_DAMAGE_REDUCTION)
+                .add(EntityType.WITHER)
+                .add(EntityType.ENDER_DRAGON)
+                .addOptional(fwId("mutantmonsters", "mutant_zombie"))
+                .addOptional(fwId("mutantmonsters", "mutant_skeleton"))
+                .addOptional(fwId("mutantmonsters", "mutant_creeper"))
+                .addOptional(fwId("mutantmonsters", "mutant_enderman"))
+                .addOptional(fwId("mutantmonsters", "mutant_snow_golem"))
+
+                .addOptional(fwId("dungeonnowloading", "fairkeeper_boros"))
+                .addOptional(fwId("dungeonnowloading", "fairkeeper_boros_part"))
+                .addOptional(fwId("dungeonnowloading", "fairkeeper_ouros"))
+                .addOptional(fwId("dungeonnowloading", "fairkeeper_ouros_part"))
+                .addOptional(fwId("dungeonnowloading", "chaos_spawner"))
+
+                .addOptional(fwId("cataclysm", "ancient_remnant"))
+                .addOptional(fwId("cataclysm", "ender_guardian"))
+                .addOptional(fwId("cataclysm", "ignis"))
+                .addOptional(fwId("cataclysm", "maledictus"))
+                .addOptional(fwId("cataclysm", "netherite_monstrosity"))
+                .addOptional(fwId("cataclysm", "scylla"))
+                .addOptional(fwId("cataclysm", "the_harbinger"))
+
+                .addOptional(fwId("illageandspillage", "freakager"))
+                .addOptional(fwId("illageandspillage", "magispeller"))
+                .addOptional(fwId("illageandspillage", "spiritcaller"))
+
+                .addOptional(fwId("illagerinvasion", "invoker"))
+
+                .addOptional(fwId("legendary_monsters", "ancient_guardian"))
+                .addOptional(fwId("legendary_monsters", "cloud_golem"))
+                .addOptional(fwId("legendary_monsters", "dune_sentinel"))
+                .addOptional(fwId("legendary_monsters", "endersent"))
+                .addOptional(fwId("legendary_monsters", "frostbitten_golem"))
+                .addOptional(fwId("legendary_monsters", "lava_eater"))
+                .addOptional(fwId("legendary_monsters", "overgrown_colossus"))
+                .addOptional(fwId("legendary_monsters", "posessed_paladin"))
+                .addOptional(fwId("legendary_monsters", "shulker_mimic"))
+                .addOptional(fwId("legendary_monsters", "skeletosaurus"))
+                .addOptional(fwId("legendary_monsters", "withered_abomination"))
+                .addOptional(fwId("legendary_monsters", "the_obliterator"))
+        ;
     }
 
     private void seedPacketInteractionTags() {
@@ -252,7 +297,7 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
     private void spearMintPlants() {
         tag(FWEntityTypeTags.SPEAR_MINT)
 //                .add(FWEntityTypes.SPIKEWEED.get())
-//                .add(FWEntityTypes.CACTUS.get())
+                .add(CACTUS.get())
                 .add(CATTAIL.get())
 //                .add(FWEntityTypes.SPIKEROCK.get())
 //                .add(FWEntityTypes.BLOOMERANG.get())
@@ -377,6 +422,11 @@ public class FWEntityTypeTagsGen extends EntityTypeTagsProvider {
                 .add(SCATTER_TAIL.get())
                 .add(AMPLIFLOWER.get())
                 .add(SOLAR_PEA.get())
+                .add(SNAPDRAGON.get())
+                .add(GHOST_PEPPER.get())
+                .add(SHADOW_PEA.get())
+                .add(LIGHTNING_REED.get())
+                .add(COLD_SNAPDRAGON.get())
         ;
     }
 }

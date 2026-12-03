@@ -2,7 +2,6 @@ package nokunami.floral_warfare.api.common;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.ai.PlantMood;
 import nokunami.floral_warfare.common.registries.FWPersonalities;
@@ -32,7 +31,10 @@ public interface IPersonality {
     void setPersonalityId(String id);
     String getPersonalityId();
     default Personality getPersonality() { return Personality.getPersonality(this); }
-    default boolean isPersonality(Personality personality) { return Personality.getPersonality(this) == personality; }
+    default boolean isPersonality(Personality personality) {
+        var c = getPersonality();
+        return c.equals(personality);
+    }
 
     default void addToAlmanacTooltip(List<Component> tooltip, boolean hasShiftDown) {
         if (!isPersonality(FWPersonalities.DEFAULT.get())) {

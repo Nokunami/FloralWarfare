@@ -21,7 +21,7 @@ package nokunami.floral_warfare.common.entity.actions.attack;
 //        Vec3 source = getEyePosition();
 //        Vec3 offsetToTarget = target.subtract(source);
 //        Vec3 normalized = offsetToTarget.normalize();
-//        Set<Entity> hitSet = new HashSet<>();
+//        Set<EntityInteractIds> hitSet = new HashSet<>();
 //
 //        for(int particleIndex = 0; particleIndex < Mth.floor(offsetToTarget.length()) + 2; ++particleIndex) {
 //            Vec3 particle = source.add(normalized.scale(particleIndex));
@@ -31,7 +31,7 @@ package nokunami.floral_warfare.common.entity.actions.attack;
 //        }
 //        hitSet.remove(mob());
 //
-//        for(Entity hitTarget : hitSet) if (hitTarget instanceof LivingEntity living) MobUtil.customHurt(living, FWDamageTypes.PEPPER, mob(), (float) mob().getAttackDamage());
+//        for(EntityInteractIds hitTarget : hitSet) if (hitTarget instanceof LivingEntity living) MobUtil.customHurt(living, FWDamageTypes.PEPPER, mob(), (float) mob().getAttackDamage());
 //        mob().playAttackSound();
 //        return super.onPerformAction(instance);
 //    }

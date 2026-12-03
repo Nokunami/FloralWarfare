@@ -23,8 +23,6 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElement;
 import snownee.jade.api.ui.IElementHelper;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
-
 public enum SunProducerProvider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
     INSTANCE;
 
@@ -39,13 +37,13 @@ public enum SunProducerProvider implements IEntityComponentProvider, IServerData
                 IElementHelper elements = iTooltip.getElementHelper();
                 IElement sun = elements.item(new ItemStack(FWItems.SUN.get()), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
                 iTooltip.add(sun);
-//                iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.solarBank, "Solar Bank: %s / %s", serverData.getInt("SolarBank"), attributeUtil(plant, FWAttributes.SOLAR_BANK).intValue()));
+//                iTooltip.append(Component.translatableWithFallback(FWId.Jade.Tooltip.solarBank, "Solar Bank: %s / %s", serverData.getInt("SolarBank"), attributeUtil(plant, FWAttributes.SOLAR_BANK).intValue()));
                 iTooltip.append(Component.translatableWithFallback(Jade.Tooltip.solarBank, "Solar Bank: %s / %s", serverData.getInt("SolarBank"), serverData.getInt("MaxSolarBank")));
                 if (pressedShiftKey) {
                     IElement clock = elements.item(new ItemStack(Items.CLOCK), 0.5f).size(new Vec2(10, 10)).translate(new Vec2(0, -1));
                     iTooltip.append(clock);
                     iTooltip.append(Component.translatableWithFallback(Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), attributeUtil(plant, FWAttributes.ACCUMULATION_TIME).valueInt()));
-//                    iTooltip.append(Component.translatableWithFallback(FWIds.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), serverData.getInt("AccumulateTick")));
+//                    iTooltip.append(Component.translatableWithFallback(FWId.Jade.Tooltip.accumulationTime, ": %s / %s", serverData.getInt("AccumulationTime"), serverData.getInt("AccumulateTick")));
                 }
                 if (plant instanceof ISunProducer sunProd && !sunProd.isProducingSun())
                     iTooltip.add(Component.translatableWithFallback(Jade.Tooltip.sunProductionPaused, "Sun Production Paused"));

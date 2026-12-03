@@ -20,11 +20,6 @@ public class FWItems {
 
     public static final RegistryObject<Item> TEST_PARTICLE_ITEM = ITEM.register("test_item", TestItem::new);
 
-    public static final RegistryObject<Item> TEST_FLOWER_HEAD_COSMETIC = ITEM.register("test_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
-    public static final RegistryObject<Item> GIFT_RIBBON_COSMETIC = ITEM.register("gift_ribbon_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
-    public static final RegistryObject<Item> RED_SHADES_COSMETIC = ITEM.register("red_shades_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
-    public static final RegistryObject<Item> BLUE_SHADES_COSMETIC = ITEM.register("blue_shades_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
-
     public static final RegistryObject<Item> PEA_SEED = ITEM.register("pea_seed", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> SPORE = ITEM.register("spore", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> CHILLED_PEA_SEED = ITEM.register("chilled_pea_seed", () -> new Item(new Item.Properties()));
@@ -83,6 +78,51 @@ public class FWItems {
 
     public static final RegistryObject<Item> MITO_FLORA = ITEM.register("mito_flora", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> MITO_SEED = ITEM.register("mito_seed", () -> new ItemNameBlockItem(FWBlocks.MITO_FLORA.get(), new Item.Properties()));
+
+    public static final RegistryObject<Item> TEST_ENTITY_SPAWNER = ITEM.register("test_entity_spawner", () -> new SeedPacketItem(FWEntityTypes.Misc.TEST_LIVING_ENTITY, new Item.Properties()));
+
+    public static final RegistryObject<Item> INV_TP = ITEM.register("inv_tp", InvItem::new);
+
+    public static class PlantCosmetics {
+        public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
+
+//        public static final RegistryObject<Item> TEST_FLOWER_HEAD_COSMETIC = ITEM.register("test_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
+//        public static final RegistryObject<Item> GIFT_RIBBON_COSMETIC = ITEM.register("gift_ribbon_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
+//        public static final RegistryObject<Item> RED_SHADES_COSMETIC = ITEM.register("red_shades_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
+//        public static final RegistryObject<Item> BLUE_SHADES_COSMETIC = ITEM.register("blue_shades_cosmetic", () -> new PlantCosmeticItem(FWEntityTypes.Plants.SUNFLOWER));
+
+        public static final RegistryObject<Item> TEST_FLOWER_HEAD_COSMETIC = registerCosmetic("test_cosmetic", SUNFLOWER);
+        public static final RegistryObject<Item> GIFT_RIBBON_COSMETIC = registerCosmetic("gift_ribbon_sunflower_cosmetic", SUNFLOWER);
+        public static final RegistryObject<Item> RED_SHADES_COSMETIC = registerCosmetic("red_shades_sunflower_cosmetic", SUNFLOWER);
+        public static final RegistryObject<Item> BLUE_SHADES_COSMETIC = registerCosmetic("blue_shades_sunflower_cosmetic", SUNFLOWER);
+        public static final RegistryObject<Item> LINED_SHADES_COSMETIC = registerCosmetic("lined_shades_sunflower_cosmetic", SUNFLOWER);
+        public static final RegistryObject<Item> TOP_HAT_SUNFLOWER_COSMETIC = registerDyeableCosmetic("top_hat_sunflower_cosmetic", 16761035, SUNFLOWER);
+        public static final RegistryObject<Item> TOP_HAT_PEA_COSMETIC = registerDyeableCosmetic("top_hat_peashooter_cosmetic", 0, PEASHOOTER);
+        public static final RegistryObject<Item> CROWN_PEA_COSMETIC = registerDyeableCosmetic("crown_peashooter_cosmetic", 16733525, PEASHOOTER);
+        public static final RegistryObject<Item> LEPRECHAUN_PEA_COSMETIC = registerCosmetic("leprechaun_peashooter_cosmetic", PEASHOOTER);
+
+        public static RegistryObject<Item> registerDyeableCosmetic(String id, int defaultColor, Supplier<? extends EntityType<?>>/*...*/ cosmeticType) {
+            return registerDyeableCosmetic(id, defaultColor, EquipmentSlot.HEAD, new Item.Properties(), cosmeticType);
+        }
+        public static RegistryObject<Item> registerDyeableCosmetic(String id, int defaultColor, Item.Properties properties, Supplier<? extends EntityType<?>>/*...*/ cosmeticType) {
+            return registerDyeableCosmetic(id, defaultColor, EquipmentSlot.HEAD, properties, cosmeticType);
+        }
+        public static RegistryObject<Item> registerDyeableCosmetic(String id, int defaultColor, EquipmentSlot slot, Item.Properties properties, Supplier<? extends EntityType<?>>/*...*/ cosmeticType) {
+            return ITEM.register(id, () -> new DyeablePlantCosmeticItem(defaultColor, slot, properties, cosmeticType));
+        }
+//        @SafeVarargs
+        public static RegistryObject<Item> registerCosmetic(String id, Supplier<? extends EntityType<?>>/*...*/ cosmeticType) {
+            return registerCosmetic(id, EquipmentSlot.HEAD, new Item.Properties(), cosmeticType);
+        }
+//        @SafeVarargs
+        public static RegistryObject<Item> registerCosmetic(String id, Item.Properties properties, Supplier<? extends EntityType<?>>/*...*/ cosmeticType) {
+            return registerCosmetic(id, EquipmentSlot.HEAD, properties, cosmeticType);
+        }
+//        @SafeVarargs
+        public static RegistryObject<Item> registerCosmetic(String id, EquipmentSlot slot, Item.Properties properties, Supplier<? extends EntityType<?>>/*...*/ cosmeticType) {
+            return ITEM.register(id, () -> new PlantCosmeticItem(slot, properties, cosmeticType));
+        }
+    }
 
     public static class PlantSeedPackets {
         public static final DeferredRegister<Item> ITEM = DeferredRegister.create(ForgeRegistries.ITEMS, FWID);
@@ -240,6 +280,7 @@ public class FWItems {
 
     public static void register(IEventBus eventBus) {
         ITEM.register(eventBus);
+        PlantCosmetics.ITEM.register(eventBus);
         PlantSeedPackets.ITEM.register(eventBus);
         ZombieItems.ITEM.register(eventBus);
         ZombiePackets.ITEM.register(eventBus);

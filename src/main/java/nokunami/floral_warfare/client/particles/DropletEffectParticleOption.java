@@ -10,6 +10,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
+
 public class DropletEffectParticleOption implements ParticleOptions {
     public static final Codec<DropletEffectParticleOption> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.FLOAT.fieldOf("red").forGetter(d -> d.red),
@@ -34,7 +36,7 @@ public class DropletEffectParticleOption implements ParticleOptions {
         }
 
         public DropletEffectParticleOption fromNetwork(@NotNull ParticleType<DropletEffectParticleOption> pParticleType, FriendlyByteBuf buf) {
-            return new DropletEffectParticleOption(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readInt());
+            return new DropletEffectParticleOption(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readInt(), buf.readFloat());
         }
     };
 
@@ -56,7 +58,7 @@ public class DropletEffectParticleOption implements ParticleOptions {
         power = powerMultiplier;
     }
 
-    @Override public ParticleType<?> getType() { return FWParticles.DROPLET_EFFECT.get(); }
+    @Override public @NotNull ParticleType<?> getType() { return FWParticles.DROPLET_EFFECT.get(); }
 
     @Override
     public void writeToNetwork(FriendlyByteBuf buf) {
@@ -69,7 +71,9 @@ public class DropletEffectParticleOption implements ParticleOptions {
 
     @Override
     public @NotNull String writeToString() {
-        return "";
+        return String.format(Locale.ROOT, "%s.2f %.2f %.2f %s %.2f",
+                red, green, blue,
+                lifeTime, power);
     }
 
     public float getRed() { return red; }

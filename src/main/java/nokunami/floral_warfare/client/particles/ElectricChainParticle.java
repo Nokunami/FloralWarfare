@@ -28,8 +28,6 @@ public class ElectricChainParticle extends TextureSheetParticle {
     private final float red;
     private final float green;
     private final float blue;
-    private final float initialWidth;
-    private final float width;
     private final int randomOffset;
     private final int speed;
     private final float timeToFade;
@@ -37,12 +35,10 @@ public class ElectricChainParticle extends TextureSheetParticle {
     protected ElectricChainParticle(ClientLevel level, double pX, double pY, double pZ,
                                     float redC, float greenC, float blueC,
                                     Vec3 endPos,
-                                    float startingWidth, float endingWidth,
                                     int offset, int particleSpeed, int life, float fadeDuration) {
         super(level, pX, pY, pZ);
         red = redC; green = greenC; blue = blueC;
         target = endPos;
-        initialWidth = startingWidth; width = endingWidth;
         randomOffset = offset; speed = particleSpeed; lifetime = life; timeToFade = fadeDuration;
         quadSize = 1;
     }
@@ -306,7 +302,6 @@ public class ElectricChainParticle extends TextureSheetParticle {
             var particle = new ElectricChainParticle(level, pX, pY, pZ,
                     option.getRed(), option.getGreen(), option.getBlue(),
                     option.getEndPos(),
-                    option.getInitialWidth(), option.getWidth(),
                     option.getRandomOffset(), option.getSpeed(), option.getLife(), option.getFade());
             particle.pickSprite(spriteSet);
             return particle;

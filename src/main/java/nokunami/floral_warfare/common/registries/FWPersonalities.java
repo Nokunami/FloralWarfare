@@ -11,7 +11,7 @@ public class FWPersonalities {
 
     public static final DeferredRegister<Personality> PERSONALITY = DeferredRegister.create(FWRegistries.PERSONALITY, FWID);
 
-    public static final RegistryObject<Personality> DEFAULT = register("default", new Personality.Traits());
+    public static final RegistryObject<Personality> DEFAULT = register("default", Personality.Traits.zero());
     public static final RegistryObject<Personality> MOOD = register("mood", new Personality.Traits());
     public static final RegistryObject<Personality> CHEERFUL = register("cheerful", new Personality.Traits().cheerful().pos(1, 1.15));
     public static final RegistryObject<Personality> COURAGEOUS = register("courageous", new Personality.Traits().posCombat(1.1, 1.2).negCombat(0.9, 0.85));

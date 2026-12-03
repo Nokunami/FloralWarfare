@@ -60,9 +60,7 @@ public class ZappySunBombProjectile extends AbstractSunBombProjectile {
         );
     }
 
-    @Override protected @NotNull Item getDefaultItem() {
-        return FWItems.ZAPPY_SUN_BOMB.get();
-    }
+    @Override protected @NotNull Item getDefaultItem() { return FWItems.ZAPPY_SUN_BOMB.get(); }
 
     @Override
     public void splash(List<Entity> entityList) {
@@ -76,14 +74,6 @@ public class ZappySunBombProjectile extends AbstractSunBombProjectile {
                             healOrb.shouldHealOnSunCost(true);
                         orb.setMergeWithOther(false);
                     });
-//            SunSpawner.spawnSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB, getOwner(), position(), 2)
-//                    .deductSolarBank(false)
-//                    .particlePos(position())
-//                    .spawnSun(orb -> {
-//                        if (orb instanceof PlantHealingSunOrb healOrb)
-//                            healOrb.shouldHealOnSunCost(true);
-//                        orb.setMergeWithOther(false);
-//                    });
         }
         for(Entity entity : entityList) {
             if (entity instanceof AbstractPlant plant) {
@@ -102,12 +92,12 @@ public class ZappySunBombProjectile extends AbstractSunBombProjectile {
                 .setDamage(10)
                 .setRadius(6)
                 .setBranchLimit(16)
+                .setFilter(e -> {
+                    if (e instanceof AbstractPlant) return false;
+                    if (getOwner() != null)
+                        return !e.isAlliedTo(getOwner());
+                    return false;
+                })
                 .spawn();
-//        for(Entity entity : entityList) {
-//            if (entity instanceof LivingEntity livingEntity && !(entity instanceof AbstractPlant) && entity != getOwner()) {
-//                livingEntity.addEffect(new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 1200, 1));
-//            }
-//        }
-//        FWSporeCompat.flashFreeze(blockPosition(), level(), 0.025F, 8);
     }
 }

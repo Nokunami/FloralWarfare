@@ -2,11 +2,10 @@ package nokunami.floral_warfare.common.registries;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import nokunami.floral_warfare.common.entity.FWItemEntity;
+import nokunami.floral_warfare.common.entity.TestLivingEntity;
 import nokunami.floral_warfare.common.entity.misc.AoeEntity;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.misc.ElectricChainEntity;
@@ -41,7 +40,10 @@ import nokunami.floral_warfare.common.entity.plants.basic.winter.*;
 import nokunami.floral_warfare.common.entity.plants.evolvedPlants.WarfareSunflower;
 import nokunami.floral_warfare.common.entity.plants.special.ScatterTail;
 import nokunami.floral_warfare.common.entity.plants.sprout.*;
-import nokunami.floral_warfare.common.entity.projectile.*;
+import nokunami.floral_warfare.common.entity.projectile.BombkinProjectile;
+import nokunami.floral_warfare.common.entity.projectile.BombkinSeedProjectile;
+import nokunami.floral_warfare.common.entity.projectile.TestProjectile;
+import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.CabbageProjectile;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.KernelProjectile;
 import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
@@ -118,6 +120,12 @@ public class FWEntityTypes {
                         .sized(0.2F, 0.2F)
                         .updateInterval(10)
                         .build("electric_chain"));
+
+        public static final RegistryObject<EntityType<TestLivingEntity>> TEST_LIVING_ENTITY = MISC_ENTITIES.register("test_living_entity",
+                () -> EntityType.Builder.of(TestLivingEntity::new, Plants.PLANT)
+                        .sized(0.75F, 1.05F)
+                        .clientTrackingRange(10)
+                        .build("test_living_entity"));
     }
 
     public static class Projectiles {
@@ -359,7 +367,7 @@ public class FWEntityTypes {
                         .build("plantern"));
         public static final RegistryObject<EntityType<Cactus>> CACTUS = PLANTS.register("cactus",
                 () -> EntityType.Builder.of(Cactus::new, PLANT)
-                        .sized(0.5F, 1.2F)
+                        .sized(0.625F, 1.5625F)
                         .clientTrackingRange(10)
                         .build("cactus"));
         //    public static final RegistryObject<EntityType<Blover>> BLOVER = ENTITY.register("blover",

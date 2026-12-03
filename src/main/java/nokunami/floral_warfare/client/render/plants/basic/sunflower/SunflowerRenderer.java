@@ -22,11 +22,6 @@ public class SunflowerRenderer<T extends Sunflower> extends AgeablePlantRenderer
         addLayer(new FWCustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
     }
 
-//    @Override
-//    public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) {
-//        return sunflower(entity.isPlantBaby() ? (entity.blink ? 11 : 10) : 0);
-//    }
-
     @Override
     public IFWModelProvider<T, SunflowerModel<T>> getCustomModel(T entity, EntityRendererProvider.Context context) {
         return new BabyModelProvider<>(new BabySunflowerModel<>(context));

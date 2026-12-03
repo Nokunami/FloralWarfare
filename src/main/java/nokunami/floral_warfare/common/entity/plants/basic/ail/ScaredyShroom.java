@@ -11,14 +11,14 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IHidablePlant;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.HideGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ScaredyShroom extends AbstractRangedShroom implements IHidablePlant {
@@ -50,7 +50,7 @@ public class ScaredyShroom extends AbstractRangedShroom implements IHidablePlant
     @Override public void attackingGoals() { if (!getHidingCap().isHiding()) super.attackingGoals(); }
     @Override public void targetingGoals() {
         if (!getHidingCap().isHiding()) {
-            targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+            targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
                     .setVerticalRange(12)));
             targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
         }

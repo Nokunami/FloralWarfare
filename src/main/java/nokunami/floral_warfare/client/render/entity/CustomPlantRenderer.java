@@ -5,6 +5,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import nokunami.floral_warfare.api.client.IFWModelProvider;
+import nokunami.floral_warfare.client.render.entity.layers.FWCustomHeadLayer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import org.jetbrains.annotations.NotNull;
 
@@ -18,6 +19,7 @@ public abstract class CustomPlantRenderer<T extends AbstractPlant, M extends Ent
         super(context, model, shadowRadius);
         rendererContext = context;
         defaultModel = model;
+        addLayer(new FWCustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
     }
 
     @Override

@@ -20,6 +20,7 @@ public class FWEffects {
     public static final RegistryObject<MobEffect> CURENDULAS_BLESSINGS = EFFECT.register("curendulas_blessings", CurendulasBlessingsEffect::new);
     public static final RegistryObject<MobEffect> Z_SIGNAL = EFFECT.register("z_signal", ZSignalEffect::new);
     public static final RegistryObject<MobEffect> BUTTERED = EFFECT.register("buttered", ButteredEffect::new);
+    public static final RegistryObject<MobEffect> INV_TP_EFFECT = EFFECT.register("inv_tp", InvTpEffect::new);
 
     public static void register(IEventBus eventBus) {
         EFFECT.register(eventBus);

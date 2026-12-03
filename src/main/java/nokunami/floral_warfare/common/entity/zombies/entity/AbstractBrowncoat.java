@@ -6,9 +6,7 @@ import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.zombies.UseShieldGoal;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.MobUtil.*;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.api.util.MobUtil.customHurt;
 
 public class AbstractBrowncoat extends AbstractBrainMuncher {
 

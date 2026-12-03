@@ -1,19 +1,22 @@
 package nokunami.floral_warfare.ids;
 
 public class AlmanacTooltip {
-    public static String health = FWIds.almanacTt("health");
-    public static String healthDev = FWIds.almanacTt("health_dev");
-    public static String absorption = FWIds.almanacTt("absorption_amount");
-    public static String experience = FWIds.almanacTt("level");
-    public static String maxLevel = FWIds.almanacTt("level_maxed");
-    public static String actDelay = FWIds.almanacTt("act_tick");
+    public static FWId health = FWId.almanacTooltip("health", "%s/%s");
+    public static FWId healthDev = FWId.almanacTooltip("health_dev", "%s/%s");
+    public static FWId absorption = FWId.almanacTooltip("absorption_amount", "(%s)");
+    public static FWId experience = FWId.almanacTooltip("level", "Exp: %s");
+    public static FWId maxLevel = FWId.almanacTooltip("level_maxed", "Exp: (MAX)");
+    public static FWId actDelay = FWId.almanacTooltip("act_tick", "Action time: %s (%s)");
+    public static FWId actionState = FWId.almanacTooltip("action_state", "Action State: %s");
 
-    public static String plantTarget = FWIds.almanacTt("plant_target");
-    public static String plantAllyTarget = FWIds.almanacTt("plant_ally_target");
+    public static FWId plantTarget = FWId.almanacTooltip("plant_target", "Target: %s");
+    public static FWId plantAllyTarget = FWId.almanacTooltip("plant_ally_target", "Ally Target: %s");
 
-    public static String solarBank = FWIds.almanacTt("solar_bank");
+    public static FWId solarBank = FWId.almanacTooltip("solar_bank", "Solar Bank: %s");
 
-    public static String multiHeadTarget = FWIds.almanacTt("multi_head_target_");
-    public static String multiHeadTarget1 = FWIds.almanacTt("multi_head_target_1");
-    public static String multiHeadTarget2 = FWIds.almanacTt("multi_head_target_2");
+//    public static String multiHeadTarget = FWId.almanacTt("multi_head_target_");
+//    public static String multiHeadTarget1 = FWId.almanacTt("multi_head_target_1");
+//    public static String multiHeadTarget2 = FWId.almanacTt("multi_head_target_2");
+
+    public static void init() { }
 }

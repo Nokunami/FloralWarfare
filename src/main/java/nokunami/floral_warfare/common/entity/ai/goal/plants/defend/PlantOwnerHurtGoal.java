@@ -42,7 +42,7 @@ public class PlantOwnerHurtGoal extends TargetGoal {
         mob.setTarget(ownerLastHurt);
         LivingEntity livingentity = plant.getOwner();
         if (livingentity != null) {
-            setSitRooted(shouldStand);
+//            setSitRooted(shouldStand);
             timestamp = livingentity.getLastHurtMobTimestamp();
         }
         super.start();
@@ -50,7 +50,7 @@ public class PlantOwnerHurtGoal extends TargetGoal {
 
     @Override
     public void stop() {
-        setSitRooted(lastShouldStand);
+//        setSitRooted(lastShouldStand);
         super.stop();
     }
 

@@ -6,15 +6,14 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
@@ -35,12 +34,9 @@ public class DoomShroom extends AbstractExplodingPlant {
                 ;
     }
 
-    @Override
-    protected void explodeGoals() {
+    @Override protected void explodeGoals() {
         goalSelector.addGoal(0, new ExplodeActionGoal<>(this, info(10, getFollowRange())));
     }
-
-//    @Override protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) { return dim.height * 0.75F; }
 
     @Override
     public void syncedActions(int id) {
@@ -57,14 +53,10 @@ public class DoomShroom extends AbstractExplodingPlant {
     }
 
     @Override
-    public void fuseSound() { playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, 1); }
-
-    @Override
     public void explode(double damage) {
         super.explode(damage);
         broadcastSyncedActionsEvent();
         CameraShake.cameraShake(level(), position(), 32, 0.1, 60, 20);
-//        genericExplode(isTamed() ? 16 : 32, FWDamageTypes.PLANT_BLAST, (float) damage, FWSounds.DOOM, 5, 1, true);
 
         util.setDamageType(FWDamageTypes.PLANT_BLAST);
         util.setSound(FWSounds.DOOM);
@@ -72,17 +64,4 @@ public class DoomShroom extends AbstractExplodingPlant {
         util.setDeathAfterBomb(!isTamed());
         util.genericExplode(damage, getBoundingBox().inflate(isTamed() ? 16 : 32), e -> MobUtil.canHitTarget(this, e));
     }
-
-//    @Override
-//    public void performAttack(double damage) {
-//        CameraShake.cameraShake(level(), position(), 12, 1, 0, 10);
-//        genericAttack(8, FWDamageTypes.BOMBARD, (float) damage, FWSounds.FIRE_PEA_IGNITE, 1, 2);
-//    }
-
-//    @Override
-//    public ActionProperties actConfig() {
-//        return super.actConfig()
-//                .action(30, 0, 20)
-//                ;
-//    }
 }

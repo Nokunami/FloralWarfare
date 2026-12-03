@@ -8,18 +8,14 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SolarPea;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
-import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
-
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class SolarPeaProjectile extends AbstractPlantProjectile {
 
@@ -75,6 +71,7 @@ public class SolarPeaProjectile extends AbstractPlantProjectile {
     @Override
     protected Properties properties() {
         return new Properties()
+                .setWaterInertia(1)
                 .setDamageType(FWDamageTypes.PLANT_SMITE)
                 ;
     }

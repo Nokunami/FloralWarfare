@@ -33,14 +33,14 @@ public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extend
         super.stop();
     }
 
-    @Override
-    public void tick() {
-        super.tick();
-        target = entity.getTarget();
-        if (target != null) {
-            setLookAtEntity(target);
-        }
-    }
+//    @Override
+//    public void tick() {
+//        super.tick();
+//        target = entity.getTarget();
+//        if (target != null) {
+//            setLookAtEntity(target);
+//        }
+//    }
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
@@ -50,18 +50,17 @@ public class ExplodeActionGoal<T extends AbstractPlant & IExplodingPlant> extend
         super.preAction();
     }
 
-//    @Override public boolean shouldTickAction() {
-//        return (
-//                (target != null && target.distanceTo(entity) < minRange) || isAnimStarted || isActionPerformed
-//        ) && entity.getCooldown() <= 0;
-//    }
     @Override
     public boolean defaultTickAction() {
-        return ((target != null && target.distanceTo(entity) < minRange) || isAnimStarted || isActionPerformed) && entity.getCooldown() <= 0;
+        return (isTargetClose() && entity.getCooldown() <= 0) || isAnimStarted || isActionPerformed;
     }
-    @Override public boolean timeToStartAnim() { return target != null && target.distanceTo(entity) < minRange && super.timeToStartAnim(); }
+    @Override public boolean timeToStartAnim() { return (isTargetClose() || entity.isManuallyActivated()) && super.timeToStartAnim(); }
 
-    public void setLookAtEntity(LivingEntity entity) { if (!this.entity.isPlantSleeping()) this.entity.getLookControl().setLookAt(entity.getX(), entity.getY(), entity.getZ()); }
+    protected boolean isTargetClose() {
+        return entity.getTarget() != null && entity.distanceTo(entity.getTarget()) < minRange;
+    }
+
+//    public void setLookAtEntity(LivingEntity entity) { if (!this.entity.isPlantSleeping()) this.entity.getLookControl().setLookAt(entity.getX(), entity.getY(), entity.getZ()); }
 
     public static class Info {
         public double minRange;

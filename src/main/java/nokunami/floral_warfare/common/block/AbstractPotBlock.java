@@ -119,14 +119,14 @@ public abstract class AbstractPotBlock extends Block implements SimpleWaterlogge
         ItemStack itemstack = player.getItemInHand(hand);
         PotInteraction potInteraction = interactions.get(itemstack.getItem());
         if (state.getValue(OCCUPIED)) {
-            player.displayClientMessage(Component.translatableWithFallback(InteractionIds.occupiedPot, "Pot is occupied"), true);
+            player.displayClientMessage(Component.translatable(InteractionIds.occupiedPot.id()), true);
             return InteractionResult.CONSUME;
         } else {
             ItemStack itemStack = player.getItemInHand(hand);
             if (itemStack.getItem() instanceof SeedPacketItem packetItem) {
                 if (level.isClientSide) return InteractionResult.CONSUME;
                 else if (state.getValue(OCCUPIED)) {
-                    player.displayClientMessage(Component.translatableWithFallback(InteractionIds.occupiedPot, "Pot is occupied"), true);
+                    player.displayClientMessage(Component.translatable(InteractionIds.occupiedPot.id()), true);
                 } else return packetItem.plantOnPot(interactions, level, player, itemStack, pos);
             }
             return potInteraction.interact(state, level, pos, player, hand, itemstack);

@@ -16,24 +16,7 @@ public abstract class AgeablePlantRenderer<T extends AbstractPlant, M extends En
 
     public AgeablePlantRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
         super(context, model, shadowRadius);
-//        rendererContext = context;
-//        defaultModel = model;
     }
 
-//    @Override
-//    public void render(@NotNull T entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
-//        var customModel = getCustomModel(entity, rendererContext);
-//        if (customModel != null)
-//            model = customModel.getModel(entity, () -> defaultModel);
-//        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-//    }
-
     @Override public @NotNull ResourceLocation getTextureLocation(@NotNull T entity) { return defaultPlantWithBaby(entity); }
-
-//    @Override
-//    public Optional<M> getModel(T entity, M customModel) {
-//        return entity.isPlantBaby() ? Optional.of(customModel) : Optional.empty();
-//    }
-
-    //    public abstract IFWModelProvider<T, M> getCustomModel(T entity, EntityRendererProvider.Context context);
 }

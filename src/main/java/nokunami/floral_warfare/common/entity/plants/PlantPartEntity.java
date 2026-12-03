@@ -26,14 +26,14 @@ import nokunami.floral_warfare.api.common.ai.IFWAction;
 import nokunami.floral_warfare.common.entity.ai.control.PlantPartBodyRotation;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSleepGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 
 /// Referenced from Dungeon Now Loading's FairkeeperBossPartEntity.java
 public class PlantPartEntity extends BasePlant {
@@ -58,8 +58,7 @@ public class PlantPartEntity extends BasePlant {
 
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)));
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
@@ -110,8 +109,12 @@ public class PlantPartEntity extends BasePlant {
     public int getHeadId() { return entityData.get(HEAD_ID); }
     public void setHeadId(int count) { entityData.set(HEAD_ID, count); }
 
-    @Override public PlantInfo plantInfo() { return new PlantInfo()
-            .canMove(false); }
+    @Override public PlantInfo plantInfo() {
+        return new PlantInfo()
+                .canMove(false)
+                .setMoveGoalProperties(null)
+                ;
+    }
 
     @Override
     public void tick() {
@@ -224,16 +227,20 @@ public class PlantPartEntity extends BasePlant {
         return parent instanceof IFWAction i ? i.getFollowRange() : super.getFollowRange();
     }
 
-//    public void removeAfterChangingDimensionsPublic() { super.removeAfterChangingDimensions(); }
-//    public BlockPos getPortalEntrancePosPublic() { return portalEntrancePos; }
-
+    @Override protected void preRemove() { }
     @Override public void tickPoseStates() { }
     @Override public void biomeTick(Holder<Biome> biome) { }
     @Override protected void floatTick() { }
     @Override public void fallTick() { }
     @Override public void pottedTick() { }
-    @Override public void swoonTick() { }
+    @Override public void swoonTick() { if (getParent() == null) super.swoonTick(); }
     @Override public boolean showSwoonTick() { return false; }
+
+    @Override
+    public boolean shouldRender(double pX, double pY, double pZ) {
+        var parent = getParent();
+        return parent != null ? parent.shouldRender(pX, pY, pZ) : super.shouldRender(pX, pY, pZ);
+    }
 
     public void offsetPos(double xOffset, double yOffset, double zOffset) {
         double x = getX(), y = getY(), z = getZ();
@@ -260,25 +267,4 @@ public class PlantPartEntity extends BasePlant {
             loadFromPacketTag(list);
         }
     }
-
-//    @Override
-//    public void displayInfo(Player player, List<Component> tooltip) {
-//        boolean creative = player.isCreative();
-//        boolean shift = player.isSecondaryUseActive();
-//        tooltip.add(CommonComponents.SPACE);
-//        tooltip.add(Component.empty().append(getName()).withStyle());
-//
-//        getPlantFamily().forEach(p -> p.addTooltip(tooltip));
-//        addToAlmanacTooltip(tooltip, shift);
-//
-//        if (getActTick() != getDefaultDelay())
-//            tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick()).withStyle(TextStyles.BROWN));
-//
-//        if (creative) {
-//            if (getTarget() != null)
-//                tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.plantTarget, "Target: %s", getTarget().getName()).withStyle(TextStyles.BROWN));
-//            if (getAllyTarget() != null)
-//                tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.plantAllyTarget, "Ally Target: %s", getAllyTarget().getName()).withStyle(TextStyles.BROWN));
-//        }
-//    }
 }

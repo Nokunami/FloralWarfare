@@ -8,8 +8,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IPotPlant;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;

@@ -1,12 +1,10 @@
 package nokunami.floral_warfare.common.entity.projectile;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
 public class TestProjectile extends Projectile {
     private double drag = 0.99;
@@ -18,25 +16,25 @@ public class TestProjectile extends Projectile {
     protected void defineSynchedData() {
     }
 
-    @Override
-    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putDouble("Drag", getDrag());
-        tag.putDouble("Gravity", getGravity());
-    }
+//    @Override
+//    protected void addAdditionalSaveData(@NotNull CompoundTag tag) {
+//        super.addAdditionalSaveData(tag);
+//        tag.putDouble("Drag", getDrag());
+//        tag.putDouble("Gravity", getGravity());
+//    }
 
-    @Override
-    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
-        super.readAdditionalSaveData(tag);
-        setDrag(tag.getDouble("Drag"));
-        setGravity(tag.getDouble("Gravity"));
-    }
+//    @Override
+//    protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
+//        super.readAdditionalSaveData(tag);
+//        setDrag(tag.getDouble("Drag"));
+//        setGravity(tag.getDouble("Gravity"));
+//    }
 
     public double getDrag() { return drag; }
     public void setDrag(double drag) { this.drag = drag; }
 
-    public double getGravity() { return gravity; }
-    public void setGravity(double gravity) { this.gravity = gravity; }
+//    public double getGravity() { return gravity; }
+//    public void setGravity(double gravity) { this.gravity = gravity; }
 
     @Override
     public void tick() {
@@ -56,7 +54,7 @@ public class TestProjectile extends Projectile {
         setDeltaMovement(vec3.scale(f));
         if (!isNoGravity()) {
             Vec3 vec34 = getDeltaMovement();
-            setDeltaMovement(vec34.x, vec34.y - getGravity(), vec34.z);
+//            setDeltaMovement(vec34.x, vec34.y - getGravity(), vec34.z);
         }
 
         setPos(d7, d2, d3);

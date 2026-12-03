@@ -24,6 +24,7 @@ import nokunami.floral_warfare.common.registries.FWItems;
 import java.util.List;
 
 import static nokunami.floral_warfare.FloralWarfare.fwId;
+import static nokunami.floral_warfare.api.util.ItemUtil.getTamedDiscount;
 
 public class SunCountOverlay implements IGuiOverlay {
     private final ResourceLocation ALMANAC_BACKGROUND = fwId("textures/gui/sun_count_overlay.png");
@@ -50,7 +51,7 @@ public class SunCountOverlay implements IGuiOverlay {
         boolean isShifting = mc.player.isShiftKeyDown();
 
         var sunCount = SunGetter.getSunFromPlayer(player);
-        var requiredSun = ItemUtil.getSunCountFromPacket(packet, level);
+        var requiredSun = Math.round(ItemUtil.getSunCountFromPacket(packet, level) * getTamedDiscount(packet));
         if (requiredSun > 0) sun = sunCount + "/" + requiredSun;
         var sunCountText = Component.literal(sun).withStyle(ChatFormatting.BOLD);
 

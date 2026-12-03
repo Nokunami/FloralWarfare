@@ -7,8 +7,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IConcealMint;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;

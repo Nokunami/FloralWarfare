@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
-import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.common.ai.IBeneficialTargeting;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 

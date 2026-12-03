@@ -162,10 +162,8 @@ public class ChomperModel<T extends Chomper> extends AbstractBaseLeafModel<T> {
         animate(entity.sleepStopAnim, ChomperAnimation.sleepStop, ageInTicks);
         animate(entity.sleepIdleAnim, ChomperAnimation.sleepIdle, ageInTicks);
 
-//        animate(entity.actionAnim, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompBite, ageInTicks, (entity.isAttackMode() ? 1.3F : 1) * i);
-        if (entity.isAttackMode())
-            animate(entity.actionAnim, ChomperAnimation.chompAttack, ageInTicks, i);
-        else animate(entity.actionAnim, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompBite, ageInTicks, (entity.isAttackMode() ? 1.3F : 1) * i);
+        if (entity.shouldBite() && entity.getChompState() < 2) animate(entity.actionAnim, ChomperAnimation.chompAttack, ageInTicks, i);
+        else animate(entity.actionAnim, entity.getChompState() > 1 ? ChomperAnimation.chompEat : ChomperAnimation.chompBite, ageInTicks, i);
         animate(entity.jawIdleAnim, entity.isAttackMode() ? ChomperAnimation.jawIdleAlt : ChomperAnimation.jawIdle, ageInTicks, i);
         animate(entity.chewingAnim, ChomperAnimation.jawChewing, ageInTicks, i);
         animate(entity.swallowAnim, ChomperAnimation.finishedChewing, ageInTicks, i);

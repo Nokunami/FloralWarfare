@@ -103,7 +103,7 @@ public class BuffStatusCommand {
 //        return e.get().getValue();
     }
 
-//    private static int giveEffect(CommandSourceStack pSource, Collection<? extends Entity> pTargets, Holder<BuffStatus> buff, @Nullable Integer pSeconds, int pAmplifier, boolean pShowParticles) throws CommandSyntaxException {
+//    private static int giveEffect(CommandSourceStack pSource, Collection<? extends EntityInteractIds> pTargets, Holder<BuffStatus> buff, @Nullable Integer pSeconds, int pAmplifier, boolean pShowParticles) throws CommandSyntaxException {
 //        BuffStatus mobeffect = buff.value();
 //        int i = 0;
 //        int j;
@@ -121,7 +121,7 @@ public class BuffStatusCommand {
 //            j = 600;
 //        }
 //
-//        for(Entity entity : pTargets) {
+//        for(EntityInteractIds entity : pTargets) {
 //            if (entity instanceof LivingEntity living) {
 //                BuffStatusInstance instance = new BuffStatusInstance(mobeffect, j, pAmplifier, false, pShowParticles);
 //                if (statusData(living).addEffect(instance, pSource.getEntity())) {
@@ -216,11 +216,11 @@ public class BuffStatusCommand {
         }
     }
 
-//    private static int clearEffect(CommandSourceStack pSource, Collection<? extends Entity> pTargets, Holder<BuffStatus> pEffect) throws CommandSyntaxException {
+//    private static int clearEffect(CommandSourceStack pSource, Collection<? extends EntityInteractIds> pTargets, Holder<BuffStatus> pEffect) throws CommandSyntaxException {
 //        BuffStatus mobeffect = pEffect.value();
 //        int i = 0;
 //
-//        for(Entity entity : pTargets) {
+//        for(EntityInteractIds entity : pTargets) {
 //            if (entity instanceof LivingEntity living && statusData(living).removeEffect(mobeffect)) {
 //                ++i;
 //            }

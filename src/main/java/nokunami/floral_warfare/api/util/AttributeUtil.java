@@ -28,10 +28,11 @@ public class AttributeUtil {
     LivingEntity getEntity() { return (LivingEntity) entity; }
 
     public int valueInt() { return (int) value(); }
-    public double value() {
+    public double value() { return value(0); }
+    public double value(double fallback) {
         var attr = attributeInstance();
         if (attr != null) return attr.getValue();
-        return 0;
+        return fallback;
     }
 
     public int baseValueInt() { return (int) baseValue(); }

@@ -4,22 +4,14 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
-import java.util.HashSet;
-import java.util.Set;
-
-import static nokunami.floral_warfare.api.util.MobUtil.blockPosFromVec3;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 
@@ -33,7 +25,7 @@ public abstract class AbstractSnapdragon extends AbstractRangedPlant {
 
 //    @Override public void movementGoals() {
 //        super.movementGoals();
-//        goalSelector.addGoal(1, new CombatMovementGoal(this, new MoveGoalProperties()
+//        goalSelector.addGoal(1, new AbstractMovementGoal(this, new MoveGoalProperties()
 //                .setStrafeDistance(6)
 //                )
 //        );
@@ -48,23 +40,23 @@ public abstract class AbstractSnapdragon extends AbstractRangedPlant {
         }
     }
 
-    public Set<Entity> getTargets() {
-        Vec3 target = getEyePosition().add(Vec3.directionFromRotation(getXRot(), yHeadRot).scale(4));
-        Vec3 source = getEyePosition();
-        Vec3 offsetToTarget = target.subtract(source);
-        Vec3 normalized = offsetToTarget.normalize();
-        Set<Entity> hitSet = new HashSet<>();
-
-        for(int particleIndex = 2; particleIndex < Mth.floor(offsetToTarget.length()); ++particleIndex) {
-            Vec3 particle = source.add(normalized.scale(particleIndex));
-//            hitSet.addAll(level().getEntitiesOfClass(LivingEntity.class, (new AABB(blockPosFromVec3(particle)).inflate(2.5)), e -> MobUtil.canHitTarget(this, e)));
-            hitSet.addAll(level().getEntitiesOfClass(LivingEntity.class,
-                    new AABB(blockPosFromVec3(particle)).inflate(5 - (0.25 * particleIndex)),
-                    e -> MobUtil.canHitTarget(this, e)));
-        }
-        hitSet.remove(this);
-        return hitSet;
-    }
+//    public Set<Entity> getTargets() {
+//        Vec3 target = getEyePosition().add(Vec3.directionFromRotation(getXRot(), yHeadRot).scale(4));
+//        Vec3 source = getEyePosition();
+//        Vec3 offsetToTarget = target.subtract(source);
+//        Vec3 normalized = offsetToTarget.normalize();
+//        Set<Entity> hitSet = new HashSet<>();
+//
+//        for(int particleIndex = 2; particleIndex < Mth.floor(offsetToTarget.length()); ++particleIndex) {
+//            Vec3 particle = source.add(normalized.scale(particleIndex));
+////            hitSet.addAll(level().getEntitiesOfClass(LivingEntity.class, (new AABB(blockPosFromVec3(particle)).inflate(2.5)), e -> MobUtil.canHitTarget(this, e)));
+//            hitSet.addAll(level().getEntitiesOfClass(LivingEntity.class,
+//                    new AABB(blockPosFromVec3(particle)).inflate(5 - (0.25 * particleIndex)),
+//                    e -> MobUtil.canHitTarget(this, e)));
+//        }
+//        hitSet.remove(this);
+//        return hitSet;
+//    }
 
     @Override
     public void syncedActions(int id) {

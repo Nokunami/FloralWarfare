@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.ids.Tab;
+import nokunami.floral_warfare.ids.TabIds;
 
 import java.util.function.Supplier;
 
@@ -17,17 +17,17 @@ import static nokunami.floral_warfare.FloralWarfare.FWID;
 public class FWTabs {
     public static final DeferredRegister<CreativeModeTab> TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, FWID);
 
-    public static final RegistryObject<CreativeModeTab> FW_PLANT_ITEMS_TAB = TAB.register(Tab.plantItemsID,
+    public static final RegistryObject<CreativeModeTab> FW_PLANT_ITEMS_TAB = TAB.register(TabIds.plantItemsID,
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(FWItems.GARDENING_SHOVEL.get()))
-                    .title(Component.translatable(Tab.plantItemsLang))
+                    .title(Component.translatable(TabIds.plantItemsLang.id()))
                     .displayItems((parameters, output) -> {
                         FWItems.ITEM.getEntries().stream().map(RegistryObject::get).forEach(output::accept);
 //                        output.accept(FWItems.SEED_PACKET.get());
                     }).build());
 
-    public static final RegistryObject<CreativeModeTab> FW_PLANTS_TAB = TAB.register(Tab.plantsID,
+    public static final RegistryObject<CreativeModeTab> FW_PLANTS_TAB = TAB.register(TabIds.plantsID,
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(FWItems.SUN.get()))
-                    .title(Component.translatable(Tab.plantsLang))
+                    .title(Component.translatable(TabIds.plantsLang.id()))
                     .displayItems((parameters, output) ->
                             FWItems.PlantSeedPackets.ITEM.getEntries().stream().map(RegistryObject::get)
 //                                    .filter(i -> i != FWItems.SEED_PACKET.get())
@@ -115,15 +115,20 @@ public class FWTabs {
 //                    }))
                     .build());
 
-    public static final RegistryObject<CreativeModeTab> FW_ZOMBIE_ITEMS_TAB = TAB.register(Tab.zombieItemsID,
+    public static final RegistryObject<CreativeModeTab> FW_ZOMBIE_ITEMS_TAB = TAB.register(TabIds.zombieItemsID,
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(FWItems.ZombieItems.BRAIN_FLAG.get()))
-                    .title(Component.translatable(Tab.zombieItemsLang))
+                    .title(Component.translatable(TabIds.zombieItemsLang.id()))
                     .displayItems((parameters, output) -> FWItems.ZombieItems.ITEM.getEntries().stream().map(RegistryObject::get).forEach(output::accept)).build());
 
-    public static final RegistryObject<CreativeModeTab> FW_ZOMBIES_TAB = TAB.register(Tab.zombiesID,
+    public static final RegistryObject<CreativeModeTab> FW_ZOMBIES_TAB = TAB.register(TabIds.zombiesID,
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(FWItems.ZombieItems.BRAIN_FLAG.get()))
-                    .title(Component.translatable(Tab.zombiesLang))
+                    .title(Component.translatable(TabIds.zombiesLang.id()))
                     .displayItems((parameters, output) -> FWItems.ZombiePackets.ITEM.getEntries().stream().map(RegistryObject::get).forEach(output::accept)).build());
+
+    public static final RegistryObject<CreativeModeTab> FW_PLANT_COSMETICS = TAB.register(TabIds.plantCosmeticID,
+            () -> CreativeModeTab.builder().icon(() -> new ItemStack(FWItems.ZombieItems.BRAIN_FLAG.get()))
+                    .title(Component.translatable(TabIds.plantCosmeticLang.id()))
+                    .displayItems((parameters, output) -> FWItems.PlantCosmetics.ITEM.getEntries().stream().map(RegistryObject::get).forEach(output::accept)).build());
 
     public static void accept(CreativeModeTab.Output output, Supplier<? extends Item> item) {
         output.accept(item.get());

@@ -99,6 +99,8 @@ public class FWItemModelGen extends ItemModelProvider {
         generatedItem(FWItems.MITO_FLORA);
         generatedItem(FWItems.MITO_SEED);
 
+        generatedItem(FWItems.INV_TP);
+
         plantSeedPackets();
         zombieGravePackets();
     }
@@ -180,10 +182,12 @@ public class FWItemModelGen extends ItemModelProvider {
         upgradePacket(COLD_SNAPDRAGON_SEED_PACKET);
         seedPacket(MOONFLOWER_SEED_PACKET);
 
-        builtinModel(FWItems.TEST_FLOWER_HEAD_COSMETIC);
-        builtinModel(FWItems.GIFT_RIBBON_COSMETIC);
-        builtinModel(FWItems.RED_SHADES_COSMETIC);
-        builtinModel(FWItems.BLUE_SHADES_COSMETIC);
+//        builtinModel(FWItems.PlantCosmetics.TEST_FLOWER_HEAD_COSMETIC);
+//        builtinModel(FWItems.PlantCosmetics.GIFT_RIBBON_COSMETIC);
+//        builtinModel(FWItems.PlantCosmetics.RED_SHADES_COSMETIC);
+//        builtinModel(FWItems.PlantCosmetics.BLUE_SHADES_COSMETIC);
+//        builtinModel(FWItems.PlantCosmetics.TOP_HAT_PEA_COSMETIC);
+        FWItems.PlantCosmetics.ITEM.getEntries().forEach(this::builtinModel);
     }
 
     void zombieGravePackets() {

@@ -56,7 +56,11 @@ public class MobUtil {
     }
 
     public static boolean customHurt(Entity target, DamageSource source, double amount) {
-        return target.hurt(source, (float) amount);
+        var hurt = target.hurt(source, (float) amount);
+        target.invulnerableTime = 0;
+        if (target instanceof LivingEntity living)
+            living.hurtTime = 0;
+        return hurt;
     }
 
     // ------ [ TARGETING ]
@@ -69,75 +73,26 @@ public class MobUtil {
     }
 
     public static boolean isTarget(Entity attacker, Entity target) {
-        return attacker instanceof Mob mob && mob.getTarget() == target;
+        return attacker instanceof Targeting t && t.getTarget() == target;
     }
 
-//    public static boolean isNeutralAttackable(Entity attacker, Entity target) {
+//    public static boolean isNeutralAttackable(EntityInteractIds attacker, EntityInteractIds target) {
 //        return attacker instanceof NeutralMob neutral
 //                && target instanceof LivingEntity living
 //                && neutral.isAngry() && neutral
 //                ;
 //    }
 
-//    public static boolean isOwnableAttackable(Entity attacker, Entity target) {
+//    public static boolean isOwnableAttackable(EntityInteractIds attacker, EntityInteractIds target) {
 //        return attacker instanceof OwnableEntity oe && target instanceof LivingEntity living
 //                && oe.getOwner() != null
 //                && (!oe.getOwner().is(living))
 //                ;
 //    }
 
-    public static boolean isSeenAsEnemyByPlant(Entity plant, Entity target) {
-//        return target instanceof Mob mob && isNotHypnotized(mob) && mob instanceof Enemy && isNeutral(plant, target)
-//                && (
-//                        isEnemyNotTamed(plant, target)
-//                        || (
-//                                isTargetingFriendly(mob)
-//                                || isGardenerOrOwnerAttacked(plant, mob)
-//                            )
-//                        || mob instanceof AbstractBrainMuncher
-//                    );
-
-//        if (target instanceof LivingEntity living && !isNotHypnotized(living)) return false;
-//        if (target instanceof AbstractBrainMuncher) return true;
-//        return target instanceof Mob mob && mob instanceof Enemy && isNeutral(plant, target)
-//                && (isEnemyNotTamed(plant, target)
-//                || (isTargetingFriendly(mob) || isGardenerOrOwnerAttacked(plant, mob))
-//        );
-        boolean isTarget = isTarget(plant, target);
-        boolean isTargeted = isTarget(target, plant);
-
-        if (hypnotized(target) || allied(plant, target)) return false;
-        return (isTarget || isTargeted || target instanceof Enemy || isGardenerOrOwnerAttacked(plant, target));
-    }
-
-    public static boolean isGardenerOrOwnerAttacked(Entity plant, Entity target) {
-//        if (plant instanceof AbstractPlant ap && target instanceof Mob mob) {
-//            var mobTarget = mob.getTarget();
-//            var owner = ap.getOwner();
-//            var gardener = ap.getGardener();
-//            return mobTarget != null && !isAttackedByPlayer(ap, mobTarget)
-//                    && (
-//                            mobTarget instanceof AbstractPlant
-//                            || owner != null && target.is(owner)
-//                            || gardener != null && target.is(gardener)
-//                        );
-//        }
-//        return false;
-        return plant instanceof AbstractPlant ap && target instanceof Mob mob
-                && mob.getTarget() != null && isAttackedByPlayer(ap, mob.getTarget())
-                && (mob.getTarget() instanceof AbstractPlant
-                || ap.getOwner() != null && target.is(ap.getOwner())
-                || ap.getGardener() != null && target.is(ap.getGardener())
-        );
-    }
-
     public static boolean isGardenerOrOwner(Entity entity, Entity owner) {
         return entity instanceof AbstractPlant plant && owner instanceof LivingEntity living
-                && (
-//                        plant.getOwner() != null && plant.getOwner().is(owner)
-//                        || plant.getGardener() != null && plant.getGardener().is(owner)
-                        plant.isOwnedBy(living) || plant.isGrownBy(living)
-                    );
+                && (plant.isOwnedBy(living) || plant.isGrownBy(living));
     }
 
     public static boolean isAttackedByPlayer(Entity victim, Entity abuser) {
@@ -164,7 +119,15 @@ public class MobUtil {
                 || ownable.getOwner() == null;
     }
 
-//    public static boolean isNeutral(Entity attacker, Entity target) {
+    public static boolean isTamed(Entity target) {
+        return target instanceof OwnableEntity oe && oe.getOwner() != null;
+    }
+
+    public static boolean isTamedAttackable(Entity attacker, Entity target) {
+        return isTamed(target) ? target instanceof Mob mob && mob.getTarget() != null && mob.getTarget().isAlliedTo(attacker) : isTarget(attacker, target);
+    }
+
+//    public static boolean isNeutral(EntityInteractIds attacker, EntityInteractIds target) {
 //        return !(target instanceof NeutralMob mob) || mob.isAngry()
 //                || mob.getTarget() instanceof AbstractPlant
 //                || mob.getTarget() instanceof Player
@@ -254,6 +217,10 @@ public class MobUtil {
                 && !target.getType().is(FWEntityTypeTags.UNCHOMPABLE);
     }
 
+    public static boolean canInteractWithPlant(AbstractPlant interacted, LivingEntity target) {
+        return interacted.isTamed() ? interacted.isOwnedBy(target) : interacted.isGrownBy(target) || playerInstaBuild(target);
+    }
+
     public static boolean targetHasLineOfSight(Entity entity1, Entity entity2) {
         return entity2 instanceof Mob mob
                 && mob.getTarget() == entity1
@@ -261,6 +228,7 @@ public class MobUtil {
     }
 
     public static boolean canHitTarget(Entity attacker, Entity target) {
+        if (target instanceof OwnableEntity) return isTamedAttackable(attacker, target);
         return target instanceof Enemy
                 || (
                         attacker instanceof Mob mob
@@ -308,7 +276,7 @@ public class MobUtil {
         }
     }
 
-//    public static void loadPacketData(Entity entity, CompoundTag tag) {
+//    public static void loadPacketData(EntityInteractIds entity, CompoundTag tag) {
 //        if (entity instanceof AbstractPlant plant && tag.contains("ModifiedPacket")) {
 //            plant.loadFromPacketTag(tag);
 //        }
@@ -337,7 +305,7 @@ public class MobUtil {
         if (upgrade instanceof IUpgradePlant plant)
             plant.upgradeFailedMsg(player, i);
         player.level().playSound(null, player.blockPosition(), FWSounds.BUZZER.get(), SoundSource.PLAYERS, 0.5F, 1);
-        return InteractionResult.CONSUME;
+        return InteractionResult.SUCCESS;
     }
 
     public static void convertPlant(Entity upgrade, Entity target) {

@@ -7,14 +7,12 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
-import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
 public class ShodowPeaProjectile extends AbstractPlantProjectile {
@@ -69,7 +67,7 @@ public class ShodowPeaProjectile extends AbstractPlantProjectile {
                     getX() + vec3.x / f, getY() + vec3.y / f, getZ() + vec3.z / f,
                     -vec3.x/f, -vec3.y/f, -vec3.z/f);
 
-        setPos(position().add(getDeltaMovement()));
+//        setPos(position().add(getDeltaMovement()));
 
         super.tick();
     }
@@ -90,7 +88,7 @@ public class ShodowPeaProjectile extends AbstractPlantProjectile {
 //    @Override
 //    protected void onHitEntity(@NotNull EntityHitResult result) {
 //        super.onHitEntity(result);
-//        Entity entity = result.getEntity();
+//        EntityInteractIds entity = result.getEntity();
 //        double damage = this.getBaseDamage();
 //        if (this.getPowerType() >= 1) damage *= (this.getPowerType() + 1);
 //

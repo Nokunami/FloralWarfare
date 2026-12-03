@@ -14,9 +14,8 @@ public interface IUpgradePlant {
     default boolean extraUpgradeConditions(Player player, AbstractPlant plant) { return true; }
 
     default void upgradeFailedMsg(Player player, int i) {
-        player.displayClientMessage(Component.translatableWithFallback(
-                        InteractionIds.upgradePlant,
-                        "%s needs to be planted on %s",
+        player.displayClientMessage(Component.translatable(
+                        InteractionIds.upgradePlant.id(),
                         getUpgradedPlant().getDescription(),
                         getPreUpgradePlant().getDescription()).withStyle(ChatFormatting.RED),
                 true);

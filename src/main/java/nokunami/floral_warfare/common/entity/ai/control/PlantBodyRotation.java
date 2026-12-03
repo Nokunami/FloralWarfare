@@ -10,17 +10,22 @@ public class PlantBodyRotation extends BodyRotationControl {
     protected static final float MAX_ROTATE = 75;
     protected int rotationTickCounter;
     protected float prevRenderYawHead;
+    protected boolean rotateHead = true;
 
     public PlantBodyRotation(AbstractPlant mob) {
         super(mob);
         plant = mob;
     }
 
+    public static void setRotateHead(AbstractPlant plant, boolean b) {
+    }
+
     @Override
     public void clientTick() {
         if (hasMoved()) {
             plant.yBodyRot = plant.getYRot();
-            rotateHeadIfNecessary();
+            if (plant.rotateHeadTowardsMovement())
+                rotateHeadIfNecessary();
             prevRenderYawHead = plant.yHeadRot;
             rotationTickCounter = 0;
         } else {
@@ -28,7 +33,8 @@ public class PlantBodyRotation extends BodyRotationControl {
                 if (Math.abs(plant.yHeadRot - prevRenderYawHead) > 15.0F) {
                     rotationTickCounter = 0;
                     prevRenderYawHead = plant.yHeadRot;
-                    rotateBodyIfNecessary();
+                    if (plant.rotateHeadTowardsMovement())
+                        rotateBodyIfNecessary();
                 } else {
                     float limit = MAX_ROTATE;
                     ++rotationTickCounter;
@@ -56,7 +62,6 @@ public class PlantBodyRotation extends BodyRotationControl {
 
     protected void rotateHeadIfNecessary() {
         plant.yHeadRot = Mth.rotateIfNecessary(plant.yHeadRot, plant.yBodyRot, (float) plant.getMaxHeadYRot());
-//        mob.walkAnimation.update(2.5F, 0.5F);
     }
 
     protected boolean noMobPassengers() {

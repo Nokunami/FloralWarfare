@@ -8,11 +8,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
@@ -44,6 +46,7 @@ import nokunami.floral_warfare.common.capability.knockbackChecker.KnockbackSuppr
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
 import nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData;
 import nokunami.floral_warfare.common.command.BuffStatusCommand;
+import nokunami.floral_warfare.common.entity.TestLivingEntity;
 import nokunami.floral_warfare.common.entity.ai.MoraleValue;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
@@ -67,8 +70,6 @@ import nokunami.floral_warfare.compat.sculkHorde.FWSculkHordeCompat;
 import nokunami.floral_warfare.data.sprout.SproutPoolLoader;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.BuffUtil.hasBuff;
 import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.EXTRINSIC;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.INTRINSIC;
@@ -168,15 +169,18 @@ public class ForgeEvents {
                 infiNutProt.divertDamageToProtector(event);
 
             if (source.getDirectEntity() instanceof AbstractPlantProjectile plantProjectile) {
-                plantProjectile.doPostHurtEffects(target);
                 if (source.is(FWDamageTypes.PLANT_FREEZE))
                     if (!hasBuff(target, FWBuffStatuses.CHILLED))
                         target.playSound(FWSounds.FROZEN.get());
+                plantProjectile.doPostHurtEffects(target);
             }
 
             if (buffStatus.hasBuff(FWBuffStatuses.SPOOKED) && !(source.getEntity() instanceof GhostPepper)) {
                 event.setAmount(amount + (amount * (0.15F * buffUtil(target, FWBuffStatuses.SPOOKED).getAmp())));
             }
+
+            if (target.hasEffect(FWEffects.INV_TP_EFFECT.get()) && source.is(DamageTypes.FALL))
+                event.setCanceled(true);
         }
 
         public static void plantInteractMoralEvent(LivingEvent event) {
@@ -432,10 +436,24 @@ public class ForgeEvents {
         @SubscribeEvent
         public static void onKnockbackEvent(LivingKnockBackEvent event) {
             var knockbackVictim = event.getEntity();
-//            var source = knockbackVictim.getLastDamageSource();
             var suppressor = KnockbackSuppressor.instance(knockbackVictim);
-
             event.setCanceled(suppressor.suppressKnockback());
+        }
+
+//        @SubscribeEvent
+        public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+            var item = event.getItemStack();
+            var level = event.getLevel();
+            var player = event.getEntity();
+
+            if (level != null) {
+                if (item.is(Items.STICK)) {
+                    for (Entity entity : level.getEntities(player, player.getBoundingBox().inflate(50), e -> e instanceof TestLivingEntity)) {
+                        if (entity instanceof TestLivingEntity testLivingEntity)
+                            testLivingEntity.wantedPos = event.getHitVec().getLocation();
+                    }
+                }
+            }
         }
     }
 }

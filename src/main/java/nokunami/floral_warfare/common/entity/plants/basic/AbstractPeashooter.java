@@ -6,11 +6,13 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.projectile.straight.PeaProjectile;
+import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
@@ -57,6 +59,8 @@ public abstract class AbstractPeashooter extends AbstractRangedPlant {
                 .defaultSleepDelay(35)
                 ;
     }
+
+    @Override public ItemLike getSprout() { return FWItems.PEA_SPROUT.get(); }
 
     // ----- [ ENTITY LOGIC ]
 

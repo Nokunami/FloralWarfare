@@ -12,20 +12,28 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import nokunami.floral_warfare.api.ActionState;
 import nokunami.floral_warfare.api.common.IHaveCooldown;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.plantTypes.IExplodingPlant;
 import nokunami.floral_warfare.api.util.ExplodeUtil;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
 import nokunami.floral_warfare.common.entity.ActionConfig;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetPriority;
 import nokunami.floral_warfare.common.registries.FWSounds;
-import nokunami.floral_warfare.ids.Entity;
+import nokunami.floral_warfare.ids.InteractionIds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+
+import static nokunami.floral_warfare.api.util.MobUtil.canInteractWithPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 
 public abstract class AbstractExplodingPlant extends BasePlant implements IExplodingPlant, IHaveCooldown {
     private static final EntityDataAccessor<Boolean> IS_PRIMED = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.BOOLEAN);
@@ -33,12 +41,16 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
     private static final EntityDataAccessor<Integer> EXPLOSION_COOLDOWN = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> EXPLOSION_COOLDOWN_DEFAULT = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> MANUAL_ACT = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BOING = SynchedEntityData.defineId(AbstractExplodingPlant.class, EntityDataSerializers.BOOLEAN);
     public boolean hasExploded = false;
     protected ExplodeUtil util;
 
     public boolean inverse;
     public float explodeCooldown;
     public float explodeCooldownO;
+    public float swellO;
+    public float swell;
+    public int maxSwell = 30;
 
     public AbstractExplodingPlant(EntityType<? extends AbstractExplodingPlant> type, Level level) {
         super(type, level);
@@ -51,15 +63,12 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         explodeGoals();
     }
 
-//    @Override
-//    public void targetingGoals() {
-//        targetSelector.addGoal(1, new PlantOwnerHurtByGoal(this));
-//        targetSelector.addGoal(2, new PlantOwnerHurtGoal(this));
-//        targetSelector.addGoal(3, new DefendGardenerGoal(this));
-//        targetSelector.addGoal(4, (new HurtByTargetGoal(this)).setAlertOthers());
-//        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
-//        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
-//    }
+    @Override
+    public void targetingGoals() {
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+                .setPriority(TargetPriority.CLOSEST_ANY)));
+        targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
+    }
 
     protected void explodeGoals() { }
 
@@ -71,6 +80,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         entityData.define(EXPLOSION_COOLDOWN, 0);
         entityData.define(EXPLOSION_COOLDOWN_DEFAULT, 200);
         entityData.define(MANUAL_ACT, false);
+        entityData.define(BOING, false);
     }
 
     @Override
@@ -80,6 +90,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         tag.putInt("FuseTime", getFuseTime());
         tag.putInt("Cooldown", getCooldown());
         tag.putInt("DefaultCooldown", getDefaultCooldown());
+        tag.putBoolean("Boing", getBoing());
     }
 
     @Override
@@ -89,6 +100,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         setFuseTime(tag.getInt("FuseTime"));
         setCooldown(tag.getInt("Cooldown"));
         setDefaultCooldown(tag.getInt("DefaultCooldown"));
+        setBoing(tag.getBoolean("Boing"));
     }
 
     @Override public float getCooldownFrame() { return explodeCooldown; }
@@ -109,13 +121,34 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
     @Override public boolean isManuallyActivated() { return entityData.get(MANUAL_ACT); }
     @Override public void setManuallyActivated(boolean activated) { entityData.set(MANUAL_ACT, activated); }
 
+    public void setBoing(boolean b) { entityData.set(BOING, b); }
+    public boolean getBoing() { return entityData.get(BOING); }
+
     @Override
     public void tick() {
         if (getCooldown() > 0) setCooldown(getCooldown() - 1);
 
-        if (level().isClientSide())
+        if (level().isClientSide()) {
             cooldownTick();
+            swellTick();
+        }
         super.tick();
+    }
+
+    protected void swellTick() {
+        float i = getActionState().is(ActionState.NONE) ? -1 : 1;
+        if (getCooldown() > 0) i = -2;
+        if (getBoing()) i = 1;
+        i *= (float) getActionSpeed();
+
+        swellO = swell;
+        swell += i;
+
+        if (swell < 0) swell = 0;
+    }
+
+    public float getSwelling(float partialTicks) {
+        return Mth.lerp(partialTicks, swellO, swell) / (float) (maxSwell - 2);
     }
 
     /**
@@ -124,7 +157,6 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
     protected void cooldownTick() {
         if (getCooldown() > 0 || explodeCooldownO > 0) explodeCooldownO = explodeCooldown;
         if (getCooldown() > 0) {
-//            float i = ((float) getDefaultCooldown() / getCooldown());
             float e = ((float) getCooldown() / getDefaultCooldown());
             if (explodeCooldown >= Mth.clamp(0.5F + e, 0.1F, 1F)) inverse = true;
             if (explodeCooldown == 0) inverse = false;
@@ -141,11 +173,16 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
 
     @Override
     public boolean secondaryInteract(Player player, ItemStack stack) {
-        return (isOwnedBy(player) || isGrownBy(player)) && player.isSecondaryUseActive();
+        return canInteractWithPlant(this, player) && player.isSecondaryUseActive() && (!aggroTriggers(stack) || stack.is(Items.SLIME_BALL));
     }
 
     @Override
     public InteractionResult secondaryResult(Player player, ItemStack stack) {
+        if (stack.is(Items.SLIME_BALL)) {
+            setBoing(!getBoing());
+            playSound(SoundEvents.SLIME_SQUISH);
+            return InteractionResult.SUCCESS;
+        }
         if (getCooldown() <= 0) {
             setManuallyActivated(!isManuallyActivated());
             if (isManuallyActivated()) {
@@ -153,9 +190,8 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
             } else {
                 playSound(SoundEvents.FIRE_EXTINGUISH);
             }
-//            setActTick(getDefaultDelay());
         } else {
-            player.displayClientMessage(Component.translatableWithFallback(Entity.bombardMintCooldown, "%s is on cooldown.", getName()), true);
+            player.displayClientMessage(Component.translatable(InteractionIds.bombardMintCooldown.id(), getName()), true);
             playSound(FWSounds.BUZZER.get());
         }
         return InteractionResult.SUCCESS;
@@ -167,9 +203,8 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         super.die(source);
     }
 
-    @Override public void fuseSound() { }
+    @Override public void fuseSound() { playSound(FWSounds.EXPLOSION_FUSE.get(), 2.5F, (float) getActionSpeed()); }
 
-//    @Override public void performAttack(double damage) { }
     @Override public double getExplodeAttackDamage() { return 180; }
 
     @Override public void explode(double damage) {
@@ -178,7 +213,7 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         setManuallyActivated(false);
         setPrimed(false);
         setCooldown(getDefaultCooldown());
-        spawnLingeringCloud();
+//        spawnLingeringCloud();
     }
 
     @Override
@@ -205,119 +240,10 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
         return new ActionConfig()
                 .action(40, 20, 20)
                 .actionPredicate(DefaultActionPredicates.attackingPlant
-                        .or((mob, goal) -> isManuallyActivated()))
+                        .or((mob, goal) -> isManuallyActivated() || goal.defaultCanUse()))
                 .shouldDecrementTick((mob, goal) -> goal.defaultTickAction() || isManuallyActivated())
                 ;
     }
 
-    @Override
-    public void performAction(double damage) {
-        explode(getExplodeAttackDamage());
-    }
-
-//    @Override
-//    public void postActionTick() {
-//
-//    }
-//
-//    @Override
-//    public void resetAction() {
-//
-//    }
-
-//    protected void genericExplode(double radius, ResourceKey<DamageType> type, float damage, Supplier<SoundEvent> sound, float vol, float pitch, boolean surviveTamed) {
-//        genericExplode(radius, radius, radius, type, damage, null, sound, vol, pitch, surviveTamed);
-//    }
-
-//    protected void genericExplode(double radius, ResourceKey<DamageType> type, float damage, MobEffectInstance effectInstance, Supplier<SoundEvent> sound, float vol, float pitch, boolean surviveTamed) {
-//        genericExplode(radius, radius, radius, type, damage, effectInstance, sound, vol, pitch, surviveTamed);
-//    }
-
-//    protected void genericExplode(double rX, double rY, double rZ, ResourceKey<DamageType> type, float damage, Supplier<SoundEvent> sound, float vol, float pitch, boolean surviveTamed) {
-//        genericExplode(rX, rY, rZ, type, damage, null, sound, vol, pitch, surviveTamed);
-//    }
-
-//    protected void genericExplode(double rX, double rY, double rZ, ResourceKey<DamageType> type, float damage, MobEffectInstance effectInstance, Supplier<SoundEvent> sound, float vol, float pitch, boolean surviveTamed) {
-//        if (!level().isClientSide) {
-//            if (!isTamed() || !surviveTamed) {
-//                dead = true;
-//                discard();
-//            }
-//            playSound(sound.get(), vol, pitch);
-//            List<LivingEntity> list = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(rX, rY, rZ), c -> MobUtil.canHitTarget(this, getTarget()));
-//            for (LivingEntity target : list)
-//                if (MobUtil.canHitTarget(this, target)) {
-//                    MobUtil.customHurt(target, type, this, damage);
-//                    if (effectInstance != null) {
-//                        target.addEffect(effectInstance);
-//                    }
-//
-//                    double d5 = target.getX() - getX();
-//                    double d7 = target.getEyeY() - getY();
-//                    double d9 = target.getZ() - getZ();
-//
-//                    double d10 = damage * 0.0045;
-//                    double d11;
-//                    if (target instanceof LivingEntity) {
-//                        d11 = ProtectionEnchantment.getExplosionKnockbackAfterDampener(target, d10);
-//                    } else {
-//                        d11 = d10;
-//                    }
-//
-//                    d5 *= d11;
-//                    d7 *= d11;
-//                    d9 *= d11;
-//
-//                    Vec3 vec31 = new Vec3(d5, d7, d9);
-//                    target.setDeltaMovement(target.getDeltaMovement().add(vec31));
-//                }
-//        }
-//    }
-
-//    protected void genericAttack(double radius, ResourceKey<DamageType> type, float damage, Supplier<SoundEvent> sound, float vol, float pitch) {
-//        genericAttack(radius, radius, radius, type, damage, null, sound, vol, pitch);
-//    }
-
-//    protected void genericAttack(double radius, ResourceKey<DamageType> type, float damage, MobEffectInstance effectInstance, Supplier<SoundEvent> sound, float vol, float pitch) {
-//        genericAttack(radius, radius, radius, type, damage, effectInstance, sound, vol, pitch);
-//    }
-
-//    protected void genericAttack(double rX, double rY, double rZ, ResourceKey<DamageType> type, float damage, MobEffectInstance effectInstance, Supplier<SoundEvent> sound, float vol, float pitch) {
-//        if (!level().isClientSide) {
-//            playSound(sound.get(), vol, pitch);
-//            List<LivingEntity> list = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(rX, rY, rZ), c -> MobUtil.canHitTarget(this, getTarget()));
-//            for (LivingEntity target : list)
-//                if (MobUtil.canHitTarget(this, target)) {
-//                    MobUtil.customHurt(target, type, this, damage);
-//                    if (effectInstance != null) {
-//                        target.addEffect(effectInstance);
-//                    }
-////                    if (getOwnerUUID() != null) {
-////                        target.setLastHurtByPlayer(level().getPlayerByUUID(getOwnerUUID()));
-////                    }
-//
-////                    double d5 = getX() - target.getX();
-////                    double d7 = getEyeY() - target.getY();
-////                    double d9 = getZ() - target.getZ();
-//                    double d5 = target.getX() - getX();
-//                    double d7 = target.getEyeY() - getY();
-//                    double d9 = target.getZ() - getZ();
-//
-//                    double d10 = damage * 0.045;
-//                    double d11;
-//                    if (target instanceof LivingEntity) {
-//                        d11 = ProtectionEnchantment.getExplosionKnockbackAfterDampener(target, d10);
-//                    } else {
-//                        d11 = d10;
-//                    }
-//
-//                    d5 *= d11;
-//                    d7 *= d11;
-//                    d9 *= d11;
-//
-//                    Vec3 vec31 = new Vec3(d5, d7, d9);
-//                    target.setDeltaMovement(target.getDeltaMovement().add(vec31));
-//                }
-//        }
-//    }
+    @Override public void performAction(double damage) { explode(getExplodeAttackDamage()); }
 }

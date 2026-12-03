@@ -16,6 +16,8 @@ public class FWBlockTags {
 
     public static final TagKey<Block> REPRODUCIBLE_POT = FWBlock("reproducible_pot");
 
+    public static final TagKey<Block> POTS = FWBlock("pots");
+
     public static TagKey<Block> FWBlock(String path) { return baseBlockTag(FWID, path); }
 
     public static TagKey<Block> baseBlockTag(String id, String path) {

@@ -12,13 +12,13 @@ import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.control.PlantBodyRotation;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSitGoal;
 import nokunami.floral_warfare.common.entity.misc.CameraShake;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.PlantRandomLookAroundGoal;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.ThreepeaterHead;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
@@ -31,9 +31,7 @@ import java.util.List;
 
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
+import static nokunami.floral_warfare.api.util.TargetUtil.isSeenAsEnemyByPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class PotatoMine extends AbstractExplodingPlant {
@@ -92,7 +90,7 @@ public class PotatoMine extends AbstractExplodingPlant {
 //                else if (detectorTick == 0) delayTick = 0;
 //                float step = detectorTick < 1 && delayTick != 1 ? 0.1F : -0.1F;
 //                if (!list.isEmpty()) {
-//                    for (Entity target : list) {
+//                    for (EntityInteractIds target : list) {
 //                        float mobDist = Mth.clamp(1 - (target.distanceTo(this) / 10), 0.1F, 1);
 //                        step = detectorTick < 1 && delayTick != 1 ? mobDist : -mobDist;
 //                    }

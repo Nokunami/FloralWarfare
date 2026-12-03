@@ -1,7 +1,10 @@
 package nokunami.floral_warfare.client.particles;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.*;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleProvider;
+import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,7 +24,8 @@ public class SporeParticle extends AbstractFWParticle {
                 new particleKeyframe(1, 0)
         );
         addScalePoints(
-                new particleKeyframe(0, 0, Easing.easeInCubic),
+//                new particleKeyframe(0, 0, Easing.easeInCubic),
+                new particleKeyframe(0, 0, Easing.easeOutElastic),
                 new particleKeyframe(0.25, 1),
                 new particleKeyframe(0.75, 1),
                 new particleKeyframe(1, 0)

@@ -2,6 +2,7 @@ package nokunami.floral_warfare.common.entity;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.api.common.IPersonality;
@@ -10,6 +11,7 @@ import nokunami.floral_warfare.common.registries.FWPersonalities;
 import nokunami.floral_warfare.common.registries.FWRegistries;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static nokunami.floral_warfare.common.registries.FWRegistries.Keys.PERSONALITY;
 
@@ -85,52 +87,50 @@ public class Personality {
         return pos <= neg;
     }
 
-    public Component getDescription() {
-        return Component.translatable(this.getDescriptionId());
-    }
+    public Component getDescription() { return Component.translatable(getDescriptionId()); }
 
-    public String toString() {
-        return RegistryManager.ACTIVE.getRegistry(PERSONALITY).getKey(this).getPath();
-    }
+    public String toString() { return FWRegistries.personalities().getKey(this).getPath(); }
 
-    public String get() { return RegistryManager.ACTIVE.getRegistry(PERSONALITY).getKey(this).getPath(); }
+    public String get() { return FWRegistries.personalities().getKey(this).getPath(); }
     public String getWithNamespace() {
         ResourceLocation rl = RegistryManager.ACTIVE.getRegistry(PERSONALITY).getKey(this);
         return rl.getNamespace() != null ? rl.getNamespace() : "test" + "." + rl.getPath();
     }
 
     public String getOrCreateDescriptionId() {
-        if (this.id == null) {
-            this.id = Util.makeDescriptionId("personality", RegistryManager.ACTIVE.getRegistry(PERSONALITY).getKey(this));
-        }
-
-        return this.id;
+        return id == null ? Util.makeDescriptionId("personality", FWRegistries.personalities().getKey(this)) : id;
     }
 
-    public String getDescriptionId() {
-        return this.getOrCreateDescriptionId();
-    }
+    public String getDescriptionId() { return getOrCreateDescriptionId(); }
 
-//    public static Set<Map.Entry<ResourceKey<Personality>, Personality>> getPersonalityRegistryKey = RegistryManager.ACTIVE.getRegistry(PERSONALITY).getEntries();
+    protected static Set<Map.Entry<ResourceKey<Personality>, Personality>> getAvailablePersonalities() {
+        return FWRegistries.personalities().getEntries().stream().filter(p -> p.getValue() != FWPersonalities.DEFAULT.get()).collect(Collectors.toSet());
+    }
 
     public static void setRandom(BasePlant plant) {
-        var i = FWRegistries.personalities().getEntries().stream().toList();
-        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1));
+        var i = getAvailablePersonalities().stream().toList();
+//        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1));
+        plant.setPersonalityId(i.get(Math.min(plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1), i.size() - 1)).getValue().getOrCreateDescriptionId());
     }
 
     public static void setRandomPositive(BasePlant plant) {
-        var i = FWRegistries.personalities().getEntries().stream().filter(p -> p.getValue().getOverallPositive()).toList();
-        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.stream().toList().size() - 1));
+//        var i = getAvailablePersonalities().stream().filter(p -> p.getValue().getOverallPositive()).toList();
+//        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.stream().toList().size() - 1));
+
+        var i = getAvailablePersonalities().stream().filter(p -> p.getValue().getOverallPositive()).toList();
+        plant.setPersonalityId(i.get(Math.min(plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1), i.size() - 1)).getValue().getOrCreateDescriptionId());
     }
 
     public static void setRandomNegative(BasePlant plant) {
-        var i = FWRegistries.personalities().getEntries().stream().toList();
-        var l = i.stream().filter(p -> p.getValue().getOverallNegative()).findAny();
-        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, l.stream().toList().size() - 1));
+//        var i = getAvailablePersonalities().stream().filter(p -> p.getValue().getOverallNegative()).toList();
+//        setPersonality(plant, plant.getRandom().nextIntBetweenInclusive(0, i.stream().toList().size() - 1));
+
+        var i = getAvailablePersonalities().stream().filter(p -> p.getValue().getOverallNegative()).toList();
+        plant.setPersonalityId(i.get(Math.min(plant.getRandom().nextIntBetweenInclusive(0, i.size() - 1), i.size() - 1)).getValue().getOrCreateDescriptionId());
     }
 
     public static void setPersonality(BasePlant plant, int value) {
-        var i = FWRegistries.personalities().getEntries();
+        var i = getAvailablePersonalities();
         var l = i.stream().toList();
         plant.setPersonalityId(l.get(Math.min(value, l.size() - 1)).getValue().getOrCreateDescriptionId());
     }
@@ -159,6 +159,14 @@ public class Personality {
         private double negInCombatMul = 1;
         private double negExCombatMul = 1;
         private boolean cheerful = false;
+
+        public static Traits zero() {
+            return new Traits()
+                    .pos(0, 0)
+                    .posCombat(0, 0)
+                    .neg(0, 0)
+                    .negCombat(0, 0);
+        }
 
         public Traits pos(double posIn, double posEx) {
             posInMul = posIn;

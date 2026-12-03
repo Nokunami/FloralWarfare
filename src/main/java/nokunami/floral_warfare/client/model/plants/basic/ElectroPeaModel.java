@@ -7,6 +7,7 @@ import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.entity.ElectroPeaAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.fila.ElectroPea;
@@ -96,5 +97,19 @@ public class ElectroPeaModel<T extends ElectroPea> extends AbstractPeashooterMod
         animate(entity.reviveAnim, AbstractPeashooterAnimation.revive, ageInTicks);
         animate(entity.transformed, ElectroPeaAnimation.transform, ageInTicks);
         animate(entity.actionAnim, ElectroPeaAnimation.shoot, ageInTicks, i);
+    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof ElectroPeaModel<?> peaModel) {
+            stemPartOutline.visible = peaModel.stemPartOutline.visible;
+            neckBaseOutline.visible = peaModel.neckBaseOutline.visible;
+            headOutline.visible = peaModel.headOutline.visible;
+            backBolt.visible = peaModel.backBolt.visible;
+            backBoltOutline.visible = peaModel.backBoltOutline.visible;
+            barrelOutline.visible = peaModel.barrelOutline.visible;
+            barrelTrimOutline.visible = peaModel.barrelTrimOutline.visible;
+        }
     }
 }

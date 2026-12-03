@@ -20,8 +20,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.common.block.AbstractPotBlock;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.item.SproutItem;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWParticles;
@@ -112,19 +112,6 @@ public abstract class AbstractSprout extends AbstractPlant {
     public void pottedTick() {
         super.pottedTick();
         int potTick = 10;
-//        if (!checkPotExist()) {
-//            AbstractPotBlock.setOccupied(this, level(), false);
-//            level().broadcastEntityEvent(this, (byte) 60);
-//            if (getPickedResult(null) != null) {
-//                var sproutStack = getPickedResult(null);
-//                if (getEmbeddedPlantData() != null)
-//                    SproutItem.setDataToSprout(this, sproutStack);
-//                spawnAtLocation(sproutStack);
-//            }
-//            discard();
-//        }/* else {
-//            if (getPotTick() < potTick) setPotTick(potTick);
-//        }*/
         if (!checkPotExist()) {
             setPotTick(getPotTick() - 1);
             if (checkPotExist(blockPosition()) && !AbstractPotBlock.isOccupied(this, level()) && isPottableOn(AbstractPotBlock.getPotType(this, level()))) {
@@ -133,12 +120,12 @@ public abstract class AbstractSprout extends AbstractPlant {
             } else if (getPotTick() <= 0) {
                 AbstractPotBlock.setOccupied(this, level(), false);
                 level().broadcastEntityEvent(this, (byte) 60);
-                if (getPickedResult(null) != null) {
-                    var sproutStack = getPickedResult(null);
-                    if (getEmbeddedPlantData() != null)
-                        SproutItem.setDataToSprout(this, sproutStack);
-                    spawnAtLocation(sproutStack);
-                }
+//                if (getPickedResult(null) != null) {
+//                    var sproutStack = getPickedResult(null);
+//                    if (getEmbeddedPlantData() != null)
+//                        SproutItem.setDataToSprout(this, sproutStack);
+//                    spawnAtLocation(sproutStack);
+//                }
                 discard();
             }
         } else {
@@ -151,6 +138,21 @@ public abstract class AbstractSprout extends AbstractPlant {
         if (!isPlantAlive()) {
             super.setRawHealth(0);
         }
+    }
+
+    @Override
+    protected void preRemove() {
+        if (!hasSproutDropped()) {
+            if (getPickedResult(null) != null) {
+                var sproutStack = getPickedResult(null);
+                if (getEmbeddedPlantData() != null)
+                    SproutItem.setDataToSprout(this, sproutStack);
+                spawnAtLocation(sproutStack);
+            }
+            setSproutDrop(true);
+        }
+        if (isShoveled())
+            broadcastPlantingParticles();
     }
 
     // ----- [ ENTITY LOGIC / AGE ]
@@ -203,14 +205,29 @@ public abstract class AbstractSprout extends AbstractPlant {
 
     private void failed() {
         AbstractPotBlock.setOccupied(this, level(), false);
+        setSproutDrop(true);
         discard();
     }
 
     @Override
+    public boolean isReadyToBeWatered() {
+        return getAge() == getAgeLimit(0) && getGrowthStage() < 1 && !isAgeLocked();
+    }
+
+//    @Override
+//    public void watered() {
+//        if (getAge() == getAgeLimit(0) && getGrowthStage() < 3 && !isAgeLocked()) {
+//            setGrowthStage(getGrowthStage() + 1);
+//            particleUtil(level(), ParticleTypes.HAPPY_VILLAGER, position()).spread(true, this, UniformInt.of(3, 5));
+//        }
+//    }
+
+    @Override
     public InteractionResult shoveled(Player player) {
-        ItemStack itemStack = getPickedResult(null);
-        saveToPacketTag(itemStack, itemStack.getOrCreateTag(), isTamed(), isPlantBaby());
-        if (!playerInstaBuild(player) || getEmbeddedPlantData() != null) spawnAtLocation(itemStack);
+//        ItemStack itemStack = getPickedResult(null);
+//        saveToPacketTag(itemStack, itemStack.getOrCreateTag(), isTamed(), isPlantBaby());
+//        if (!playerInstaBuild(player) || getEmbeddedPlantData() != null) spawnAtLocation(itemStack);
+        setSproutDrop(playerInstaBuild(player));
         discard();
         return InteractionResult.SUCCESS;
     }
@@ -236,10 +253,14 @@ public abstract class AbstractSprout extends AbstractPlant {
 
     @Override
     public void saveToPacketTag(ItemStack stack, CompoundTag tag, boolean isTamed, boolean isBaby) {
-        tag.putBoolean("ModifiedPacket", true);
         if (hasCustomName()) stack.setHoverName(getCustomName());
-        if (getEmbeddedPlantData() != null)
+        boolean modified = getEmbeddedPlantData() != null;
+        boolean hasPlantId = getEmbeddedPlant() != null;
+        if (hasPlantId || modified)
+            tag.putBoolean("ModifiedPacket", true);
+        if (modified) {
             tag.put("EmbeddedPlantData", getEmbeddedPlantData());
+        }
     }
 
     @Override

@@ -32,10 +32,7 @@ public abstract class AbstractSunBombProjectile extends ThrowableItemProjectile 
 
     public abstract void spawnSunBomb(Entity pShooter, Level level, ItemStack stack);
 
-    @Override
-    protected @NotNull Item getDefaultItem() {
-        return FWItems.SUN_BOMB.get();
-    }
+    @Override protected @NotNull Item getDefaultItem() { return FWItems.SUN_BOMB.get(); }
 
     private ParticleOptions getParticle() {
         return ParticleTypes.EXPLOSION_EMITTER;

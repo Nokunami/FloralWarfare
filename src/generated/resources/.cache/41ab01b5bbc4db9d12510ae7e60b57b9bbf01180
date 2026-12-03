@@ -1,3 +1,5 @@
-// 1.20.1	2026-09-15T00:35:20.6306959	Tags for minecraft:block mod id floral_warfare
+// 1.20.1	2026-10-04T21:13:20.0483622	Tags for minecraft:block mod id floral_warfare
 606374521daec4474ca04a583c940cd2d7bd61aa data/floral_warfare/tags/blocks/plant_block_teleport_blacklist.json
+2d99a79b2198138e352c0a1047ed5e694836e51c data/floral_warfare/tags/blocks/pots.json
 da2a3c75d19187194ed9164bad48ccc1749b9188 data/floral_warfare/tags/blocks/reproducible_pot.json
+3b2ebdf556c76ecf296686f5eed42906ae7491cb data/minecraft/tags/blocks/mineable/pickaxe.json

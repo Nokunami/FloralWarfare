@@ -11,8 +11,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;

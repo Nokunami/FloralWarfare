@@ -8,7 +8,6 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 
 import javax.annotation.Nullable;
 
@@ -93,9 +92,35 @@ public class LeLobb {
         double distPeak = arcPeakClose + distT * (arcPeakFar - arcPeakClose);
 
         double minPeakAboveOrigin = (tY - oY) + minClearance, desiredPeak = Math.max(distPeak, minPeakAboveOrigin);
-        double maxAllowed = Math.max(arcPeakMin, headroom - arcCeilingMargin), finalPeak = Math.max(desiredPeak, maxAllowed);
+        double maxAllowed = Math.max(arcPeakMin, headroom - arcCeilingMargin), finalPeak = Math.min(desiredPeak, maxAllowed);
 
         return oY + finalPeak;
+    }
+
+    /**
+     * Whether the projectile counts as having reached {@code targetY} at
+     * this instant.
+     *
+     * <p>For a target <em>above</em> the origin, reaching that height while
+     * still climbing is a perfectly valid hit — there's no reason to force
+     * every elevated shot to first climb past the target and fall back
+     * down onto it, which was costing roughly 9 extra ticks of flight time
+     * regardless of how tall the arc was (the near-zero-vy region around
+     * any apex takes about the same number of ticks to cross, independent
+     * of the apex's actual height). That extra time was pure waste, and it
+     * directly hurt moving-target accuracy — a longer flight gives a
+     * moving target's real trajectory more room to diverge from the
+     * straight-line lead it was extrapolated from.
+     *
+     * <p>For a target at or below the origin — the common case — this must
+     * still require descending onto it ({@code vy < 0}): the origin
+     * already starts at or above that height, so an ascending-only check
+     * would trigger instantly, on the very first tick.
+     */
+    private boolean hasLanded(double py, double vy, double targetY, double originY, double clampedPeak) {
+        boolean targetNearPeak = (clampedPeak - targetY) <= 1.0;
+        if (targetY > originY && targetNearPeak) return py >= targetY;
+        return py <= targetY && vy < 0;
     }
 
 //    /**
@@ -202,10 +227,9 @@ public class LeLobb {
         double vy = vy0, py = origin.y;
         int T = maxTicks;
         for (int t = 1; t <= maxTicks; t++) {
-//            vy = vy * DRAG - GRAVITY;
             vy = vy * drag - gravity;
             py += vy;
-            if (py <= target.y && vy < 0) { T = t; break; }
+            if (hasLanded(py, vy, target.y, origin.y, clampedPeak)) { T = t; break; }
         }
 
         // 4. Horizontal speed to cover hDist in T ticks under drag
@@ -223,14 +247,14 @@ public class LeLobb {
      * Simulates the trajectory tick-by-tick and returns the tick on which it
      * descends through {@code targetY}.
      */
-    private int estimateFlightTime(Vec3 origin, Vec3 vel, double targetY, int maxTicks) {
+    private int estimateFlightTime(Vec3 origin, Vec3 vel, double targetY, int maxTicks, double clampedPeak) {
         double px = origin.x, py = origin.y, pz = origin.z;
         double vx = vel.x,    vy = vel.y,    vz = vel.z;
         for (int t = 1; t <= maxTicks; t++) {
             vx *= drag; vy *= drag; vz *= drag;
             vy -= gravity;
             px += vx; py += vy; pz += vz;
-            if (py <= targetY && vy < 0) return t;
+            if (hasLanded(py, vy, targetY, origin.y, clampedPeak)) return t;
         }
         return maxTicks;
     }
@@ -278,12 +302,12 @@ public class LeLobb {
             double hDist = Math.sqrt(
                     (aim.x - spawnPos.x) * (aim.x - spawnPos.x) +
                             (aim.z - spawnPos.z) * (aim.z - spawnPos.z));
-//            double peakY = computeDesiredPeakY(spawnPos.y, hDist, headroom);
             double peakY = computeDesiredPeak(spawnPos.y, hDist, headroom, aim.y);
-            Vec3 vel     = calculateLobVelocity(spawnPos, aim, maxTicks, peakY);
+            Vec3 vel = calculateLobVelocity(spawnPos, aim, maxTicks, peakY);
             if (vel == null) break;
 
-            int T = estimateFlightTime(spawnPos, vel, aim.y, maxTicks);
+            double clampedPeak = Math.max(peakY, spawnPos.y + ARC_PEAK_MIN);
+            int T = estimateFlightTime(spawnPos, vel, aim.y, maxTicks, clampedPeak);
 
             // Advance enemy horizontally only — keep Y at body-centre height
             Vec3 nextFeet = enemyFeet.add(enemyVel.x * T, 0, enemyVel.z * T);

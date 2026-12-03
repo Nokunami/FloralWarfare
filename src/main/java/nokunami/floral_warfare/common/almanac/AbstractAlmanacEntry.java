@@ -2,7 +2,6 @@ package nokunami.floral_warfare.common.almanac;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.common.registries.FWRegistries;
 
 import javax.annotation.Nullable;

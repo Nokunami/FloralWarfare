@@ -61,6 +61,7 @@ public class MelonProjectile extends AbstractPlantProjectile {
         super.setup(owner, damage, spawnPos, projectileConsumer);
         if (owner instanceof MelonPult pult) setMelonType(pult.getMelonType());
         setSplashRadius(1.5);
+        setSplashDamage(getBaseDamage() / 4);
     }
 
     @Override

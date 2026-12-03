@@ -1,19 +1,16 @@
 package nokunami.floral_warfare.common.entity.misc;
 
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class ChainInstance {
@@ -33,7 +30,7 @@ public class ChainInstance {
 
     private final List<Entity> excludedList = new ArrayList<>();
     Entity excluded;
-    private DamageSource damageSource;
+    private ResourceKey<DamageType> damageType;
 
     int lifetime = 0;
     Predicate<Entity> filter;
@@ -46,7 +43,6 @@ public class ChainInstance {
         this.level = level;
         this.owner = owner;
         this.pos = pos;
-        damageSource = level.damageSources().source(FWDamageTypes.PLANT_ELECTRIC, owner);
     }
 
     public void spawn() {
@@ -60,7 +56,7 @@ public class ChainInstance {
         chain.setChainLimit(chainLimit);
         if (first != null) chain.setFirstTarget(first);
         if (!excludedList.isEmpty()) excludedList.forEach(chain::addExcluded);
-        chain.setDamageSourceRaw(damageSource);
+        if (damageType != null) chain.setDamageType(damageType);
         chain.setLifetime(lifetime);
         if (filter != null)
             chain.setFilterPredicate(filter);
@@ -82,10 +78,7 @@ public class ChainInstance {
     public ChainInstance addAllExcluded(List<Entity> entities) { excludedList.addAll(entities); return this; }
     public ChainInstance addAllExcluded(Set<Entity> entities) { excludedList.addAll(entities); return this; }
 
-    public ChainInstance setDamageType(ResourceKey<DamageType> source, Entity entity) {
-        damageSource = level.damageSources().source(source, entity, owner); return this;
-    }
-    public ChainInstance setDamageSourceRaw(DamageSource source) { damageSource = source; return this; }
+    public ChainInstance setDamageType(ResourceKey<DamageType> type) { damageType = type; return this; }
     public ChainInstance setDelay(int delay) { lifetime = delay; return this; }
     public ChainInstance setFilter(Predicate<Entity> predicate) { filter = predicate; return this; }
 }

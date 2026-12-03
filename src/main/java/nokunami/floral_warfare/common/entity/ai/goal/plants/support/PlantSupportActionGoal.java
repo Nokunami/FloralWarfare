@@ -1,11 +1,5 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.support;
 
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
-import nokunami.floral_warfare.common.entity.ai.goal.AbstractActionGoal;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-
 //public class PlantSupportActionGoal<T extends AbstractPlant & ISupportPlant> extends AbstractActionGoal<T> {
 //    public LivingEntity target;
 //

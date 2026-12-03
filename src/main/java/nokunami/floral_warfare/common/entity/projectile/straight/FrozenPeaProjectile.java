@@ -5,11 +5,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
-
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
 
 public class FrozenPeaProjectile extends PeaProjectile {
 

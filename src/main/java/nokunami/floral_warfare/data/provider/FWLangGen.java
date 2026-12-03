@@ -8,14 +8,14 @@ import net.minecraftforge.common.data.LanguageProvider;
 import nokunami.floral_warfare.common.entity.plants.PlantFamily;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.common.statusBuff.BuffStatus;
-import nokunami.floral_warfare.ids.*;
+import nokunami.floral_warfare.ids.FWId;
+import nokunami.floral_warfare.ids.Jade;
 
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 import static nokunami.floral_warfare.common.registries.FWItems.PlantSeedPackets.*;
-import static nokunami.floral_warfare.data.provider.FWSoundsGen.getSub;
 
 public class FWLangGen extends LanguageProvider {
     public FWLangGen(PackOutput output, String modid, String locale) {
@@ -34,10 +34,10 @@ public class FWLangGen extends LanguageProvider {
         add("desc.floral_warfare.packet.morale", "Morale: %s");
         add("desc.floral_warfare.packet.personality", "Personality: %s");
 
-        add(Tab.plantItemsLang, "Floral Warfare: Plant Items");
-        add(Tab.plantsLang, "Floral Warfare: Plants");
-        add(Tab.zombieItemsLang, "Floral Warfare: Zombie Items");
-        add(Tab.zombiesLang, "Floral Warfare: Zombies");
+//        add(TabIds.plantItemsLang, "Floral Warfare: Plant Items");
+//        add(TabIds.plantsLang, "Floral Warfare: Plants");
+//        add(TabIds.zombieItemsLang, "Floral Warfare: Zombie Items");
+//        add(TabIds.zombiesLang, "Floral Warfare: Zombies");
 
         add("item.floral_warfare.insufficient_sun", "Not enough sun");
         add("item.floral_warfare.invalid_planting", "Can't plant here");
@@ -47,15 +47,15 @@ public class FWLangGen extends LanguageProvider {
         add("item.floral_warafre.zombie_armo_desc", "When zombies wear this, they think it protects them... probably won't work on you though.");
         add("item.floral_warfare.sun_pouch.sun_count_desc", "Sun: %s");
 
-        add("entity.floral_warfare.plant_sit_desc", "Waiting");
-        add("entity.floral_warfare.plant_unsit_desc", "Following");
-        add("entity.floral_warfare.plant_sleep_interact", "%s is asleep.");
+//        add("entity.floral_warfare.plant_sit_desc", "Waiting");
+//        add("entity.floral_warfare.plant_unsit_desc", "Following");
+//        add("entity.floral_warfare.plant_sleep_interact", "%s is asleep.");
 //        add("entity.floral_warfare.plant_fallen", "%s has Fallen");
-        add(Entity.plantSwooned, "%s has Fallen. (%s)");
-        add("entity.floral_warfare.plant_aggro_true_desc", "Aggressive");
-        add("entity.floral_warfare.plant_aggro_false_desc", "Neutral");
+//        add(EntityInteractIds.plantSwooned, "%s has Fallen. (%s)");
+//        add("entity.floral_warfare.plant_aggro_true_desc", "Aggressive");
+//        add("entity.floral_warfare.plant_aggro_false_desc", "Neutral");
 //        add("entity.floral_warfare.bombard_mint_cooldown", "%s is on cooldown.");
-        add(Entity.bombardMintCooldown, "%s is on cooldown.");
+//        add(EntityInteractIds.bombardMintCooldown, "%s is on cooldown.");
 
         add("particle.floral_warfare.potato_mine_spudow", "SPUDOW!");
 
@@ -78,6 +78,7 @@ public class FWLangGen extends LanguageProvider {
         personalityNames();
         blockInteraction();
         families();
+        FWId.langGen(this);
     }
 
     private void gardenRaid() {
@@ -118,12 +119,12 @@ public class FWLangGen extends LanguageProvider {
         add("jade.floral_warfare.personality_neg", "Negative In: %s Ex: %s | Combat In: %s Ex: %s");
     }
     private void almanacTooltip() {
-        add(AlmanacTooltip.health, "%s/%s");
-        add(AlmanacTooltip.healthDev, "%s/%s");
-        add(AlmanacTooltip.absorption, "(%s)");
-        add(AlmanacTooltip.experience, "Exp: %s");
-        add(AlmanacTooltip.maxLevel, "Exp: (MAX)");
-        add(AlmanacTooltip.actDelay, "Action time: %s (%s)");
+//        add(AlmanacTooltip.health, "%s/%s");
+//        add(AlmanacTooltip.healthDev, "%s/%s");
+//        add(AlmanacTooltip.absorption, "(%s)");
+//        add(AlmanacTooltip.experience, "Exp: %s");
+//        add(AlmanacTooltip.maxLevel, "Exp: (MAX)");
+//        add(AlmanacTooltip.actDelay, "Action time: %s (%s)");
     }
 
     private void sound() {
@@ -287,6 +288,7 @@ public class FWLangGen extends LanguageProvider {
 
         add(FWItems.MITO_FLORA.get(), "Mito Flora");
         add(FWItems.MITO_SEED.get(), "Mito Seed");
+        add(FWItems.INV_TP.get(), "Inv TP");
 
         add(FWItems.ZombieItems.BRAIN_FLAG.get(), "Brain Flag");
         add(FWItems.ZombieItems.SAFETY_CONE.get(), "Safety Cone");
@@ -408,7 +410,7 @@ public class FWLangGen extends LanguageProvider {
         add(FWBlocks.MITO_FLORA.get(), "Mito Flora");
     }
     void blockInteraction() {
-        add(InteractionIds.occupiedPot, "Pot is occupied");
+//        add(InteractionIds.occupiedPot, "Pot is occupied");
     }
     private void mobEffects() {
         addEffect(FWEffects.CHILLED_EFFECT, "Chilled");

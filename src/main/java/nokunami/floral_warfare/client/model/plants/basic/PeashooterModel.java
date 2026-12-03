@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.PeashooterAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.Peashooter;
@@ -35,5 +36,13 @@ public class PeashooterModel<T extends Peashooter> extends AbstractPeashooterMod
     public void keyFramedAnim(T entity, float ageInTicks) {
         super.keyFramedAnim(entity, ageInTicks);
         animate(entity.spawnAnim, PeashooterAnimation.spawnUnique, ageInTicks);
+    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof PeashooterModel<?> peaModel) {
+            backLeaf1.visible = peaModel.backLeaf1.visible;
+        }
     }
 }

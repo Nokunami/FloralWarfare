@@ -15,15 +15,15 @@ import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.Personality;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 import nokunami.floral_warfare.common.registries.FWEffects;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
+import static nokunami.floral_warfare.api.util.TargetUtil.isSeenAsEnemyByPlant;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.supportPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
@@ -54,34 +54,15 @@ public class Ampliflower extends AbstractSupportPlant {
                 ;
     }
 
-//    @Override
-//    protected void registerGoals() {
-//        super.registerGoals();
-//        goalSelector.addGoal(2, new PlantSupportActionGoal<>(this, HealerType.SUPPORT_ALL));
-//        goalSelector.addGoal(3, new AccumulateSolarBankGoal<>(this));
-//    }
-
-//    @Override
-//    public void supportGoals() {
-//        super.supportGoals();
-//        goalSelector.addGoal(0, new PlantSupportActionGoal<>(this));
-//    }
-
     @Override
     public void targetingGoals() {
-//        targetSelector.addGoal(0, new NearestSupportGoal<>(this, TargetGoalConfig.defaultAttackPlant(this)
-//                .setTargetType(LivingEntity.class)
-//                .setSelectorPredicate(entity -> getSupportState() && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get()) && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemy(this, entity))))
-//                .setInvalidatePredicate(entity -> entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || isSeenAsEnemy(this, entity))
-//                .setHorizontalRange(8)
-//        ));
-        targetSelector.addGoal(0, new newPlantNearestTargetGoal<>(this, supportPlant(this)
+        targetSelector.addGoal(0, new PlantNearestTargetGoal<>(this, supportPlant(this)
                 .setTargetType(LivingEntity.class)
                 .setHorizontalRange(8)
-                .setSelectorPredicate(entity -> getSupportState()
+                .setSelector(entity -> getSupportState()
                         && (!entity.hasEffect(FWEffects.FLORAL_CHEER.get())
                         && (entity instanceof AbstractPlant && !(entity instanceof Ampliflower) || entity instanceof Player && !isSeenAsEnemyByPlant(this, entity))))
-                .setInvalidatePredicate(entity -> /*entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || */isSeenAsEnemyByPlant(this, entity))
+                .setInvalidateTarget(entity -> /*entity.hasEffect(FWEffects.FLORAL_CHEER.get()) || */isSeenAsEnemyByPlant(this, entity) || !getSupportState())
         ));
     }
 
@@ -111,7 +92,7 @@ public class Ampliflower extends AbstractSupportPlant {
 
     @Override
     public PlantInfo plantInfo() {
-        return new PlantInfo()
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().ampliflower)
                 ;
     }
@@ -122,23 +103,6 @@ public class Ampliflower extends AbstractSupportPlant {
 
     @Override public boolean requestForSun() { return getBank().lessThan(10) && super.requestForSun(); }
 
-//    public void effectTargets() {
-//        for (LivingEntity entity : getSearchTarget()) {
-////            if (getSolarBank() > 0) {
-//            if (getBank().hasSun()) {
-////                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200, (int) Mth.clamp(getAttackDamage(), 0, 3), true, false, true));
-////                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200 + (int) (getAttackDamage() * 10), (int) getAttackDamage(), true, false, true));
-//                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200 + (int) (getAttackDamage() * 10), (int) Mth.clamp(getAttackDamage() * 1.25, 0, 10), true, false, true));
-//            }
-//        }
-//        broadcastSyncedActionsEvent();
-////        setSolarBank(getSolarBank() - 1);
-//        getBank().addSolarBank(-1);
-//    }
-
-//    @Override public List<LivingEntity> getSearchTarget() { return cheerList; }
-
-//    @Override public boolean shouldPathToTarget() { return getSupportTarget() != null && getSupportTarget().closerThan(this, 10); }
     @Override public boolean shouldPathToTarget() { return isTamed() && getOwner() != null && closerThan(getOwner(), 5); }
 
     @Override
@@ -147,35 +111,22 @@ public class Ampliflower extends AbstractSupportPlant {
         List<LivingEntity> list = level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(8), this::filter);
         for (LivingEntity entity : list) {
             if (getBank().hasSun()) {
-//                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200, (int) Mth.clamp(getAttackDamage(), 0, 3), true, false, true));
-//                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200 + (int) (getAttackDamage() * 10), (int) getAttackDamage(), true, false, true));
-                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 200 + (int) (getAttackDamage() * 10), (int) Mth.clamp(getAttackDamage() * 1.25, 0, 10), true, false, true));
+                entity.addEffect(new MobEffectInstance(FWEffects.FLORAL_CHEER.get(), 800 + (int) (getAttackDamage() * 10), (int) Mth.clamp(getAttackDamage() * 1.25, 0, 10), true, false, true));
             }
         }
         broadcastSyncedActionsEvent();
-//        setSolarBank(getSolarBank() - 1);
         getBank().addSolarBank(-1);
     }
 
     public boolean filter(LivingEntity entity) {
-//        if (entity instanceof Ampliflower) return false;
-//        return !isSeenAsEnemy(this, entity);
         return !(isSeenAsEnemyByPlant(this, entity) || entity instanceof Ampliflower || entity.hasEffect(FWEffects.FLORAL_CHEER.get()));
     }
 
-    //    @Override public boolean targetsForHeal() { return false; }
-
-//    @Override public boolean targetsForEffect() { return getSolarBank() > 0; }
-//    @Override public boolean targetsForEffect() { return getBank().hasSun(); }
-
-//    @Override public boolean targetsForRevive() { return false; }
-
     @Override public ActionConfig actConfig() {
         return super.actConfig()
+                .actionPredicate((mob, goal) -> canPerformActions() && isAbleToSupport())
                 .action(180, 0, 65)
                 .actStatus(true)
-//                .animDelay(180)
-//                .actionDelay(180)
                 ;
     }
 }

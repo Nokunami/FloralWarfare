@@ -3,10 +3,9 @@ package nokunami.floral_warfare.common.entity.plants.basic.winter;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractLobbingPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.arma.MelonPult;
-import nokunami.floral_warfare.common.entity.projectile.lobbed.MelonProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;

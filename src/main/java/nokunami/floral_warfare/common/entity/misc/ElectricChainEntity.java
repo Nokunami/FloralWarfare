@@ -51,6 +51,7 @@ public class ElectricChainEntity extends Entity implements TraceableEntity {
     private LivingEntity firstTarget;
     private final Set<LivingEntity> excluded = new HashSet<>();
     private DamageSource damageSource = damageSources().source(FWDamageTypes.PLANT_ELECTRIC, getOwner());
+    private ResourceKey<DamageType> damageType = FWDamageTypes.PLANT_ELECTRIC;
     private Predicate<Entity> filterPredicate = e -> canHitTarget(getOwner(), e);
 
     public ElectricChainEntity(EntityType<?> type, Level level) { super(type, level); }
@@ -159,18 +160,12 @@ public class ElectricChainEntity extends Entity implements TraceableEntity {
 
     public void setFirstTarget(LivingEntity entity) { firstTarget = entity; }
 
-//    public List<Entity> getExcluded() { return excluded; }
-//    public void setExcluded(List<Entity> list) { excluded = list; }
+//    public List<EntityInteractIds> getExcluded() { return excluded; }
+//    public void setExcluded(List<EntityInteractIds> list) { excluded = list; }
     public ElectricChainEntity addExcluded(Entity entity) { if (entity instanceof LivingEntity living) excluded.add(living); return this; }
 
-    public void setDamageType(ResourceKey<DamageType> source, Entity entity) {
-        damageSource = level().damageSources().source(source, entity, getOwner());
-    }
-    public void setDamageType(ResourceKey<DamageType> source) {
-        damageSource = level().damageSources().source(source, this, getOwner());
-    }
-    public void setDamageSourceRaw(DamageSource source) { damageSource = source; }
-    public DamageSource getDamageSource() { return damageSource; }
+    public void setDamageType(ResourceKey<DamageType> damageTypeResourceKey) { damageType = damageTypeResourceKey; }
+    public DamageSource getDamageSource() { return damageSources().source(damageType, getOwner() != null ? getOwner() : this); }
 
     public void setFilterPredicate(Predicate<Entity> predicate) { filterPredicate = predicate; }
 

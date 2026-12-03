@@ -2,15 +2,15 @@ package nokunami.floral_warfare.api.common;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.UsernameCache;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.registries.FWSounds;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
+import static net.minecraft.world.entity.EquipmentSlot.*;
 
 public interface Packetable {
 
@@ -29,7 +29,18 @@ public interface Packetable {
         boolean isTamed = plant.isTamed();
         boolean isBaby = plant.isPlantBaby();
         boolean isUpgrade = plant instanceof IUpgradePlant;
-        if (isTamed || isBaby || isUpgrade) tag.putBoolean("ModifiedPacket", true);
+        boolean grown = plant.getGardenerUUID() != null;
+
+        ListTag listtag = new ListTag();
+        for(ItemStack itemstack : plant.getArmorSlots()) {
+            CompoundTag compoundtag = new CompoundTag();
+            if (!itemstack.isEmpty())
+                itemstack.save(compoundtag);
+            listtag.add(compoundtag);
+        }
+        tag.put("ArmorItems", listtag);
+
+        if (isTamed || isBaby || isUpgrade || grown) tag.putBoolean("ModifiedPacket", true);
         //Defaults
         if (isTamed) {
             if (plant.hasCustomName() && packet != null) packet.setHoverName(plant.getCustomName());
@@ -45,13 +56,10 @@ public interface Packetable {
                 tag.putDouble("AttackSpeed", plant.getAttributeValue(Attributes.ATTACK_SPEED));
 
             if (!plant.getActiveEffects().isEmpty()) {
-                ListTag listtag = new ListTag();
-
-                for(MobEffectInstance mobeffectinstance : plant.getActiveEffects()) {
-                    listtag.add(mobeffectinstance.save(new CompoundTag()));
-                }
-
-                tag.put("ActiveEffects", listtag);
+                ListTag effectsList = new ListTag();
+                for(MobEffectInstance mobeffectinstance : plant.getActiveEffects())
+                    effectsList.add(mobeffectinstance.save(new CompoundTag()));
+                tag.put("ActiveEffects", effectsList);
             }
             tag.putInt("ExpPoints", plant.getExp());
         }
@@ -60,15 +68,19 @@ public interface Packetable {
         //Plant Defaults
         if (isTamed) tag.putBoolean("Tamed", true);
         if (plant.getOwnerUUID() != null) {
-            tag.putString("OwnerName", plant.getOwner() != null ? plant.getOwner().getName().getString() : "Unknown");
+//            tag.putString("OwnerName", plant.getOwner() != null ? plant.getOwner().getName().getString() : "Unknown");
+            var name = UsernameCache.getLastKnownUsername(plant.getOwnerUUID());
+            tag.putString("OwnerName", name != null ? name : "Unknown");
             tag.putUUID("Owner", plant.getOwnerUUID());
         }
-        if (plant.getGardenerUUID() != null) {
-            tag.putString("GardenerName", plant.getGardener() != null ? plant.getGardener().getName().getString() : "Unknown");
+        if (grown) {
+//            tag.putString("GardenerName", plant.getGardener() != null ? plant.getGardener().getName().getString() : "Unknown");
+            var name = UsernameCache.getLastKnownUsername(plant.getGardenerUUID());
+            tag.putString("GardenerName", name != null ? name : "Unknown");
             tag.putUUID("Gardener", plant.getGardenerUUID());
         }
         if (isBaby) tag.putBoolean("IsBaby", plant.isPlantBaby());
-        if (isTamed) tag.putInt("PlantAge", plant.getAge());
+        if (plant.getAge() != 0) tag.putInt("PlantAge", plant.getAge());
         if (plant.isAgeLocked()) tag.putBoolean("AgeLock", plant.isAgeLocked());
         if (!plant.isPlantAlive()) {
             tag.putInt("SwoonTime", plant.getSwoonTime());
@@ -78,14 +90,26 @@ public interface Packetable {
     }
 
     static void loadDefaultDataFromBucketTag(AbstractPlant plant, CompoundTag tag) {
+
+        if (tag.contains("ArmorItems", 9)) {
+            ListTag listtag = tag.getList("ArmorItems", 10);
+            EquipmentSlot[] slots = { FEET, LEGS, CHEST, HEAD };
+            for (int i = 0; i < listtag.size(); ++i)
+                plant.setItemSlot(slots[i], ItemStack.of(listtag.getCompound(i)));
+        }
+
         //Defaults
         if (tag.contains("NoAI")) plant.setNoAi(tag.getBoolean("NoAI"));
         if (tag.contains("Silent")) plant.setSilent(tag.getBoolean("Silent"));
         if (tag.contains("NoGravity")) plant.setNoGravity(tag.getBoolean("NoGravity"));
         if (tag.contains("Glowing")) plant.setGlowingTag(tag.getBoolean("Glowing"));
         if (tag.contains("Invulnerable")) plant.setInvulnerable(tag.getBoolean("Invulnerable"));
-        if (tag.contains("MaxHealth", 99)) attributeUtil(plant, Attributes.MAX_HEALTH).modify(tag.getFloat("MaxHealth"));
-        if (tag.contains("Health", 99)) plant.setHealth(tag.getFloat("Health"));
+        if (tag.contains("MaxHealth", 99)) {
+            attributeUtil(plant, Attributes.MAX_HEALTH).modify(tag.getFloat("MaxHealth"));
+            if (tag.contains("Tamed"))
+                plant.setHealth(tag.getFloat("MaxHealth"));
+        }
+        if (tag.contains("Health", 99) && !tag.contains("Tamed")) plant.setHealth(tag.getFloat("MaxHealth"));
         if (tag.contains("AttackDamage", 99)) attributeUtil(plant, Attributes.ATTACK_DAMAGE).modify(tag.getFloat("AttackDamage"));
         if (tag.contains("AttackSpeed", 99)) attributeUtil(plant, Attributes.ATTACK_SPEED).modify(tag.getFloat("AttackSpeed"));
 

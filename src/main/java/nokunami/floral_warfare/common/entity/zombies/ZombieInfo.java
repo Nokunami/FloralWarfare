@@ -1,14 +1,9 @@
 package nokunami.floral_warfare.common.entity.zombies;
 
 import net.minecraft.world.entity.EntityDimensions;
-import nokunami.floral_warfare.api.common.IHidablePlant;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.config.common.PlantInfoConfigSet;
 
 import javax.annotation.Nullable;
-import java.util.function.BiPredicate;
-import java.util.function.Function;
 
 public class ZombieInfo {
 //    private int sunCost = 0;

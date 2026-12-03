@@ -17,7 +17,6 @@ import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class WallNut extends AbstractWallPlant {
@@ -120,7 +119,7 @@ public class WallNut extends AbstractWallPlant {
 //            broadcastSyncedActionsEvent();
 //            if (!level().isClientSide) {
 //                level().broadcastEntityEvent(this, (byte)60);
-//                remove(Entity.RemovalReason.KILLED);
+//                remove(EntityInteractIds.RemovalReason.KILLED);
 //            }
 //        }
 //    }

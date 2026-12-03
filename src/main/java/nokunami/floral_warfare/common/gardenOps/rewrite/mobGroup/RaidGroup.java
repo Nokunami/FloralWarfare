@@ -2,7 +2,6 @@ package nokunami.floral_warfare.common.gardenOps.rewrite.mobGroup;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import nokunami.floral_warfare.common.gardenOps.raidGroup.DefaultRaiderInstances;
 import nokunami.floral_warfare.common.registries.FWItems;
 
 import java.util.ArrayList;

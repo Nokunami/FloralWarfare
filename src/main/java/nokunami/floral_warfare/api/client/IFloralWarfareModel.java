@@ -5,8 +5,6 @@ import nokunami.floral_warfare.client.model.FWModelProperties;
 
 public interface IFloralWarfareModel<T extends Entity> {
 
-//    void resetPosRot(float partialTicks, T entity);
-
     void extraAnim(T entity, FWModelProperties properties, boolean invert);
 
 //    default <P extends AbstractPlant> void extraAnim(P entity, float limbSwing, float limbSwingAmount, float bodyRot, float bodyRotAmount, boolean shouldAnimate, float fall, float partialTicks, float ageInTicks) {

@@ -25,10 +25,6 @@ public class ElectricPeaProjectileModel<T extends ElectricPeaProjectile> extends
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-//        PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create()
-//                .texOffs(0, 0).addBox(-2, -4, -2, 4, 4, 4)
-//                .texOffs(16, 0).addBox(-2, -4, -2, 4, 4, 4, new CubeDeformation(0.25F)),
-//                PartPose.offset(0, 2, 0));
         partdefinition.addOrReplaceChild("bone", CubeListBuilder.create().texOffs(0, 0).addBox(-2, -2, -2, 4, 4, 4), PartPose.ZERO);
         partdefinition.addOrReplaceChild("outline", CubeListBuilder.create().texOffs(0, 8).addBox(-2, -2, -2, 4, 4, 4, new CubeDeformation(0.25F)), PartPose.ZERO);
 
@@ -37,7 +33,7 @@ public class ElectricPeaProjectileModel<T extends ElectricPeaProjectile> extends
 
     @Override
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        float scale = 0.6F;
+        float scale = 0.6F + (0.5F * entity.getElectricPower());
         int random = (int) ((entity.getId() * ageInTicks));
         RandomSource randomSource = RandomSource.create(random);
         if (entity.tickCount % 2 == 0) {

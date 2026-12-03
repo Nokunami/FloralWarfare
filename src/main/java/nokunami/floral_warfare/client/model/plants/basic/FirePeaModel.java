@@ -8,6 +8,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.FirePeaAnimation;
 import nokunami.floral_warfare.client.animations.entity.PeashooterAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.pepper.FirePea;
@@ -103,4 +104,13 @@ public class FirePeaModel<T extends FirePea> extends AbstractPeashooterModel<T> 
 //        animate(entity.spawnAnim, PeashooterAnimation.spawnUnique, ageInTicks);
 //        animate(entity.spawnAnim, FirePeaAnimation.spawnUnique, ageInTicks);
 //    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof FirePeaModel<?> peaModel) {
+            backLeaf1.visible = peaModel.backLeaf1.visible;
+            backFire.visible = peaModel.backFire.visible;
+        }
+    }
 }

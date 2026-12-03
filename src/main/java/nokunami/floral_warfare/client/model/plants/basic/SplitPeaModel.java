@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.SplitPeaAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
@@ -103,5 +104,20 @@ public class SplitPeaModel<T extends SplitPea> extends AbstractPeashooterModel<T
 		super.blink(entity, partialTick);
 		var split = entity.getHeads(0);
 		backHeadBlink.visible = split == null || split.isBlinking();
+	}
+
+	@Override
+	public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+		super.copyTo(model);
+		if (model instanceof SplitPeaModel<?> peaModel) {
+			backHeadJoint.visible = peaModel.backHeadJoint.visible;
+			backHead.visible = peaModel.backHead.visible;
+			backHeadBlink.visible = peaModel.backHeadBlink.visible;
+			eyeBrows.visible = peaModel.eyeBrows.visible;
+			leftBrow.visible = peaModel.leftBrow.visible;
+			rightBrow.visible = peaModel.rightBrow.visible;
+			backBarrel.visible = peaModel.backBarrel.visible;
+			backBarrelTrim.visible = peaModel.backBarrelTrim.visible;
+		}
 	}
 }

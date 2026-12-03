@@ -2,7 +2,7 @@ package nokunami.floral_warfare.mixin;
 
 //@SuppressWarnings("ConstantConditions")
 //@Mixin(LivingEntity.class)
-//public abstract class LivingEntityMixin extends Entity {
+//public abstract class LivingEntityMixin extends EntityInteractIds {
 //
 //    public LivingEntityMixin(EntityType<?> pEntityType, Level pLevel) {
 //        super(pEntityType, pLevel);

@@ -54,6 +54,7 @@ public class Peashooter extends AbstractPeashooter {
     @Override
     public <T extends AbstractPlant> T extraData(T transformingInto) {
         if (transformingInto instanceof ElectroPea p) {
+            p.setExp(0);
             p.setPlantPose(PlantPose.TRANSFORMED, 10);
         }
         return super.extraData(transformingInto);

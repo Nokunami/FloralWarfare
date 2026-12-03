@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.client.model.plants.abstractModel;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -8,7 +9,9 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import nokunami.floral_warfare.api.client.ICustomHeadedModel;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
@@ -22,7 +25,7 @@ import static nokunami.floral_warfare.api.util.ModelPartUtils.deformCube;
 import static nokunami.floral_warfare.client.model.FWModelUtils.setValue;
 import static nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel.PeaPart.getPart;
 
-public class AbstractPeashooterModel<T extends AbstractPeashooter> extends AbstractBaseLeafModel<T> implements HeadedModel {
+public class AbstractPeashooterModel<T extends AbstractPeashooter> extends AbstractBaseLeafModel<T> implements HeadedModel, ICustomHeadedModel {
     public final ModelPart stem;
     public final ModelPart stemPart;
     public final ModelPart neckBase;
@@ -170,6 +173,31 @@ public class AbstractPeashooterModel<T extends AbstractPeashooter> extends Abstr
     public void blink(T entity, float partialTick) {
         if (entity.isPlantSleeping()) blinkParts().forEach(part -> part.visible = true);
         else super.blink(entity, partialTick);
+    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof AbstractPeashooterModel<?> peaModel) {
+            stem.visible = peaModel.stem.visible;
+            stemPart.visible = peaModel.stemPart.visible;
+            neckBase.visible = peaModel.neckBase.visible;
+            head.visible = peaModel.head.visible;
+            headBlink.visible = peaModel.headBlink.visible;
+            backLeaf.visible = peaModel.backLeaf.visible;
+            barrel.visible = peaModel.barrel.visible;
+            barrelTrim.visible = peaModel.barrelTrim.visible;
+        }
+    }
+
+    @Override
+    public void translateToHead(PoseStack poseStack) {
+        poseStack.translate(0, 1.5, 0);
+        root().translateAndRotate(poseStack);
+        stemBase.translateAndRotate(poseStack);
+        stem.translateAndRotate(poseStack);
+        neckBase.translateAndRotate(poseStack);
+        head.translateAndRotate(poseStack);
     }
 
     public static class PeaPart {

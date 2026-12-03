@@ -1,7 +1,5 @@
 package nokunami.floral_warfare.common.item;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -14,8 +12,6 @@ import nokunami.floral_warfare.common.capability.plantCommands.PlantCommandStora
 import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.network.client.OpenMegaphoneScreenS2CPacket;
 import org.jetbrains.annotations.NotNull;
-
-import static nokunami.floral_warfare.api.util.MobUtil.levelPlaySound;
 
 public class PlantMegaphoneItem extends Item {
 //    public String sitStr = "Sit";

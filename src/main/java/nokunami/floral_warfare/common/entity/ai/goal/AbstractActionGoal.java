@@ -47,7 +47,7 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
     }
 
     public void tick() {
-        double i = entity.getActTick();
+//        double i = entity.getActTick();
         entity.setAct(config().actState());
         if (config().goalTick() != null)
             config().tickGoal(entity);
@@ -86,7 +86,7 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
         entity.setActionStateIf(ActionState.POST_ACTION);
         entity.postActionTick();
         if (entity.getRepeats() > 0) {
-            isAnimStarted = !entity.repeatActionAnim();
+            isAnimStarted = !config().repeatAnim();
             isActionPerformed = false;
             entity.setActTick(getStartAnimationDelay());
         }
@@ -94,11 +94,11 @@ public abstract class AbstractActionGoal<T extends Mob & IFWAction> extends Goal
     protected void resetCycle() {
         entity.setActionStateIf(ActionState.RESETTING);
         entity.setActTick(getInterval());
-        isAnimStarted = false;
-        isActionPerformed = false;
         defaultRepeats = config().repeatAmount(entity);
         if (resetRepeats()) entity.setRepeats(defaultRepeats);
         entity.resetAction();
+        isAnimStarted = false;
+        isActionPerformed = false;
     }
 
     public boolean shouldTickAction() { return config().decrementTickAct(entity, this); }

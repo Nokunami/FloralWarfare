@@ -1,12 +1,12 @@
 package nokunami.floral_warfare.common.network.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData;
 
 import java.util.function.Supplier;
@@ -32,7 +32,7 @@ public class BuffStatusSyncS2CPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            Level level = Minecraft.getInstance().level;
+            Level level = FloralWarfare.PROXY.getLevel();
             if (level == null) return;
             Entity entity = level.getEntity(entityId);
             if (entity instanceof LivingEntity living) {

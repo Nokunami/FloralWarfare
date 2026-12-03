@@ -36,6 +36,7 @@ public class FWNet {
         INSTANCE.registerMessage(netId(), OpenAlmanacS2CPacket.class, OpenAlmanacS2CPacket::toBytes, OpenAlmanacS2CPacket::new, OpenAlmanacS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         INSTANCE.registerMessage(netId(), SyncConcealMintS2CPacket.class, SyncConcealMintS2CPacket::toBytes, SyncConcealMintS2CPacket::new, SyncConcealMintS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         INSTANCE.registerMessage(netId(), OpenMegaphoneScreenS2CPacket.class, OpenMegaphoneScreenS2CPacket::toBytes, OpenMegaphoneScreenS2CPacket::new, OpenMegaphoneScreenS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        INSTANCE.registerMessage(netId(), HandleTakeSunS2CPacket.class, HandleTakeSunS2CPacket::toBytes, HandleTakeSunS2CPacket::new, HandleTakeSunS2CPacket::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
     public static <MSG> void sendTo(Player player, MSG msg) {

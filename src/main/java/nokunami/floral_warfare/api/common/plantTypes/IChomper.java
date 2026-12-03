@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.api.common.plantTypes;
 
-import net.minecraft.world.entity.Entity;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 
 public interface IChomper extends IFWAction {

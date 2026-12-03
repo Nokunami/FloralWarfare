@@ -36,9 +36,9 @@ public class AlmanacTooltips {
 //            boolean shift = player.isSecondaryUseActive();
 //            boolean hasAbsorption = plant.getAbsorptionAmount() > 0;
 
-//            var normalHealth = Component.translatableWithFallback(FWIds.AlmanacTooltip.health, "%s/%s", Math.round(plant.getHealth()), Math.round(plant.getMaxHealth())).withStyle(TextStyles.BROWN);
-//            var detailedHealth = Component.translatableWithFallback(FWIds.AlmanacTooltip.healthDev, "%s/%s", plant.getHealth(), plant.getMaxHealth()).withStyle(TextStyles.BROWN);
-//            var absorption = Component.translatableWithFallback(FWIds.AlmanacTooltip.absorption, "(%s)", shift ? plant.getAbsorptionAmount() : Math.round(plant.getAbsorptionAmount()))
+//            var normalHealth = Component.translatableWithFallback(FWId.AlmanacTooltip.health, "%s/%s", Math.round(plant.getHealth()), Math.round(plant.getMaxHealth())).withStyle(TextStyles.BROWN);
+//            var detailedHealth = Component.translatableWithFallback(FWId.AlmanacTooltip.healthDev, "%s/%s", plant.getHealth(), plant.getMaxHealth()).withStyle(TextStyles.BROWN);
+//            var absorption = Component.translatableWithFallback(FWId.AlmanacTooltip.absorption, "(%s)", shift ? plant.getAbsorptionAmount() : Math.round(plant.getAbsorptionAmount()))
 //                    .withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD);
 //            var normalHp = hasAbsorption ? normalHealth.append(CommonComponents.SPACE).append(absorption) : normalHealth;
 //            var detailedHp = hasAbsorption ? detailedHealth.append(CommonComponents.SPACE).append(absorption) : detailedHealth;
@@ -47,18 +47,18 @@ public class AlmanacTooltips {
 //            plant.getPlantFamily().forEach(p -> p.addTooltip(tooltip));
 //            if (plant instanceof IPersonality p) p.addToAlmanacTooltip(tooltip, shift);
 
-//            var levelString = FWIds.AlmanacTooltip.experience;
-//            if (plant.getExp() >= plant.getMaxLevel()) levelString = FWIds.AlmanacTooltip.maxLevel;
+//            var levelString = FWId.AlmanacTooltip.experience;
+//            if (plant.getExp() >= plant.getMaxLevel()) levelString = FWId.AlmanacTooltip.maxLevel;
 //
 //            if (plant.getMaxLevel() > 0 && plant.getExp() > 0) tooltip.add(Component.translatableWithFallback(levelString, "Exp: %s", plant.getExp()));
 //            if (plant.getActTick() != plant.getDefaultDelay())
-//                tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(plant.getActTick() / 20), plant.getActTick()));
+//                tooltip.add(Component.translatableWithFallback(FWId.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(plant.getActTick() / 20), plant.getActTick()));
 
 //            if (creative) {
 //                if (plant.getTarget() != null)
-//                    tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.plantTarget, "Target: %s", plant.getTarget().getName()).withStyle(TextStyles.BROWN));
+//                    tooltip.add(Component.translatableWithFallback(FWId.AlmanacTooltip.plantTarget, "Target: %s", plant.getTarget().getName()).withStyle(TextStyles.BROWN));
 //                if (plant.getAllyTarget() != null)
-//                    tooltip.add(Component.translatableWithFallback(FWIds.AlmanacTooltip.plantAllyTarget, "Ally Target: %s", plant.getAllyTarget().getName()).withStyle(TextStyles.BROWN));
+//                    tooltip.add(Component.translatableWithFallback(FWId.AlmanacTooltip.plantAllyTarget, "Ally Target: %s", plant.getAllyTarget().getName()).withStyle(TextStyles.BROWN));
 //            }
 //        }
         defaultName(tooltip, entity);
@@ -66,7 +66,7 @@ public class AlmanacTooltips {
         defaultPlantFamily(tooltip, entity);
         defaultPersonality(tooltip, entity, shift);
         defaultPlantExp(tooltip, entity);
-        defaultPlantAction(tooltip, entity);
+        defaultPlantAction(tooltip, entity, creative);
         defaultTarget(tooltip, entity, creative);
         defaultAllyTarget(tooltip, entity, creative);
         defaultSolarBank(tooltip, entity);
@@ -83,9 +83,9 @@ public class AlmanacTooltips {
         if (entity instanceof LivingEntity living) {
             boolean hasAbsorption = living.getAbsorptionAmount() > 0;
 
-            var normalHealth = Component.translatableWithFallback(AlmanacTooltip.health, "%s/%s", Math.round(living.getHealth()), Math.round(living.getMaxHealth()));
-            var detailedHealth = Component.translatableWithFallback(AlmanacTooltip.healthDev, "%s/%s", living.getHealth(), living.getMaxHealth());
-            var absorption = Component.translatableWithFallback(AlmanacTooltip.absorption, "(%s)", hasShiftDown ? living.getAbsorptionAmount() : Math.round(living.getAbsorptionAmount()))
+            var normalHealth = Component.translatable(AlmanacTooltip.health.id(), Math.round(living.getHealth()), Math.round(living.getMaxHealth()));
+            var detailedHealth = Component.translatable(AlmanacTooltip.healthDev.id(), living.getHealth(), living.getMaxHealth());
+            var absorption = Component.translatable(AlmanacTooltip.absorption.id(), hasShiftDown ? living.getAbsorptionAmount() : Math.round(living.getAbsorptionAmount()))
                     .withStyle(ChatFormatting.GOLD).withStyle(ChatFormatting.BOLD);
             var normalHp = hasAbsorption ? normalHealth.append(CommonComponents.SPACE).append(absorption) : normalHealth;
             var detailedHp = hasAbsorption ? detailedHealth.append(CommonComponents.SPACE).append(absorption) : detailedHealth;
@@ -113,37 +113,39 @@ public class AlmanacTooltips {
 
     public static void defaultPlantExp(AlmanacTexts texts, Entity entity) {
         if (entity instanceof AbstractPlant plant) {
-            var levelString = AlmanacTooltip.experience;
-            if (plant.getExp() >= plant.getMaxLevel()) levelString = AlmanacTooltip.maxLevel;
+            var levelString = AlmanacTooltip.experience.id();
+            if (plant.getExp() >= plant.getMaxLevel()) levelString = AlmanacTooltip.maxLevel.id();
 
-            if (plant.getMaxLevel() > 0 && plant.getExp() > 0) texts.add(Component.translatableWithFallback(levelString, "Exp: %s", plant.getExp()), textProperties().hideShadow());
+            if (plant.getMaxLevel() > 0 && plant.getExp() > 0) texts.add(Component.translatable(levelString, plant.getExp()), textProperties().hideShadow());
         }
     }
 
-    public static void defaultPlantAction(AlmanacTexts texts, Entity entity) {
+    public static void defaultPlantAction(AlmanacTexts texts, Entity entity, boolean isCreative) {
         if (entity instanceof AbstractPlant plant) {
             if (plant.getActTick() != plant.getDefaultDelay())
-                texts.add(Component.translatableWithFallback(AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(plant.getActTick() / 20), plant.getActTick()), textProperties().hideShadow());
+                texts.add(Component.translatable(AlmanacTooltip.actDelay.id(), Math.round(plant.getActTick() / 20), plant.getActTick()), textProperties().hideShadow());
+            if (isCreative)
+                texts.add(Component.translatable(AlmanacTooltip.actionState.id(), plant.getActionState()), textProperties().hideShadow());
         }
     }
 
     public static void defaultTarget(AlmanacTexts texts, Entity entity, boolean isCreative) {
         if (entity instanceof Targeting targeting && isCreative) {
             if (targeting.getTarget() != null)
-                texts.add(Component.translatableWithFallback(AlmanacTooltip.plantTarget, "Target: %s", targeting.getTarget().getName()), textProperties().hideShadow());
+                texts.add(Component.translatable(AlmanacTooltip.plantTarget.id(), targeting.getTarget().getName()), textProperties().hideShadow());
         }
     }
 
     public static void defaultAllyTarget(AlmanacTexts texts, Entity entity, boolean isCreative) {
         if (entity instanceof IBeneficialTargeting targeting && isCreative) {
             if (targeting.getAllyTarget() != null)
-                texts.add(Component.translatableWithFallback(AlmanacTooltip.plantAllyTarget, "Ally Target: %s", targeting.getAllyTarget().getName()), textProperties().hideShadow());
+                texts.add(Component.translatable(AlmanacTooltip.plantAllyTarget.id(), targeting.getAllyTarget().getName()), textProperties().hideShadow());
         }
     }
 
     public static void defaultSolarBank(AlmanacTexts texts, Entity entity) {
         if (entity instanceof ISolarPower power)
-            texts.add(Component.translatableWithFallback(AlmanacTooltip.solarBank, "Solar Bank: %s", power.getBank().getSolarBank()), textProperties().hideShadow());
+            texts.add(Component.translatable(AlmanacTooltip.solarBank.id(), power.getBank().getSolarBank()), textProperties().hideShadow());
     }
 
     public static void defaultMultiHead(AlmanacTexts texts, Entity entity, boolean isCreative) {
@@ -151,7 +153,7 @@ public class AlmanacTooltips {
             for (PlantPartEntity head : multiHead.getAllHeads()) {
                 if (head != null) {
                     defaultPlantFamily(texts, head);
-                    defaultPlantAction(texts, head);
+                    defaultPlantAction(texts, head, isCreative);
                     defaultTarget(texts, head, isCreative);
                     defaultAllyTarget(texts, head, isCreative);
                 }

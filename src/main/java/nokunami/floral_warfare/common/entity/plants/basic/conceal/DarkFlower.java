@@ -14,13 +14,13 @@ import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractSunProducer;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 
 public class DarkFlower extends AbstractSunProducer {
     public int defaultChamberAmount = 1;
@@ -47,7 +47,7 @@ public class DarkFlower extends AbstractSunProducer {
     public void targetingGoals() {
         if (isTamed()) {
 //            targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this));
-            targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)));
+            targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)));
         } else {
             targetSelector.addGoal(4, new HurtByTargetGoal(this, Raider.class) {
                 @Override public boolean canUse() { return super.canUse() && canPerformActions(); }
@@ -56,8 +56,8 @@ public class DarkFlower extends AbstractSunProducer {
 //                    .setSelectorPredicate(e -> isAngryAt(e) || e instanceof Player || e instanceof AbstractVillager || e instanceof IronGolem)
 //                    )
 //            );
-            targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
-                    .setSelectorPredicate(e -> isAngryAt(e) || e instanceof Player || e instanceof AbstractVillager || e instanceof IronGolem)
+            targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+                    .setSelector(e -> isAngryAt(e) || e instanceof Player || e instanceof AbstractVillager || e instanceof IronGolem)
                     )
             );
         }

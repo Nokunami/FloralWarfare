@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.common.entity.plants.basic.enlighten;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -16,13 +17,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import nokunami.floral_warfare.api.util.MobUtil;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
+import nokunami.floral_warfare.api.util.TargetUtil;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.reinforce.AbstractWallPlant;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.ModCheck;
 import nokunami.floral_warfare.compat.sculkHorde.FWSculkHordeCompat;
+import nokunami.floral_warfare.ids.InteractionIds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -30,6 +33,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
+import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class Plantern extends BasePlant {
@@ -75,12 +79,11 @@ public class Plantern extends BasePlant {
 
     @Override
     public void tick() {
-
         List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(blockPosition()).inflate(16));
         for (LivingEntity mob : list) {
             if (mob.isInvisible() && !MobUtil.isGardenerOrOwner(this, mob))
                 mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 200, 0, true, false));
-            if (!MobUtil.isGardenerOrOwnerAttacked(this, mob)) {
+            if (!TargetUtil.isAlliedAttacked(this, mob)) {
                 if (mob.hasEffect(MobEffects.BLINDNESS))
                     mob.removeEffect(MobEffects.BLINDNESS);
                 if (mob.hasEffect(MobEffects.DARKNESS))
@@ -114,14 +117,20 @@ public class Plantern extends BasePlant {
 
     @Override
     public boolean secondaryInteract(Player player, ItemStack stack) {
-        return isEntityHurt(this) && stack.is(FWItems.SUN.get());
+        return !isEntityHurt(this) && stack.is(FWItems.SUN.get()) && !isBaby();
     }
 
     @Override
     public InteractionResult secondaryResult(Player player, ItemStack stack) {
-        playSound(FWSounds.COLLECT_SUN.get(), 0.5F, 1);
-        ItemStack itemStack = new ItemStack(FWItems.RADIANT_SUN.get());
-        spawnAtLocation(itemStack);
+        if (stack.getCount() < 64 && !playerInstaBuild(player)) {
+            player.displayClientMessage(Component.translatable(InteractionIds.planternInteractFailed.id(), 64), true);
+            playSound(FWSounds.BUZZER.get());
+        } else {
+            if (!playerInstaBuild(player)) stack.shrink(64);
+            playSound(FWSounds.COLLECT_SUN.get(), 0.5F, 1);
+            ItemStack itemStack = new ItemStack(FWItems.RADIANT_SUN.get());
+            spawnAtLocation(itemStack);
+        }
         return InteractionResult.SUCCESS;
     }
 }

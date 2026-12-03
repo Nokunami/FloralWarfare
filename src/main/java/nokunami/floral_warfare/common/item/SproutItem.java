@@ -73,7 +73,8 @@ public class SproutItem extends SeedPacketItem {
         var data = tag.getCompound("EmbeddedPlantData");
         return data.getString("PlantId");
     }
-    public static <T extends AbstractPlant> void setDataToSprout(T plant, ItemStack stack) {
+
+    public static <T extends AbstractPlant> void setDataToSproutOnDeath(T plant, ItemStack stack) {
         var sproutTag = stack.getOrCreateTag();
         var tag = new CompoundTag();
         sproutTag.putBoolean("ModifiedPacket", true);
@@ -88,7 +89,9 @@ public class SproutItem extends SeedPacketItem {
         tag.putInt("SwoonTime", 2400);
         tag.putBoolean("IsPlantAlive", true);
         sproutTag.put("EmbeddedPlantData", tag);
+        if (plant.getOwnerUUID() != null) sproutTag.putUUID("TargetUUID", plant.getOwnerUUID());
     }
+
     public static <T extends AbstractSprout> void setDataToSprout(T plant, ItemStack stack) {
         var sproutTag = stack.getOrCreateTag();
         var tag = new CompoundTag();

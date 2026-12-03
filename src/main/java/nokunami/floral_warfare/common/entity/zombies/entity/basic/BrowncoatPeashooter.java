@@ -2,8 +2,6 @@ package nokunami.floral_warfare.common.entity.zombies.entity.basic;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrowncoat;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
 public class BrowncoatPeashooter extends AbstractZombotanyBrowncoat {

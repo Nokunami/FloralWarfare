@@ -11,8 +11,9 @@ import nokunami.floral_warfare.api.event.GatherSeedPacketTooltipsEvent;
 import nokunami.floral_warfare.common.almanac.AlmanacTexts;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.ids.ItemDesc;
 
-import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.api.util.ItemUtil.getTamedDiscount;
 
 public class SeedPacketTooltips {
 
@@ -22,7 +23,7 @@ public class SeedPacketTooltips {
         var tooltip = event.getAlmanacTexts();
         var stack = event.getPacketStack();
 
-        defaultSunCount(tooltip, entity);
+        defaultSunCount(tooltip, stack, entity);
         defaultPlantFamily(tooltip, entity);
         healthInfo(tooltip, stack);
         gardenerOwnerInfo(tooltip, stack);
@@ -32,9 +33,15 @@ public class SeedPacketTooltips {
         multiHead(tooltip, entity, stack);
     }
 
-    public static void defaultSunCount(AlmanacTexts texts, Entity entity) {
+    public static void defaultSunCount(AlmanacTexts texts, ItemStack stack, Entity entity) {
+        boolean hasShiftDown = Screen.hasShiftDown();
         if (entity instanceof AbstractPlant plant) {
-            texts.add(Component.translatableWithFallback("desc." + FWID + ".packet.sun_cost", "Sun Cost: ", plant.getSunCost()).withStyle(ChatFormatting.GOLD));
+//            texts.add(Component.translatableWithFallback("desc." + FWID + ".packet.sun_cost", "Sun Cost: ", plant.getSunCost() * getTamedDiscount(stack)).withStyle(ChatFormatting.GOLD));
+            var discount = getTamedDiscount(stack);
+            var cost = plant.getSunCost();
+            var costWithDiscount = cost * discount;
+            if (discount < 1) texts.add(Component.translatable(ItemDesc.packetSunCostDiscount.id(), Math.round(costWithDiscount), cost).withStyle(ChatFormatting.GOLD));
+            else texts.add(Component.translatable(ItemDesc.packetSunCost.id(), cost).withStyle(ChatFormatting.GOLD));
         }
     }
 

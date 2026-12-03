@@ -18,6 +18,7 @@ public class FWParticleUtil {
     ParticleOptions particleData;
     Vec3 pos;
     boolean alwaysRender = false;
+    double serverSpeed = 1;
 
     public static <T extends ParticleOptions> FWParticleUtil particleUtil(Level level, RegistryObject<T> data, Vec3 pos) { return new FWParticleUtil(level, data.get(), pos); }
     public static FWParticleUtil particleUtil(Level level, Supplier<ParticleOptions> data, Vec3 pos) { return new FWParticleUtil(level, data.get(), pos); }
@@ -32,6 +33,7 @@ public class FWParticleUtil {
     public FWParticleUtil alwaysRender() { alwaysRender = true; return this; }
     public FWParticleUtil repos(Vec3 repos) { return repos(repos.x, repos.y, repos.z); }
     public FWParticleUtil repos(double x, double y, double z) { pos = new Vec3(x, y, z); return this; }
+    public FWParticleUtil speed(double speed) { serverSpeed = speed; return this; }
 
     public void addParticle() { addParticle(Vec3.ZERO); }
     public void addParticle(Vec3 speed) { addParticle(speed.x, speed.y, speed.z); }
@@ -42,7 +44,11 @@ public class FWParticleUtil {
 
     public void sendParticle() { sendParticle(0, 0, 0); }
     public void sendParticle(Vec3 offset) { sendParticle(offset.x, offset.y, offset.z); }
-    public void sendParticle(double xo, double yo, double zo) { if (level instanceof ServerLevel serverLevel) serverLevel.sendParticles(particleData, pos.x, pos.y, pos.z, 0, xo, yo, zo, 1); }
+
+    public void sendParticle(int count, Vec3 offset) { sendParticle(count, offset.x, offset.y, offset.z); }
+    public void sendParticle(double xo, double yo, double zo) { sendParticle(0, xo, yo, zo); }
+
+    public void sendParticle(int count, double xo, double yo, double zo) { if (level instanceof ServerLevel serverLevel) serverLevel.sendParticles(particleData, pos.x, pos.y, pos.z, count, xo, yo, zo, serverSpeed); }
 
     public void spread(boolean serverSide, Entity entity, IntProvider intProvider) {
         spread(serverSide, entity, intProvider, () -> getRandomSpeedRanges(level.random), 0.55, 1, 0.25, 1);
@@ -66,7 +72,7 @@ public class FWParticleUtil {
                 double x = dX == 0 ? randomSpeed.get().x() : 0;
                 double z = dZ == 0 ? randomSpeed.get().z() : 0;
                 double y = dY == 0 ? randomSpeed.get().y() : 0;
-                if (serverSide && level instanceof ServerLevel serverLevel) serverLevel.sendParticles(particleData, vX, vY, vZ, 0, x, y, z, 1);
+                if (serverSide && level instanceof ServerLevel serverLevel) serverLevel.sendParticles(particleData, vX, vY, vZ, 0, x, y, z, serverSpeed);
                 else level.addParticle(particleData, vX, vY, vZ, x, y, z);
             }
         }

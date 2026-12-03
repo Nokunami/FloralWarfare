@@ -29,7 +29,6 @@ public class SproutPool {
     );
 
     public static final Codec<SproutPool> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-//            ResourceLocation.CODEC.fieldOf("id").forGetter(SproutPool::getId),
             ID_OR_TAG_CODEC.fieldOf("id").forGetter(SproutPool::getId),
             Codec.BOOL.optionalFieldOf("required", false).forGetter(SproutPool::isRequired),
             Codec.FLOAT.fieldOf("weight").forGetter(SproutPool::getWeight)

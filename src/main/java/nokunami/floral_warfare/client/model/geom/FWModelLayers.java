@@ -11,11 +11,16 @@ import nokunami.floral_warfare.client.model.buffStatus.FrozenIciclesModel;
 import nokunami.floral_warfare.client.model.items.MalletModel;
 import nokunami.floral_warfare.client.model.items.WateringCanModel;
 import nokunami.floral_warfare.client.model.misc.ButteredModel;
+import nokunami.floral_warfare.client.model.misc.TestLivingEntityModel;
 import nokunami.floral_warfare.client.model.plants.basic.*;
 import nokunami.floral_warfare.client.model.plants.basic.baby.*;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.FlowerHeadGiftRibbonCosmetic;
-import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.ShadesFlowerHeadCosmetic;
 import nokunami.floral_warfare.client.model.plants.cosmetic.flowerHead.TestFlowerHeadCosmetic;
+import nokunami.floral_warfare.client.model.plants.cosmetic.peashooter.CrownPeaHeadCosmeticModel;
+import nokunami.floral_warfare.client.model.plants.cosmetic.peashooter.LeprechaunPeaHeadCosmeticModel;
+import nokunami.floral_warfare.client.model.plants.cosmetic.peashooter.TopHatPeaHeadCosmeticModel;
+import nokunami.floral_warfare.client.model.plants.cosmetic.sunflower.SunflowerShadesCosmeticModel;
+import nokunami.floral_warfare.client.model.plants.cosmetic.sunflower.TopHatSunflowerCosmeticModel;
 import nokunami.floral_warfare.client.model.plants.warfare.WarfareSunflowerModel;
 import nokunami.floral_warfare.client.model.projectile.*;
 import nokunami.floral_warfare.client.model.zombies.AbstractBaseImpModel;
@@ -39,6 +44,7 @@ public class FWModelLayers {
 
     // MISC
     public static final ModelLayerLocation BUTTERED = createLocation("buttered");
+    public static final ModelLayerLocation TEST_LIVING_ENTITY = createLocation("test_living_entity");
 
     // PROJECTILE
     public static final ModelLayerLocation SUN_ORB = createLocation("sun_orb");
@@ -193,6 +199,10 @@ public class FWModelLayers {
     // COSMETICS
     public static final ModelLayerLocation GIFT_RIBBON_COSMETIC = createLocation("gift_ribbon_cosmetic");
     public static final ModelLayerLocation SHADES_COSMETIC = createLocation("shades_cosmetic");
+    public static final ModelLayerLocation TOP_HAT_SUNFLOWER_COSMETIC = createLocation("top_hat_sunflower_cosmetic");
+    public static final ModelLayerLocation TOP_HAT_PEA_COSMETIC = createLocation("top_hat_pea_cosmetic");
+    public static final ModelLayerLocation CROWN_PEA_COSMETIC = createLocation("crown_pea_cosmetic");
+    public static final ModelLayerLocation LEPRECHAUN_PEA_COSMETIC = createLocation("leprechaun_pea_cosmetic");
 
     public static void buffStatusLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(FROZEN_ICICLES, FrozenIciclesModel::createLayer);
@@ -207,6 +217,7 @@ public class FWModelLayers {
     }
     public static void miscLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(BUTTERED, ButteredModel::createBodyLayer);
+        event.registerLayerDefinition(TEST_LIVING_ENTITY, TestLivingEntityModel::createBodyLayer);
     }
     public static void plantLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(SUN_ORB, SunOrbModel::createBodyLayer);
@@ -230,7 +241,11 @@ public class FWModelLayers {
         event.registerLayerDefinition(TEST_FLOWER_HEAD_COSMETIC, TestFlowerHeadCosmetic::createBodyLayer);
 
         event.registerLayerDefinition(GIFT_RIBBON_COSMETIC, FlowerHeadGiftRibbonCosmetic::createBodyLayer);
-        event.registerLayerDefinition(SHADES_COSMETIC, ShadesFlowerHeadCosmetic::createBodyLayer);
+        event.registerLayerDefinition(SHADES_COSMETIC, SunflowerShadesCosmeticModel::createBodyLayer);
+        event.registerLayerDefinition(TOP_HAT_SUNFLOWER_COSMETIC, TopHatSunflowerCosmeticModel::createBodyLayer);
+        event.registerLayerDefinition(TOP_HAT_PEA_COSMETIC, TopHatPeaHeadCosmeticModel::createBodyLayer);
+        event.registerLayerDefinition(CROWN_PEA_COSMETIC, CrownPeaHeadCosmeticModel::createBodyLayer);
+        event.registerLayerDefinition(LEPRECHAUN_PEA_COSMETIC, LeprechaunPeaHeadCosmeticModel::createBodyLayer);
 
         event.registerLayerDefinition(PEASHOOTER, PeashooterModel::createBodyLayer);
         event.registerLayerDefinition(PEASHOOTER_BABY, BabyPeashooterModel::createBodyLayer);

@@ -29,7 +29,6 @@ public class SunBombProjectile extends AbstractSunBombProjectile {
     public void handleEntityEvent(byte pId) {
         if (pId == 3) {
             for(int i = 0; i < 8; ++i) {
-//                FWParticleUtil.particleSpawner(level(), position(), ParticleTypes.FLAME, this, UniformInt.of(5, 5), 0.55, 1);
                 particleUtil(level(), ParticleTypes.FLAME, position()).spread(false, this, UniformInt.of(5, 5), 0.55, 1);
             }
         }

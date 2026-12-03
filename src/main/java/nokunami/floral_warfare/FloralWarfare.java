@@ -2,18 +2,17 @@ package nokunami.floral_warfare;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import nokunami.floral_warfare.common.block.PotInteraction;
-import nokunami.floral_warfare.common.entity.zombies.ZombieHolder;
 import nokunami.floral_warfare.common.gardenOps.GardenRaidSavedData;
-import nokunami.floral_warfare.common.item.GravePacketItem;
+import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaidData;
 import nokunami.floral_warfare.common.network.FWNet;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.config.FWConfig;
@@ -33,10 +32,8 @@ import static nokunami.floral_warfare.common.item.SeedPacketItem.PLANT_TYPE_MAP;
 import static nokunami.floral_warfare.common.item.SeedPacketItem.SEED_PACKET;
 
 @Mod(FloralWarfare.FWID)
-@Mod.EventBusSubscriber(modid = FloralWarfare.FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = FloralWarfare.FWID)
 public class FloralWarfare {
-
-//    public static final IEventBus FW_EVENT_BUS = BusBuilder.builder().startShutdown().useModLauncher().build();
 
     public static final String FWID = "floral_warfare";
     public static final Logger LOGGER = LogManager.getLogger();
@@ -48,8 +45,7 @@ public class FloralWarfare {
         return ResourceLocation.fromNamespaceAndPath(modId, path);
     }
 
-    public FloralWarfare(FMLJavaModLoadingContext context) {
-        IEventBus modEventBus = context.getModEventBus();
+    public FloralWarfare(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
 
         FWConfig.init();
@@ -80,8 +76,8 @@ public class FloralWarfare {
         FWSensors.init();
         PROXY.clientInit();
 
-        MinecraftForge.EVENT_BUS.register(this);
-        MinecraftForge.EVENT_BUS.addGenericListener(Entity.class, FWCapability::attachCapability);
+        NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.addListener(Entity.class, FWCapability::attachCapability);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
@@ -95,5 +91,9 @@ public class FloralWarfare {
         FWGameRules.init();
     }
 
-    @SubscribeEvent public void onServerStart(ServerStartingEvent event) { new GardenRaidSavedData(event.getServer().overworld()); }
+    @SubscribeEvent
+    public void onServerStart(ServerStartingEvent event) {
+        new GardenRaidSavedData(event.getServer().overworld());
+        FWRaidData.fwRaidInstance(event.getServer().overworld());
+    }
 }

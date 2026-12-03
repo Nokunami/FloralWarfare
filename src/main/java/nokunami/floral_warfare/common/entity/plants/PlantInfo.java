@@ -2,11 +2,15 @@ package nokunami.floral_warfare.common.entity.plants;
 
 import net.minecraft.world.entity.EntityDimensions;
 import nokunami.floral_warfare.api.common.IHidablePlant;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantMoveGoalProperties;
 import nokunami.floral_warfare.config.common.PlantInfoConfigSet;
 
 import javax.annotation.Nullable;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.function.Function;
+
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
 
 public class PlantInfo {
     private int sunCost = 0;
@@ -35,6 +39,7 @@ public class PlantInfo {
     private float sittingHeight = 1;
     private int deathTicks = 20;
     private float eyeHeight = 0.85F;
+    private PlantMoveGoalProperties moveGoalProperties = new PlantMoveGoalProperties(defaultPlant(8));
 
     public int sunCost() { return sunCost; }
     public int packetCooldown() { return packetCooldown; }
@@ -58,6 +63,7 @@ public class PlantInfo {
     public float sittingHeight() { return sittingHeight; }
     public int deathTicks() { return deathTicks; }
     public float eyeHeight() { return eyeHeight; }
+    public PlantMoveGoalProperties moveGoalProperties() { return moveGoalProperties; }
 
     public PlantInfo setWithConfig(PlantInfoConfigSet section) {
         sunCost = section.sunCost.get();
@@ -93,4 +99,17 @@ public class PlantInfo {
     public PlantInfo sittingHeight(float height) { sittingHeight = height; return this; }
     public PlantInfo deathTicks(int ticks) { deathTicks = ticks; return this; }
     public PlantInfo eyeHeight(double height) { eyeHeight = (float) height; return this; }
+    /**
+     * @param properties Defines the plant's movement.
+     */
+    public PlantInfo setMoveGoalProperties(PlantMoveGoalProperties properties) { moveGoalProperties = properties; return this; }
+    /**
+     * Modifies existing movement properties.
+     * If properties are null, consumer will be ignored.
+     * @param propertiesConsumer Modifies the movement properties.
+     */
+    public PlantInfo modifyMoveGoalProperties(Consumer<PlantMoveGoalProperties> propertiesConsumer) {
+        if (moveGoalProperties != null) propertiesConsumer.accept(moveGoalProperties);
+        return this;
+    }
 }

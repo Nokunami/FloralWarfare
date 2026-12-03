@@ -1,6 +1,6 @@
 package nokunami.floral_warfare.common.entity.sunOrb;
 
-//public class SunOrb1 extends Entity {
+//public class SunOrb1 extends EntityInteractIds {
 //    private static final int LIFETIME = 200;
 //    private static final int ENTITY_SCAN_PERIOD = 20;
 //    private static final int MAX_FOLLOW_DIST = 16;
@@ -80,7 +80,7 @@ package nokunami.floral_warfare.common.entity.sunOrb;
 //        }
 //    }
 //
-//    public AbstractPlant getNearestInjuredPlant(Entity entity, double dist) {
+//    public AbstractPlant getNearestInjuredPlant(EntityInteractIds entity, double dist) {
 //        Predicate<LivingEntity> predicate = p -> p.getHealth() < p.getMaxHealth();
 //        List<AbstractPlant> plantList = level().getEntitiesOfClass(AbstractPlant.class, new AABB(blockPosition()).inflate(MAX_FOLLOW_DIST), predicate);
 //        AbstractPlant plant = null;

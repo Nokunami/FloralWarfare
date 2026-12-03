@@ -34,31 +34,33 @@ public abstract class CustomTargetGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        LivingEntity livingentity = getTarget();
-        if (livingentity == null) livingentity = targetMob;
+        LivingEntity target = getTarget();
+        if (target == null) target = targetMob;
 
-        if (livingentity == null || isInvalid(livingentity)) return false;
+        if (target == null || isInvalid(target)) return false;
         else {
-            Team mobTeam = mob.getTeam();
-            Team targetTeam = livingentity.getTeam();
-            if (mobTeam != null && targetTeam == mobTeam) return false;
+            if (handleTeam(target)) return false;
             else {
                 double d0 = getFollowDistance();
-                if (mob.distanceToSqr(livingentity) > Mth.square(d0)) return false;
+                if (mob.distanceToSqr(target) > Mth.square(d0)) return false;
                 else {
                     if (mustSee) {
-                        if (mob.getSensing().hasLineOfSight(livingentity)) unseenTicks = 0;
+                        if (mob.getSensing().hasLineOfSight(target)) unseenTicks = 0;
                         else return !(++unseenTicks > reducedTickDelay(unseenMemoryTicks));
                     }
-                    setTarget(livingentity);
+                    setTarget(target);
                     return true;
                 }
             }
         }
     }
 
-    public boolean isInvalid(LivingEntity entity) {
-        return !mob.canAttack(entity);
+    protected boolean isInvalid(LivingEntity entity) { return !mob.canAttack(entity); }
+
+    protected boolean handleTeam(LivingEntity entity) {
+        Team mobTeam = mob.getTeam();
+        Team targetTeam = entity.getTeam();
+        return mobTeam != null && mobTeam.isAlliedTo(targetTeam);
     }
 
     protected double getFollowDistance() { return mob.getAttributeValue(Attributes.FOLLOW_RANGE); }

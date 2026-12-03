@@ -20,8 +20,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -148,9 +148,8 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     @Override
     public void upgradeFailedMsg(Player player, int i) {
         if (i > 0) {
-            player.displayClientMessage(Component.translatableWithFallback(
-                            InteractionIds.upgradeFailedLevel,
-                            "%s does not have enough experience to upgrade to %s",
+            player.displayClientMessage(Component.translatable(
+                            InteractionIds.upgradeFailedLevel.id(),
                             getPreUpgradePlant().getDescription(),
                             getUpgradedPlant().getDescription()
                     ).withStyle(ChatFormatting.RED),

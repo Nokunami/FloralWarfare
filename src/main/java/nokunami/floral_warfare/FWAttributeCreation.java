@@ -57,6 +57,8 @@ public class FWAttributeCreation {
     }
 
     public static void plants(EntityAttributeCreationEvent event) {
+        event.put(FWEntityTypes.Misc.TEST_LIVING_ENTITY.get(), BasePlant.createAttributes().build());
+
         event.put(Plants.SPROUT.get(), BasePlant.createAttributes().build());
         event.put(Plants.PEA_SPROUT.get(), BasePlant.createAttributes().build());
         event.put(Plants.SUN_SPROUT.get(), BasePlant.createAttributes().build());

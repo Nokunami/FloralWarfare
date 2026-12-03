@@ -23,14 +23,14 @@ package nokunami.floral_warfare.common.entity.ai.control;
 //    /**
 //     * Sets the controlling mob's look vector to the provided entity's location
 //     */
-//    public void setSecondLookAt(Entity pEntity) {
+//    public void setSecondLookAt(EntityInteractIds pEntity) {
 //        this.setSecondLookAt(pEntity.getX(), getSecondWantedY(pEntity), pEntity.getZ());
 //    }
 //
 //    /**
 //     * Sets position to look at using entity
 //     */
-//    public void setSecondLookAt(Entity pEntity, float pDeltaYaw, float pDeltaPitch) {
+//    public void setSecondLookAt(EntityInteractIds pEntity, float pDeltaYaw, float pDeltaPitch) {
 //        this.setSecondLookAt(pEntity.getX(), getSecondWantedY(pEntity), pEntity.getZ(), pDeltaYaw, pDeltaPitch);
 //    }
 //
@@ -119,7 +119,7 @@ package nokunami.floral_warfare.common.entity.ai.control;
 //        return from + f1;
 //    }
 //
-//    private static double getSecondWantedY(Entity pEntity) {
+//    private static double getSecondWantedY(EntityInteractIds pEntity) {
 //        return pEntity instanceof LivingEntity ? pEntity.getEyeY() : (pEntity.getBoundingBox().minY + pEntity.getBoundingBox().maxY) / 2.0D;
 //    }
 //}

@@ -4,8 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,9 +41,9 @@ public class PlantFollowOwnerGoal extends Goal {
         startDist = Mth.square(startDistance);
         stopDist = stopDistance;
         setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        if (!(abstractPlant.getNavigation() instanceof GroundPathNavigation) && !(abstractPlant.getNavigation() instanceof FlyingPathNavigation)) {
-            throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
-        }
+//        if (!(abstractPlant.getNavigation() instanceof GroundPathNavigation) && !(abstractPlant.getNavigation() instanceof FlyingPathNavigation)) {
+//            throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
+//        }
     }
 
     public boolean canUse() {
@@ -123,10 +121,17 @@ public class PlantFollowOwnerGoal extends Goal {
     protected void teleportToOwner() {
         BlockPos blockpos = owner.blockPosition();
 
+        float yRad = owner.getYRot() * Mth.DEG_TO_RAD;
+        float fx = -Mth.sin(yRad);
+        float fz = -Mth.cos(yRad);
+
         for(int i = 0; i < 10; ++i) {
             int j = randomIntInclusive(-MAX_HORIZONTAL_DIST_TELEPORT, MAX_HORIZONTAL_DIST_TELEPORT);
             int k = randomIntInclusive(-MAX_VERTICAL_DIST_TELEPORT, MAX_VERTICAL_DIST_TELEPORT);
             int l = randomIntInclusive(-MAX_HORIZONTAL_DIST_TELEPORT, MAX_HORIZONTAL_DIST_TELEPORT);
+
+            if (j * fx + l * fz > 0) continue;
+
             boolean flag = maybeTeleportTo(blockpos.getX() + j, blockpos.getY() + k, blockpos.getZ() + l);
             if (flag) {
                 return;

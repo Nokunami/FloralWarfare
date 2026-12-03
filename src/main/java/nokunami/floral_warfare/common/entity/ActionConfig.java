@@ -14,8 +14,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
-
 public class ActionConfig {
     private boolean actState = false;
     private boolean repeatAnimation = true;
@@ -36,7 +34,7 @@ public class ActionConfig {
     private BiPredicate<Mob, AbstractActionGoal<?>> updatesEveryTick = (mob, goal) -> mob instanceof IFWAction action && action.getActTick() <= action.getDefaultDelay();
     private BiPredicate<Mob, AbstractActionGoal<?>> decrementTickAct = (mob, goal) -> goal.defaultTickAction();
 
-    public ActionConfig() { }
+//    public ActionConfig() { }
 
     public boolean actState() { return actState; }
     public boolean repeatAnim() { return repeatAnimation; }

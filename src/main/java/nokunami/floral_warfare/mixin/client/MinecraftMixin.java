@@ -8,7 +8,7 @@ package nokunami.floral_warfare.mixin.client;
 //    public LocalPlayer player;
 //
 //    @Inject(method = "shouldEntityAppearGlowing", at = @At("HEAD"), cancellable = true)
-//    public void FW$shouldEntityAppearGlowing(Entity entity, CallbackInfoReturnable<Boolean> cir) {
+//    public void FW$shouldEntityAppearGlowing(EntityInteractIds entity, CallbackInfoReturnable<Boolean> cir) {
 //        if (player != null && entity instanceof AbstractPlant plant && FW$shouldPlantGlow(plant, player)) {
 //            cir.setReturnValue(true);
 //        }

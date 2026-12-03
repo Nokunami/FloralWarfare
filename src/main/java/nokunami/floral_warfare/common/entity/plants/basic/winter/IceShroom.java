@@ -13,7 +13,6 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
@@ -43,12 +42,14 @@ public class IceShroom extends AbstractExplodingPlant {
                 ;
     }
 
+    @Override public void fuseSound() { }
+
     @Override
     public void explode(double damage) {
         super.explode(damage);
         particleUtil(level(), ParticleTypes.SNOWFLAKE, position()).spread(true, this, UniformInt.of(9, 18));
 //        genericExplode(16, FWDamageTypes.PLANT_FREEZE, (float) damage, new MobEffectInstance(FWEffects.CHILLED_EFFECT.get(), 800, 3), FWSounds.FROZEN, 5, 1, true);
-//        for(Entity hitTarget : getTargetsInRadius(this, 16))
+//        for(EntityInteractIds hitTarget : getTargetsInRadius(this, 16))
 //            if (hitTarget instanceof LivingEntity living) {
 //                MobUtil.customHurt(living, FWDamageTypes.PLANT_FREEZE, this, (float) damage);
 //                living.setTicksFrozen(Math.max(living.getTicksFrozen() + 140, 0));

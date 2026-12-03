@@ -14,7 +14,13 @@ import org.jetbrains.annotations.NotNull;
 public class GardenPotBlock extends AbstractPotBlock {
 
     public GardenPotBlock() {
-        super(BlockBehaviour.Properties.of().strength(6, 20).sound(SoundType.DECORATED_POT).mapColor(MapColor.TERRACOTTA_BROWN), PotInteraction.EMPTY);
+        super(BlockBehaviour.Properties
+                        .of()
+                        .strength(6, 20)
+                        .sound(SoundType.DECORATED_POT)
+                        .mapColor(MapColor.TERRACOTTA_BROWN)
+                        .requiresCorrectToolForDrops()
+                , PotInteraction.EMPTY);
     }
 
     protected static boolean shouldHandlePrecipitation(Level pLevel, Biome.Precipitation pPrecipitation) {

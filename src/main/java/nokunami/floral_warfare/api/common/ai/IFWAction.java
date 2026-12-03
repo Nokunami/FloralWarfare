@@ -32,7 +32,7 @@ public interface IFWAction {
     /**
      * Configuration for goal actions.
      */
-    ActionConfig actConfig();
+    default ActionConfig actConfig() { return new ActionConfig(); }
 
     default boolean repeatActionAnim() { return actConfig().repeatAnim(); }
 
@@ -59,7 +59,7 @@ public interface IFWAction {
     /**
      * Fires when the animation starts.
      */
-    void preAction();
+    default void preAction() { }
 
     /**
      * Fires when the specified {@link IFWAction#getStartAnimDelay()} has been reached.

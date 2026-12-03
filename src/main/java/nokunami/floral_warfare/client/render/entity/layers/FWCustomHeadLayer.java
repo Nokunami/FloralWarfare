@@ -2,6 +2,7 @@ package nokunami.floral_warfare.client.render.entity.layers;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -20,12 +21,11 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import nokunami.floral_warfare.api.client.ICustomHeadedModel;
-import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 
-public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalModel<T> & ICustomHeadedModel> extends RenderLayer<T, M> {
+public class FWCustomHeadLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private final float scaleX;
     private final float scaleY;
     private final float scaleZ;
@@ -33,9 +33,9 @@ public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalM
     private final ItemInHandRenderer itemInHandRenderer;
 //    private RenderLayerParent<T, M> parentRenderer;
 
-    public FWCustomHeadLayer(RenderLayerParent<T, M> pRenderer, EntityModelSet pModelSet, ItemInHandRenderer pItemInHandRenderer) {
-        this(pRenderer, pModelSet, 1, 1, 1, pItemInHandRenderer);
-//        parentRenderer = pRenderer;
+    public FWCustomHeadLayer(RenderLayerParent<T, M> renderer, EntityModelSet modelSet, ItemInHandRenderer itemInHandRenderer) {
+        this(renderer, modelSet, 1, 1, 1, itemInHandRenderer);
+//        parentRenderer = renderer;
     }
 
     public FWCustomHeadLayer(RenderLayerParent<T, M> pRenderer, EntityModelSet pModelSet, float sX, float sY, float sZ, ItemInHandRenderer itemRenderer) {
@@ -52,7 +52,8 @@ public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalM
         if (!itemstack.isEmpty()) {
             poseStack.pushPose();
             Item item = itemstack.getItem();
-            getParentModel().translateToHead(poseStack);
+            if (getParentModel() instanceof ICustomHeadedModel customHeadedModel)
+                customHeadedModel.translateToHead(poseStack);
             poseStack.scale(scaleX, scaleY, scaleZ);
 
 //            getParentModel().getHead().translateAndRotate(poseStack);
@@ -67,7 +68,7 @@ public class FWCustomHeadLayer<T extends LivingEntity, M extends FWHierarchicalM
 //                SkullBlock.Type skullblock$type = ((AbstractSkullBlock)((BlockItem)item).getBlock()).getType();
 //                SkullModelBase skullmodelbase = skullModels.get(skullblock$type);
 //                RenderType rendertype = SkullBlockRenderer.getRenderType(skullblock$type, gameprofile);
-//                Entity entity1 = entity.getVehicle();
+//                EntityInteractIds entity1 = entity.getVehicle();
 //                WalkAnimationState walkanimationstate;
 //                if (entity1 instanceof LivingEntity living) {
 //                    walkanimationstate = living.walkAnimation;

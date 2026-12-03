@@ -32,6 +32,7 @@ import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaid;
 import nokunami.floral_warfare.common.inventory.menu.ZenBeaconMenu;
 import nokunami.floral_warfare.common.registries.FWBlockEntities;
 import nokunami.floral_warfare.ids.InteractionIds;
+import nokunami.floral_warfare.ids.InventoryIds;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -145,11 +146,11 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
                 setActive(active);
 
             if (!hasHealth)
-                player.displayClientMessage(Component.translatableWithFallback(InteractionIds.zenBeaconFailedHealth, "This Beacon needs to be repaired!"), true);
+                player.displayClientMessage(Component.translatable(InteractionIds.zenBeaconFailedHealth.id()), true);
             else if (isInRaid)
-                player.displayClientMessage(Component.translatableWithFallback(InteractionIds.zenBeaconDeactivated, "This Beacon is in a active raid!"), true);
+                player.displayClientMessage(Component.translatable(InteractionIds.zenBeaconDeactivated.id()), true);
             else if (!isActive() && active)
-                player.displayClientMessage(Component.translatableWithFallback(InteractionIds.zenBeaconActivated, "Theres a active Beacon nearby!"), true);
+                player.displayClientMessage(Component.translatable(InteractionIds.zenBeaconActivated.id()), true);
         }
     }
 
@@ -263,7 +264,7 @@ public class ZenBeaconBlockEntity extends BlockEntity implements FWTickingBlockE
 //        textList.add(AlmanacText.component(Component.translatableWithFallback("zen_beacon.level", "Level: %s", getBeaconLevel())));
 //    }
 
-    @Override public @NotNull Component getDisplayName() { return Component.translatableWithFallback(nokunami.floral_warfare.ids.Inventory.zenBeacon, "Zen Beacon"); }
+    @Override public @NotNull Component getDisplayName() { return Component.translatable(InventoryIds.zenBeacon.id()); }
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int containerId, @NotNull Inventory inventory, @NotNull Player pPlayer) {

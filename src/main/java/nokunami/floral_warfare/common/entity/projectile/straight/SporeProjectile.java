@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedShroom;
+import nokunami.floral_warfare.common.entity.plants.basic.ail.ScaredyShroom;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
 import nokunami.floral_warfare.common.registries.FWEffects;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
@@ -73,6 +74,7 @@ public class SporeProjectile extends AbstractPlantProjectile {
         super.setup(owner, damage, spawnPos, projectileConsumer);
         int type = owner instanceof AbstractRangedShroom shroom ? shroom.getSporeType() : 0;
         setSporeType(type);
+        if (owner instanceof ScaredyShroom) setDistanceBased(true);
     }
 
     @Override
@@ -90,8 +92,6 @@ public class SporeProjectile extends AbstractPlantProjectile {
         if (tickCount >= 1)
             particleUtil(level(), trail, new Vec3(getX() + vec3.x/f, getY() + vec3.y/f, getZ() + vec3.z/f))
                     .addParticle(-vec3.x/f, -vec3.y/f, -vec3.z/f);
-
-        setPos(position().add(getDeltaMovement()));
 
         super.tick();
     }

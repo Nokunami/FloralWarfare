@@ -20,7 +20,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -41,11 +40,14 @@ import nokunami.floral_warfare.common.entity.MoraleEventType;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.ai.MoraleValue;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.DefendGardenerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtByGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.PlantOwnerHurtGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.*;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.CheerUpNearbyPlantsGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantLookAtPlayerGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantSleepGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.CustomHurtByGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import org.jetbrains.annotations.NotNull;
@@ -54,12 +56,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 
 public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPersonality {
     private static final EntityDataAccessor<Boolean> CAFFEINATED = SynchedEntityData.defineId(BasePlant.class, EntityDataSerializers.BOOLEAN);
@@ -187,8 +187,17 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         super.loadFromPacketTag(tag);
         if (tag.contains("Caffeinated")) setCaffeinated(tag.getBoolean("Caffeinated"));
         if (tag.contains("Morale")) setMorale(tag.getFloat("Morale"));
-        if (tag.contains("Personality")) setPersonalityId(tag.getString("Personality"));
+        if (tag.contains("Personality")) {
+            var personality = tag.getString("Personality");
+            if (Personality.getPersonality(personality).equals(FWPersonalities.DEFAULT.get())) spawnWithPersonality();
+            else setPersonalityId(personality);
+        }
     }
+
+//    @Override
+//    public PlantInfo plantInfo() {
+//        return new PlantInfo().setMoveGoalProperties();
+//    }
 
     // -------------------------------- [ ENTITY LOGIC ] -------------------------------- //
 
@@ -230,7 +239,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         goalSelector.addGoal(8, new PlantRandomLookAroundGoal(this));
         targetingGoals();
         hurtingGoals();
-        movementGoals();
+//        movementGoals();
+        goalSelector.addGoal(3, new PlantMovementGoal<>(this, plantInfo().moveGoalProperties()));
         personalityGoals();
     }
 
@@ -245,13 +255,16 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     }
 
     public void targetingGoals() {
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)));
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 
     public void movementGoals() {
-        goalSelector.addGoal(2, new FollowOwnerVehicleGoal(this));
-        goalSelector.addGoal(3, new PlantFollowOwnerGoal(this, 1, 4, 3));
+//        goalSelector.addGoal(3, new PlantMovementGoal<>(this));
+
+//        goalSelector.addGoal(1, new AbstractMovementGoal<>(this, defaultPlant(8)));
+//        goalSelector.addGoal(2, new FollowOwnerVehicleGoal(this));
+//        goalSelector.addGoal(3, new PlantFollowOwnerGoal(this, 1, 4, 3));
     }
 
     public void personalityGoals() { goalSelector.addGoal(3, new CheerUpNearbyPlantsGoal(this)); }
@@ -417,12 +430,12 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
 //    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
 //        super.displayInfo(player, almanacTexts);
 //
-//        var levelString = FWIds.AlmanacTooltip.experience;
-//        if (getExp() >= getMaxLevel()) levelString = FWIds.AlmanacTooltip.maxLevel;
+//        var levelString = FWId.AlmanacTooltip.experience;
+//        if (getExp() >= getMaxLevel()) levelString = FWId.AlmanacTooltip.maxLevel;
 //
 //        almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(levelString, "Exp: %s", getExp())));
 //        if (getActTick() != getDefaultDelay())
-//            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWIds.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
+//            almanacTexts.add(AlmanacText.component(Component.translatableWithFallback(FWId.AlmanacTooltip.actDelay, "Action time: %s (%s)", Math.round(getActTick() / 20), getActTick())));
 //    }
 
     @Override

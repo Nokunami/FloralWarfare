@@ -10,13 +10,13 @@ import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import org.jetbrains.annotations.NotNull;
 
 import static net.minecraft.util.Mth.clamp;
 import static net.minecraft.util.Mth.degreesDifference;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlantPart;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlantPart;
 
 public class SplitPeaHead extends AbstractPeaHead {
 
@@ -44,7 +44,7 @@ public class SplitPeaHead extends AbstractPeaHead {
 //                    return defaultAttackPlant(this).getValidateTargetPredicate().test(this);
 //                })));
 //        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlantPart(this)));
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlantPart(this)));
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlantPart(this)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
 

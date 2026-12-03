@@ -18,21 +18,19 @@ public class PlantMoveControl extends MoveControl {
     public static final float MIN_SPEED = 5.0E-4F;
     public static final float MIN_SPEED_SQR = 2.5000003E-7F;
     protected static final int MAX_TURN = 90;
-    protected boolean lookAtDirection = true;
+//    protected boolean lookAtDirection = true;
     protected boolean sprintJumping = false;
     protected double distToSprint = 8;
     protected MoveOperation moveOperation = MoveOperation.WAIT;
 
     public PlantMoveControl(Mob mob) { super(mob); }
 
-    public static void shouldLookAtDirection(Mob mob, boolean lookAtDirection) {
-//        if (mob.getMoveControl() instanceof PlantMoveControl plantMoveControl) plantMoveControl.shouldLookAtDirection(lookAtDirection);
-        var moveControl = getPlantMoveControl(mob);
-        if (moveControl != null) moveControl.shouldLookAtDirection(lookAtDirection);
-    }
+//    public static void shouldLookAtDirection(Mob mob, boolean lookAtDirection) {
+//        var moveControl = getPlantMoveControl(mob);
+//        if (moveControl != null) moveControl.shouldLookAtDirection(lookAtDirection);
+//    }
 
     public static void fastStrafe(Mob mob, float forward, float strafe) {
-//        if (mob.getMoveControl() instanceof PlantMoveControl plantMoveControl) plantMoveControl.fastStrafe(forward, strafe);
         var moveControl = getPlantMoveControl(mob);
         if (moveControl != null)
             moveControl.fastStrafe(forward, strafe);
@@ -40,13 +38,11 @@ public class PlantMoveControl extends MoveControl {
     }
 
     public static void sprintJumping(Mob mob, boolean sprintJumping) {
-//        if (mob.getMoveControl() instanceof PlantMoveControl plantMoveControl) plantMoveControl.setSprintJumping(sprintJumping);
         var moveControl = getPlantMoveControl(mob);
         if (moveControl != null) moveControl.setSprintJumping(sprintJumping);
     }
 
     public static void setSprintDistance(Mob mob, double sprint) {
-//        if (mob.getMoveControl() instanceof PlantMoveControl plantMoveControl) plantMoveControl.setSprintDistance(sprint);
         var moveControl = getPlantMoveControl(mob);
         if (moveControl != null) moveControl.setSprintDistance(sprint);
     }
@@ -137,9 +133,7 @@ public class PlantMoveControl extends MoveControl {
 //            }
 
             float targetAngle = (float) (Mth.atan2(targetZ, targetX) * (180 / Math.PI)) - MAX_TURN;
-            if (lookAtDirection) {
-                mob.setYRot(rotlerp(mob.getYRot(), targetAngle, MAX_TURN)); // TODO: HERE YOU ARE, I HAVE WORDS FOR YOU.
-            }
+            mob.setYRot(rotlerp(mob.getYRot(), targetAngle, MAX_TURN));
 
             mob.setSpeed((float) (speedModifier * movementSpeed));
             shouldJump(new Vec3(targetX, targetY, targetZ));
@@ -269,7 +263,7 @@ public class PlantMoveControl extends MoveControl {
 
     private float sqr(double value) { return (float) (value * value); }
 
-    public void shouldLookAtDirection(boolean look) { lookAtDirection = look; }
+//    public void shouldLookAtDirection(boolean look) { lookAtDirection = look; }
 
     public void setSprintJumping(boolean b) { sprintJumping = b; }
 

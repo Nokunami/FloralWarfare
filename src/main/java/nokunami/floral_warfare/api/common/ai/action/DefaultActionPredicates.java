@@ -18,7 +18,8 @@ public class DefaultActionPredicates {
         && isEntityValid(plant.getTarget());
 
     public static BiPredicate<Mob, AbstractActionGoal<?>> sunProducingPlant = (mob, goal) -> mob instanceof AbstractPlant plant && plant instanceof ISunProducer sp
-            && (plant.canPerformActions() || plant.getAllyTarget() != null && sp.getBank().hasSun()) && !plant.isPlantBaby();
+//            && (plant.canPerformActions() || plant.getAllyTarget() != null && sp.getBank().hasSun()) && !plant.isPlantBaby();
+            && (plant.canPerformActions() || plant.getAllyTarget() != null && !sp.pauseSunProduction()) && !plant.isPlantBaby();
 
     public static BiPredicate<Mob, AbstractActionGoal<?>> chomper = (mob, goal) -> mob instanceof AbstractPlant plant
             && plant instanceof IChomper iChomper
@@ -44,9 +45,23 @@ public class DefaultActionPredicates {
 //                );
 //    };
 
-    public static BiPredicate<Mob, AbstractActionGoal<?>> supportPlant = (mob, goal) -> mob instanceof AbstractPlant plant && plant instanceof ISupportPlant support
-        && (plant.getAllyTarget() instanceof AbstractPlant ap && !ap.isPlantAlive() ?
-        ap.getSwoonTime() < 2400 ? support.getBank().lessThan(5) : support.getBank().hasSun()
-        : support.getBank().hasSun() && support.getSupportState() && plant.getAllyTarget() != null
-    );
+    public static BiPredicate<Mob, AbstractActionGoal<?>> supportPlant =
+//        (mob, goal) -> mob instanceof AbstractPlant plant && plant instanceof ISupportPlant support
+//        && (plant.getAllyTarget() instanceof AbstractPlant ap && !ap.isPlantAlive() ?
+//        ap.getSwoonTime() < 1200 ? support.getBank().lessThan(5) : support.getBank().hasSun()
+//        : support.getBank().hasSun() && support.getSupportState() && plant.getAllyTarget() != null
+//    );
+        ((mob, goal) -> {
+            if (mob instanceof AbstractPlant plant && plant instanceof ISupportPlant support) {
+                var ally = plant.getAllyTarget();
+                var bank = support.getBank();
+                if (ally instanceof AbstractPlant ap) {
+                    if (!ap.isPlantAlive()) {
+                        return bank.moreOrEqual(5);
+                    } else return bank.hasSun();
+                }
+                return bank.hasSun() && support.getSupportState() && ally != null;
+            }
+           return false;
+        });
 }

@@ -1,8 +1,8 @@
 package nokunami.floral_warfare.common.network.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
+import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
 
 import java.util.function.Supplier;
@@ -32,8 +32,7 @@ public class SyncConcealMintS2CPacket {
 
     public void handle(Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            var mc = Minecraft.getInstance();
-            var level = mc.level;
+            var level = FloralWarfare.PROXY.getLevel();
             if (level != null) {
                 var entity = level.getEntity(entityId);
                 var concealMint = ConcealMintPowered.instance(entity);

@@ -11,13 +11,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
+import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.support.SunProducerGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
@@ -25,8 +26,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.common.SunSpawner.produceSun;
 import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultSunPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultSunPlant;
 
 public abstract class AbstractSunProducer extends BasePlant implements ISunProducer {
     private static final EntityDataAccessor<Boolean> PRODUCE_SUN = SynchedEntityData.defineId(AbstractSunProducer.class, EntityDataSerializers.BOOLEAN);
@@ -41,8 +41,14 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     }
 
     @Override public void targetingGoals() {
-        targetSelector.addGoal(0, new newPlantNearestTargetGoal<>(this, newdefaultSunPlant(this)));
+        targetSelector.addGoal(0, new PlantNearestTargetGoal<>(this, defaultSunPlant(this)));
     }
+
+//    @Override public void movementGoals() { goalSelector.addGoal(3, new PlantMovementGoal<>(this, 4, 3, supportPlant())); }
+
+//    @Override protected PlantMoveGoalProperties movementProperties() {
+//        return super.movementProperties().setGoalProperties(supportPlant());
+//    }
 
     // ----- [ SUN PRODUCER LOGIC ]
 
@@ -56,16 +62,19 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     @Override public SolarBank getBank() { return SolarBank.instance(this); }
 
     @Override public boolean pauseSunProduction() {
-        boolean pause = getBank().capReached() && !isProducingSun() && getAllyTarget() == null;
-        if (getAllyTarget() != null && getAllyTarget() instanceof ISolarPower sp) {
-            return !(sp.requestForSun() || isEntityHurt(getAllyTarget()));
+        var allyTarget = getAllyTarget();
+        boolean producing = isProducingSun();
+        boolean pause = getBank().capReached() && !producing && allyTarget == null;
+        if (allyTarget instanceof ISolarPower sp) {
+            return !(sp.requestForSun() || isEntityHurt(allyTarget));
         } else {
-            return level().isNight() && !isProducingSun() || pause || getAllyTarget() == null && getBank().capReached();
+            return level().isNight() && !producing || pause || allyTarget == null && getBank().capReached();
         }
     }
 
     @Override public ActionConfig actConfig() {
         return new ActionConfig()
+                .onGoalTick(LookAction::targetAlly)
                 .actStatus(isProducingSun() || getAllyTarget() != null)
                 .action(400, 20, 20)
                 .actionPredicate(DefaultActionPredicates.sunProducingPlant)
@@ -158,14 +167,6 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
         setActTick(getDefaultDelay());
     }
 
-//    @Override
-//    public void displayInfo(Player player, List<AlmanacText> almanacTexts) {
-//        super.displayInfo(player, almanacTexts);
-//        if (getSunTarget() != null)
-//            almanacTexts.add(AlmanacText.component(getSunTarget().getName())
-//                    .setAdminOnly(true));
-//    }
-
     // ----- [ INTERACTION ]
 
     @Override public boolean secondaryInteract(Player player, ItemStack stack) { return player.isSecondaryUseActive(); }
@@ -188,22 +189,7 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
         }
     }
 
-//    @Override
-//    public void blinkTick() {
-//        if (getActionState().is(ActionState.PRE_ACTION)) blink = true;
-//        else super.blinkTick();
-//    }
-
-    //    @Override
-//    public void idleTick() {
-//        ageIdleTick++;
-//        idleTickO = idleTick;
-//        float f1 = isAct() && isProducingSun() && getActTick() > getPreAnimDelay() || walkAnimation.isMoving() || isPlantSleeping() ? 1 : -1;
-//        idleTick = Mth.clamp(idleTick + (f1 * 0.1F), 0, 1);
-//    }
-
     @Override public void playAttackSound() { playSound(FWSounds.PRODUCE_SUN.get(), isAct() ? 1 : 0.15F, (float) getActionSpeed()); }
 
-    //    @Override public boolean playIdleAnim() { return !(brightnessLayer > 0) && super.playIdleAnim(); }
     @Override public boolean playIdleAnim() { return !(getBrightness() > 0) && super.playIdleAnim(); }
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraftforge.common.data.GlobalLootModifierProvider;
 import net.minecraftforge.common.loot.LootTableIdCondition;
 import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.common.registries.FWItems.*;
+import nokunami.floral_warfare.common.registries.FWItems.PlantSeedPackets;
 
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -41,53 +41,55 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
     }
 
     void village() {
-        String plains = "village_plains_house";
+        String plains = "village/village_plains_house";
         seedPacketChest(plains, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
         seedPacketChest(plains, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
         seedPacketChest(plains, 0.5F, PlantSeedPackets.WALL_NUT_SEED_PACKET);
         seedPacketChest(plains, 0.5F, PlantSeedPackets.WALL_NUT_SEED_PACKET);
 
-        String desert = "village_desert_house";
+        String desert = "village/village_desert_house";
         seedPacketChest(desert, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
-        seedPacketChest(desert, 0.25F, PlantSeedPackets.REPEATER_SEED_PACKET);
-        seedPacketChest(desert, 0.4F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
-        seedPacketChest(desert, 0.15F, PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
-        seedPacketChest(desert, 0.35F, PlantSeedPackets.WALL_NUT_SEED_PACKET);
+        seedPacketChest(desert, 0.4F, PlantSeedPackets.REPEATER_SEED_PACKET);
+        seedPacketChest(desert, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        seedPacketChest(desert, 0.3F, PlantSeedPackets.TWIN_SUNFLOWER_SEED_PACKET);
+        seedPacketChest(desert, 0.4F, PlantSeedPackets.WALL_NUT_SEED_PACKET);
         seedPacketChest(desert, 0.4F, PlantSeedPackets.CABBAGE_PULT_SEED_PACKET);
+        seedPacketChest(desert, 0.4F, PlantSeedPackets.CACTUS_SEED_PACKET);
 
-        String savana = "village_savana_house";
-        seedPacketChest(savana, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
-        seedPacketChest(savana, 0.25F, PlantSeedPackets.REPEATER_SEED_PACKET);
-        seedPacketChest(savana, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
-        seedPacketChest(savana, 0.25F, PlantSeedPackets.MELON_PULT_SEED_PACKET);
-        seedPacketChest(savana, 0.3F, PlantSeedPackets.TALL_NUT_SEED_PACKET);
+        String savanna = "village/village_savanna_house";
+        seedPacketChest(savanna, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
+        seedPacketChest(savanna, 0.4F, PlantSeedPackets.REPEATER_SEED_PACKET);
+        seedPacketChest(savanna, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
+        seedPacketChest(savanna, 0.4F, PlantSeedPackets.MELON_PULT_SEED_PACKET);
+        seedPacketChest(savanna, 0.4F, PlantSeedPackets.TALL_NUT_SEED_PACKET);
+        seedPacketChest(savanna, 0.4F, PlantSeedPackets.CACTUS_SEED_PACKET);
 
-        String snowy = "village_swony_house";
+        String snowy = "village/village_swony_house";
         seedPacketChest(snowy, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
-        seedPacketChest(snowy, 0.25F, PlantSeedPackets.REPEATER_SEED_PACKET);
+        seedPacketChest(snowy, 0.4F, PlantSeedPackets.REPEATER_SEED_PACKET);
         seedPacketChest(snowy, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
-        seedPacketChest(snowy, 0.25F, PlantSeedPackets.MELON_PULT_SEED_PACKET);
+        seedPacketChest(snowy, 0.4F, PlantSeedPackets.MELON_PULT_SEED_PACKET);
 
-        String taiga = "village_taiga_house";
+        String taiga = "village/village_taiga_house";
         seedPacketChest(taiga, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
-        seedPacketChest(taiga, 0.25F, PlantSeedPackets.REPEATER_SEED_PACKET);
+        seedPacketChest(taiga, 0.4F, PlantSeedPackets.REPEATER_SEED_PACKET);
         seedPacketChest(taiga, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
-        seedPacketChest(taiga, 0.45F, PlantSeedPackets.KERNEL_PULT_SEED_PACKET);
-        seedPacketChest(taiga, 0.3F, PlantSeedPackets.TALL_NUT_SEED_PACKET);
+        seedPacketChest(taiga, 0.4F, PlantSeedPackets.KERNEL_PULT_SEED_PACKET);
+        seedPacketChest(taiga, 0.4F, PlantSeedPackets.TALL_NUT_SEED_PACKET);
     }
 
     void villageGardening() {
-        randomChance("village_desert_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
-        randomChance("village_plains_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
-        randomChance("village_savana_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
-        randomChance("village_snowy_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
-        randomChance("village_taiga_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village/village_desert_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village/village_plains_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village/village_savanna_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village/village_snowy_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
+        randomChance("village/village_taiga_house", "watering_can", 0.3F, FWItems.WATERING_CAN);
 
-        randomChance("village_desert_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
-        randomChance("village_plains_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
-        randomChance("village_savana_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
-        randomChance("village_snowy_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
-        randomChance("village_taiga_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village/village_desert_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village/village_plains_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village/village_savanna_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village/village_snowy_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
+        randomChance("village/village_taiga_house", "fertilizer", 0.25F, FWItems.FERTILIZER);
     }
 
     void abandonedMineshaft() {
@@ -160,6 +162,7 @@ public class FWGlobalLootModifier extends GlobalLootModifierProvider {
         seedPacketChest(id, 0.5F, PlantSeedPackets.PEASHOOTER_SEED_PACKET);
         seedPacketChest(id, 0.5F, PlantSeedPackets.SUNFLOWER_SEED_PACKET);
         seedPacketChest(id, 0.3F, PlantSeedPackets.REPEATER_SEED_PACKET);
+        seedPacketChest(id, 0.4F, PlantSeedPackets.CACTUS_SEED_PACKET);
     }
     void iglooChest() {
         String id = "igloo_chest";

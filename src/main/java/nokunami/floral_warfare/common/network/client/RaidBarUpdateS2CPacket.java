@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.common.network.client;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.fml.LogicalSide;
@@ -40,12 +39,9 @@ public class RaidBarUpdateS2CPacket {
         ctx.get().enqueueWork(() -> {
             Player player = ctx.get().getSender();
             if (ctx.get().getDirection().getReceptionSide() == LogicalSide.CLIENT) {
-                player = Minecraft.getInstance().player;
+                player = FloralWarfare.PROXY.getPlayer();
             }
             if (player != null) {
-//                Entity entity = player.level().getEntity(boss);
-//                if (entity instanceof Mob mob) {
-//                }
                 if (remove) FloralWarfare.PROXY.removeBossBar(bar);
                 else FloralWarfare.PROXY.addBossBar(bar, info);
             }

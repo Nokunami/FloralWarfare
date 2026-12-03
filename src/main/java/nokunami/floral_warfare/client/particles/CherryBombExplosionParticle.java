@@ -12,9 +12,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class CherryBombExplosionParticle extends NoRenderParticle {
 

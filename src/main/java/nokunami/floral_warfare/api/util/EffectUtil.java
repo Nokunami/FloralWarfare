@@ -1,14 +1,19 @@
 package nokunami.floral_warfare.api.util;
 
+import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.tags.ITagManager;
+import nokunami.floral_warfare.common.tag.FWEffectTags;
 
+import java.util.Iterator;
 import java.util.function.Supplier;
 
 public class EffectUtil {
@@ -83,6 +88,21 @@ public class EffectUtil {
             if (inst != null) return inst.getAmplifier();
         }
         return 0;
+    }
+
+    public static void clearEffects(LivingEntity entity) {
+        Iterator<MobEffectInstance> itr = entity.getActiveEffectsMap().values().iterator();
+        while (itr.hasNext()) {
+            MobEffectInstance effect = itr.next();
+            if (effect.getEffect().getCategory() == MobEffectCategory.HARMFUL || EffectUtil.is(effect, FWEffectTags.CURENDULA_ALWAYS_CURE)) {
+                entity.effectsDirty = true;
+                if (!entity.level().isClientSide) {
+                    effect.getEffect().removeAttributeModifiers(entity, entity.getAttributes(), effect.getAmplifier());
+                    if (entity instanceof ServerPlayer player) player.connection.send(new ClientboundRemoveMobEffectPacket(player.getId(), effect.getEffect()));
+                }
+                itr.remove();
+            }
+        }
     }
 
     public static boolean is(MobEffectInstance effect, TagKey<MobEffect> tagKey) {

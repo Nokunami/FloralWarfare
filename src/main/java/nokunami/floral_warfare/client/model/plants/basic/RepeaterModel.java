@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.RepeaterAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.appease.Repeater;
@@ -62,5 +63,19 @@ public class RepeaterModel<T extends Repeater> extends AbstractPeashooterModel<T
 	public void blink(T entity, float partialTick) {
 		super.blink(entity, partialTick);
 		eyeBrows.y += entity.isBlinking() ? 1 : 0;
+	}
+
+	@Override
+	public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+		super.copyTo(model);
+		if (model instanceof RepeaterModel<?> peaModel) {
+			eyeBrows.visible = peaModel.eyeBrows.visible;
+			leftBrow.visible = peaModel.leftBrow.visible;
+			rightBrow.visible = peaModel.rightBrow.visible;
+			backLeafTop.visible = peaModel.backLeafTop.visible;
+			leftTopLeaf.visible = peaModel.leftTopLeaf.visible;
+			rightTopLeaf.visible = peaModel.rightTopLeaf.visible;
+			backLeafBottom.visible = peaModel.backLeafBottom.visible;
+		}
 	}
 }

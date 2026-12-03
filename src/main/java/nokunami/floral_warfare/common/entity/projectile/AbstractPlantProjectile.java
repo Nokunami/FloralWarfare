@@ -103,11 +103,11 @@ public abstract class AbstractPlantProjectile extends Projectile {
             if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) > Mth.square(close))
                 speed += Math.min(plant.distanceTo(plant.getTarget()) / 4, 1);
 
-            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(tooClose)) {
-                scale = 0;
-                speed = 0.9F;
-                setBlockCollision(false);
-            }
+//            if (plant.getTarget() != null && plant.distanceToSqr(plant.getTarget()) < Mth.square(tooClose)) {
+//                scale = 0;
+//                speed = 0.9F;
+//                setBlockCollision(false);
+//            }
         }
         Vec3 pos = eyePos.add(offsetToTarget.normalize().scale(scale));
 
@@ -285,7 +285,7 @@ public abstract class AbstractPlantProjectile extends Projectile {
 //        if (MobUtil.projectileDespawnAnd(this) || isRemoved())
 //            setHitTrigger(true);
         Vec3 vec3 = getDeltaMovement();
-        gravityTick();
+        physicsTick();
 
         if (isNoPhysics() && getOwner() != null && distanceToSqr(getOwner()) > Mth.square(4)) setBlockCollision(false);
 
@@ -336,7 +336,7 @@ public abstract class AbstractPlantProjectile extends Projectile {
         super.tick();
     }
 
-    public void gravityTick() {
+    public void physicsTick() {
         BlockPos blockpos = blockPosition();
         BlockState blockstate = level().getBlockState(blockpos);
         if (!blockstate.isAir()) {
@@ -351,9 +351,8 @@ public abstract class AbstractPlantProjectile extends Projectile {
             }
         }
 
-        if (isInWaterOrRain() || blockstate.is(Blocks.POWDER_SNOW) || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType))) {
+        if (isInWaterOrRain() || blockstate.is(Blocks.POWDER_SNOW) || isInFluidType((fluidType, height) -> canFluidExtinguish(fluidType)))
             clearFire();
-        }
 
         if (inGround) {
             if (lastState != blockstate && shouldFall()) {
@@ -380,23 +379,18 @@ public abstract class AbstractPlantProjectile extends Projectile {
                     float f2 = 0.25F;
                     level().addParticle(ParticleTypes.BUBBLE, d7 - d5 * f2, d2 - d6 * f2, d3 - d1 * f2, d5, d6, d1);
                 }
-                f = getWaterInertia();
+                f = properties().waterInertia();
             }
 
             setDeltaMovement(vec3.scale(f));
             if ((!isNoGravity() && !isNoPhysics())) {
                 Vec3 vec4 = new Vec3(0, -getGravity(), 0);
-//                setDeltaMovement(getDeltaMovement().add(vec4.normalize().scale(0.05)));
                 setDeltaMovement(getDeltaMovement().add(vec4));
             }
-//            else setPos(d7, d2, d3);
-//            setPos(d7, d2, d3);
             setPos(position().add(getDeltaMovement()));
             checkInsideBlocks();
         }
     }
-
-    protected float getWaterInertia() { return 0.85F; }
 
     public boolean shouldFall() {
         return inGround && level().noCollision((new AABB(position(), position())).inflate(0.06D));
@@ -590,16 +584,10 @@ public abstract class AbstractPlantProjectile extends Projectile {
                 t.setInvulnerable(isInvulnerable());
                 t.setOwner(getOwner());
                 t.setBaseDamage(getBaseDamage());
-//                t.setDamageSourceRaw(getDamageSource());
-//                t.setDamageType(getDamageType());
                 t.setKnockback(getKnockback());
                 t.setPierceLevel(getPierceLevel());
-//                t.setHitTrigger(getHitTrigger());
                 t.setHitTrigger(false);
-//                t.setDespawnWhenDistant(isDespawnWhenDistant());
-//                t.setDespawnDistance(getDespawnDistance());
                 t.setSpawnPos(getSpawnPos());
-//                t.setImpactSound(getImpactSound());
                 t.setBlockCollision(hasBlockCollision());
                 t.setEntityCollision(hasEntityCollision());
                 t.setNoPhysics(isNoPhysics());
@@ -623,6 +611,7 @@ public abstract class AbstractPlantProjectile extends Projectile {
     public static class Properties {
         private float drag = 0.99F;
         private float gravity = 0.05F;
+        private float waterInertia = 0.85F;
         private double despawnDistance = 64;
         private boolean despawnWhenFar = true;
         private Function<AbstractPlantProjectile, ResourceKey<DamageType>> damageType = app -> FWDamageTypes.PLANT_NORMAL;
@@ -630,6 +619,7 @@ public abstract class AbstractPlantProjectile extends Projectile {
 
         public float drag() { return drag; }
         public float gravity() { return gravity; }
+        public float waterInertia() { return waterInertia; }
         public double despawnDistance() { return despawnDistance; }
         public boolean despawnWhenFar() { return despawnWhenFar; }
         public ResourceKey<DamageType> damageType(AbstractPlantProjectile app) { return damageType.apply(app); }
@@ -637,6 +627,7 @@ public abstract class AbstractPlantProjectile extends Projectile {
 
         public Properties setDrag(double d) { drag = (float) d; return this; }
         public Properties setGravity(double d) { gravity = (float) d; return this; }
+        public Properties setWaterInertia(double d) { waterInertia = (float) d; return this; }
         public Properties setDespawnDistance(double d) { despawnDistance = d; return this; }
         public Properties setDespawnWhenFar(boolean b) { despawnWhenFar = b; return this; }
         public Properties setDamageType(ResourceKey<DamageType> type) { return setDamageType(app -> type); }

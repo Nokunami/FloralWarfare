@@ -1,7 +1,6 @@
 package nokunami.floral_warfare.common.registries;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraftforge.eventbus.api.IEventBus;

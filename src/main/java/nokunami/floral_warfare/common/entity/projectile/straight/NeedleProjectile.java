@@ -1,5 +1,7 @@
 package nokunami.floral_warfare.common.entity.projectile.straight;
 
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -7,13 +9,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cactus;
 import nokunami.floral_warfare.common.entity.plants.basic.spear.Cattail;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
@@ -75,6 +75,7 @@ public class NeedleProjectile extends AbstractPlantProjectile {
         super.setup(owner, damage, spawnPos, projectileConsumer);
         if (owner instanceof Cattail) setHoming(true);
         if (owner instanceof Cactus) setPierceLevel(2);
+        setNoGravity(true);
     }
 
     @Override
@@ -119,11 +120,14 @@ public class NeedleProjectile extends AbstractPlantProjectile {
             boolean close1 = target.distanceTo(this) < 2;
 //            setDeltaMovement(getDeltaMovement().scale(target.onGround() ? 0.99 : 0.9).add(vec3d.normalize().scale(target.onGround() ? 0.05 : 0.075)));
             setDeltaMovement(getDeltaMovement().scale(close1 ? 0.25 : close ? 0.85 : 0.9).add(vec3d.normalize().scale(target.onGround() ? 0.05 : 0.075)));
-            setPos(position().add(getDeltaMovement()));
-        } else setPos(position().add(getDeltaMovement()));
+//            setPos(position().add(getDeltaMovement()));
+        }
+//        else setPos(position().add(getDeltaMovement()));
     }
 
-//    @Override
+    @Override protected ParticleOptions getImpactParticle() { return ParticleTypes.CRIT; }
+
+    //    @Override
 //    protected EntityHitResult findHitEntity(Vec3 startVec, Vec3 endVec) {
 ////        if (isHoming())
 //            return ProjectileUtil.getEntityHitResult(level(), this, startVec.add(new Vec3(1, 1, 1)), endVec, new AABB(blockPosition()).inflate(1.5), this::canHitEntity);

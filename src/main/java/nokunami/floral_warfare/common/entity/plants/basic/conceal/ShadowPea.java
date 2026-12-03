@@ -4,7 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -17,14 +16,14 @@ import nokunami.floral_warfare.api.common.IHidablePlant;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.capability.lunarPower.ConcealMintPowered;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.HideGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.PlantPose;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHidablePlant {
@@ -41,10 +40,10 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     public void targetingGoals() {
 //        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
 //                .setInvalidatePredicate(entity -> !hasPlantPose(PlantPose.HIDING))));
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
-                .setSelectorPredicate(newdefaultAttackPlant(this).getSelectorPredicate()
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
+                .setSelector(defaultAttackPlant(this).getSelectorPredicate()
                         .and(e -> !hasPlantPose(PlantPose.HIDING)))
-                .setInvalidatePredicate(newdefaultAttackPlant(this).getValidateTargetPredicate()
+                .setInvalidateTarget(defaultAttackPlant(this).getValidateTargetPredicate()
                         .and(e -> !hasPlantPose(PlantPose.HIDING))))
         );
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
@@ -94,7 +93,7 @@ public class ShadowPea extends AbstractPeashooter implements IConcealMint, IHida
     }
 
     @Override public boolean secondaryInteract(Player player, ItemStack stack) {
-        return !(stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) && player.isSecondaryUseActive();
+        return !aggroTriggers(stack) && player.isSecondaryUseActive();
     }
     @Override public InteractionResult secondaryResult(Player player, ItemStack stack) {
         setShadowVisibility(!isShadowVisible());

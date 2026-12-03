@@ -38,6 +38,10 @@ public class BuffStatusLayer<T extends LivingEntity, M extends EntityModel<T>> e
     @Override
     public void render(@NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight, @NotNull T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         var buffData = statusData(entity);
+        if (buffData.hasBuff(FWBuffStatuses.HYPNOTIZED)) {
+            var vc = buffer.getBuffer(RenderType.entityTranslucentCull(parent.getTextureLocation(entity)));
+            getParentModel().renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, 0.75F, 0, 1, 0.65F);
+        }
         if (buffData.hasBuff(FWBuffStatuses.BUTTERED)) {
             var parentModel = getParentModel();
 
@@ -69,28 +73,26 @@ public class BuffStatusLayer<T extends LivingEntity, M extends EntityModel<T>> e
             poseStack.popPose();
         }
         if (buffData.hasBuff(FWBuffStatuses.CHILLED)) {
-            var vc = buffer.getBuffer(RenderType.entityCutoutNoCull(parent.getTextureLocation(entity)));
+            var vc = buffer.getBuffer(RenderType.entityTranslucentCull(parent.getTextureLocation(entity)));
             var chilledBuff = buffData.getBuff(FWBuffStatuses.CHILLED.get());
             float i = chilledBuff != null ? chilledBuff.getAmplifier() + 1 : 0;
             float red = 1 - Mth.clamp((i / 7) * 0.5F, 0, 0.5F);
             float green = 1 - Mth.clamp((i / 7) * 0.5F, 0, 0.5F);
-            getParentModel().renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, red, green, 1, 0.25F);
+            float alpha = 1 - Mth.clamp((i / 7) * 0.5F, 0, 0.5F);
+//            getParentModel().renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, red, green, 1, 0.5F);
+            getParentModel().renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, red, green, 1, alpha);
         }
         if (buffData.hasBuff(FWBuffStatuses.FROZEN)) {
-            VertexConsumer frozenIcicleVC = buffer.getBuffer(RenderType.entityCutoutNoCull(buffStatusModel("frozen_icicles.png")));
+            VertexConsumer frozenIcicleVC = buffer.getBuffer(RenderType.entityTranslucentCull(buffStatusModel("frozen_icicles.png")));
             float size = entity.getBbWidth() * 1.25F;
             float bodyRot = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
 
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(bodyRot));
+            poseStack.mulPose(Axis.YN.rotationDegrees(bodyRot));
             poseStack.translate(0, 1.5, 0);
             poseStack.scale(size, size, size);
             frozenIciclesModel.render(poseStack, frozenIcicleVC, packedLight);
             poseStack.popPose();
-        }
-        if (buffData.hasBuff(FWBuffStatuses.HYPNOTIZED)) {
-            var vc = buffer.getBuffer(RenderType.entityCutoutNoCull(parent.getTextureLocation(entity)));
-            getParentModel().renderToBuffer(poseStack, vc, packedLight, OverlayTexture.NO_OVERLAY, 1, 0, 1, 0.25F);
         }
     }
 }

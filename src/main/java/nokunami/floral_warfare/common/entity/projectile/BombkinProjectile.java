@@ -25,8 +25,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
-
 public class BombkinProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> TIMER = SynchedEntityData.defineId(BombkinProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> TARGET_UUID = SynchedEntityData.defineId(BombkinProjectile.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -132,6 +130,19 @@ public class BombkinProjectile extends AbstractPlantProjectile {
             }
         }
 
+        if (getTimer() >= 50)
+            setHitTrigger(true);
+
+        if (getTarget() != null && distanceTo(getTarget()) < 6 || getTimer() > 0)
+            setTimer(getTimer() + 1);
+
+        swellTick();
+
+        super.tick();
+    }
+
+    @Override
+    public void physicsTick() {
         if (getTarget() != null) {
             Entity target1 = getTarget();
             Vec3 vec3d = new Vec3(target1.getX() - getX(), target1.getEyeY() - getY() + 2, target1.getZ() - getZ());
@@ -143,16 +154,6 @@ public class BombkinProjectile extends AbstractPlantProjectile {
                     .add(vec3d.normalize().scale(close ? Mth.clamp(0.075 - (distM * 0.065), 0.01, 0.075) : 0.025)));
             setPos(position().add(getDeltaMovement()));
         } else setPos(position().add(getDeltaMovement().scale(0.65)));
-
-        if (getTimer() >= 50)
-            setHitTrigger(true);
-
-        if (getTarget() != null && distanceTo(getTarget()) < 6 || getTimer() > 0)
-            setTimer(getTimer() + 1);
-
-        swellTick();
-
-        super.tick();
     }
 
     @Override
@@ -173,28 +174,16 @@ public class BombkinProjectile extends AbstractPlantProjectile {
     }
 
     @Override
-    public void gravityTick() {
-    }
-
-    @Override
     public void onDespawn() {
         util.setDamageType(FWDamageTypes.PLANT_BLAST);
         util.genericExplode(getFinalDamage(), getBoundingBox().inflate(6), e -> MobUtil.canHitTarget(this, e));
         if (!level().isClientSide()) {
-//            if (getOwner() instanceof ScatterTail) {
-//            }
             for (int i = 0; i < 4; i++) {
-//                    float randomX = Mth.randomBetween(random, 0, 30);
-//                    float randomY = Mth.randomBetween(random, -180, 180);
-                boolean alt = getTarget() != null && !getTarget().onGround();
                 float tHeight = (float) (getTarget() != null ? getTarget().getY() : getY());
                 float Y = (float) getY();
                 float heightDiff = Y - tHeight;
                 float w1 = (heightDiff / 3.5F) * 0.25F;
                 float w2 = (heightDiff / 3.5F) * 20;
-
-//                cattail.shotPumpKatSeeds(this, alt ? 0.75F : 0.5F, alt ? -5 : 60, i * 90);
-//                cattail.shotPumpKatSeeds(this, 0.5F - w1, 60 - w2, i * 90);
                 BombkinSeedProjectile.shotPumpKatSeeds(this, 0.5F - w1, 60 - w2, i * 90);
             }
         }

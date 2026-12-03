@@ -26,7 +26,7 @@ public class FollowCaravanGoal<T extends Mob & ICaravanMovement> extends Goal {
     @Override
     public boolean canUse() {
         if (!plant.isLeashed() && !plant.inCaravan()) {
-//            List<Entity> list = plant.level().getEntities(plant, plant.getBoundingBox().inflate(9.0D, 4.0D, 9.0D), (entity) -> {
+//            List<EntityInteractIds> list = plant.level().getEntities(plant, plant.getBoundingBox().inflate(9.0D, 4.0D, 9.0D), (entity) -> {
 //                EntityType<?> entitytype = entity.getType();
 //                return entitytype == EntityType.LLAMA || entitytype == EntityType.TRADER_LLAMA;
 //            });

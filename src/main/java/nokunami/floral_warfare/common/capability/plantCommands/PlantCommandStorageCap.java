@@ -14,8 +14,6 @@ import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import nokunami.floral_warfare.FloralWarfare;
-import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
-import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

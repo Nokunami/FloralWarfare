@@ -67,7 +67,7 @@ public class PlantInfoConfig extends Config {
 
     public PlantInfoConfigSet explodeONut = new PlantInfoConfigSet(15, verySlowRecharge, 0, false);
     public PlantInfoConfigSet firePea = new PlantInfoConfigSet(34, fastRecharge, 0, true);
-    public PlantInfoConfigSet electroPea = new PlantInfoConfigSet(36, fastRecharge, 0, true);
+    public PlantInfoConfigSet electroPea = new PlantInfoConfigSet(36, fastRecharge, 100, true);
 
     public PlantInfoConfigSet ghostPepper = new PlantInfoConfigSet(20, fastRecharge, 0, true, false);
     public PlantInfoConfigSet snapdragon = new PlantInfoConfigSet(30, fastRecharge, 100, true);

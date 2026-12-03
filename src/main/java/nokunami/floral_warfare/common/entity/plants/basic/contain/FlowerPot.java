@@ -9,8 +9,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.IPotPlant;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 
 public class FlowerPot extends BasePlant implements IPotPlant {

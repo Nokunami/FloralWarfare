@@ -10,9 +10,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
-import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -97,8 +95,7 @@ public class PlantHealingSunOrb extends AbstractSunOrb {
                 else plant.heal((float) getHealAmount());
                 plant.takeSunDelay = 2;
                 decrement(plant);
-//                playSound(FWSounds.COLLECT_SUN_OLD.get(), 0.5F, 1 + random.nextFloat() * 0.2F);
-                playSound(FWSounds.COLLECT_SUN.get(), 0.5F, 1 + random.nextFloat() * 0.2F);
+//                playSound(FWSounds.COLLECT_SUN.get(), 0.5F, 1 + random.nextFloat() * 0.2F);
             }
         }
     }

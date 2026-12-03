@@ -64,6 +64,7 @@ public class CabbageProjectile extends AbstractPlantProjectile {
         setCabbageType(type);
         var baseDamage = getBaseDamage() * (getCabbageType() > 0 ? getCabbageType() + 1 : 1);
         setBaseDamage(baseDamage);
+        setSplashDamage(baseDamage / 4);
     }
 
     @Override

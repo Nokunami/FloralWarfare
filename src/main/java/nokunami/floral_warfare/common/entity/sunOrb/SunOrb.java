@@ -7,9 +7,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import nokunami.floral_warfare.api.SunGetter;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 public class SunOrb extends AbstractSunOrb {
@@ -37,11 +37,10 @@ public class SunOrb extends AbstractSunOrb {
 
     @Override public void playerTouch(@NotNull Player player) {
         if (!level().isClientSide) {
-            if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get(), 1))) {
+//            if (player.takeXpDelay == 0 && player.getInventory().add(new ItemStack(FWItems.SUN.get(), 1))) {
+            if (player.takeXpDelay == 0 && SunGetter.addSunToInv(player, new ItemStack(FWItems.SUN.get(), 1))) {
                 player.takeXpDelay = 2;
                 decrement(player);
-//                playSound(FWSounds.COLLECT_SUN_OLD.get(), 1, 1 + random.nextFloat() * 0.2F);
-                playSound(FWSounds.COLLECT_SUN.get(), 1, 1 + random.nextFloat() * 0.2F);
             }
         }
     }

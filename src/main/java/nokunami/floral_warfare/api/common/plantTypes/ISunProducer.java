@@ -10,8 +10,4 @@ public interface ISunProducer extends ISolarPower, IFWAction {
 
     boolean isDoubleSun();
     void setDoubleSun(boolean doubleSun);
-
-//    @Deprecated LivingEntity getSunTarget();
-
-//    @Deprecated void setSunTarget(LivingEntity target);
 }

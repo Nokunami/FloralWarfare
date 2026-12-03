@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.client.debugRenderers;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.Util;
@@ -9,7 +8,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.debug.DebugRenderer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
@@ -28,7 +26,7 @@ public class RaidAreaCollisionRenderer implements DebugRenderer.SimpleDebugRende
         double d0 = (double) Util.getNanos();
         if (d0 - this.lastUpdateTime > 1.0E8D) {
             this.lastUpdateTime = d0;
-//            Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
+//            EntityInteractIds entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
 //            this.shapes = ImmutableList.copyOf(entity.level().getCollisions(entity, entity.getBoundingBox().inflate(6.0D)));
         }
 

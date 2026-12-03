@@ -8,9 +8,7 @@ import nokunami.floral_warfare.common.PlantSunCost;
 
 public class GoldMagnet extends BasePlant implements IUpgradePlant {
 
-    public GoldMagnet(EntityType<? extends BasePlant> type, Level level) {
-        super(type, level);
-    }
+    public GoldMagnet(EntityType<? extends BasePlant> type, Level level) { super(type, level); }
 
     @Override
     public EntityType<?> getPreUpgradePlant() {

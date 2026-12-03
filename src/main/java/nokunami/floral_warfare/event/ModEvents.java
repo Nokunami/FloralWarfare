@@ -10,10 +10,12 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 import nokunami.floral_warfare.FloralWarfare;
+import nokunami.floral_warfare.client.cosmetic.CosmeticOffsetLoader;
 import nokunami.floral_warfare.client.render.entity.layers.BuffStatusLayer;
 
 import java.util.stream.Collectors;
@@ -49,6 +51,11 @@ public class ModEvents {
                     playerRenderer.addLayer(new BuffStatusLayer<>(playerRenderer, event.getContext()));
                 }
             });
+        }
+
+        @SubscribeEvent
+        public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
+            event.registerReloadListener(CosmeticOffsetLoader.INST);
         }
     }
 

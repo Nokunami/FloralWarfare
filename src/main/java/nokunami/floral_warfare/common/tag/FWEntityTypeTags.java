@@ -51,7 +51,11 @@ public class FWEntityTypeTags {
 //    public static final TagKey<EntityType<?>> PEA_SPROUT_POOL = FWEntityType("sprout_pool/pea_sprout_pool");
 //    public static final TagKey<EntityType<?>> SHROOM_SPROUT_POOL = FWEntityType("sprout_pool/shroom_sprout_pool");
 
+    public static final TagKey<EntityType<?>> PLANTS = FWEntityType("plants");
+
     public static final TagKey<EntityType<?>> UPGRADE_PLANTS = FWEntityType("upgrade_plants");
+
+    public static final TagKey<EntityType<?>> INSTANT_PLANT_DAMAGE_REDUCTION = FWEntityType("instant_plant_damage_reduction");
 
     public static final TagKey<EntityType<?>> MALLET_BLACKLIST = FWEntityType("mallet_blacklist");
 

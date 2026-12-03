@@ -10,14 +10,15 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.ai.action.LookAction;
+import nokunami.floral_warfare.api.common.item.ISunStorage;
 import nokunami.floral_warfare.api.common.plantTypes.ISupportPlant;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.AccumulateSolarBankGoal;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.item.SunPouchItem;
 import nokunami.floral_warfare.common.registries.FWItems;
 import nokunami.floral_warfare.common.registries.FWParticles;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
 import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.supportPlant;
 
 public abstract class AbstractSupportPlant extends BasePlant implements ISupportPlant {
     private static final EntityDataAccessor<Integer> SOLAR_BANK = SynchedEntityData.defineId(AbstractSupportPlant.class, EntityDataSerializers.INT);
@@ -45,6 +47,11 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     }
 
     @Override public void targetingGoals() { }
+
+    @Override
+    public PlantInfo plantInfo() {
+        return new PlantInfo().modifyMoveGoalProperties(pmgp -> pmgp.setGoalProperties(supportPlant()));
+    }
 
     // ----- [ SUPPORT LOGIC ]
 
@@ -66,7 +73,7 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     @Override public ActionConfig actConfig() {
         return new ActionConfig()
                 .onGoalTick(LookAction::targetAlly)
-                .actionPredicate(DefaultActionPredicates.supportPlant)
+//                .actionPredicate(DefaultActionPredicates.supportPlant)
                 .actStatus(getSupportState() || getAllyTarget() != null)
                 ;
     }
@@ -151,7 +158,7 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
             playSound(FWSounds.COLLECT_SUN.get(), 1, 0.9F);
             getBank().addSolarBank(1);
             if (!playerInstaBuild(player)) {
-                if (stack.is(FWItems.SUN_POUCH.get())) SunPouchItem.removeSun(stack, 1);
+                if (stack.getItem() instanceof ISunStorage sp) sp.removeSun(stack, 1);
                 else stack.shrink(1);
             }
         }

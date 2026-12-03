@@ -13,6 +13,7 @@ import nokunami.floral_warfare.api.ActionState;
 import nokunami.floral_warfare.api.client.ICustomHeadedModel;
 import nokunami.floral_warfare.client.animations.entity.BaseLeafAnimation;
 import nokunami.floral_warfare.client.animations.entity.SunflowerAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractBaseLeafModel;
@@ -89,12 +90,12 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
             f *= f * f;
         }
         if (entity.canPerformActions()) {
-            if (!(entity.getActTick() < entity.getStartAnimDelay())) {
-                float pitch = headPitch * Mth.DEG_TO_RAD;
-                neckBase.yRot = netHeadYaw * Mth.DEG_TO_RAD;
-                if (headPitch < 0)
-                    neckBase.xRot = (float) (pitch - (pitch * 0.1));
-            }
+//            if (!(entity.getActTick() < entity.getStartAnimDelay())) {
+//            }
+            float pitch = headPitch * Mth.DEG_TO_RAD;
+            neckBase.yRot = netHeadYaw * Mth.DEG_TO_RAD;
+            if (headPitch < 0)
+                neckBase.xRot = (float) (pitch - (pitch * 0.1));
             if (entity.walkAnimation.speed() > 0.01) {
                 neckBase.offsetRotation(new Vector3f(Mth.cos(limbSwing * 2F + Mth.PI) * 2 * limbSwingAmount * 0.04F / f, 0, 0));
             }
@@ -278,6 +279,24 @@ public class SunflowerModel<T extends Sunflower> extends AbstractBaseLeafModel<T
         } else {
             headBlink.visible = true;
             headAlt.visible = false;
+        }
+    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof SunflowerModel<?> sunflowerModel) {
+            stem.visible = sunflowerModel.stem.visible;
+            stemPart.visible = sunflowerModel.stemPart.visible;
+            neckBase.visible = sunflowerModel.neckBase.visible;
+            head.visible = sunflowerModel.head.visible;
+            headBlink.visible = sunflowerModel.headBlink.visible;
+            headAlt.visible = sunflowerModel.headAlt.visible;
+            petals.visible = sunflowerModel.petals.visible;
+            petalsTop.visible = sunflowerModel.petalsTop.visible;
+            petalsLeft.visible = sunflowerModel.petalsLeft.visible;
+            petalsRight.visible = sunflowerModel.petalsRight.visible;
+            petalsBottom.visible = sunflowerModel.petalsBottom.visible;
         }
     }
 }

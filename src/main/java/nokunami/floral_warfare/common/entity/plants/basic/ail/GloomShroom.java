@@ -18,10 +18,10 @@ import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
+import nokunami.floral_warfare.common.registries.FWSounds;
 
-import static nokunami.floral_warfare.api.util.FWEntityGetter.getEntitiesInSphere;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
@@ -31,7 +31,7 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
     public static AttributeSupplier.Builder createAttributes() {
         return MobUtil.defaultPlantAttributes()
                 .add(Attributes.MAX_HEALTH, 30)
-                .add(Attributes.ATTACK_DAMAGE, 5)
+                .add(Attributes.ATTACK_DAMAGE, 8)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.FOLLOW_RANGE, 20.0D)
                 ;
@@ -45,9 +45,15 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
     @Override public EntityType<?> getUpgradedPlant() { return FWEntityTypes.Plants.GLOOM_SHROOM.get(); }
 
     @Override
+    public void playAttackSound() {
+        playSound(FWSounds.FUME_SHOOT.get(), 2.0F, (getRandom().nextFloat() - getRandom().nextFloat()) * 0.2F + 1.0F);
+    }
+
+    @Override
     public PlantInfo plantInfo() {
         return new PlantInfo()
                 .setWithConfig(plantInfoConfig().gloomShroom)
+                .modifyMoveGoalProperties(pmgp -> pmgp.setGoalProperties(defaultPlant(5)))
                 ;
     }
 
@@ -60,7 +66,9 @@ public class GloomShroom extends AbstractRangedShroom implements IUpgradePlant {
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-                .action(50, 15, 15);
+                .action(50, 15, 15)
+//                .repeat(2, false)
+                ;
     }
 
     @Override

@@ -1,11 +1,8 @@
 package nokunami.floral_warfare.common.entity.ai.goal.plants.attack;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import nokunami.floral_warfare.common.entity.ai.goal.AbstractActionGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
-
-import java.util.List;
 
 public class RangeAttackActionGoal<T extends AbstractPlant> extends AbstractActionGoal<T> {
     public boolean postAttackRandomDelay;
@@ -25,59 +22,35 @@ public class RangeAttackActionGoal<T extends AbstractPlant> extends AbstractActi
         minRange = info.minRange;
         maxRange = info.maxRange;
         setAggressive(true);
-//        setFlags(EnumSet.of(Flag.LOOK));
+    }
+
+    @Override
+    public boolean defaultCanUse() {
+        target = entity.getTarget();
+//        return (target != null && target.distanceTo(entity) < minRange) || (isAnimStarted/* || isActionPerformed*/);
+        double dist = target != null ? target.distanceTo(entity) : 0;
+        return (target != null && dist < minRange) || (isAnimStarted || isActionPerformed);
     }
 
     @Override
     public void tick() {
-        super.tick();
         target = entity.getTarget();
-        if (target != null) {
-            setLookAtEntity(target);
-        } else {
-            findTarget();
-        }
+        super.tick();
     }
 
     @Override public boolean requiresUpdateEveryTick() { return true; }
-
-//    @Override
-//    protected void performAction() {
-//        entity.setAmmoAmount(getAmmoAmount() - 1);
-//        super.performAction();
-//    }
-
-//    @Override
-//    protected void postAction() {
-//        super.postAction();
-//        if (entity.getActTick() <= 0 && getAmmoAmount() > 0) {
-//            isAnimStarted = false;
-//            isActionPerformed = false;
-//            entity.setActTick((float) entity.getStartAnimDelay());
-//            if (entity.repeatActionAnim()) entity.broadcastAnimEvent(1, false);
-//        }
-//    }
 
 //    @Override public boolean shouldTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
 //    @Override public boolean shouldTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
 //    @Override public boolean shouldTickAction() { return super.shouldTickAction(); }
 
-    @Override public boolean defaultTickAction() { return (target != null && target.distanceTo(entity) < minRange) || isActionPerformed; }
+    @Override public boolean defaultTickAction() {
+        double dist = target != null ? target.distanceTo(entity) : 0;
+        return (target != null && dist < minRange) || (isAnimStarted || isActionPerformed);
+    }
 
 //    @Override public boolean timeToResetCycle() { return super.timeToResetCycle() && entity.getAmmoAmount() <= 0; }
 //    @Override public boolean timeToResetCycle() { return plant.getAmmoAmount() <= 0 ? super.timeToResetCycle() : ; }
-
-//    public int getAmmoAmount() { return entity.getAmmoAmount(); }
-
-    public void setLookAtEntity(LivingEntity entity) {
-        double y = aimAtLocInstead ? entity.getY() : entity.onGround() ? entity.getEyeY() : (entity.getBoundingBox().minY + entity.getBoundingBox().maxY) / 2;
-        this.entity.getLookControl().setLookAt(entity.getX(), y, entity.getZ(), 180, (float) verticalOffset);
-    }
-
-    protected void findTarget() {
-        List<Mob> list = entity.level().getEntitiesOfClass(Mob.class, entity.getBoundingBox().deflate(entity.getFollowRange() * 0.25), c -> c.getTarget() == entity);
-        list.stream().findFirst().ifPresent(mob -> entity.setTarget(mob));
-    }
 
     public static class Info {
         public boolean postAttackRandomDelay = false;

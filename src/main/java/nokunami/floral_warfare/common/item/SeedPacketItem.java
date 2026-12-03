@@ -45,7 +45,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
+import static nokunami.floral_warfare.api.util.ItemUtil.getTamedDiscount;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
 
 public class SeedPacketItem extends Item {
@@ -84,41 +84,8 @@ public class SeedPacketItem extends Item {
 
     @Override
     public @Nullable Entity createEntity(Level level, Entity location, ItemStack stack) {
-        return FWItemEntity.instance(level, location, stack);
+        return FWItemEntity.drop(level, location, stack);
     }
-
-//    @Override
-//    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
-//        if (level != null && defaultType != null) {
-//            var packetPlant = getType(stack.getOrCreateTag()).create(level);
-//            if (packetPlant instanceof BasePlant plant) {
-//                tooltip.add(Component.translatableWithFallback("desc." + FWID + ".packet.sun_cost", "Sun Cost: ", plant.getSunCost()).withStyle(ChatFormatting.GOLD));
-//                plant.getPlantFamily().forEach(plantFamily -> plantFamily.addTooltip(tooltip));
-//            }
-//        }
-//
-//        CompoundTag tag = stack.getOrCreateTag();
-//        boolean hasShiftDown = Screen.hasShiftDown();
-//        if (tag.getBoolean("ModifiedPacket")) {
-//            if (tag.contains("GardenerName"))
-//                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.gardener", "Grown by %s", tag.getString("GardenerName")).withStyle(ChatFormatting.GRAY));
-//            if (tag.contains("Gardener") && hasShiftDown)
-//                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.gardener_uuid", "GardenerUUID: %s", tag.getUUID("Gardener")).withStyle(ChatFormatting.DARK_GRAY));
-//            if (tag.contains("OwnerName"))
-//                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.owner", "Owner: %s", tag.getString("OwnerName")).withStyle(ChatFormatting.GRAY));
-//            if (tag.contains("Owner") && hasShiftDown)
-//                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.owner_uuid", "OwnerUUID: %s", tag.getUUID("Owner")).withStyle(ChatFormatting.DARK_GRAY));
-//            if (tag.contains("Gardener") || tag.contains("Owner")) tooltip.add(Component.literal("===").withStyle(ChatFormatting.BLUE));
-//            if (tag.contains("PlantExp"))
-//                tooltip.add(Component.literal("| ").append(Component.translatableWithFallback("desc.floral_warfare.packet.plant_exp", "Exp: %s", tag.getInt("PlantExp"))).withStyle(ChatFormatting.GRAY));
-//            if (tag.contains("Caffeinated"))
-//                tooltip.add(Component.literal("| ").append(Component.translatableWithFallback("desc.floral_warfare.packet.caffeinated", "Caffeinated")).withStyle(ChatFormatting.GRAY));
-//            if (tag.contains("Morale"))
-//                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.morale", "Morale: %s", tag.getInt("Morale")).withStyle(ChatFormatting.GRAY));
-//            if (tag.contains("Personality"))
-//                tooltip.add(Component.translatableWithFallback("desc.floral_warfare.packet.personality", "Personality: %s", Personality.getPersonality(tag.getString("Personality"))).withStyle(ChatFormatting.GRAY));
-//        }
-//    }
 
     @Override
     public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack stack) {
@@ -167,28 +134,28 @@ public class SeedPacketItem extends Item {
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack stack, @NotNull Player player, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
         var level = player.level();
-        if (!level.isClientSide()) {
-            var pos = target.blockPosition();
-            var entity = getType(stack.getTag()).create((ServerLevel) level, stack.getOrCreateTag(), getConsumer((ServerLevel) level, stack, player), pos, MobSpawnType.SPAWN_EGG, true, true);
-            if (entity instanceof IUpgradePlant upgradePlant && !ItemUtil.isPacketModified(stack)) {
-                if (!isPlantUpgradable(entity, target))
-                    return upgradeFailedMsg(player, entity, 0);
-                else {
-                    if (!deductSun(player, getSunCost(entity)))
-                        return plantingFailed(player, 0);
-                    if (!upgradePlant.extraUpgradeConditions(player, (AbstractPlant) target))
-                        return upgradeFailedMsg(player, entity, 1);
-                    upgradePlant.getDataFromUpgradePacket((AbstractPlant) target);
-                    convertPlant(entity, target);
-                    addCooldown(player, stack.getItem(), getSeedPacketCooldown(entity));
-                    if (!playerInstaBuild(player)) stack.shrink(1);
-                    level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
-                    playPlantingSound(entity);
-                    return InteractionResult.CONSUME;
-                }
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+
+        var pos = target.blockPosition();
+        var entity = getType(stack.getTag()).create((ServerLevel) level, stack.getOrCreateTag(), getConsumer((ServerLevel) level, stack, player), pos, MobSpawnType.SPAWN_EGG, true, true);
+
+        if (!(entity instanceof IUpgradePlant up) || target.isRemoved()) return InteractionResult.SUCCESS;
+
+        if (isPlantUpgradable(entity, target) && !ItemUtil.isPacketModified(stack)) {
+            var plant = (AbstractPlant) target;
+            if (!deductSun(player, getSunCost(entity)))
+                return upgradeFailedMsg(player, entity, 0);
+            if (up.extraUpgradeConditions(player, plant)) {
+                addCooldown(player, stack.getItem(), getSeedPacketCooldown(entity));
+                up.getDataFromUpgradePacket(plant);
+                convertPlant(entity, plant);
+                if (!playerInstaBuild(player)) stack.shrink(1);
+                level.gameEvent(player, GameEvent.ENTITY_PLACE, pos);
+                playPlantingSound(entity);
+                return InteractionResult.SUCCESS;
             }
         }
-        return super.interactLivingEntity(stack, player, target, hand);
+        return upgradeFailedMsg(player, entity, 1);
     }
 
     public InteractionResult planting(Player player, Level level, ItemStack stack, BlockPos pos, Direction direction) {
@@ -204,7 +171,7 @@ public class SeedPacketItem extends Item {
             return plantingFailed(player, 1);
         if (!checkForSpace(entity))
             return plantingFailed(player, 2);
-        if (!deductSun(player, getSunCost(entity)))
+        if (!deductSun(player, Math.round(getSunCost(entity) * getTamedDiscount(stack))))
             return plantingFailed(player, 0);
 
         spawnPlant(player, stack, level, spawnPos, shouldOffsetYMore, false);
@@ -221,7 +188,7 @@ public class SeedPacketItem extends Item {
             return plantingFailed(player, 1);
         if (!checkForSpace(entity))
             return plantingFailed(player, 2);
-        if (!deductSun(player, getSunCost(entity)))
+        if (!deductSun(player, Math.round(getSunCost(entity) * getTamedDiscount(stack))))
             return plantingFailed(player, 0);
 
         spawnPlant(player, stack, level, pos, true, true);
@@ -233,7 +200,6 @@ public class SeedPacketItem extends Item {
         var entityType = getType(stack.getTag());
         var entity = entityType.create((ServerLevel) level, tag, getConsumer((ServerLevel) level, stack, player), pos, MobSpawnType.SPAWN_EGG, true, shouldOffsetMore);
         if (entity != null) {
-//            loadPacketData(entity, tag);
             if (pot) setPotBeforePlanting(entity, pos);
             level.addFreshEntity(entity);
             addCooldown(player, stack.getItem(), getSeedPacketCooldown(entity));
@@ -245,7 +211,7 @@ public class SeedPacketItem extends Item {
 
     public void addCooldown(Player player, Item item, int cooldown) {
         if (!(playerInstaBuild(player) || FWGameRules.disableSeedPacketCooldown(player.level())))
-            player.getCooldowns().addCooldown(item, (int) (cooldown * attributeUtil(player, FWAttributes.PACKET_COOLDOWN).value()));
+            player.getCooldowns().addCooldown(item, (int) (cooldown * attributeUtil(player, FWAttributes.PACKET_COOLDOWN).value(1)));
     }
 
     public InteractionResult plantingFailed(Player player, int type) {

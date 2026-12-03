@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.SnowPeaAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.winter.SnowPea;
@@ -54,5 +55,19 @@ public class SnowPeaModel<T extends SnowPea> extends AbstractPeashooterModel<T> 
 	public void keyFramedAnim(T entity, float ageInTicks) {
 		super.keyFramedAnim(entity, ageInTicks);
 		animate(entity.spawnAnim, SnowPeaAnimation.spawnUnique, ageInTicks);
+	}
+
+	@Override
+	public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+		super.copyTo(model);
+		if (model instanceof SnowPeaModel<?> peaModel) {
+			iceTop.visible = peaModel.iceTop.visible;
+			iceShardLeft.visible = peaModel.iceShardLeft.visible;
+			iceShardMid.visible = peaModel.iceShardMid.visible;
+			iceShardRight.visible = peaModel.iceShardRight.visible;
+			iceBottom.visible = peaModel.iceBottom.visible;
+			iceShardBottomLeft.visible = peaModel.iceShardBottomLeft.visible;
+			iceShardBottomRight.visible = peaModel.iceShardBottomRight.visible;
+		}
 	}
 }

@@ -3,8 +3,8 @@ package nokunami.floral_warfare.common.registries;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
-import nokunami.floral_warfare.common.gardenOps.rewrite.raidObjective.ZenBeaconRaidObjective;
 import nokunami.floral_warfare.common.gardenOps.rewrite.raidObjective.RaidObjective;
+import nokunami.floral_warfare.common.gardenOps.rewrite.raidObjective.ZenBeaconRaidObjective;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 

@@ -15,8 +15,7 @@ import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.straight.ElectricPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 
-import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
-import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
+import static nokunami.floral_warfare.api.util.MobUtil.*;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class ElectroPea extends AbstractPeashooter {
@@ -49,7 +48,7 @@ public class ElectroPea extends AbstractPeashooter {
 
     @Override
     public boolean secondaryInteract(Player player, ItemStack stack) {
-        return (isOwnedBy(player) || isGrownBy(player)) && player.isSecondaryUseActive() && stack.is(Items.LIGHTNING_ROD);
+        return canInteractWithPlant(this, player) && player.isSecondaryUseActive() && stack.is(Items.LIGHTNING_ROD);
     }
 
     @Override
@@ -72,9 +71,10 @@ public class ElectroPea extends AbstractPeashooter {
 
     @Override
     public void performAction(double damage) {
-        ElectricPeaProjectile pea = ElectricPeaProjectile.instance(this, level());
-        pea.setKnockback(0);
-        pea.shootPea(this, 0, 0.3F, damage);
-        level().addFreshEntity(pea);
+//        ElectricPeaProjectile pea = ElectricPeaProjectile.instance(this, level());
+//        pea.setKnockback(0);
+//        pea.shootPea(this, 0, 0.3F, damage);
+//        level().addFreshEntity(pea);
+        ElectricPeaProjectile.defaultPea(this, level(), damage);
     }
 }

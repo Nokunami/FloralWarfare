@@ -21,8 +21,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-
 public class KernelProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> BUTTER_AMOUNT = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LANCER = SynchedEntityData.defineId(KernelProjectile.class, EntityDataSerializers.BOOLEAN);
@@ -80,6 +78,7 @@ public class KernelProjectile extends AbstractPlantProjectile {
             setLancerSplat(Mth.randomBetweenInclusive(random, 0, 10) == 10);
         }
         setBonusDamage(getButterAmount());
+
     }
 
     @Override

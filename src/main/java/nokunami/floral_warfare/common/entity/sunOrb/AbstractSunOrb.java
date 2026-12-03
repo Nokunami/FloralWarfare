@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
@@ -19,6 +20,7 @@ import nokunami.floral_warfare.api.common.IPlantConsumable;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.registries.FWSounds;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -95,7 +97,12 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     public void setRawCount(int i) { entityData.set(COUNT, i); }
     public void decrement(LivingEntity entity) {
         entity.take(this, 1);
+//        if (/*entity instanceof Player player && */level() instanceof ServerLevel level) {
+//            level.getChunkSource().broadcast(this, new ClientboundTakeItemEntityPacket(getId(), entity.getId(), 1));
+//        }
+//        FWNet.sentToTrackingEntityAndPlayer(entity, new HandleTakeSunS2CPacket(entity.getId(), getId(), getCount()));
         setRawCount(getCount() - 1);
+        playDecrementSound();
         if (getCount() == 0) discard();
     }
 
@@ -264,4 +271,8 @@ public abstract class AbstractSunOrb extends Entity implements IPlantConsumable 
     }
 
     public AbstractSunOrb setupOrb(Entity summoner, Vec3 pos, int count) { return this; }
+
+    protected void playDecrementSound() {
+        playSound(FWSounds.COLLECT_SUN.get(), 1, (1 - Mth.clamp((getCount() - 1) * 0.1F, 0, 0.75F)) + random.nextFloat() * 0.2F);
+    }
 }

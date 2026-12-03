@@ -6,9 +6,6 @@ import nokunami.floral_warfare.api.common.ai.action.DefaultActionPredicates;
 import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.common.entity.ActionConfig;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.PlantActionGoal;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
-
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
 
 public abstract class AbstractRangedPlant extends BasePlant {
 
@@ -24,11 +21,11 @@ public abstract class AbstractRangedPlant extends BasePlant {
 
     @Override public void personalityGoals() { }
 
-    @Override
-    public void movementGoals() {
-        super.movementGoals();
-        goalSelector.addGoal(1, new CombatMovementGoal<>(this, defaultPlant(8)));
-    }
+//    @Override
+//    public void movementGoals() {
+//        goalSelector.addGoal(1, new AbstractMovementGoal<>(this, defaultPlant(8)));
+//        super.movementGoals();
+//    }
 
     @Override
     public ActionConfig actConfig() {

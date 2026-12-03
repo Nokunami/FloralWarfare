@@ -112,7 +112,7 @@ public class BuffStatusData {
         if (!level().isClientSide) {
             instance.getBuff().removeAttributeModifiers(entity, entity.getAttributes(), instance.getAmplifier());
             sync();
-//            for(Entity entity : entity.getPassengers()) {
+//            for(EntityInteractIds entity : entity.getPassengers()) {
 //                if (entity instanceof ServerPlayer) {
 //                    ServerPlayer serverplayer = (ServerPlayer)entity;
 //                    serverplayer.connection.send(new ClientboundRemoveMobEffectPacket(this.getId(), instance.getEffect()));

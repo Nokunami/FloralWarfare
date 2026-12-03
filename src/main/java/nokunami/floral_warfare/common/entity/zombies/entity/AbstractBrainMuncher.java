@@ -37,7 +37,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 import nokunami.floral_warfare.api.ActionState;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.AbstractMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.zombies.*;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.zombies.ZombieInfo;
@@ -250,7 +250,7 @@ public abstract class AbstractBrainMuncher extends Monster implements NeutralMob
     public void attackingGoals() {
         goalSelector.addGoal(1, new ZombieAttackActionGoal<>(this));
         goalSelector.addGoal(1, new DamageAndDestroyBeacon<>(this));
-        goalSelector.addGoal(1, new CombatMovementGoal<>(this, defaultZombie(0)));
+        goalSelector.addGoal(1, new AbstractMovementGoal<>(this, defaultZombie(0)));
     }
 
     public void raidGoals() {

@@ -1,7 +1,9 @@
 package nokunami.floral_warfare.api.common;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -9,10 +11,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.ITeleporter;
+import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.PlantPartEntity;
+import nokunami.floral_warfare.ids.InteractionIds;
 
 public interface IMultiHeadedEntity {
     CompoundTag tempData = new CompoundTag();
+
+    private <T extends AbstractPlant> T self() { return (T) this; }
 
     PlantPartEntity[] getAllHeads();
     default PlantPartEntity getHeads(int head) { return getAllHeads()[head]; }
@@ -53,7 +59,8 @@ public interface IMultiHeadedEntity {
         for (PlantPartEntity part : getAllHeads()) if (part != null) part.die(source);
     }
     
-    default <T extends Entity & IGardenGrown> Entity changeDimensionsMultiHeadEntity(T parent, Level level, ServerLevel destination, ITeleporter teleporter) {
+    default Entity changeDimensionsMultiHeadEntity(Level level, ServerLevel destination, ITeleporter teleporter) {
+        var parent = self();
         if (!ForgeHooks.onTravelToDimension(parent, destination.dimension())) return null;
         if (level instanceof ServerLevel && !parent.isRemoved()) {
             level.getProfiler().push("changeDimension");
@@ -115,6 +122,21 @@ public interface IMultiHeadedEntity {
     default void removeAfterChangingDimHeads() {
         for (PlantPartEntity part : getAllHeads())
             if (part != null) part.removeAfterChangingDims();
+    }
+
+    default InteractionResult switchHeadsAggroState(Player player) {
+        boolean shouldAttackOnSight = self().shouldAttackOnSight();
+        self().setAttackOnSight(!shouldAttackOnSight);
+        self().setTarget(null);
+        if (!shouldAttackOnSight) player.displayClientMessage(Component.translatable(InteractionIds.plantAggroTrue.id()), true);
+        else player.displayClientMessage(Component.translatable(InteractionIds.plantAggroFalse.id()), true);
+
+        for (PlantPartEntity part : getAllHeads())
+            if (part != null) {
+                part.setAttackOnSight(!shouldAttackOnSight);
+                part.setTarget(null);
+            }
+        return InteractionResult.SUCCESS;
     }
 
     default void handlePartEntityPortal() {

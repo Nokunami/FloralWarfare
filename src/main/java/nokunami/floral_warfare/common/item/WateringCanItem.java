@@ -128,7 +128,7 @@ public class WateringCanItem extends Item {
         var potionOther = PotionUtils.getPotion(other);
         var water = getWaterLevel(can);
         if (potionCan == potionOther) return water < getWaterLimit(can);
-        return potionOther != Potions.EMPTY;
+        return potionOther != Potions.EMPTY && other.getItem() instanceof PotionItem;
     }
 
     public void fillSlot(ItemStack can, ItemStack other, Player player, Slot slot) {
@@ -186,7 +186,7 @@ public class WateringCanItem extends Item {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @Nullable Level pLevel, @NotNull List<Component> tooltip, @NotNull TooltipFlag isAdvanced) {
         if (getWaterLevel(stack) > 0)
-            tooltip.add(Component.translatableWithFallback(ItemDesc.wateringCanLevel, "Water Level: %s / %s", getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
-        tooltip.add(Component.translatableWithFallback(ItemDesc.wateringCanFill, "[Left Click] to fill.").withStyle(ChatFormatting.BLUE));
+            tooltip.add(Component.translatable(ItemDesc.wateringCanLevel.id(), getWaterLevel(stack), waterLimit).withStyle(ChatFormatting.BLUE));
+        tooltip.add(Component.translatable(ItemDesc.wateringCanFill.id()).withStyle(ChatFormatting.BLUE));
     }
 }

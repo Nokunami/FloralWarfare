@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.entity.projectile;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -14,9 +13,6 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
-
-import javax.annotation.Nullable;
-import java.util.function.Consumer;
 
 public class BombkinSeedProjectile extends AbstractPlantProjectile {
     private final ExplodeUtil util;
@@ -48,6 +44,7 @@ public class BombkinSeedProjectile extends AbstractPlantProjectile {
     @Override
     protected Properties properties() {
         return new Properties()
+                .setWaterInertia(1)
                 .setDamageType(FWDamageTypes.PLANT_BLAST)
                 .setImpactSound(FWSounds.KERNEL_IMPACT)
                 .setDespawnDistance(3.75)
@@ -62,6 +59,4 @@ public class BombkinSeedProjectile extends AbstractPlantProjectile {
         util.genericExplode(getFinalDamage(), getBoundingBox().inflate(5), e -> MobUtil.canHitTarget(getOwner(), e));
         playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1, 1.2F / (random.nextFloat() * 0.2F + 0.9F));
     }
-
-    @Override protected float getWaterInertia() { return 1; }
 }

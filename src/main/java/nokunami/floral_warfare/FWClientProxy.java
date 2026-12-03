@@ -1,5 +1,6 @@
 package nokunami.floral_warfare;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.particle.HeartParticle;
 import net.minecraft.client.particle.HugeExplosionParticle;
@@ -8,6 +9,8 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
@@ -26,8 +29,9 @@ import nokunami.floral_warfare.client.particles.*;
 import nokunami.floral_warfare.client.render.SunOrbRenderer;
 import nokunami.floral_warfare.client.render.blockEntity.ZenBeaconRenderer;
 import nokunami.floral_warfare.client.render.entity.EntityNoModelRenderer;
-import nokunami.floral_warfare.client.render.plants.basic.ampliflower.AmpliflowerRenderer;
+import nokunami.floral_warfare.client.render.entity.TestLivingEntityRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.*;
+import nokunami.floral_warfare.client.render.plants.basic.ampliflower.AmpliflowerRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.cactus.CactusRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.coldSnapdragon.ColdSnapdragonRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.curendula.CurendulaRenderer;
@@ -64,6 +68,7 @@ import nokunami.floral_warfare.common.inventory.tooltip.SeedPacketTooltip;
 import nokunami.floral_warfare.common.item.FWItemPredicate;
 import nokunami.floral_warfare.common.registries.*;
 import nokunami.floral_warfare.compat.ryoamicLights.RyoamicLightsPlugin;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -74,16 +79,24 @@ import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 @Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class FWClientProxy extends FWCommonProxy {
 
+    @Override public @Nullable Player getPlayer() { return Minecraft.getInstance().player; }
+
+    @Override public @Nullable Level getLevel() { return Minecraft.getInstance().level; }
+
     @Override public Object getCustomItemRenderer() { return new FWClientItemExtensions(); }
 
     @Override public void addBossBar(UUID id, ClientGardenRaidInfo raidInfo) { RaidBarEvents.addBossBar(id, raidInfo); }
     @Override public void removeBossBar(UUID id) { RaidBarEvents.removeBossBar(id); }
 
+    @Override
+    public Object getPlantCosmetic() {
+        return super.getPlantCosmetic();
+    }
+
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         FWItemPredicate.init();
         RyoamicLightsPlugin.init();
-//        PROXY.clientInit();
         EVENT_BUS.addListener(RaidBarEvents::renderBossBar);
 
         MenuScreens.register(FWMenus.ZEN_BEACON_MENU.get(), ZenBeaconScreen::new);
@@ -103,6 +116,7 @@ public class FWClientProxy extends FWCommonProxy {
     public static void entityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // [ MISC ]
         event.registerEntityRenderer(FWEntityTypes.Misc.CAMERA_SHAKE.get(), EntityNoModelRenderer::new);
+        event.registerEntityRenderer(FWEntityTypes.Misc.TEST_LIVING_ENTITY.get(), TestLivingEntityRenderer::new);
         event.registerBlockEntityRenderer(FWBlockEntities.ZEN_BEACON.get(), ZenBeaconRenderer::new);
 
         // [ PROJECTILE / PICKABLE ]
@@ -110,7 +124,6 @@ public class FWClientProxy extends FWCommonProxy {
         event.registerEntityRenderer(FWEntityTypes.Projectiles.FROZEN_PEA.get(), FrozenPeaProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Projectiles.FLAMED_PEA.get(), FlamedPeaProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Projectiles.SPORE.get(), SporeProjectileRenderer::new);
-//        event.registerEntityRenderer(FWEntityTypes.Projectiles.FUME.get(), FumeProjectileRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Misc.SUN_ORB.get(), SunOrbRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB.get(), SunOrbRenderer::new);
         event.registerEntityRenderer(FWEntityTypes.Misc.PLANT_SUN_ORB.get(), SunOrbRenderer::new);

@@ -102,7 +102,7 @@ public class FWSporeCompat {
 //                }
 //            }
 //
-//            for(Entity entity : entities) {
+//            for(EntityInteractIds entity : entities) {
 //                if (entity instanceof LivingEntity livingEntity) {
 //                    if (livingEntity.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES)) {
 //                        livingEntity.setTicksFrozen(livingEntity.getTicksFrozen() + 100);

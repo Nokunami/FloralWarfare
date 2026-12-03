@@ -4,9 +4,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -15,8 +17,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ChompActionGoal;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractChomper;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -77,7 +79,7 @@ public class Chomper extends AbstractChomper {
 
     @Override
     public PlantInfo plantInfo() {
-        return new PlantInfo()
+        return super.plantInfo()
                 .setWithConfig(plantInfoConfig().chomper)
                 .babyBb(EntityDimensions.scalable(0.8F, 0.95F))
                 .deathTicks(40)
@@ -96,7 +98,7 @@ public class Chomper extends AbstractChomper {
 
     @Override
     public boolean secondaryInteract(Player player, ItemStack stack) {
-        return (isOwnedBy(player) || isGrownBy(player)) && player.isSecondaryUseActive();
+        return canInteractWithPlant(this, player) && player.isSecondaryUseActive();
     }
 
     @Override
@@ -129,22 +131,22 @@ public class Chomper extends AbstractChomper {
                 setDefaultChewingTime(chewTime - (expdChewTime * ((float) getExp() / getMaxLevel())));
                 setChewingTime(getDefaultChewingTime());
             } else {
-                MobUtil.customHurt(living, FWDamageTypes.PLANT_NORMAL, this, damage * (isAttackMode() ? 0.75 : 1));
+                MobUtil.customHurt(living, FWDamageTypes.PLANT_NORMAL, this, damage * (isAttackMode() ? 0.8 : 1));
             }
             gainExp(ateTarget() ? random.nextIntBetweenInclusive(1, 4) : random.nextIntBetweenInclusive(0, 2));
         }
         super.performAction(damage);
     }
 
-    protected boolean shouldBite() { return isAttackMode() && !percentHP(this, 0.5F); }
+    public boolean shouldBite() { return isAttackMode() && !percentHP(this, 0.5F); }
 
     @Override
     public ActionConfig actConfig() {
         return super.actConfig()
-//                .action(25, 10, 15)
                 .action(mob -> {
-                    int i1 = isAttackMode() ? 10 : 15;
-                    return new ActionInterval(30, 10, i1);
+                    int pre = shouldBite() ? 7 : 10;
+                    int pos = shouldBite() ? 8 : 15;
+                    return new ActionInterval(30, pre, pos);
                 })
                 ;
     }

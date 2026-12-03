@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.util.Mth;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.GatlingPeaAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelProperties;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
@@ -285,5 +286,26 @@ public class GatlingPeaModel<T extends GatlingPea> extends AbstractPeashooterMod
     public void blink(T entity, float partialTick) {
         super.blink(entity, partialTick);
         eyeBrows.y += entity.isBlinking() ? 1 : 0;
+    }
+
+    @Override
+    public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+        super.copyTo(model);
+        if (model instanceof GatlingPeaModel<?> peaModel) {
+            eyeBrows.visible = peaModel.eyeBrows.visible;
+            leftBrow.visible = peaModel.leftBrow.visible;
+            rightBrow.visible = peaModel.rightBrow.visible;
+            backLeafLeft.visible = peaModel.backLeafLeft.visible;
+            backLeafMid.visible = peaModel.backLeafMid.visible;
+            backLeafRight.visible = peaModel.backLeafRight.visible;
+            gatlingBarrel.visible = peaModel.gatlingBarrel.visible;
+            gatlingBarrel1.visible = peaModel.gatlingBarrel1.visible;
+            gatlingBarrel2.visible = peaModel.gatlingBarrel2.visible;
+            gatlingBarrel3.visible = peaModel.gatlingBarrel3.visible;
+            gatlingBarrel4.visible = peaModel.gatlingBarrel4.visible;
+            helmetJoint.visible = peaModel.helmetJoint.visible;
+            helmet.visible = peaModel.helmet.visible;
+            helmetStrap.visible = peaModel.helmetStrap.visible;
+        }
     }
 }

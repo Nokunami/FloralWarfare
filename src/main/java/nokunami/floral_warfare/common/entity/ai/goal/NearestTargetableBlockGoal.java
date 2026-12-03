@@ -19,7 +19,7 @@ public abstract class NearestTargetableBlockGoal<T extends Mob & IBlockTargeting
     @Nullable
     protected LivingEntity cachedTarget;
     protected TargetGoalConfig<T> goalConfig;
-    /** This filter is applied to the Entity search. Only matching entities will be targeted. */
+    /** This filter is applied to the EntityInteractIds search. Only matching entities will be targeted. */
     protected TargetingConditions targetConditions;
     protected double horizontalDistance;
     protected double verticalDistance;

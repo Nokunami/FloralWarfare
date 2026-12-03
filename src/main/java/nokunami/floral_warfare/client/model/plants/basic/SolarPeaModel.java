@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import nokunami.floral_warfare.client.animations.entity.AbstractPeashooterAnimation;
 import nokunami.floral_warfare.client.animations.entity.SolarPeaAnimation;
+import nokunami.floral_warfare.client.model.FWHierarchicalModel;
 import nokunami.floral_warfare.client.model.FWModelType;
 import nokunami.floral_warfare.client.model.plants.abstractModel.AbstractPeashooterModel;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.SolarPea;
@@ -80,5 +81,22 @@ public class SolarPeaModel<T extends SolarPea> extends AbstractPeashooterModel<T
 		animate(entity.actionAnim, entity.isLobbingMode() ? SolarPeaAnimation.lob : SolarPeaAnimation.shoot, ageInTicks, i);
 		animate(entity.hideHalosAnim, SolarPeaAnimation.hideHalos, ageInTicks);
 		animate(entity.revealHalosAnim, SolarPeaAnimation.showHalos, ageInTicks);
+	}
+
+	@Override
+	public <R extends FWHierarchicalModel<?>> void copyTo(R model) {
+		super.copyTo(model);
+		if (model instanceof SolarPeaModel<?> peaModel) {
+			backLeaf1.visible = peaModel.backLeaf1.visible;
+			headHalo.visible = peaModel.headHalo.visible;
+			haloBig.visible = peaModel.haloBig.visible;
+			haloSmall.visible = peaModel.haloSmall.visible;
+			leftHalo.visible = peaModel.leftHalo.visible;
+			haloBig2.visible = peaModel.haloBig2.visible;
+			haloSmall2.visible = peaModel.haloSmall2.visible;
+			rightHalo.visible = peaModel.rightHalo.visible;
+			haloBig3.visible = peaModel.haloBig3.visible;
+			haloSmall3.visible = peaModel.haloSmall3.visible;
+		}
 	}
 }

@@ -5,7 +5,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityType;
@@ -20,11 +19,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
+import nokunami.floral_warfare.api.util.TargetUtil;
 import nokunami.floral_warfare.common.capability.solarPower.SolarBank;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.PlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.PlantAttributeValues;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.special.SolarPeaProjectile;
 import nokunami.floral_warfare.common.registries.FWAttributes;
@@ -33,8 +33,9 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Comparator;
 
 import static nokunami.floral_warfare.api.common.SunSpawner.spawnSun;
-import static nokunami.floral_warfare.api.util.MobUtil.*;
-import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultAttackPlant;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
+import static nokunami.floral_warfare.api.util.MobUtil.tamedStat;
+import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.defaultAttackPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class SolarPea extends AbstractPeashooter implements ISolarPower {
@@ -42,7 +43,7 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
     private final TargetingConditions targetConditions = TargetingConditions
             .forCombat()
             .range(getFollowRange())
-            .selector(e -> e != getTarget() && (isSeenAsEnemyByPlant(this, e) || isAngryAt(e)));
+            .selector(e -> e != getTarget() && (TargetUtil.isSeenAsEnemyByPlant(this, e) || isAngryAt(e)));
 
     public AnimationState hideHalosAnim = new AnimationState(), revealHalosAnim = new AnimationState();
 
@@ -84,7 +85,7 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
 
     @Override
     public void targetingGoals() {
-        targetSelector.addGoal(5, new newPlantNearestTargetGoal<>(this, newdefaultAttackPlant(this)
+        targetSelector.addGoal(5, new PlantNearestTargetGoal<>(this, defaultAttackPlant(this)
                 .setVerticalRange(living -> isLobbingMode() ? getFollowRange() / 2 : 4)));
         targetSelector.addGoal(6, new ResetUniversalAngerTargetGoal<>(this, true));
     }
@@ -102,7 +103,7 @@ public class SolarPea extends AbstractPeashooter implements ISolarPower {
     }
 
     @Override public boolean secondaryInteract(Player player, ItemStack stack) {
-        return !(stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES)) && player.isSecondaryUseActive();
+        return !aggroTriggers(stack) && player.isSecondaryUseActive();
     }
     @Override public InteractionResult secondaryResult(Player player, ItemStack stack) {
         setLobbingMode(!isLobbingMode());

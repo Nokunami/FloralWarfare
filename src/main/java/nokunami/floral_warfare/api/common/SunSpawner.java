@@ -10,6 +10,7 @@ import nokunami.floral_warfare.api.common.plantTypes.ISunProducer;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.sunOrb.AbstractSunOrb;
 import nokunami.floral_warfare.common.entity.sunOrb.PlantHealingSunOrb;
+import nokunami.floral_warfare.common.entity.sunOrb.PlantSunOrb;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
@@ -17,7 +18,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isRequestingSun;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class SunSpawner {
     Supplier<? extends EntityType<? extends AbstractSunOrb>> sun = FWEntityTypes.Misc.SUN_ORB;
@@ -88,19 +88,19 @@ public class SunSpawner {
     }
 
     public static <T extends Entity & ISunProducer & IBeneficialTargeting> void produceSun(T entity, int sunCount) {
-        var sunTarget = entity.getAllyTarget();
-        boolean plantSun = sunTarget instanceof AbstractPlant;
-        if (sunTarget != null)
+        var ally = entity.getAllyTarget();
+        boolean allyPlant = ally instanceof AbstractPlant;
+        if (ally != null)
             spawnSun(entity, entity.position(), sunCount)
-                    .setSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB, plantSun)
-                    .setSun(FWEntityTypes.Misc.PLANT_SUN_ORB, isRequestingSun(sunTarget))
-//                    .deductSolarBank(entity.pauseSolarGeneration())
+                    .setSun(FWEntityTypes.Misc.PLANT_HEALING_SUN_ORB, allyPlant)
+                    .setSun(FWEntityTypes.Misc.PLANT_SUN_ORB, isRequestingSun(ally))
                     .deductSolarBank(entity.level().isNight())
-//                    .bankBaseCount()
                     .spawnSun(orb -> {
+                        if (orb instanceof PlantSunOrb plantSun)
+                            plantSun.setRequester(ally);
                         if (orb instanceof PlantHealingSunOrb heal) {
                             heal.shouldHealOnSunCost(true);
-                            heal.setHealAmount(sunCount);
+                            heal.setHealAmount(sunCount * 10);
                         }
                     });
         else {
