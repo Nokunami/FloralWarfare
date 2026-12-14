@@ -17,7 +17,6 @@ import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
 public class WallNut extends AbstractWallPlant {
@@ -38,8 +37,8 @@ public class WallNut extends AbstractWallPlant {
     @Override protected void registerGoals() { super.registerGoals(); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(IS_BEING_PUSHED, false);
     }
 

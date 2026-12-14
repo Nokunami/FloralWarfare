@@ -20,8 +20,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.ActionInterval;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -52,8 +52,8 @@ public class GatlingPea extends AbstractPeashooter implements IUpgradePlant {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(GATLING, 0);
         entityData.define(GATLING_MODE, false);
         entityData.define(ALT, false);

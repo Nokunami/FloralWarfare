@@ -7,11 +7,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.ItemStack;
-
-import java.util.Collection;
 
 public class ModifyPlantMegaphoneScreen extends Screen {
     private EditBox searchBox;

@@ -13,10 +13,10 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import nokunami.floral_warfare.api.common.plantTypes.IUpgradePlant;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
+import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractRangedPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.projectile.BombkinProjectile;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
@@ -56,8 +56,8 @@ public class ScatterTail extends AbstractRangedPlant implements IUpgradePlant {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(MODE, false);
     }
 

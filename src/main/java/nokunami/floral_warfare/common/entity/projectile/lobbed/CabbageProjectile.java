@@ -35,8 +35,8 @@ public class CabbageProjectile extends AbstractPlantProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(CABBAGE_TYPE, 0);
     }
 

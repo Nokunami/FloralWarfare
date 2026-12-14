@@ -1,8 +1,8 @@
 package nokunami.floral_warfare.common.registries;
 
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.DefaultRaiderInstances;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
 
@@ -13,7 +13,7 @@ public class FWGardenRaiders {
 
     public static final DeferredRegister<RaidGroup> RAID_GROUP = DeferredRegister.create(GARDEN_RAID_ENTRY, FWID);
 
-    public static RegistryObject<RaidGroup> TEST = RAID_GROUP.register("test_group",
+    public static DeferredHolder<RaidGroup, RaidGroup> TEST = RAID_GROUP.register("test_group",
             () -> new RaidGroup()
                     .add(DefaultRaiderInstances.BROWNCOAT)
                     .add(DefaultRaiderInstances.CONEHEAD)

@@ -8,7 +8,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.level.ServerLevelAccessor;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.AbstractRaiderInstance;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;

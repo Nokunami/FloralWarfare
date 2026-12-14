@@ -3,7 +3,7 @@ package nokunami.floral_warfare.api.event;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.bus.api.Event;
 import nokunami.floral_warfare.common.almanac.AlmanacTexts;
 
 public class GatherSeedPacketTooltipsEvent extends Event {

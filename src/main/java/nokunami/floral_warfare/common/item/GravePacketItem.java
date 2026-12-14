@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.HitResult;
 import nokunami.floral_warfare.common.entity.zombies.IZombieSpawner;
-import nokunami.floral_warfare.common.entity.zombies.ZombieHolder;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;

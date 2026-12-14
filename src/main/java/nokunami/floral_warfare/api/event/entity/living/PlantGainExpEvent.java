@@ -1,7 +1,7 @@
 package nokunami.floral_warfare.api.event.entity.living;
 
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import nokunami.floral_warfare.FWHooks;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
@@ -17,7 +17,7 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
  * This event is {@link Cancelable}.<br>
  * If this event is canceled, the Plant will not gain any exp.<br>
  **/
-public class PlantGainExpEvent extends LivingEvent {
+public class PlantGainExpEvent extends LivingEvent implements ICancellableEvent {
     private final AbstractPlant plant;
     private final int expIn;
     private int expNew;

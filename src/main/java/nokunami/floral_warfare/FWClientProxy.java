@@ -8,12 +8,13 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.entity.ItemEntityRenderer;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.*;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import nokunami.floral_warfare.client.FWClientItemExtensions;
 import nokunami.floral_warfare.client.events.ClientGardenRaidInfo;
 import nokunami.floral_warfare.client.events.RaidBarEvents;
@@ -26,8 +27,8 @@ import nokunami.floral_warfare.client.particles.*;
 import nokunami.floral_warfare.client.render.SunOrbRenderer;
 import nokunami.floral_warfare.client.render.blockEntity.ZenBeaconRenderer;
 import nokunami.floral_warfare.client.render.entity.EntityNoModelRenderer;
-import nokunami.floral_warfare.client.render.plants.basic.ampliflower.AmpliflowerRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.*;
+import nokunami.floral_warfare.client.render.plants.basic.ampliflower.AmpliflowerRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.cactus.CactusRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.coldSnapdragon.ColdSnapdragonRenderer;
 import nokunami.floral_warfare.client.render.plants.basic.curendula.CurendulaRenderer;
@@ -67,11 +68,12 @@ import nokunami.floral_warfare.compat.ryoamicLights.RyoamicLightsPlugin;
 
 import java.util.UUID;
 
-import static net.minecraftforge.common.MinecraftForge.EVENT_BUS;
+import static net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
 import static nokunami.floral_warfare.FloralWarfare.FWID;
+import static nokunami.floral_warfare.FloralWarfare.fwId;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 
-@Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = FWID, value = Dist.CLIENT)
 public class FWClientProxy extends FWCommonProxy {
 
     @Override public Object getCustomItemRenderer() { return new FWClientItemExtensions(); }
@@ -313,9 +315,9 @@ public class FWClientProxy extends FWCommonProxy {
     }
 
     @SubscribeEvent
-    public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "almanac_gui", new AlmanacTooltipOverlay());
-        event.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "sun_count_overlay", new SunCountOverlay());
+    public static void registerGuiOverlays(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.HOTBAR, fwId("almanac_gui"), new AlmanacTooltipOverlay());
+        event.registerAbove(VanillaGuiLayers.HOTBAR, fwId("sun_count_overlay"), new SunCountOverlay());
     }
 
     @SubscribeEvent

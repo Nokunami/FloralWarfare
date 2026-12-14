@@ -9,9 +9,6 @@ import nokunami.floral_warfare.client.render.FWTextureUtils;
 import nokunami.floral_warfare.common.entity.plants.basic.enlighten.Sunflower;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
-import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
-
 public class SunflowerFaceLayer<T extends Sunflower> extends RenderLayer<T, SunflowerModel<T>> {
 
     public SunflowerFaceLayer(RenderLayerParent<T, SunflowerModel<T>> renderer) { super(renderer); }

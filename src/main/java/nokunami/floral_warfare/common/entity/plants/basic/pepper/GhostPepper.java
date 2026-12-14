@@ -29,12 +29,12 @@ import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.api.util.FWEntityGetter;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.defend.CombatMovementGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.misc.PlantFollowOwnerGoal;
 import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNearestTargetGoal;
 import nokunami.floral_warfare.common.entity.plants.AbstractExplodingPlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.registries.FWBuffStatuses;
 import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
@@ -42,8 +42,6 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.MobUtil.*;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.defend.MoveGoalProperties.defaultPlant;
@@ -98,8 +96,8 @@ public class GhostPepper extends AbstractExplodingPlant {
     @Override protected boolean isFlapping() { return !onGround(); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(LIFETIME, 200);
         entityData.define(SCARE_STATE, 0);
         entityData.define(TIRED, false);

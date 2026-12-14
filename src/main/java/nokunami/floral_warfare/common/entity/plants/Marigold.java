@@ -15,7 +15,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import nokunami.floral_warfare.api.common.ai.action.LookAction;
 import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.ActionConfig;
@@ -25,7 +24,7 @@ import nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.newPlantNe
 import nokunami.floral_warfare.common.registries.FWItems;
 import org.jetbrains.annotations.NotNull;
 
-import static nokunami.floral_warfare.api.util.MobUtil.*;
+import static nokunami.floral_warfare.api.util.MobUtil.isSeenAsEnemyByPlant;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.supportPlant;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 
@@ -62,8 +61,8 @@ public class Marigold extends BasePlant {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(MONEY_TYPE, 0);
         entityData.define(PRODUCE_COIN, true);
     }

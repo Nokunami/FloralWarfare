@@ -36,9 +36,9 @@ public class LearnedAlmanacEntries {
             for (Tag tagInList : learnedTag) {
                 if (tagInList instanceof StringTag stringTag) {
                     ResourceLocation location = ResourceLocation.parse(stringTag.getAsString());
-                    if (AlmanacHelper.getEntry(location) != null) {
-                        unlockedEntries.add(location);
-                    }
+//                    if (AlmanacHelper.getEntry(location) != null) {
+//                        unlockedEntries.add(location);
+//                    }
                 }
             }
         }

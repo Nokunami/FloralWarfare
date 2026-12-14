@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.predicates.MatchTool;
 import net.minecraftforge.common.data.GlobalLootModifierProvider;
 import net.minecraftforge.common.loot.LootTableIdCondition;
 import nokunami.floral_warfare.common.registries.FWItems;
-import nokunami.floral_warfare.common.registries.FWItems.*;
+import nokunami.floral_warfare.common.registries.FWItems.PlantSeedPackets;
 
 import java.util.Locale;
 import java.util.function.Supplier;

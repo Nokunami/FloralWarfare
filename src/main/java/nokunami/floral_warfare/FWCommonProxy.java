@@ -1,13 +1,13 @@
 package nokunami.floral_warfare;
 
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 import nokunami.floral_warfare.client.events.ClientGardenRaidInfo;
 
 import java.util.UUID;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
-@Mod.EventBusSubscriber(modid = FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = FWID)
 public class FWCommonProxy {
 
     public FWCommonProxy() { }

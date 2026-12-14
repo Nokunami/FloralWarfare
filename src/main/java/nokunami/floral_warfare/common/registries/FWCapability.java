@@ -1,9 +1,8 @@
 package nokunami.floral_warfare.common.registries;
 
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
-import net.minecraftforge.event.AttachCapabilitiesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import nokunami.floral_warfare.common.capability.hiding.PlantHiding;
 import nokunami.floral_warfare.common.capability.hiding.PlantHidingCap;
 import nokunami.floral_warfare.common.capability.knockbackChecker.KnockbackSuppressor;

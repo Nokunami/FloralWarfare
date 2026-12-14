@@ -27,8 +27,8 @@ public class Pumpkin extends AbstractWallPlant implements IVinePlant {
     @Override protected LookControl createLookControl() { return new WallLookControl(this); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         this.entityData.define(VINED_PLANT_UUID, Optional.empty());
         this.entityData.define(IS_PLANTABLE, true);
     }

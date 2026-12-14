@@ -13,7 +13,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.world.entity.Entity;
-import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import org.jetbrains.annotations.NotNull;
 
 public class WaterDropletModel<T extends Entity> extends EntityModel<T> {

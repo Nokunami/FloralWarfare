@@ -1,11 +1,9 @@
 package nokunami.floral_warfare.api.event.entity.living;
 
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.eventbus.api.Cancelable;
+import net.neoforged.bus.api.ICancellableEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import nokunami.floral_warfare.FWHooks;
 
 /**
@@ -27,8 +25,8 @@ import nokunami.floral_warfare.FWHooks;
  * <br>
  * This event is fired on the {@link MinecraftForge#EVENT_BUS}.
  */
-@Cancelable
-public class LivingChangeAllyTargetEvent extends LivingEvent {
+//@Cancelable
+public class LivingChangeAllyTargetEvent extends LivingEvent implements ICancellableEvent {
     private final LivingChangeTargetEvent.ILivingTargetType targetType;
     private final LivingEntity originalTarget;
     private LivingEntity newTarget;

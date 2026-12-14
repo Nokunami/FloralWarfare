@@ -52,8 +52,8 @@ public abstract class AbstractChomper extends EnforcemintPlant implements IChomp
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(CHEWING_TIME, 0F);
         entityData.define(DEFAULT_CHEWING_TIME, 200F);
         entityData.define(CHOMP_STATE, 0);

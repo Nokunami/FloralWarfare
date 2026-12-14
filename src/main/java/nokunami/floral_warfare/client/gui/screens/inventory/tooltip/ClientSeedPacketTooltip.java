@@ -4,22 +4,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import nokunami.floral_warfare.FWHooks;
 import nokunami.floral_warfare.FloralWarfare;
-import nokunami.floral_warfare.api.event.GatherSeedPacketTooltipsEvent;
 import nokunami.floral_warfare.client.SeedPacketTooltips;
 import nokunami.floral_warfare.common.almanac.AlmanacTextHolder;
 import nokunami.floral_warfare.common.almanac.AlmanacTexts;
-import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.inventory.tooltip.SeedPacketTooltip;
-import org.apache.commons.compress.utils.Lists;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.List;
 
 public class ClientSeedPacketTooltip implements ClientTooltipComponent {
     private final ResourceLocation ALMANAC_BACKGROUND = FloralWarfare.fwId("textures/gui/seed_packet_tooltip.png");

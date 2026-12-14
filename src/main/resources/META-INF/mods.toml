@@ -4,6 +4,7 @@ license = "${mod_license}"
 
 [[mods]] #mandatory
 modId = "${mod_id}" #mandatory
+enumExtensions="META-INF/enumextensions.json"
 version = "${mod_version}" #mandatory
 displayName = "${mod_name}" #mandatory
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional

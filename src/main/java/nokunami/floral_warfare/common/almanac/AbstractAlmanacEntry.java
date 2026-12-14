@@ -2,7 +2,6 @@ package nokunami.floral_warfare.common.almanac;
 
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.registries.RegistryManager;
 import nokunami.floral_warfare.common.registries.FWRegistries;
 
 import javax.annotation.Nullable;
@@ -14,12 +13,12 @@ public abstract class AbstractAlmanacEntry {
     @Nullable
     private Component description;
 
-    public String getDescriptionId() {
-        var makeDescriptionId = FWRegistries.almanacEntries().getKey(this);
-        return descriptionId == null ? descriptionId = Util.makeDescriptionId("almanac_entry", makeDescriptionId) : descriptionId;
-    }
+//    public String getDescriptionId() {
+//        var makeDescriptionId = FWRegistries.almanacEntries().getKey(this);
+//        return descriptionId == null ? descriptionId = Util.makeDescriptionId("almanac_entry", makeDescriptionId) : descriptionId;
+//    }
 
-    public Component getDescription() {
-        return description == null ? description = Component.translatable(getDescriptionId()) : description;
-    }
+//    public Component getDescription() {
+//        return description == null ? description = Component.translatable(getDescriptionId()) : description;
+//    }
 }

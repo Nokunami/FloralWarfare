@@ -21,25 +21,23 @@ public class PlantCommand {
 
     public void onUse(Level level, Player player, InteractionHand hand, ItemStack stack) { }
 
-    @Nullable
-    public ResourceLocation getKey() { return FWRegistries.plantCommands().getKey(this); }
-    public String getOrCreateDescriptionId() { return id != null ? id : Util.makeDescriptionId("raid_group", FWRegistries.plantCommands().getKey(this)); }
-    public Component getDescription() { return Component.translatable(getOrCreateDescriptionId()); }
+//    @Nullable
+//    public ResourceLocation getKey() { return FWRegistries.plantCommands().getKey(this); }
+//    public String getOrCreateDescriptionId() { return id != null ? id : Util.makeDescriptionId("raid_group", FWRegistries.plantCommands().getKey(this)); }
+//    public Component getDescription() { return Component.translatable(getOrCreateDescriptionId()); }
 
     public void save(CompoundTag tag) {
-        if (getKey() != null)
-            tag.putString("Id", getKey().toString());
+//        if (getKey() != null)
+//            tag.putString("Id", getKey().toString());
     }
     public void load(CompoundTag tag) { }
 
     public static void addToList(List<PlantCommand> commands, Tag tag) {
-//        CompoundTag o = (CompoundTag) tagInList;
-        var id = ((CompoundTag) tag).getString("Id");
-//        var id = tag.getString("Id");
-        var command = FWRegistries.plantCommands().getValue(ResourceLocation.parse(id));
-        if (command != null) {
-            command.load((CompoundTag) tag);
-            commands.add(command);
-        }
+//        var id = ((CompoundTag) tag).getString("Id");
+//        var command = FWRegistries.plantCommands().getValue(ResourceLocation.parse(id));
+//        if (command != null) {
+//            command.load((CompoundTag) tag);
+//            commands.add(command);
+//        }
     }
 }

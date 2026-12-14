@@ -7,8 +7,8 @@ import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.api.common.plantTypes.IWearablePlant;
 import nokunami.floral_warfare.common.PacketCooldown;
 import nokunami.floral_warfare.common.PlantSunCost;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 
 public class GraveBuster extends BasePlant implements IWearablePlant {
 

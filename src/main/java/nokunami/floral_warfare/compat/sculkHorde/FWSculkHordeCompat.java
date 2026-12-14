@@ -8,10 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -27,10 +25,11 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.tag.FWEntityTypeTags;
 import nokunami.floral_warfare.compat.ModCheck;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
-
-import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 
 public class FWSculkHordeCompat {
 

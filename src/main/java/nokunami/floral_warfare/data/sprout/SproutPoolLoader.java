@@ -12,7 +12,6 @@ import nokunami.floral_warfare.FloralWarfare;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public class SproutPoolLoader extends SimpleJsonResourceReloadListener {
 

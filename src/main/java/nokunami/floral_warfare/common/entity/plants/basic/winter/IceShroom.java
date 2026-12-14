@@ -13,7 +13,6 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWSounds;
 import nokunami.floral_warfare.compat.fungalInfectionSpore.FWSporeCompat;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.ExplodeActionGoal.Info.info;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;

@@ -17,7 +17,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.api.util.MobUtil.isRequestingSun;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 
 public class SunSpawner {
     Supplier<? extends EntityType<? extends AbstractSunOrb>> sun = FWEntityTypes.Misc.SUN_ORB;

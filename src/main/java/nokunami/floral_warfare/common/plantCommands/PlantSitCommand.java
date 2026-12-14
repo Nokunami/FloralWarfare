@@ -12,8 +12,6 @@ import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 
 import java.util.List;
 
-import static nokunami.floral_warfare.api.util.MobUtil.levelPlaySound;
-
 public class PlantSitCommand extends PlantCommand {
     private boolean sit;
 

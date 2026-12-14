@@ -1,6 +1,7 @@
 package nokunami.floral_warfare.common.entity.projectile;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -15,7 +16,7 @@ public class TestProjectile extends Projectile {
     public TestProjectile(EntityType<? extends TestProjectile> type, Level level) { super(type, level); }
 
     @Override
-    protected void defineSynchedData() {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }
 
     @Override
@@ -29,14 +30,14 @@ public class TestProjectile extends Projectile {
     protected void readAdditionalSaveData(@NotNull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setDrag(tag.getDouble("Drag"));
-        setGravity(tag.getDouble("Gravity"));
+//        setGravity(tag.getDouble("Gravity"));
     }
 
     public double getDrag() { return drag; }
     public void setDrag(double drag) { this.drag = drag; }
 
-    public double getGravity() { return gravity; }
-    public void setGravity(double gravity) { this.gravity = gravity; }
+//    public double getGravity() { return gravity; }
+//    public void setGravity(double gravity) { this.gravity = gravity; }
 
     @Override
     public void tick() {

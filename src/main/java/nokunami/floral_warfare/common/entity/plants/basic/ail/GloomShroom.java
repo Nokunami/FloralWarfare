@@ -19,8 +19,6 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
-import static nokunami.floral_warfare.api.util.FWEntityGetter.getEntitiesInSphere;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.attack.RangeAttackActionGoal.Info.info;
 import static nokunami.floral_warfare.config.FWConfig.plantInfoConfig;
 

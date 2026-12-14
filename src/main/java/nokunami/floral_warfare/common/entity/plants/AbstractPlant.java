@@ -15,6 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -48,19 +49,22 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
-import net.minecraftforge.common.ForgeMod;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.fluids.FluidType;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidType;
 import nokunami.floral_warfare.FWHooks;
 import nokunami.floral_warfare.api.ActionState;
-import nokunami.floral_warfare.api.common.*;
+import nokunami.floral_warfare.api.common.IGardenGrown;
+import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
+import nokunami.floral_warfare.api.common.IPlantLike;
+import nokunami.floral_warfare.api.common.Packetable;
 import nokunami.floral_warfare.api.common.ai.IBeneficialTargeting;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 import nokunami.floral_warfare.api.common.plantTypes.ISleepingPlant;
@@ -89,7 +93,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
-import static net.minecraftforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET;
+import static net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET;
 import static nokunami.floral_warfare.api.util.MobUtil.playerInstaBuild;
 import static nokunami.floral_warfare.api.util.MobUtil.tamedHealthStat;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
@@ -108,8 +112,6 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     private static final EntityDataAccessor<Integer> SWOON_TIME = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> GARDENER = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.OPTIONAL_UUID);
-//    private static final EntityDataAccessor<Integer> ANIM_EVENT = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.INT);
-//    private static final EntityDataAccessor<Boolean> ANIM_OVERRIDE = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> SYNCED_ACT_ID = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> AGGRO = SynchedEntityData.defineId(AbstractPlant.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<PlantPose> PLANT_POSE = SynchedEntityData.defineId(AbstractPlant.class, FWEntityDataSerializers.PLANT_POSE);
@@ -155,10 +157,6 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             transforming = new AnimationState(),
             transformed = new AnimationState(),
             actionAnim = new AnimationState(); // Primary Action
-//            actionAnim2 = new AnimationState(), // Misc
-//            actionAnim3 = new AnimationState(), // Misc
-//            actionAnim4 = new AnimationState(), // Happy Animation State/Misc
-//            actionAnim5 = new AnimationState(); // Watering Animation State/Misc
 
     private LivingEntity allyTarget;
 //    private PlantInfo plantInfo;
@@ -176,10 +174,10 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     }
 
     @Override
-    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
         setPlantAlive(true);
         setRooted(true);
-        return super.finalizeSpawn(level, difficulty, type, data, tag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
     }
 
     @Override
@@ -189,39 +187,40 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         return dimension.scale(1, isOrderedToSit() ? plantInfo().sittingHeight() : 1);
     }
 
-    @Override protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) { return dim.height * plantInfo().eyeHeight(); }
+//    @Override protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dim) { return dim.height * plantInfo().eyeHeight(); }
 
     // ----- [ DATA ]
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(IS_PLANT_ALIVE, true);
-        entityData.define(TAMED, false);
-        entityData.define(ROOT_STATUS, true);
-        entityData.define(SITTING, false);
-        entityData.define(SLEEPING, false);
-        entityData.define(AGE, 0);
-        entityData.define(AGE_LOCKED, false);
-        entityData.define(IS_BABY, false);
-        entityData.define(GROWTH_STAGE, 0);
-        entityData.define(SWOON_TIME, 0);
-        entityData.define(OWNER, Optional.empty());
-        entityData.define(GARDENER, Optional.empty());
-//        entityData.define(ANIM_EVENT, 0);
-//        entityData.define(ANIM_OVERRIDE, false);
-        entityData.define(SYNCED_ACT_ID, 0);
-        entityData.define(AGGRO, true);
-        entityData.define(PLANT_POSE, PlantPose.SPAWN);
-        entityData.define(POT_POS, Optional.empty());
-        entityData.define(ANIM_DELAY, 0);
-        entityData.define(EXP, 0);
-        entityData.define(ACT, false);
-        entityData.define(ACT_TICK, 20F);
-        entityData.define(REPEATS, 1);
-        entityData.define(ACTION_STATE, ActionState.NONE);
-        entityData.define(BRIGHTNESS, 0F);
-        entityData.define(MITOSIS_STATE, false);
-        entityData.define(MITOSIS_STAGE, 0);
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(IS_PLANT_ALIVE, true);
+        builder.define(TAMED, false);
+        builder.define(ROOT_STATUS, true);
+        builder.define(SITTING, false);
+        builder.define(SLEEPING, false);
+        builder.define(AGE, 0);
+        builder.define(AGE_LOCKED, false);
+        builder.define(IS_BABY, false);
+        builder.define(GROWTH_STAGE, 0);
+        builder.define(SWOON_TIME, 0);
+        builder.define(OWNER, Optional.empty());
+        builder.define(GARDENER, Optional.empty());
+//        builder.define(ANIM_EVENT, 0);
+//        builder.define(ANIM_OVERRIDE, false);
+        builder.define(SYNCED_ACT_ID, 0);
+        builder.define(AGGRO, true);
+        builder.define(PLANT_POSE, PlantPose.SPAWN);
+        builder.define(POT_POS, Optional.empty());
+        builder.define(ANIM_DELAY, 0);
+        builder.define(EXP, 0);
+        builder.define(ACT, false);
+        builder.define(ACT_TICK, 20F);
+        builder.define(REPEATS, 1);
+        builder.define(ACTION_STATE, ActionState.NONE);
+        builder.define(BRIGHTNESS, 0F);
+        builder.define(MITOSIS_STATE, false);
+        builder.define(MITOSIS_STAGE, 0);
     }
 
     @Override
@@ -712,7 +711,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     protected void floatTick() {
         if (isInWater() && isRooted() && floatsInLiquid()) {
             CollisionContext collisioncontext = CollisionContext.of(this);
-            var fluidHeight = getFluidTypeHeight(ForgeMod.WATER_TYPE.get());
+            var fluidHeight = getFluidTypeHeight(NeoForgeMod.WATER_TYPE.value());
             var shape = Block.box(0, 0, 0, 16, 15.5, 16);
             if (collisioncontext.isAbove(shape, blockPosition(), true) && !level().getFluidState(blockPosition().below()).is(FluidTags.WATER)) {
                 setOnGround(true);
@@ -770,7 +769,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
         } else return false;
     }
 
-    @Override public Team getTeam() { return isTamed() && getOwner() != null ? getOwner().getTeam() : getGardener() != null ? getGardener().getTeam() : super.getTeam(); }
+    @Override public @Nullable PlayerTeam getTeam() { return isTamed() && getOwner() != null ? getOwner().getTeam() : getGardener() != null ? getGardener().getTeam() : super.getTeam(); }
 
     @Override public boolean isAlliedTo(@NotNull Entity entity) {
         return isTamed() ?
@@ -987,7 +986,7 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             int cooldown = getMitosisCooldown();
             boolean performMitosis = !isInMitosisState() && cooldown <= 0 && canPerformMitosis();
             boolean isPotted = isPotted() && getPotPos().isPresent();
-            boolean checkMitosisCondition = (playerInstaBuild(player) || isOwnedBy(player) || getTarget() == null) && performMitosis && isPotted && getFeetBlockState().is(FWBlockTags.REPRODUCIBLE_POT);
+            boolean checkMitosisCondition = (playerInstaBuild(player) || isOwnedBy(player) || getTarget() == null) && performMitosis && isPotted && getBlockStateOn().is(FWBlockTags.REPRODUCIBLE_POT);
             if (checkMitosisCondition) {
                 setMitosisState(true);
                 setAge(-4800);
@@ -995,9 +994,9 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             } else {
                 //TODO: disagree animation.
                 player.displayClientMessage(
-                        isInMitosisState() ? Component.translatableWithFallback(InteractionIds.mitosisAlreadyStarted, "%s is currently under going mitosis.", getName(), StringUtil.formatTickDuration(cooldown)) :
-                        cooldown > 0 ? Component.translatableWithFallback(InteractionIds.mitosisCooldown, "%s's mitosis is on cooldown for %s.", getName(), StringUtil.formatTickDuration(cooldown)) :
-                        !isPotted ? Component.translatableWithFallback(InteractionIds.mitosisNotPotted, "%s needs to be on a compatible pot to perform mitosis.", getName(), StringUtil.formatTickDuration(cooldown)) :
+                        isInMitosisState() ? Component.translatableWithFallback(InteractionIds.mitosisAlreadyStarted, "%s is currently under going mitosis.", getName(), StringUtil.formatTickDuration(cooldown, level().tickRateManager().tickrate())) :
+                        cooldown > 0 ? Component.translatableWithFallback(InteractionIds.mitosisCooldown, "%s's mitosis is on cooldown for %s.", getName(), StringUtil.formatTickDuration(cooldown, level().tickRateManager().tickrate())) :
+                        !isPotted ? Component.translatableWithFallback(InteractionIds.mitosisNotPotted, "%s needs to be on a compatible pot to perform mitosis.", getName(), StringUtil.formatTickDuration(cooldown, level().tickRateManager().tickrate())) :
                                 Component.translatableWithFallback(InteractionIds.mitosisNotAllowed, "%s cannot perform mitosis.", getName()),
                         true);
                 return InteractionResult.FAIL;
@@ -1041,8 +1040,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
             } else if (itemStack.getItem() instanceof PlantCosmeticItem cosmeticItem && cosmeticItem.getTypes() == getType() && getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 equipItemIfPossible(itemStack);
                 return InteractionResult.SUCCESS;
-            } else if (itemStack.is(Tags.Items.SHEARS) && !getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-                itemStack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+            } else if (itemStack.is(Tags.Items.TOOLS_SHEAR) && !getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+                itemStack.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
                 playSound(SoundEvents.SHEEP_SHEAR);
                 spawnAtLocation(getCosmeticItem());
                 setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
@@ -1358,8 +1357,8 @@ public abstract class AbstractPlant extends PathfinderMob implements IGardenGrow
     public boolean isShaking() { return isFullyFrozen(); }
 
     @Override
-    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this, hasPlantPose(PlantPose.SPAWN) ? 1 : hasPlantPose(PlantPose.TRANSFORMED) ? 2 : 0);
+    public @NotNull Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
+        return  new ClientboundAddEntityPacket(this, entity, hasPlantPose(PlantPose.SPAWN) ? 1 : hasPlantPose(PlantPose.TRANSFORMED) ? 2 : 0);
     }
 
     @Override

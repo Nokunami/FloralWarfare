@@ -20,7 +20,6 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -54,8 +53,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.EffectUtil.effectUtil;
 import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_DEPRESSED;
 import static nokunami.floral_warfare.common.entity.ai.PlantMood.IS_SAD;
@@ -85,11 +82,6 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
         blink(30);
     }
 
-    @Override
-    public @Nullable SpawnGroupData finalizeSpawn(@NotNull ServerLevelAccessor level, @NotNull DifficultyInstance difficulty, @NotNull MobSpawnType type, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-        return super.finalizeSpawn(level, difficulty, type, data, tag);
-    }
-
     public void spawnWithPersonality() {
         if (isPersonality(FWPersonalities.DEFAULT.get()))
             Personality.setRandom(this);
@@ -109,8 +101,8 @@ public abstract class BasePlant extends AbstractPlant implements NeutralMob, IPe
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(CAFFEINATED, false);
         entityData.define(MORALE, 10F);
         entityData.define(TEMP_MORALE, 0F);

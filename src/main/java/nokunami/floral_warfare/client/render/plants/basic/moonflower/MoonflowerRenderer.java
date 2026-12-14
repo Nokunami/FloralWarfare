@@ -5,7 +5,6 @@ import nokunami.floral_warfare.api.client.IFWModelProvider;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.plants.basic.MoonflowerModel;
 import nokunami.floral_warfare.client.model.plants.basic.baby.BabyMoonflowerModel;
-import nokunami.floral_warfare.client.model.plants.basic.baby.BabySunflowerModel;
 import nokunami.floral_warfare.client.render.entity.AgeablePlantRenderer;
 import nokunami.floral_warfare.client.render.entity.BabyModelProvider;
 import nokunami.floral_warfare.common.entity.plants.basic.conceal.Moonflower;

@@ -5,8 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -18,9 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.ITeleporter;
-import net.minecraftforge.fluids.FluidType;
-import nokunami.floral_warfare.api.common.IGardenGrown;
 import nokunami.floral_warfare.api.common.IMultiHeadedEntity;
 import nokunami.floral_warfare.api.common.ai.IFWAction;
 import nokunami.floral_warfare.common.entity.ai.control.PlantPartBodyRotation;
@@ -68,11 +63,11 @@ public class PlantPartEntity extends BasePlant {
     @Override protected @NotNull BodyRotationControl createBodyControl() { return new PlantPartBodyRotation(this); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(HEAD_ID, 0);
-        entityData.define(PARENT_UUID, Optional.empty());
-        entityData.define(PARENT_ID, 0);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(HEAD_ID, 0);
+        builder.define(PARENT_UUID, Optional.empty());
+        builder.define(PARENT_ID, 0);
     }
 
     @Override
@@ -168,43 +163,43 @@ public class PlantPartEntity extends BasePlant {
     @Override protected void doPush(@NotNull Entity entity) { }
     @Override public void push(@NotNull Entity entity) { }
     @Override public boolean isPushable() { return false; }
-    @Override public boolean isPushedByFluid(FluidType type) { return false; }
-    @Override public boolean canChangeDimensions() { return false; }
-    @Override protected void handleNetherPortal() {
-        if (getParent() != null && getParent() instanceof IGardenGrown grown) {
-            if (level() instanceof ServerLevel level) {
-                int i = getPortalWaitTime();
-                if (grown.isInPortal() || isInPortal()) {
-                    MinecraftServer mcServer = level.getServer();
-                    ResourceKey<Level> rk = level().dimension() == Level.NETHER ? Level.OVERWORLD : Level.NETHER;
-                    ServerLevel dimLevel = mcServer.getLevel(rk);
-                    if (dimLevel != null && mcServer.isNetherEnabled() && !isPassenger() && grown.getPortalTime() >= i) {
-                        level().getProfiler().push("portal");
-                        setPortalTime(i);
-                        setPortalCooldown();
-                        changeDimension(dimLevel);
-                        level().getProfiler().pop();
-                    }
+//    @Override public boolean isPushedByFluid(FluidType type) { return false; }
+//    @Override public boolean canChangeDimensions() { return false; }
+//    @Override protected void handleNetherPortal() {
+//        if (getParent() != null && getParent() instanceof IGardenGrown grown) {
+//            if (level() instanceof ServerLevel level) {
+//                int i = getPortalWaitTime();
+//                if (grown.isInPortal() || isInPortal()) {
+//                    MinecraftServer mcServer = level.getServer();
+//                    ResourceKey<Level> rk = level().dimension() == Level.NETHER ? Level.OVERWORLD : Level.NETHER;
+//                    ServerLevel dimLevel = mcServer.getLevel(rk);
+//                    if (dimLevel != null && mcServer.isNetherEnabled() && !isPassenger() && grown.getPortalTime() >= i) {
+//                        level().getProfiler().push("portal");
+//                        setPortalTime(i);
+//                        setPortalCooldown();
+//                        changeDimension(dimLevel);
+//                        level().getProfiler().pop();
+//                    }
+//
+//                    setInPortal(false);
+//                } else {
+//                    if (portalTime > 0) portalTime -= 4;
+//                    if (portalTime < 0) portalTime = 0;
+//                }
+//
+//                processPortalCooldown();
+//            }
+//        } else super.handleNetherPortal();
+//    }
 
-                    setInPortal(false);
-                } else {
-                    if (portalTime > 0) portalTime -= 4;
-                    if (portalTime < 0) portalTime = 0;
-                }
-
-                processPortalCooldown();
-            }
-        } else super.handleNetherPortal();
-    }
-
-    @Override
-    public Entity changeDimension(@NotNull ServerLevel destination, @NotNull ITeleporter teleporter) {
-        Entity parent = getParent();
-        if (parent != null && !parent.isRemoved()) {
-            return parent.changeDimension(destination, teleporter);
-        }
-        return super.changeDimension(destination, teleporter);
-    }
+//    @Override
+//    public Entity changeDimension(@NotNull ServerLevel destination, @NotNull ITeleporter teleporter) {
+//        Entity parent = getParent();
+//        if (parent != null && !parent.isRemoved()) {
+//            return parent.changeDimension(destination, teleporter);
+//        }
+//        return super.changeDimension(destination, teleporter);
+//    }
 
     @Override
     public double getAttackDamage() {

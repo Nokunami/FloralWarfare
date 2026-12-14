@@ -26,8 +26,8 @@ public class InfiNut extends AbstractWallPlant implements IProtector {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(FORCE_FIELD_HP, 300F);
     }
 

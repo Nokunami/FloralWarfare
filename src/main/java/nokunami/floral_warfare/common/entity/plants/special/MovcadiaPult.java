@@ -6,8 +6,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import org.jetbrains.annotations.NotNull;
 
 public class MovcadiaPult extends BasePlant {
@@ -19,8 +19,8 @@ public class MovcadiaPult extends BasePlant {
     public MovcadiaPult(EntityType<? extends BasePlant> type, Level level) { super(type, level); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         this.entityData.define(DEBUFF_BERRIES, 0);
         this.entityData.define(NORMAL_BERRIES, 2);
         this.entityData.define(GOOD_BERRIES, 0);

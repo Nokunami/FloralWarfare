@@ -10,14 +10,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import nokunami.floral_warfare.api.util.FWProjectileUtil;
-import nokunami.floral_warfare.api.util.MobUtil;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.plants.basic.AbstractPeashooter;
 import nokunami.floral_warfare.common.entity.projectile.AbstractPlantProjectile;
@@ -30,7 +26,6 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Projectiles.FLAMED_PEA;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Projectiles.FROZEN_PEA;
 
@@ -65,8 +60,8 @@ public class PeaProjectile extends AbstractPlantProjectile {
     public void setPeaType(int type) { entityData.set(PEA_TYPE, type); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(PEA_TYPE, 0);
     }
 

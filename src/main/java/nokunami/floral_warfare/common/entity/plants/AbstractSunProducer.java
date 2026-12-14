@@ -25,7 +25,6 @@ import org.jetbrains.annotations.NotNull;
 
 import static nokunami.floral_warfare.api.common.SunSpawner.produceSun;
 import static nokunami.floral_warfare.api.util.MobUtil.isEntityHurt;
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
 import static nokunami.floral_warfare.common.entity.ai.goal.plants.targeting.TargetGoalConfig.newdefaultSunPlant;
 
 public abstract class AbstractSunProducer extends BasePlant implements ISunProducer {
@@ -95,8 +94,8 @@ public abstract class AbstractSunProducer extends BasePlant implements ISunProdu
     // ----- [ DATA ]
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(PRODUCE_SUN, true);
         entityData.define(DOUBLE_SUN, false);
     }

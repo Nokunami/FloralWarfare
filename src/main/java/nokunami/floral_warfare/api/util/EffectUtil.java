@@ -1,27 +1,26 @@
 package nokunami.floral_warfare.api.util;
 
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagManager;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.tags.ITagManager;
-
-import java.util.function.Supplier;
 
 public class EffectUtil {
     Entity entity;
-    MobEffect effect;
+    Holder<MobEffect> effect;
 
-    public static EffectUtil effectUtil(Entity entity, Supplier<MobEffect> effect) {
-        return new EffectUtil(entity, effect.get());
-    }
+//    public static EffectUtil effectUtil(Entity entity, Holder<MobEffect> effect) {
+//        return new EffectUtil(entity, effect);
+//    }
 
-    public static EffectUtil effectUtil(Entity entity, MobEffect effect) { return new EffectUtil(entity, effect); }
+    public static EffectUtil effectUtil(Entity entity, Holder<MobEffect> effect) { return new EffectUtil(entity, effect); }
 
-    public EffectUtil(Entity entity, MobEffect mobEffect) {
+    public EffectUtil(Entity entity, Holder<MobEffect> mobEffect) {
         this.entity = entity;
         this.effect = mobEffect;
     }
@@ -86,11 +85,14 @@ public class EffectUtil {
     }
 
     public static boolean is(MobEffectInstance effect, TagKey<MobEffect> tagKey) {
+//        return is(effect.getEffect(), tagKey);
         return is(effect.getEffect(), tagKey);
     }
-    public static boolean is(MobEffect effect, TagKey<MobEffect> tagKey) {
-        ITagManager<MobEffect> tags = ForgeRegistries.MOB_EFFECTS.tags();
-        if (tags == null) return false;
-        return tags.getTag(tagKey).contains(effect);
+    public static boolean is(Holder<MobEffect> effect, TagKey<MobEffect> tagKey) {
+//        ITagManager<MobEffect> tags = ForgeRegistries.MOB_EFFECTS.tags();
+//        BuiltInRegistries.MOB_EFFECT.getTags();
+//        if (tags == null) return false;
+//        return tags.getTag(tagKey).contains(effect);
+        return effect.is(tagKey);
     }
 }

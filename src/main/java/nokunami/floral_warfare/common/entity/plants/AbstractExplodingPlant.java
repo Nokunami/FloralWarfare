@@ -64,13 +64,13 @@ public abstract class AbstractExplodingPlant extends BasePlant implements IExplo
     protected void explodeGoals() { }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(IS_PRIMED, false);
-        entityData.define(FUSE_TIME, 0);
-        entityData.define(EXPLOSION_COOLDOWN, 0);
-        entityData.define(EXPLOSION_COOLDOWN_DEFAULT, 200);
-        entityData.define(MANUAL_ACT, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(IS_PRIMED, false);
+        builder.define(FUSE_TIME, 0);
+        builder.define(EXPLOSION_COOLDOWN, 0);
+        builder.define(EXPLOSION_COOLDOWN_DEFAULT, 200);
+        builder.define(MANUAL_ACT, false);
     }
 
     @Override

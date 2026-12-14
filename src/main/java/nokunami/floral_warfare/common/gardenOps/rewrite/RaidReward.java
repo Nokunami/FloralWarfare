@@ -1,10 +1,8 @@
 package nokunami.floral_warfare.common.gardenOps.rewrite;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
-import nokunami.floral_warfare.common.gardenOps.rewrite.raidObjective.RaidObjective;
 import nokunami.floral_warfare.common.registries.FWRegistries;
 
 import java.util.List;
@@ -35,11 +33,11 @@ public class RaidReward {
             objectiveTags.forEach(tagInList -> {
                 CompoundTag o = (CompoundTag) tagInList;
                 var id = ((CompoundTag) tagInList).getString("ObjectiveId");
-                var reward = FWRegistries.raidReward().getValue(ResourceLocation.parse(id));
-                if (reward != null) {
-                    reward.load(o);
-                    rewards.add(reward);
-                }
+//                var reward = FWRegistries.raidReward().getValue(ResourceLocation.parse(id));
+//                if (reward != null) {
+//                    reward.load(o);
+//                    rewards.add(reward);
+//                }
             });
         }
     }

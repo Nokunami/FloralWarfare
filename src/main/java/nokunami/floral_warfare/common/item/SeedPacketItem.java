@@ -45,7 +45,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
 import static nokunami.floral_warfare.api.util.MobUtil.*;
 
 public class SeedPacketItem extends Item {

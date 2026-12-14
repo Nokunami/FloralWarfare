@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.gardenOps.raidGroup.RaidGroup;
-import nokunami.floral_warfare.common.gardenOps.rewrite.mobGroup.DefaultNewRaiderInstances;
 import nokunami.floral_warfare.common.registries.FWGardenRaiders;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,14 +40,14 @@ public class BrainFlagItem extends Item {
         return super.use(level, player, hand);
     }
 
-    @Override
-    public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity, int timeCharged) {
-        if (level instanceof ServerLevel serverLevel && entity instanceof ServerPlayer player)
-            GRUtil(serverLevel).get().createOrExtendRaid(player, FWGardenRaiders.TEST, stack);
-        super.releaseUsing(stack, level, entity, timeCharged);
-    }
+//    @Override
+//    public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entity, int timeCharged) {
+//        if (level instanceof ServerLevel serverLevel && entity instanceof ServerPlayer player)
+//            GRUtil(serverLevel).get().createOrExtendRaid(player, FWGardenRaiders.TEST, stack);
+//        super.releaseUsing(stack, level, entity, timeCharged);
+//    }
 
-    @Override public int getUseDuration(@NotNull ItemStack stack) { return 72000; }
+//    @Override public int getUseDuration(@NotNull ItemStack stack) { return 72000; }
 
     @Override public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) { return UseAnim.BOW; }
 }

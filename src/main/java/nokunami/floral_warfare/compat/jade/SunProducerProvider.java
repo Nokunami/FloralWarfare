@@ -23,8 +23,6 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElement;
 import snownee.jade.api.ui.IElementHelper;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
-
 public enum SunProducerProvider implements IEntityComponentProvider, IServerDataProvider<EntityAccessor> {
     INSTANCE;
 

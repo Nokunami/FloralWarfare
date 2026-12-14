@@ -6,11 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.zombies.BrowncoatZombieModel;
 import nokunami.floral_warfare.client.render.FWTextureUtils;
-import nokunami.floral_warfare.client.render.entity.CustomZombieRenderer;
 import nokunami.floral_warfare.client.render.entity.ZombotanyRenderer;
 import nokunami.floral_warfare.client.render.entity.layers.CustomArmorLayer;
 import nokunami.floral_warfare.client.render.entity.layers.FWCustomHeadLayer;
-import nokunami.floral_warfare.common.entity.zombies.entity.basic.Browncoat;
 import nokunami.floral_warfare.common.entity.zombies.entity.basic.BrowncoatPeashooter;
 import org.jetbrains.annotations.NotNull;
 

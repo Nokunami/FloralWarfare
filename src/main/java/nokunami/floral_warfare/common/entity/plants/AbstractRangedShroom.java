@@ -39,8 +39,8 @@ public abstract class AbstractRangedShroom extends AbstractRangedPlant {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(SPORE_TYPE, 0);
     }
 

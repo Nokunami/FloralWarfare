@@ -3,9 +3,10 @@ package nokunami.floral_warfare;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
 import nokunami.floral_warfare.common.entity.plants.Marigold;
 import nokunami.floral_warfare.common.entity.plants.basic.ail.FumeShroom;
@@ -47,7 +48,7 @@ import nokunami.floral_warfare.common.registries.FWEntityTypes.Plants;
 
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.GLOOM_SHROOM;
 
-@Mod.EventBusSubscriber(modid = FloralWarfare.FWID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = FloralWarfare.FWID)
 public class FWAttributeCreation {
 
     @SubscribeEvent
@@ -166,7 +167,7 @@ public class FWAttributeCreation {
                 .add(Attributes.ATTACK_SPEED, 1)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1)
-                .add(FWAttributes.SOLAR_BANK.get(), 16)
+                .add(FWAttributes.SOLAR_BANK, 16)
                 ;
     }
     public static AttributeSupplier.Builder tier2Sun() {

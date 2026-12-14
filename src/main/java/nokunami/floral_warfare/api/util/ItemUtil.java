@@ -1,6 +1,5 @@
 package nokunami.floral_warfare.api.util;
 
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;

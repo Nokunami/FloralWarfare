@@ -1,23 +1,22 @@
 package nokunami.floral_warfare.data;
 
-import com.mojang.serialization.Codec;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import com.mojang.serialization.MapCodec;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import nokunami.floral_warfare.data.loot.FWLoot;
 import nokunami.floral_warfare.data.loot.WheatSeedsConverterModifier;
+
+import java.util.function.Supplier;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 
 public class FWLootModifiers {
-    public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZER = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, FWID);
+    public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> LOOT_MODIFIER_SERIALIZER = DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, FWID);
 
-    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_ITEM = LOOT_MODIFIER_SERIALIZER
-            .register("add_item", FWLoot.CODEC);
-    public static final RegistryObject<Codec<? extends IGlobalLootModifier>> ADD_FARM_ITEM = LOOT_MODIFIER_SERIALIZER
-            .register("add_farm_item", WheatSeedsConverterModifier.CODEC);
+    public static final Supplier<MapCodec<FWLoot>> ADD_ITEM = LOOT_MODIFIER_SERIALIZER.register("add_item", () -> FWLoot.MAP_CODEC);
+    public static final Supplier<MapCodec<WheatSeedsConverterModifier>> ADD_FARM_ITEM = LOOT_MODIFIER_SERIALIZER.register("add_farm_item", () -> WheatSeedsConverterModifier.MAP_CODEC);
 
     public static void register(IEventBus eventBus) {
         LOOT_MODIFIER_SERIALIZER.register(eventBus);

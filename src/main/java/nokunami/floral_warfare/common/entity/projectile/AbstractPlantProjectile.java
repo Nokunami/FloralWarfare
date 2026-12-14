@@ -158,21 +158,21 @@ public abstract class AbstractPlantProjectile extends Projectile {
 //    }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(DAMAGE, 0F);
-        entityData.define(DAMAGE_BONUS, 0F);
-        entityData.define(SPLASH_DAMAGE, 0F);
-        entityData.define(SPLASH_DAMAGE_RADIUS, 0F);
-        entityData.define(KNOCKBACK, 0);
-        entityData.define(PIERCE_LEVEL, 0);
-        entityData.define(HIT_TRIGGER, false);
-        entityData.define(DESPAWN_WHEN_DISTANT, true);
-        entityData.define(DESPAWN_DISTANCE, 64F);
-        entityData.define(SPAWN_POS_X, 0F);
-        entityData.define(SPAWN_POS_Y, 0F);
-        entityData.define(SPAWN_POS_Z, 0F);
-        entityData.define(BLOCK_COLLISION, true);
-        entityData.define(ENTITY_COLLISION, true);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DAMAGE, 0F);
+        builder.define(DAMAGE_BONUS, 0F);
+        builder.define(SPLASH_DAMAGE, 0F);
+        builder.define(SPLASH_DAMAGE_RADIUS, 0F);
+        builder.define(KNOCKBACK, 0);
+        builder.define(PIERCE_LEVEL, 0);
+        builder.define(HIT_TRIGGER, false);
+        builder.define(DESPAWN_WHEN_DISTANT, true);
+        builder.define(DESPAWN_DISTANCE, 64F);
+        builder.define(SPAWN_POS_X, 0F);
+        builder.define(SPAWN_POS_Y, 0F);
+        builder.define(SPAWN_POS_Z, 0F);
+        builder.define(BLOCK_COLLISION, true);
+        builder.define(ENTITY_COLLISION, true);
     }
 
     @Override
@@ -261,7 +261,7 @@ public abstract class AbstractPlantProjectile extends Projectile {
     public void setEntityCollision(boolean collision) { entityData.set(ENTITY_COLLISION, collision); }
 
     public float getDrag() { return properties().drag(); }
-    public float getGravity() { return properties().gravity(); }
+//    public float getGravity() { return properties().gravity(); }
 
     public boolean isNoPhysics() { return noPhysics; }
     public void setNoPhysics(boolean tooClose) { noPhysics = tooClose; }

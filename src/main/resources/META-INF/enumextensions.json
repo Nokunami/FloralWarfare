@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "enum": "net/minecraft/world/entity/MobCategory",
+      "name": "PLANT",
+      "constructor": "(Ljava/lang/String;IZZZI)V",
+      "parameters": [
+        { "class": "java/lang/String", "value": "plant" },
+        { "class": "java/lang/Integer", "value": -1 },
+        { "class": "java/lang/Boolean", "value": true },
+        { "class": "java/lang/Boolean", "value": true },
+        { "class": "java/lang/Integer", "value": 128 }
+      ]
+    }
+  ]
+}

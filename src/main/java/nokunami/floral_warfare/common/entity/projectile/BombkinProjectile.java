@@ -25,8 +25,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Optional;
 import java.util.UUID;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
-
 public class BombkinProjectile extends AbstractPlantProjectile {
     private static final EntityDataAccessor<Integer> TIMER = SynchedEntityData.defineId(BombkinProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> TARGET_UUID = SynchedEntityData.defineId(BombkinProjectile.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -59,11 +57,11 @@ public class BombkinProjectile extends AbstractPlantProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        entityData.define(TIMER, 0);
-        entityData.define(TARGET_UUID, Optional.empty());
-        entityData.define(TARGET_ID, -1);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TIMER, 0);
+        builder.define(TARGET_UUID, Optional.empty());
+        builder.define(TARGET_ID, -1);
     }
 
     @Override

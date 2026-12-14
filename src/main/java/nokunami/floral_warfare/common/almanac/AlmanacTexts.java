@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.almanac;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;

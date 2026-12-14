@@ -7,8 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.registries.FWAttributes;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
-
 public class SolarBank {
     private final Entity entity;
     private int solarBank;

@@ -36,8 +36,8 @@ public class MelonProjectile extends AbstractPlantProjectile {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(MELON_TYPE, 0);
     }
 

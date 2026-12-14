@@ -3,7 +3,6 @@ package nokunami.floral_warfare.common.entity.projectile;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -14,9 +13,6 @@ import nokunami.floral_warfare.common.registries.FWDamageTypes;
 import nokunami.floral_warfare.common.registries.FWEntityTypes;
 import nokunami.floral_warfare.common.registries.FWParticles;
 import nokunami.floral_warfare.common.registries.FWSounds;
-
-import javax.annotation.Nullable;
-import java.util.function.Consumer;
 
 public class BombkinSeedProjectile extends AbstractPlantProjectile {
     private final ExplodeUtil util;

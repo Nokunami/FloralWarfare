@@ -6,13 +6,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import nokunami.floral_warfare.api.common.raid.IFWRaider;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.gardenOps.GardenRaid;
 import nokunami.floral_warfare.common.gardenOps.rewrite.FWRaid;
 
 import javax.annotation.Nullable;
-import java.util.NavigableMap;
-import java.util.Random;
-import java.util.TreeMap;
 import java.util.function.Supplier;
 
 public abstract class AbstractRaiderInstance {

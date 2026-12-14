@@ -19,8 +19,8 @@ public class RaidObjective {
     @Nullable public BlockPos getPos() { return pos; }
     
     public void save(CompoundTag tag) {
-        if (getKey() != null)
-            tag.putString("ObjectiveId", getKey().toString());
+//        if (getKey() != null)
+//            tag.putString("ObjectiveId", getKey().toString());
         if (pos != null) {
             tag.putInt("ObjectivePosX", pos.getX());
             tag.putInt("ObjectivePosY", pos.getY());
@@ -37,35 +37,35 @@ public class RaidObjective {
     public void tick(FWRaid raid) {
     }
 
-    @Nullable public ResourceLocation getKey() { return FWRegistries.raidObjective().getKey(this); }
+//    @Nullable public ResourceLocation getKey() { return FWRegistries.raidObjective().getKey(this); }
 
-    public String getOrCreateDescriptionId() { return id != null ? id : Util.makeDescriptionId("raid_group", FWRegistries.raidObjective().getKey(this)); }
+//    public String getOrCreateDescriptionId() { return id != null ? id : Util.makeDescriptionId("raid_group", FWRegistries.raidObjective().getKey(this)); }
 
-    public Component getDescription() { return Component.translatable(getOrCreateDescriptionId()); }
+//    public Component getDescription() { return Component.translatable(getOrCreateDescriptionId()); }
 
     public static void save(List<RaidObjective> objectives, CompoundTag tag) {
-        if (objectives != null && !objectives.isEmpty()) {
-            var objectiveTags = new ListTag();
-            objectives.forEach(o -> {
-                CompoundTag tagInList = new CompoundTag();
-                o.save(tagInList);
-                objectiveTags.add(tagInList);
-            });
-            tag.put("RaidObjective", objectiveTags);
-        }
+//        if (objectives != null && !objectives.isEmpty()) {
+//            var objectiveTags = new ListTag();
+//            objectives.forEach(o -> {
+//                CompoundTag tagInList = new CompoundTag();
+//                o.save(tagInList);
+//                objectiveTags.add(tagInList);
+//            });
+//            tag.put("RaidObjective", objectiveTags);
+//        }
     }
     public static void load(List<RaidObjective> objectives, CompoundTag tag) {
-        var objectiveTags = (ListTag) tag.get("RaidObjective");
-        if (objectiveTags != null) {
-            objectiveTags.forEach(tagInList -> {
-                CompoundTag o = (CompoundTag) tagInList;
-                var id = ((CompoundTag) tagInList).getString("ObjectiveId");
-                var objective = FWRegistries.raidObjective().getValue(ResourceLocation.parse(id));
-                if (objective != null) {
-                    objective.load(o);
-                    objectives.add(objective);
-                }
-            });
-        }
+//        var objectiveTags = (ListTag) tag.get("RaidObjective");
+//        if (objectiveTags != null) {
+//            objectiveTags.forEach(tagInList -> {
+//                CompoundTag o = (CompoundTag) tagInList;
+//                var id = ((CompoundTag) tagInList).getString("ObjectiveId");
+//                var objective = FWRegistries.raidObjective().getValue(ResourceLocation.parse(id));
+//                if (objective != null) {
+//                    objective.load(o);
+//                    objectives.add(objective);
+//                }
+//            });
+//        }
     }
 }

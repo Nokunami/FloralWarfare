@@ -5,7 +5,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 import nokunami.floral_warfare.client.gui.screens.ModifyPlantMegaphoneScreen;
-import nokunami.floral_warfare.client.inventory.screen.AlmanacScreen;
 
 import java.util.function.Supplier;
 

@@ -6,8 +6,6 @@ import nokunami.floral_warfare.api.common.plantTypes.ISolarPower;
 import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.registries.FWParticles;
 
-import static nokunami.floral_warfare.common.FWParticleUtil.particleUtil;
-
 public class AccumulateSolarBankGoal<T extends AbstractPlant & ISolarPower> extends Goal {
     private final T plant;
 

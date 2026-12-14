@@ -56,8 +56,8 @@ public class ElectricPeaProjectile extends AbstractPlantProjectile implements IA
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(POWER, 0);
     }
 

@@ -80,8 +80,8 @@ public abstract class AbstractSupportPlant extends BasePlant implements ISupport
     // ----- [ DATA ]
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(SOLAR_BANK, 0);
         entityData.define(ACCUMULATE_TICK, 800);
         entityData.define(SUPPORT, true);

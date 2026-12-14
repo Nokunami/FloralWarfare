@@ -2,7 +2,6 @@ package nokunami.floral_warfare.api.common;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import nokunami.floral_warfare.client.gui.screens.AlmanacText;
 import nokunami.floral_warfare.common.entity.Personality;
 import nokunami.floral_warfare.common.entity.ai.PlantMood;
 import nokunami.floral_warfare.common.registries.FWPersonalities;

@@ -8,14 +8,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import nokunami.floral_warfare.common.entity.plants.AbstractPlant;
 import nokunami.floral_warfare.common.entity.zombies.entity.AbstractBrainMuncher;
-import nokunami.floral_warfare.common.item.GravePacketItem;
-import nokunami.floral_warfare.common.item.SeedPacketItem;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;

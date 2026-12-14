@@ -15,7 +15,6 @@ import java.util.function.Supplier;
 import static nokunami.floral_warfare.FloralWarfare.FWID;
 import static nokunami.floral_warfare.common.registries.FWEntityTypes.Plants.*;
 import static nokunami.floral_warfare.common.registries.FWItems.PlantSeedPackets.*;
-import static nokunami.floral_warfare.data.provider.FWSoundsGen.getSub;
 
 public class FWLangGen extends LanguageProvider {
     public FWLangGen(PackOutput output, String modid, String locale) {

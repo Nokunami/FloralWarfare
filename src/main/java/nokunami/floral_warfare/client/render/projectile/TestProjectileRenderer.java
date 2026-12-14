@@ -7,20 +7,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import nokunami.floral_warfare.FloralWarfare;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;
 import nokunami.floral_warfare.client.model.projectile.WaterDropletModel;
 import nokunami.floral_warfare.client.render.FWRenderType;
 import nokunami.floral_warfare.common.entity.projectile.TestProjectile;
-import nokunami.floral_warfare.common.entity.projectile.WaterDroplet;
 import org.jetbrains.annotations.NotNull;
 
 public class TestProjectileRenderer<T extends TestProjectile> extends EntityRenderer<T> {

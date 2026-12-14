@@ -1,7 +1,6 @@
 package nokunami.floral_warfare.client.render.zombies;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.resources.ResourceLocation;
 import nokunami.floral_warfare.client.model.geom.FWModelLayers;

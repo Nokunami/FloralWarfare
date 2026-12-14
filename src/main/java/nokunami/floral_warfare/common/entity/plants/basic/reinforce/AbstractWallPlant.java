@@ -45,8 +45,8 @@ public abstract class AbstractWallPlant extends BasePlant implements IHaveDegrad
     public void wallGoals() { goalSelector.addGoal(0, new DistractEnemyGoal(this)); }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         entityData.define(DEGRADATION_STAGE, 0);
     }
 

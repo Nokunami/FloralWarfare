@@ -15,10 +15,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.client.event.RenderNameTagEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.Event;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class FWMobRenderer<T extends Mob, M extends EntityModel<T>> extends MobRenderer<T, M> {
@@ -28,7 +27,7 @@ public abstract class FWMobRenderer<T extends Mob, M extends EntityModel<T>> ext
     @Override
     public void render(@NotNull T entity, float entityYaw, float partialTicks, @NotNull PoseStack poseStack, @NotNull MultiBufferSource buffer, int packedLight) {
 //        super.render(pEntity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-        if (MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Pre<>(entity, this, partialTicks, poseStack, buffer, packedLight))) return;
+        if (NeoForge.EVENT_BUS.post(new RenderLivingEvent.Pre<>(entity, this, partialTicks, poseStack, buffer, packedLight)).isCanceled()) return;
         poseStack.pushPose();
         model.attackTime = getAttackAnim(entity, partialTicks);
 
@@ -102,22 +101,20 @@ public abstract class FWMobRenderer<T extends Mob, M extends EntityModel<T>> ext
                 renderlayer.render(poseStack, buffer, packedLight, entity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);
 
         poseStack.popPose();
-//        super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
-        renderNameTags(entity, poseStack, buffer, packedLight, partialTicks);
-        MinecraftForge.EVENT_BUS.post(new RenderLivingEvent.Post<>(entity, this, partialTicks, poseStack, buffer, packedLight));
+//        renderNameTags(entity, poseStack, buffer, packedLight, partialTicks);
+        NeoForge.EVENT_BUS.post(new RenderLivingEvent.Post<>(entity, this, partialTicks, poseStack, buffer, packedLight));
 
         Entity leashHolder = entity.getLeashHolder();
         if (leashHolder != null)
             renderLeash(entity, partialTicks, poseStack, buffer, leashHolder);
     }
 
-    public void renderNameTags(T entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTicks) {
-        var renderNameTagEvent = new RenderNameTagEvent(entity, entity.getDisplayName(), this, poseStack, buffer, packedLight, partialTicks);
-        MinecraftForge.EVENT_BUS.post(renderNameTagEvent);
-        if (renderNameTagEvent.getResult() != Event.Result.DENY && (renderNameTagEvent.getResult() == Event.Result.ALLOW || shouldShowName(entity)))
-            renderNameTag(entity, renderNameTagEvent.getContent(), poseStack, buffer, packedLight);
-
-    }
+//    public void renderNameTags(T entity, PoseStack poseStack, MultiBufferSource buffer, int packedLight, float partialTicks) {
+//        var renderNameTagEvent = new RenderNameTagEvent(entity, entity.getDisplayName(), this, poseStack, buffer, packedLight, partialTicks);
+//        NeoForge.EVENT_BUS.post(renderNameTagEvent);
+//        if (renderNameTagEvent.getResult() != Event.Result.DENY && (renderNameTagEvent.getResult() == Event.Result.ALLOW || shouldShowName(entity)))
+//            renderNameTag(entity, renderNameTagEvent.getContent(), poseStack, buffer, packedLight, partialTicks);
+//    }
 
     public float[] getColors(T entity) { return new float[]{1, 1, 1}; }
     public float getAlpha(T entity, float partialTick) { return 1; }

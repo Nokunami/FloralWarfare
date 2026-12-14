@@ -2,8 +2,8 @@ package nokunami.floral_warfare.common.entity.plants.basic.pepper;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 import nokunami.floral_warfare.common.entity.plants.BasePlant;
+import nokunami.floral_warfare.common.entity.plants.PlantInfo;
 
 public class MeteorFlower extends BasePlant {
 

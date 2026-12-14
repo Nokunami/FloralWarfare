@@ -14,8 +14,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
-import static nokunami.floral_warfare.api.util.AttributeUtil.attributeUtil;
-
 public class ActionConfig {
     private boolean actState = false;
     private boolean repeatAnimation = true;

@@ -67,8 +67,6 @@ import nokunami.floral_warfare.compat.sculkHorde.FWSculkHordeCompat;
 import nokunami.floral_warfare.data.sprout.SproutPoolLoader;
 
 import static nokunami.floral_warfare.FloralWarfare.FWID;
-import static nokunami.floral_warfare.api.util.BuffUtil.buffUtil;
-import static nokunami.floral_warfare.api.util.BuffUtil.hasBuff;
 import static nokunami.floral_warfare.common.capability.statusEffects.BuffStatusData.statusData;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.EXTRINSIC;
 import static nokunami.floral_warfare.common.entity.MoraleEventType.INTRINSIC;

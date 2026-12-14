@@ -1,28 +1,34 @@
 package nokunami.floral_warfare.data.loot;
 
-import com.google.common.base.Suppliers;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.common.loot.LootModifier;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.Supplier;
-
 public class WheatSeedsConverterModifier extends LootModifier {
-    public static final Supplier<Codec<WheatSeedsConverterModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).and(
-            inst.group(
-                    Codec.INT.fieldOf("numSeeds").forGetter(m -> m.numSeedsToConvert),
-                    ForgeRegistries.ITEMS.getCodec().fieldOf("seedItem").forGetter(m -> m.itemToCheck),
-                    ForgeRegistries.ITEMS.getCodec().fieldOf("replacement").forGetter(m -> m.itemReward)
+//    public static final Supplier<Codec<WheatSeedsConverterModifier>> CODEC = Suppliers.memoize(() -> RecordCodecBuilder.create(inst -> codecStart(inst).and(
+//            inst.group(
+//                    Codec.INT.fieldOf("numSeeds").forGetter(m -> m.numSeedsToConvert),
+//                    ForgeRegistries.ITEMS.getCodec().fieldOf("seedItem").forGetter(m -> m.itemToCheck),
+//                    ForgeRegistries.ITEMS.getCodec().fieldOf("replacement").forGetter(m -> m.itemReward)
+//            )).apply(inst, WheatSeedsConverterModifier::new)
+//    ));
+
+    public static final MapCodec<WheatSeedsConverterModifier> MAP_CODEC = RecordCodecBuilder.mapCodec(inst ->
+            LootModifier.codecStart(inst).and(inst.group(
+                    Codec.INT.fieldOf("numSeeds").forGetter(e -> e.numSeedsToConvert),
+                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("seedItem").forGetter(e -> e.itemToCheck),
+                    BuiltInRegistries.ITEM.byNameCodec().fieldOf("replacement").forGetter(e -> e.itemReward)
             )).apply(inst, WheatSeedsConverterModifier::new)
-    ));
+    );
 
     private final int numSeedsToConvert;
     private final Item itemToCheck;
@@ -57,7 +63,12 @@ public class WheatSeedsConverterModifier extends LootModifier {
     }
 
     @Override
-    public Codec<? extends IGlobalLootModifier> codec() {
-        return CODEC.get();
+    public @NotNull MapCodec<? extends IGlobalLootModifier> codec() {
+        return MAP_CODEC;
     }
+
+//    @Override
+//    public Codec<? extends IGlobalLootModifier> codec() {
+//        return CODEC.get();
+//    }
 }

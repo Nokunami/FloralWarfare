@@ -4,10 +4,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.function.Function;
-
-import static java.lang.Math.*;
-
 public class MathFunc {
 
     /**
